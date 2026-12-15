@@ -178,6 +178,17 @@ class AlertMatcherTest {
     }
 
     @Test
+    fun blockMatchesByItsSecondArea() {
+        val twoAreas = active("Severe").copy(areaList = listOf(aroundVancouver, aroundOttawa))
+
+        val result = AlertMatcher.matchesLocation(message(twoAreas), ottawa)
+
+        assertTrue(result.isMatched)
+        assertSame(twoAreas, result.matchedInfo)
+        assertEquals("Around Ottawa", result.matchedAreaDesc)
+    }
+
+    @Test
     fun matchedInfoIsNullWhenNothingMatches() {
         val result = AlertMatcher.matchesLocation(message(active("Extreme", aroundVancouver)), ottawa)
 

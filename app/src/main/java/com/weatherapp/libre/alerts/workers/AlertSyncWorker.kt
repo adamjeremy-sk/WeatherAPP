@@ -171,7 +171,9 @@ class AlertSyncWorker(
 
         GlobalAlertCache.clearExpiredAlerts(appContext)
 
-        if (totalAttempts > 0 && totalAttempts == failedAttempts) {
+        // One early retry only: WorkManager lengthens the wait after each one, up to 5 hours, while success
+        // brings the next regular run after 15 minutes.
+        if (totalAttempts > 0 && totalAttempts == failedAttempts && runAttemptCount == 0) {
             return Result.retry()
         }
         return Result.success()

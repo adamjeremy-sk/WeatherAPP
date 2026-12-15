@@ -15,8 +15,8 @@ import java.util.Locale
  *   https://eccc-msc.github.io/open-data/msc-data/alerts/readme_alerts-datamart_en/ , read 2026-12-14.
  * - RET: ECCC, "MSC Datamart", https://eccc-msc.github.io/open-data/msc-datamart/readme_en/ , read
  *   2026-12-14: each of the last 30 days is kept under `YYYYMMDD/WXO-DD/`.
- * - LIVE: survey of dd.weather.gc.ca on 2026-12-15 UTC: the 2,471 CAP files listed for 20261115 to
- *   20261215, and the province codes read from 352 of them.
+ * - LIVE: survey of dd.weather.gc.ca on 2026-12-15 UTC: all 2,471 CAP files listed for 20261115 to
+ *   20261215, and the location codes in them, of any length.
  */
 object EcccDatamart {
 
@@ -34,7 +34,8 @@ object EcccDatamart {
 
     private val NAMES_BY_REGION: Map<Region, List<String>> = mapOf(
         Region("ON", listOf("CWTO")) to listOf("Ontario"), // LIVE
-        Region("QC", listOf("CWUL")) to listOf("Quebec"), // LIVE
+        // LIVE for all three: CWTO files every alert for Gatineau, CWHX every one for Îles-de-la-Madeleine.
+        Region("QC", listOf("CWUL", "CWTO", "CWHX")) to listOf("Quebec"),
         Region("MB", listOf("CWWG")) to listOf("Manitoba"), // LIVE
         Region("SK", listOf("CWWG")) to listOf("Saskatchewan"), // LIVE
         // CWWG: LIVE. CWEG (Edmonton): listed in DOC, no file in 31 days of LIVE, kept as a second look.
@@ -63,6 +64,16 @@ object EcccDatamart {
 
     private val PROVINCE_CODES: Set<String> = NAMES_BY_REGION.keys.mapNotNull { it.province }.toSet()
 
+    /** The provinces and territories next to each one, by land or across water (map of Canada). */
+    private val NEIGHBOURS: Map<String, Set<String>> = listOf(
+        "BC" to "AB", "BC" to "YT", "BC" to "NT", "AB" to "SK", "AB" to "NT",
+        "SK" to "MB", "SK" to "NT", "MB" to "ON", "MB" to "NU", "ON" to "QC",
+        "QC" to "NB", "QC" to "NL", "QC" to "NS", "QC" to "PE", "NB" to "NS",
+        "NB" to "PE", "NS" to "PE", "NS" to "NL", "YT" to "NT", "NT" to "NU"
+    ).flatMap { (one, other) -> listOf(one to other, other to one) }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { it.value.toSet() }
+
     /**
      * The region whose folders hold the alerts for [location], or null when it is not in Canada.
      * A location in Canada whose province is not recognized gets every office, so that it is never
@@ -86,7 +97,8 @@ object EcccDatamart {
     }
 
     /**
-     * False only for a file in LAND whose name carries the code of another province or territory.
+     * False only for a file in LAND whose name carries the code of a province or territory that is neither
+     * the region's own nor one of its neighbours: some ECCC areas lie in two provinces (Lloydminster).
      * Files in the office folders, and LAND files with any other name or code (tsunami alerts may carry
      * another header; water body codes are described only for WATR), are always kept. When the province is
      * not recognized, no code rules a file out.
@@ -94,7 +106,8 @@ object EcccDatamart {
     fun mayConcern(region: Region, fileUrl: String): Boolean {
         if ("/$LAND/" !in fileUrl || region.province == null) return true
         val code = LAND_FILE_NAME.find(fileUrl.substringAfterLast("/"))?.groupValues?.get(1)
-        return code == null || code == region.province || code !in PROVINCE_CODES
+        return code == null || code == region.province || code !in PROVINCE_CODES ||
+                code in NEIGHBOURS[region.province].orEmpty()
     }
 
     private fun normalize(name: String): String =

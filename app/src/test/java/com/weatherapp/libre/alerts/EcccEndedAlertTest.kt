@@ -1,14 +1,22 @@
 // Proves that the alert shown is the part of an ECCC message that covers the location, and that an ended one clears.
 package com.weatherapp.libre.alerts
 
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import androidx.work.testing.TestListenableWorkerBuilder
 import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.DefaultEcccMemoStore
+import com.weatherapp.libre.alerts.providers.EcccMemoStore
 import com.weatherapp.libre.alerts.providers.EcccProvider
 import com.weatherapp.libre.alerts.providers.InMemoryEcccMemoStore
+import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -20,6 +28,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Clock
 import java.time.Instant
@@ -109,8 +118,13 @@ class EcccEndedAlertTest {
         return CapFile("20261211", "12", "T_WSCN16_C_CWWG_202612111200_0000000001.cap", xml)
     }
 
-    /** What EcccProvider returns for [location] when office CWWG holds exactly [files]. */
-    private fun fetch(location: LocationItem, now: String, vararg files: CapFile): List<UnifiedAlert> {
+    /** The provider when office CWWG holds exactly [files] and the folder of [unreadableHour] answers 500. */
+    private fun provider(
+        now: String,
+        files: List<CapFile>,
+        memoStore: EcccMemoStore = InMemoryEcccMemoStore(),
+        unreadableHour: String? = null
+    ): EcccProvider {
         val pages = mutableMapOf<String, String>()
         for (file in files) {
             val office = "https://dd.weather.gc.ca/${file.day}/WXO-DD/alerts/cap/${file.day}/CWWG/"
@@ -120,18 +134,28 @@ class EcccEndedAlertTest {
         }
         val client = OkHttpClient.Builder()
             .addInterceptor { chain ->
-                val page = pages[chain.request().url.toString()]
+                val url = chain.request().url.toString()
+                val page = pages[url]
+                val code = when {
+                    unreadableHour != null && url.endsWith("/CWWG/$unreadableHour/") -> 500
+                    page == null -> 404
+                    else -> 200
+                }
                 Response.Builder()
                     .request(chain.request())
                     .protocol(Protocol.HTTP_1_1)
-                    .code(if (page == null) 404 else 200)
+                    .code(code)
                     .message("Status")
                     .body((page ?: "Not Found").toResponseBody())
                     .build()
             }
             .build()
-        val provider = EcccProvider(client, InMemoryEcccMemoStore(), Clock.fixed(Instant.parse(now), ZoneOffset.UTC))
-        val result = runBlocking { provider.fetchAlertsForLocation(location) }
+        return EcccProvider(client, memoStore, Clock.fixed(Instant.parse(now), ZoneOffset.UTC))
+    }
+
+    /** What EcccProvider returns for [location] when office CWWG holds exactly [files]. */
+    private fun fetch(location: LocationItem, now: String, vararg files: CapFile): List<UnifiedAlert> {
+        val result = runBlocking { provider(now, files.toList()).fetchAlertsForLocation(location) }
         assertTrue("Expected Success but was $result", result is AlertFetchResult.Success)
         return (result as AlertFetchResult.Success).alerts
     }
@@ -263,5 +287,55 @@ class EcccEndedAlertTest {
 
         assertEquals(setOf("first", "second"), afterAnotherWarning.map { it.id }.toSet())
         assertEquals(setOf("first", "second"), afterAnEmptyList.map { it.id }.toSet())
+    }
+
+    /**
+     * Three syncs of the real worker: the warning is in effect, then ended, and then the hour folder that
+     * holds the end of it cannot be read, so that only the older "in effect" file is listed.
+     */
+    private fun assertEndedWarningStaysCleared(memoStore: EcccMemoStore) {
+        val context = RuntimeEnvironment.getApplication()
+        shadowOf(context).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE).edit()
+            .putInt("app_location_tab_count", 1)
+            .putInt("app_alert_consent_state", LocationPreferences.ALERT_CONSENT_OPT_IN)
+            .apply()
+        LocationPreferences(context).saveTabLocation(0, edmonton)
+        runBlocking { AlertLogRepository.clearAll(context) }
+        val notifications = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+
+        /** Runs the worker once and tells what is cached, what is shown, and how often it has alerted so far. */
+        fun sync(provider: EcccProvider): String {
+            val worker = TestListenableWorkerBuilder.from(context, AlertSyncWorker::class.java).build()
+            worker.providerOverride = provider
+            runBlocking { worker.doWork() }
+            val cached = GlobalAlertCache.readAlertsForLocation(context, edmonton).size
+            return "cached $cached, shown ${notifications.activeNotifications.size}, " +
+                "alerted ${AlertLogRepository.getAllEntries(context).size}"
+        }
+
+        val bothFiles = listOf(inEffectFile(), endedFile())
+        val inEffect = sync(provider("2026-12-11T11:30:00Z", listOf(inEffectFile()), memoStore))
+        val ended = sync(provider("2026-12-11T12:30:00Z", bothFiles, memoStore))
+        val incomplete = sync(provider("2026-12-11T12:45:00Z", bothFiles, memoStore, unreadableHour = "12"))
+
+        assertEquals("cached 1, shown 1, alerted 1", inEffect)
+        assertEquals("cached 0, shown 0, alerted 1", ended)
+        assertEquals("cached 0, shown 0, alerted 1", incomplete)
+    }
+
+    @Test
+    fun h_endedWarningDoesNotComeBackWhenALaterSyncIsIncomplete() {
+        assertEndedWarningStaysCleared(InMemoryEcccMemoStore())
+    }
+
+    @Test
+    fun i_endedWarningDoesNotComeBackWithTheMemoStoreOfTheApp() {
+        DefaultEcccMemoStore.clear()
+        try {
+            assertEndedWarningStaysCleared(DefaultEcccMemoStore)
+        } finally {
+            DefaultEcccMemoStore.clear()
+        }
     }
 }

@@ -69,6 +69,13 @@ class EcccProviderTest {
     }
 
     @Test
+    fun testDefaultClientLimitsTheWholeRequestTo60Seconds() {
+        val field = EcccProvider::class.java.getDeclaredField("httpClient").apply { isAccessible = true }
+        val client = field.get(EcccProvider()) as OkHttpClient
+        assertEquals(60_000, client.callTimeoutMillis)
+    }
+
+    @Test
     fun testNonCanadianLocationReturnsEmptyList() = runBlocking {
         val provider = EcccProvider()
         val result = provider.fetchAlertsForLocation(newYorkLocation)

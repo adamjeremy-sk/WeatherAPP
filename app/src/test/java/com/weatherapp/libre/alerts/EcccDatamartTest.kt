@@ -15,11 +15,12 @@ class EcccDatamartTest {
 
     private class Row(val name: String, val code: String, vararg val offices: String)
 
-    // Gate R1.6 table: the offices read from the province codes of 352 CAP files on dd.weather.gc.ca
-    // (20261115 to 20261215); CWEG from the office list of ECCC's "Alerts on MSC Datamart" page.
+    // Gate R1.6 table, corrected: the offices read from the location codes, of any length, of all 2,471 CAP
+    // files on dd.weather.gc.ca (20261115 to 20261215); CWEG from the office list of ECCC's "Alerts on MSC
+    // Datamart" page. In Quebec, CWTO files Gatineau and CWHX files Îles-de-la-Madeleine.
     private val table = listOf(
         Row("Ontario", "ON", "CWTO"),
-        Row("Quebec", "QC", "CWUL"),
+        Row("Quebec", "QC", "CWUL", "CWTO", "CWHX"),
         Row("Manitoba", "MB", "CWWG"),
         Row("Saskatchewan", "SK", "CWWG"),
         Row("Alberta", "AB", "CWWG", "CWEG"),
@@ -33,7 +34,13 @@ class EcccDatamartTest {
         Row("Newfoundland and Labrador", "NL", "CWHX", "CYQX")
     )
 
-    private val everyOffice = listOf("CWTO", "CWUL", "CWWG", "CWEG", "CWVR", "CWNT", "CWHX", "CYQX")
+    private val everyOffice = listOf("CWTO", "CWUL", "CWHX", "CWWG", "CWEG", "CWVR", "CWNT", "CYQX")
+
+    // Map of Canada, from the gate prompt; every pair holds both ways.
+    private val neighbours = setOf(
+        "BC-AB", "BC-YT", "BC-NT", "AB-SK", "AB-NT", "SK-MB", "SK-NT", "MB-ON", "MB-NU", "ON-QC",
+        "QC-NB", "QC-NL", "QC-NS", "QC-PE", "NB-NS", "NB-PE", "NS-PE", "NS-NL", "YT-NT", "NT-NU"
+    )
 
     private fun place(
         name: String = "Somewhere",
@@ -168,12 +175,37 @@ class EcccDatamartTest {
         )
     }
 
+    private fun landFileOf(code: String) = inLand("T_${code}CN00_C_LAND_201608041521_0615296639.cap")
+
     @Test
     fun landFileOfAnotherProvinceIsSkipped() {
         val albertaFile = inLand("T_ABCN00_C_LAND_201608041521_0615296639.cap")
 
         assertTrue(EcccDatamart.mayConcern(regionOfProvince("Alberta"), albertaFile))
         assertFalse(EcccDatamart.mayConcern(regionOfProvince("Ontario"), albertaFile))
+        for ((here, there) in listOf("BC" to "ON", "AB" to "QC", "NU" to "NS")) {
+            assertFalse("$there file in $here", EcccDatamart.mayConcern(regionOfProvince(here), landFileOf(there)))
+            assertFalse("$here file in $there", EcccDatamart.mayConcern(regionOfProvince(there), landFileOf(here)))
+        }
+    }
+
+    @Test
+    fun landFileOfANeighbourIsKept() {
+        for (pair in neighbours) {
+            val (one, other) = pair.split("-")
+            assertTrue("$other file in $one", EcccDatamart.mayConcern(regionOfProvince(one), landFileOf(other)))
+            assertTrue("$one file in $other", EcccDatamart.mayConcern(regionOfProvince(other), landFileOf(one)))
+        }
+    }
+
+    @Test
+    fun landFileIsKeptOnlyInItsOwnProvinceAndItsNeighbours() {
+        for (here in table.map { it.code }) {
+            for (there in table.map { it.code }) {
+                val expected = here == there || "$here-$there" in neighbours || "$there-$here" in neighbours
+                assertEquals("$there file in $here", expected, EcccDatamart.mayConcern(regionOfProvince(here), landFileOf(there)))
+            }
+        }
     }
 
     @Test

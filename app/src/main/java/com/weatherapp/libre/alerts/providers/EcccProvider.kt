@@ -33,6 +33,9 @@ interface EcccMemoStore {
     fun get(key: String): EcccMemoEntry?
     fun put(key: String, entry: EcccMemoEntry)
     fun clear()
+
+    /** The alerts of the matched entries that are still remembered and whose key starts with [keyPrefix]. */
+    fun matchedAlerts(keyPrefix: String): List<UnifiedAlert>
 }
 
 @Keep
@@ -62,6 +65,9 @@ class InMemoryEcccMemoStore : EcccMemoStore {
     override fun clear() {
         memoMap.clear()
     }
+
+    override fun matchedAlerts(keyPrefix: String): List<UnifiedAlert> =
+        memoMap.keys.filter { it.startsWith(keyPrefix) }.mapNotNull { key -> get(key)?.takeIf { it.matched }?.alert }
 
     private fun purgeOldEntries() {
         val now = System.currentTimeMillis()
@@ -129,6 +135,8 @@ object DefaultEcccMemoStore : EcccMemoStore {
         prefs?.edit()?.clear()?.apply()
     }
 
+    override fun matchedAlerts(keyPrefix: String): List<UnifiedAlert> = memoryStore.matchedAlerts(keyPrefix)
+
     private fun purgePrefsOldEntries() {
         val p = prefs ?: return
         val now = System.currentTimeMillis()
@@ -167,6 +175,7 @@ class EcccProvider(
             return OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
+                .callTimeout(60, TimeUnit.SECONDS)
                 .build()
         }
     }
@@ -179,10 +188,11 @@ class EcccProvider(
 
             val capXmlUrls = collectCapXmlUrls(region, now, failures).distinctBy { it.substringAfterLast("/") }
             val matchedAlerts = mutableListOf<UnifiedAlert>()
+            val memoPrefix = "eccc_memo_${region.memoOffice}_${location.latitude}_${location.longitude}_"
 
             for (capUrl in capXmlUrls) {
                 val filename = capUrl.substringAfterLast("/")
-                val memoKey = "eccc_memo_${region.memoOffice}_${location.latitude}_${location.longitude}_${filename}"
+                val memoKey = "$memoPrefix$filename"
 
                 val cachedEntry = memoStore.get(memoKey)
                 if (cachedEntry != null) {
@@ -249,6 +259,11 @@ class EcccProvider(
             if (firstFailure != null) {
                 // "No alerts" may only be said when every folder and file could be read.
                 if (matchedAlerts.isEmpty()) return AlertFetchResult.Failure(firstFailure)
+                // The message that ended a warning may be in what could not be read: without it, the older
+                // "in effect" message would bring the warning back. So what earlier syncs read takes part too.
+                for (known in memoStore.matchedAlerts(memoPrefix)) {
+                    if (matchedAlerts.none { it.id == known.id }) matchedAlerts.add(known)
+                }
                 Log.w("EcccProvider", "ECCC sync incomplete: ${failures.size} request(s) failed", firstFailure)
             }
             AlertFetchResult.Success(matchedAlerts)

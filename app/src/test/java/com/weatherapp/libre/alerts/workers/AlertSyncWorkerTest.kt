@@ -104,8 +104,9 @@ class AlertSyncWorkerTest {
         prefs = LocationPreferences(context)
     }
 
-    private fun buildWorker(provider: AlertProvider): AlertSyncWorker {
+    private fun buildWorker(provider: AlertProvider, runAttemptCount: Int = 0): AlertSyncWorker {
         val worker = TestListenableWorkerBuilder.from(context, AlertSyncWorker::class.java)
+            .setRunAttemptCount(runAttemptCount)
             .build()
         worker.providerOverride = provider
         return worker
@@ -178,6 +179,28 @@ class AlertSyncWorkerTest {
             cached.size
         )
         assertEquals("existing-1", cached.first().id)
+    }
+
+    // ---------------------------------------------------------------------
+    // Back-off: WorkManager doubles the wait after every retry of periodic work, up to 5 hours,
+    // so only the first attempt may ask for one; after that the regular 15-minute run takes over.
+    // ---------------------------------------------------------------------
+
+    private fun resultWhenEveryLocationFails(runAttemptCount: Int): ListenableWorker.Result {
+        seedOptedInSingleTab()
+        val provider = FakeProvider(AlertFetchResult.Failure(IOException("Network unreachable")))
+        return runBlocking { buildWorker(provider, runAttemptCount).doWork() }
+    }
+
+    @Test
+    fun testAllFailedOnFirstAttemptRetries() {
+        assertEquals(ListenableWorker.Result.retry(), resultWhenEveryLocationFails(runAttemptCount = 0))
+    }
+
+    @Test
+    fun testAllFailedOnLaterAttemptWaitsForTheRegularRun() {
+        assertEquals(ListenableWorker.Result.success(), resultWhenEveryLocationFails(runAttemptCount = 1))
+        assertEquals(ListenableWorker.Result.success(), resultWhenEveryLocationFails(runAttemptCount = 5))
     }
 
     // ---------------------------------------------------------------------

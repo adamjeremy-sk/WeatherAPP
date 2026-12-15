@@ -3,10 +3,17 @@ package com.weatherapp.libre.alerts
 
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.EcccMemoEntry
 import com.weatherapp.libre.alerts.providers.EcccMemoStore
 import com.weatherapp.libre.alerts.providers.EcccProvider
 import com.weatherapp.libre.alerts.providers.InMemoryEcccMemoStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import okhttp3.OkHttpClient
@@ -30,6 +37,8 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Collections
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
@@ -63,6 +72,18 @@ class EcccCoverageTest {
         }
 
         fun fail(url: String) = answer(url, "Error", code = 500)
+
+        val asked = CountDownLatch(1)
+        val released = CountDownLatch(1)
+
+        /** Keeps the request for [url] open until [released], so that a test can cancel the sync meanwhile. */
+        fun hold(url: String) {
+            answers[url] = Pair(200) {
+                asked.countDown()
+                released.await(10, TimeUnit.SECONDS)
+                "".toResponseBody()
+            }
+        }
 
         /** Serves [sent] and then loses the connection, as OkHttp reports it when a transfer is cut off. */
         fun breakOff(url: String, sent: String) {
@@ -330,5 +351,136 @@ class EcccCoverageTest {
 
         assertFalse("Still parsing after 10 s in ${sync.stackTrace.take(6)}", sync.isAlive)
         assertEquals(0, alertsOf(result.get()).size)
+    }
+
+    /** The ids found for a place in Quebec when the real [file] is served in [folder] and nothing else is filed. */
+    private fun idsFoundInQuebec(place: LocationItem, now: String, folder: String, file: String): List<String> {
+        val xml = javaClass.getResourceAsStream("/eccc/$file")!!.bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val hour = folder.removeSuffix("/").substringAfterLast("/")
+        val datamart = FakeDatamart().apply {
+            answer(folder.removeSuffix("$hour/"), folderPage(hour))
+            answer(folder, filePage(file))
+            answer("$folder$file", xml)
+        }
+        return runBlocking { alertsOf(provider(datamart, now).fetchAlertsForLocation(place)) }.map { it.id }
+    }
+
+    @Test
+    fun p_gatineauWarningFiledByTheOntarioOfficeIsFound() {
+        val gatineau = edmonton.copy(name = "Gatineau", admin1 = "Quebec", latitude = 45.4765, longitude = -75.7013)
+
+        val ids = idsFoundInQuebec(
+            gatineau,
+            now = "2026-11-27T06:00:00Z",
+            folder = "https://dd.weather.gc.ca/20261127/WXO-DD/alerts/cap/20261127/CWTO/05/",
+            file = "T_WZCN90_C_CWTO_202611270508_2425770882.cap"
+        )
+
+        assertEquals(listOf("urn:oid:2.49.0.1.124.2425770882.2026"), ids)
+    }
+
+    @Test
+    fun q_ilesDeLaMadeleineWarningFiledByTheAtlanticOfficeIsFound() {
+        val capAuxMeules = edmonton.copy(name = "Cap-aux-Meules", admin1 = "Quebec", latitude = 47.3786, longitude = -61.8608)
+
+        val ids = idsFoundInQuebec(
+            capAuxMeules,
+            now = "2026-12-01T10:00:00Z",
+            folder = "https://dd.weather.gc.ca/20261201/WXO-DD/alerts/cap/20261201/CWHX/08/",
+            file = "T_WWCN13_C_CWHX_202612010848_3580549950.cap"
+        )
+
+        assertEquals(listOf("urn:oid:2.49.0.1.124.3580549950.2026"), ids)
+    }
+
+    @Test
+    fun r_alertFiledSixteenHoursEarlierIsStillFound() = runBlocking {
+        val datamart = FakeDatamart().apply { serveRealFile() }
+
+        // The file was sent at 11:02:59Z the day before.
+        val alerts = alertsOf(provider(datamart, now = "2026-12-12T03:02:59Z").fetchAlertsForLocation(edmonton))
+
+        assertEquals(listOf(alertId), alerts.map { it.id })
+    }
+
+    @Test
+    fun s_incompleteSyncAddsWhatEarlierSyncsReadForThisLocationOnly() = runBlocking {
+        fun remembered(id: String) = EcccMemoEntry(
+            matched = true,
+            alert = UnifiedAlert(
+                id = id,
+                source = AlertSource.ECCC,
+                locationLat = 0.0,
+                locationLon = 0.0,
+                severity = AlertSeverity.YELLOW,
+                eventNative = "wind",
+                headline = null,
+                description = null,
+                instruction = null,
+                onset = null,
+                expires = null,
+                areaDesc = null
+            )
+        )
+        val memoStore = InMemoryEcccMemoStore().apply {
+            put("eccc_memo_CWWG_53.536_-113.515_earlier.cap", remembered("here"))
+            put("eccc_memo_CWWG_53.536_-113.5157_earlier.cap", remembered("a place whose longitude starts alike"))
+            put("eccc_memo_CWTO_53.536_-113.515_earlier.cap", remembered("another office"))
+        }
+        val complete = FakeDatamart().apply { serveRealFile() }
+        val incomplete = FakeDatamart().apply {
+            serveRealFile()
+            fail("${day}LAND/")
+        }
+
+        val completeIds = alertsOf(provider(complete, memoStore = memoStore).fetchAlertsForLocation(edmonton)).map { it.id }
+        val incompleteIds = alertsOf(provider(incomplete, memoStore = memoStore).fetchAlertsForLocation(edmonton)).map { it.id }
+
+        assertEquals(listOf(alertId), completeIds)
+        assertEquals(setOf(alertId, "here"), incompleteIds.toSet())
+        assertEquals("An alert already in the result is not added twice", 2, incompleteIds.size)
+    }
+
+    /** How the sync ends when it is cancelled while [url] is being read: what it returned, or what it threw. */
+    private fun outcomeWhenCancelledWhileReading(url: String, datamart: FakeDatamart): Any? {
+        val outcome = AtomicReference<Any>()
+        datamart.hold(url)
+        runBlocking {
+            val sync = launch(Dispatchers.Default) {
+                outcome.set(
+                    try {
+                        provider(datamart).fetchAlertsForLocation(edmonton)
+                    } catch (e: Throwable) {
+                        e
+                    }
+                )
+            }
+            assertTrue("$url was never asked for", datamart.asked.await(10, TimeUnit.SECONDS))
+            sync.cancelAndJoin()
+        }
+        datamart.released.countDown()
+        return outcome.get()
+    }
+
+    private fun assertCancelled(outcome: Any?) =
+        assertTrue("Expected a CancellationException but was $outcome", outcome is CancellationException)
+
+    @Test
+    fun t_cancellationWhileListingAnOfficeFolderIsRethrown() {
+        assertCancelled(outcomeWhenCancelledWhileReading("${day}CWWG/", FakeDatamart()))
+    }
+
+    @Test
+    fun u_cancellationWhileListingAnHourFolderIsRethrown() {
+        val datamart = FakeDatamart().apply { answer("${day}CWWG/", folderPage("11")) }
+
+        assertCancelled(outcomeWhenCancelledWhileReading("${day}CWWG/11/", datamart))
+    }
+
+    @Test
+    fun v_cancellationDuringADownloadIsRethrown() {
+        val datamart = FakeDatamart().apply { listRealFile() }
+
+        assertCancelled(outcomeWhenCancelledWhileReading("${day}CWWG/11/$capFile", datamart))
     }
 }

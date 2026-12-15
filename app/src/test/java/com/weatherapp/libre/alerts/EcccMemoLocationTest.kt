@@ -3,6 +3,10 @@ package com.weatherapp.libre.alerts
 
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.EcccMemoEntry
 import com.weatherapp.libre.alerts.providers.EcccProvider
 import com.weatherapp.libre.alerts.providers.InMemoryEcccMemoStore
 import kotlinx.coroutines.runBlocking
@@ -188,5 +192,31 @@ class EcccMemoLocationTest {
         assertEquals(1, alerts2.size)
 
         assertEquals(1, counter.get())
+    }
+
+    @Test
+    fun matchedAlertsAreThoseOfTheKeyPrefixThatAreStillRemembered() {
+        fun alert(id: String) = UnifiedAlert(
+            id = id,
+            source = AlertSource.ECCC,
+            locationLat = 43.6,
+            locationLon = -79.3,
+            severity = AlertSeverity.YELLOW,
+            eventNative = "wind",
+            headline = null,
+            description = null,
+            instruction = null,
+            onset = null,
+            expires = null,
+            areaDesc = null
+        )
+        val fortyNineHoursAgo = System.currentTimeMillis() - 49 * 3600 * 1000L
+        val memoStore = InMemoryEcccMemoStore()
+        memoStore.put("eccc_memo_CWTO_43.6_-79.3_a.cap", EcccMemoEntry(matched = true, alert = alert("matched")))
+        memoStore.put("eccc_memo_CWTO_43.6_-79.3_b.cap", EcccMemoEntry(matched = false))
+        memoStore.put("eccc_memo_CWTO_43.6_-79.38_c.cap", EcccMemoEntry(matched = true, alert = alert("elsewhere")))
+        memoStore.put("eccc_memo_CWTO_43.6_-79.3_d.cap", EcccMemoEntry(true, fortyNineHoursAgo, alert("too old")))
+
+        assertEquals(listOf("matched"), memoStore.matchedAlerts("eccc_memo_CWTO_43.6_-79.3_").map { it.id })
     }
 }
