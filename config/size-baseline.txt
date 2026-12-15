@@ -8,4 +8,3 @@
 514 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
 665 app/src/main/java/com/weatherapp/libre/WeatherRepository.kt
 612 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt
-510 app/src/main/java/com/weatherapp/libre/alerts/providers/EcccProvider.kt

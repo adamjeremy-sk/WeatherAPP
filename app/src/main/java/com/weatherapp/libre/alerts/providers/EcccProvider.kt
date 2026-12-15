@@ -20,12 +20,11 @@ import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
-import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import java.io.IOException
+import java.time.Clock
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -157,38 +156,14 @@ object DefaultEcccMemoStore : EcccMemoStore {
 
 class EcccProvider(
     private val httpClient: OkHttpClient = defaultHttpClient(),
-    private val memoStore: EcccMemoStore = DefaultEcccMemoStore
+    private val memoStore: EcccMemoStore = DefaultEcccMemoStore,
+    private val clock: Clock = Clock.systemUTC()
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.ECCC
 
     companion object {
-        const val DATAMART_BASE_URL = "https://dd.weather.gc.ca/today/alerts/cap/"
-
-        val PROVINCE_TO_ECCC_CODE = mapOf(
-            "Ontario" to "CWTO",
-            "ON" to "CWTO",
-            "Quebec" to "CWUL",
-            "QC" to "CWUL",
-            "Alberta" to "CWEG",
-            "AB" to "CWEG",
-            "British Columbia" to "CWVR",
-            "BC" to "CWVR",
-            "Saskatchewan" to "CWWG",
-            "SK" to "CWWG",
-            "Manitoba" to "CWWG",
-            "MB" to "CWWG",
-            "Nova Scotia" to "CWHX",
-            "NS" to "CWHX",
-            "New Brunswick" to "CWHX",
-            "NB" to "CWHX",
-            "Newfoundland and Labrador" to "CWHX",
-            "Newfoundland" to "CWHX",
-            "NL" to "CWHX",
-            "Prince Edward Island" to "CWHX",
-            "PE" to "CWHX",
-            "PEI" to "CWHX"
-        )
+        private val ALERT_END_TAG = Regex("""</(?:[^\s<>/:]+:)?alert\s*>""", RegexOption.IGNORE_CASE)
 
         private fun defaultHttpClient(): OkHttpClient {
             return OkHttpClient.Builder()
@@ -200,18 +175,16 @@ class EcccProvider(
 
     override suspend fun fetchAlertsForLocation(location: LocationItem): AlertFetchResult {
         return try {
-            val ecccCode = resolveEcccCode(location) ?: return AlertFetchResult.Success(emptyList())
-            val now = ZonedDateTime.now(ZoneOffset.UTC)
-            val todayStr = now.format(DateTimeFormatter.ofPattern("yyyyMMdd"))
-            val yesterdayStr = now.minusDays(1).format(DateTimeFormatter.ofPattern("yyyyMMdd"))
-            val candidateDates = listOf(todayStr, yesterdayStr)
+            val region = EcccDatamart.regionOf(location) ?: return AlertFetchResult.Success(emptyList())
+            val now = ZonedDateTime.ofInstant(clock.instant(), ZoneOffset.UTC)
+            val failures = mutableListOf<Exception>()
 
-            val capXmlUrls = collectCapXmlUrls(ecccCode, candidateDates, now).distinctBy { it.substringAfterLast("/") }
+            val capXmlUrls = collectCapXmlUrls(region, now, failures).distinctBy { it.substringAfterLast("/") }
             val matchedAlerts = mutableListOf<UnifiedAlert>()
 
             for (capUrl in capXmlUrls) {
                 val filename = capUrl.substringAfterLast("/")
-                val memoKey = "eccc_memo_${ecccCode}_${location.latitude}_${location.longitude}_${filename}"
+                val memoKey = "eccc_memo_${region.memoOffice}_${location.latitude}_${location.longitude}_${filename}"
 
                 val cachedEntry = memoStore.get(memoKey)
                 if (cachedEntry != null) {
@@ -225,7 +198,7 @@ class EcccProvider(
 
                 try {
                     val capReq = Request.Builder().url(capUrl).build()
-                    val capResult = suspendCancellableCoroutine<Pair<Boolean, String?>> { continuation ->
+                    val capResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
                         val call = httpClient.newCall(capReq)
                         continuation.invokeOnCancellation {
                             try {
@@ -238,7 +211,8 @@ class EcccProvider(
                             override fun onResponse(call: Call, response: Response) {
                                 response.use { resp ->
                                     if (continuation.isActive) {
-                                        continuation.resume(resp.isSuccessful to resp.body?.string())
+                                        // A body that breaks off must resume the sync, not hang it.
+                                        continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
                                     }
                                 }
                             }
@@ -250,35 +224,35 @@ class EcccProvider(
                             }
                         })
                     }
-                    if (capResult.first) {
-                        val xml = capResult.second
-                        if (xml != null) {
-                            val capAlert = CapXmlParser.parse(xml)
-                            if (capAlert != null) {
-                                val matchResult = AlertMatcher.matchesLocation(capAlert, location)
-                                if (matchResult.isMatched) {
-                                    val unifiedAlert = mapCapAlertToUnifiedAlert(capAlert, location, matchResult.matchedAreaDesc)
-                                    memoStore.put(memoKey, EcccMemoEntry(matched = true, alert = unifiedAlert))
-                                    if (unifiedAlert != null && matchedAlerts.none { it.id == unifiedAlert.id }) {
-                                        matchedAlerts.add(unifiedAlert)
-                                    }
-                                } else {
-                                    memoStore.put(memoKey, EcccMemoEntry(matched = false))
-                                }
-                            } else {
-                                memoStore.put(memoKey, EcccMemoEntry(matched = false))
-                            }
-                        } else {
-                            memoStore.put(memoKey, EcccMemoEntry(matched = false))
+                    if (capResult.first !in 200..299) {
+                        throw IOException("HTTP ${capResult.first} fetching $capUrl")
+                    }
+                    // An unreadable file is not memoized, so the next sync reads it again.
+                    val capAlert = parseCapOrNull(filename, capResult.second) ?: continue
+
+                    val matchResult = AlertMatcher.matchesLocation(capAlert, location)
+                    if (matchResult.isMatched) {
+                        val unifiedAlert = mapCapAlertToUnifiedAlert(capAlert, location, matchResult.matchedAreaDesc)
+                        memoStore.put(memoKey, EcccMemoEntry(matched = true, alert = unifiedAlert))
+                        if (unifiedAlert != null && matchedAlerts.none { it.id == unifiedAlert.id }) {
+                            matchedAlerts.add(unifiedAlert)
                         }
+                    } else {
+                        memoStore.put(memoKey, EcccMemoEntry(matched = false))
                     }
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    // Skip failed individual document fetch/parse
+                    failures.add(e)
                 }
             }
 
+            val firstFailure = failures.firstOrNull()
+            if (firstFailure != null) {
+                // "No alerts" may only be said when every folder and file could be read.
+                if (matchedAlerts.isEmpty()) return AlertFetchResult.Failure(firstFailure)
+                Log.w("EcccProvider", "ECCC sync incomplete: ${failures.size} request(s) failed", firstFailure)
+            }
             AlertFetchResult.Success(matchedAlerts)
         } catch (e: CancellationException) {
             throw e
@@ -287,42 +261,40 @@ class EcccProvider(
         }
     }
 
-    private fun resolveEcccCode(location: LocationItem): String? {
-        val admin1 = location.admin1?.trim()
-        if (!admin1.isNullOrBlank()) {
-            val exactMatch = PROVINCE_TO_ECCC_CODE[admin1]
-            if (exactMatch != null) return exactMatch
-
-            val ignoreCaseMatch = PROVINCE_TO_ECCC_CODE.entries.firstOrNull { it.key.equals(admin1, ignoreCase = true) }?.value
-            if (ignoreCaseMatch != null) return ignoreCaseMatch
+    /**
+     * The alert in a CAP file, or null when the file is empty, cut off or unreadable.
+     * The end tag is looked for first: on a file that stops between two elements Android's XML parser
+     * repeats END_DOCUMENT instead of failing, and CapXmlParser would never return.
+     */
+    private fun parseCapOrNull(filename: String, xml: String?): CapAlert? {
+        val capAlert = try {
+            if (xml != null && ALERT_END_TAG.containsMatchIn(xml)) CapXmlParser.parse(xml) else null
+        } catch (e: Exception) {
+            Log.w("EcccProvider", "Failed to parse ECCC CAP file $filename", e)
+            null
         }
-
-        // Fallback search in displayName
-        val displayName = location.displayName
-        for ((key, value) in PROVINCE_TO_ECCC_CODE) {
-            if (displayName.contains(key, ignoreCase = true)) {
-                return value
-            }
+        if (capAlert == null) {
+            Log.w("EcccProvider", "No alert could be read from ECCC CAP file $filename, the next sync tries again")
         }
-
-        return null
+        return capAlert
     }
 
+    /** Lists the CAP files that may concern [region]; what could not be listed is added to [failures]. */
     private suspend fun collectCapXmlUrls(
-        ecccCode: String,
-        candidateDates: List<String>,
-        now: ZonedDateTime
+        region: EcccDatamart.Region,
+        now: ZonedDateTime,
+        failures: MutableList<Exception>
     ): List<String> {
         val fileUrls = mutableListOf<String>()
         val capFileRegex = Regex("""href=["']([^"']+\.(?:cap|xml))["']""", RegexOption.IGNORE_CASE)
         val hourDirRegex = Regex("""href=["'](\d{2}/?)["']""")
         val cutoff = now.minusHours(24)
 
-        var atLeastOneSuccess = false
-        var lastException: Exception? = null
-
-        for (dateStr in candidateDates) {
-            val regionUrl = "$DATAMART_BASE_URL$dateStr/$ecccCode/"
+        val today = now.toLocalDate()
+        val folders = listOf(today, today.minusDays(1)).flatMap { date ->
+            EcccDatamart.folderUrls(region, date).map { date to it }
+        }
+        for ((date, regionUrl) in folders) {
             try {
                 val request = Request.Builder().url(regionUrl).build()
                 val regionResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
@@ -338,7 +310,7 @@ class EcccProvider(
                         override fun onResponse(call: Call, response: Response) {
                             response.use { resp ->
                                 if (continuation.isActive) {
-                                    continuation.resume(resp.code to resp.body?.string())
+                                    continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
                                 }
                             }
                         }
@@ -352,15 +324,10 @@ class EcccProvider(
                 }
                 val regionCode = regionResult.first
                 val htmlBody = regionResult.second
+                if (regionCode == 404) continue // Nothing filed there that day
                 if (regionCode !in 200..299) {
-                    if (regionCode != 404) {
-                        lastException = IOException("HTTP $regionCode fetching ECCC alerts")
-                    } else {
-                        atLeastOneSuccess = true
-                    }
-                    continue
+                    throw IOException("HTTP $regionCode fetching $regionUrl")
                 }
-                atLeastOneSuccess = true
                 if (htmlBody == null) {
                     continue
                 }
@@ -377,18 +344,9 @@ class EcccProvider(
                     .map { it.groupValues[1].removeSuffix("/") }
                     .distinct()
 
-                val year = dateStr.substring(0, 4).toIntOrNull() ?: continue
-                val month = dateStr.substring(4, 6).toIntOrNull() ?: continue
-                val day = dateStr.substring(6, 8).toIntOrNull() ?: continue
-
                 for (hh in hourDirs) {
-                    val hour = hh.toIntOrNull() ?: continue
-                    val folderTime = try {
-                        ZonedDateTime.of(year, month, day, hour, 0, 0, 0, ZoneOffset.UTC)
-                    } catch (e: Exception) {
-                        continue
-                    }
-
+                    val hour = hh.toIntOrNull()?.takeIf { it in 0..23 } ?: continue
+                    val folderTime = date.atTime(hour, 0).atZone(ZoneOffset.UTC)
                     val folderEnd = folderTime.plusHours(1)
 
                     // Filter hourly folders within 24 hours from current UTC time
@@ -399,7 +357,7 @@ class EcccProvider(
                     val hourUrl = "$regionUrl$hh/"
                     try {
                         val hourReq = Request.Builder().url(hourUrl).build()
-                        val hourResult = suspendCancellableCoroutine<Pair<Boolean, String?>> { continuation ->
+                        val hourResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
                             val call = httpClient.newCall(hourReq)
                             continuation.invokeOnCancellation {
                                 try {
@@ -412,7 +370,7 @@ class EcccProvider(
                                 override fun onResponse(call: Call, response: Response) {
                                     response.use { resp ->
                                         if (continuation.isActive) {
-                                            continuation.resume(resp.isSuccessful to resp.body?.string())
+                                            continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
                                         }
                                     }
                                 }
@@ -424,33 +382,30 @@ class EcccProvider(
                                 }
                             })
                         }
-                        if (hourResult.first) {
-                            val hourBody = hourResult.second ?: ""
-                            for (match in capFileRegex.findAll(hourBody)) {
-                                val path = match.groupValues[1]
-                                val fullUrl = if (path.startsWith("http")) path else "$hourUrl${path.removePrefix("/")}"
-                                fileUrls.add(fullUrl)
-                            }
+                        if (hourResult.first == 404) continue // Nothing filed there in that hour
+                        if (hourResult.first !in 200..299) {
+                            throw IOException("HTTP ${hourResult.first} fetching $hourUrl")
+                        }
+                        val hourBody = hourResult.second ?: ""
+                        for (match in capFileRegex.findAll(hourBody)) {
+                            val path = match.groupValues[1]
+                            val fullUrl = if (path.startsWith("http")) path else "$hourUrl${path.removePrefix("/")}"
+                            fileUrls.add(fullUrl)
                         }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        // Ignore single hourly subfolder fetch failure
+                        failures.add(e)
                     }
                 }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                lastException = e
+                failures.add(e)
             }
         }
 
-        val ex = lastException
-        if (!atLeastOneSuccess && ex != null) {
-            throw ex
-        }
-
-        return fileUrls.distinct()
+        return fileUrls.distinct().filter { EcccDatamart.mayConcern(region, it) }
     }
 
     private fun mapCapAlertToUnifiedAlert(

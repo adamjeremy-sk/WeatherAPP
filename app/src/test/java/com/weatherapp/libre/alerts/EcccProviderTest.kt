@@ -99,18 +99,6 @@ class EcccProviderTest {
     }
 
     @Test
-    fun testProvinceToEcccCodeMapping() {
-        val codeOn = EcccProvider.PROVINCE_TO_ECCC_CODE["Ontario"]
-        assertEquals("CWTO", codeOn)
-
-        val codeQc = EcccProvider.PROVINCE_TO_ECCC_CODE["Quebec"]
-        assertEquals("CWUL", codeQc)
-
-        val codeAb = EcccProvider.PROVINCE_TO_ECCC_CODE["Alberta"]
-        assertEquals("CWEG", codeAb)
-    }
-
-    @Test
     fun testMemoSkippingHttpRequest() = runBlocking {
         var capFileRequestCount = 0
         val testMemoStore = InMemoryEcccMemoStore()
