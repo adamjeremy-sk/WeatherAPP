@@ -179,7 +179,7 @@ tasks.register<VerifyEdgeToEdgeTask>("verifyEdgeToEdge") {
     srcDir.set(layout.projectDirectory.dir("src/main"))
 }
 
-tasks.matching { it.name == "assembleDebug" || it.name == "assembleRelease" }.configureEach {
+tasks.matching { it.name == "preBuild" }.configureEach {
     dependsOn("verifyEdgeToEdge")
 }
 

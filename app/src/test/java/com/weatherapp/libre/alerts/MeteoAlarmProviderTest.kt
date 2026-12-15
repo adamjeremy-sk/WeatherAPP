@@ -14,8 +14,11 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLink
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
@@ -375,5 +378,55 @@ class MeteoAlarmProviderTest {
         val result = provider.fetchAlertsForLocation(germanLocationNoCode)
         assertTrue(result is AlertFetchResult.Success)
         assertEquals("DE", queriedCountryCode)
+    }
+
+    @Test
+    fun testConstructionDoesNotResolveDefaultApi() {
+        var supplierCalls = 0
+
+        val provider = MeteoAlarmProvider(defaultApi = {
+            supplierCalls++
+            throw IllegalStateException("No API key")
+        })
+
+        assertEquals(AlertSource.METEOALARM, provider.source)
+        assertEquals(0, supplierCalls)
+    }
+
+    @Test
+    fun testDefaultApiFailureReturnsFailureWithSameCause() = runBlocking {
+        val missingKey = IllegalStateException("No API key")
+        val provider = MeteoAlarmProvider(defaultApi = { throw missingKey })
+
+        val result = provider.fetchAlertsForLocation(berlinLocation)
+
+        assertTrue(result is AlertFetchResult.Failure)
+        assertSame(missingKey, (result as AlertFetchResult.Failure).cause)
+    }
+
+    @Test
+    fun testDefaultApiNotRequestedOutsideMeteoAlarmCountries() = runBlocking {
+        var supplierCalls = 0
+        val provider = MeteoAlarmProvider(defaultApi = {
+            supplierCalls++
+            throw IllegalStateException("No API key")
+        })
+
+        val result = provider.fetchAlertsForLocation(newYorkLocation)
+
+        assertTrue(result is AlertFetchResult.Success)
+        assertTrue((result as AlertFetchResult.Success).alerts.isEmpty())
+        assertEquals(0, supplierCalls)
+    }
+
+    @Test
+    fun testDefaultApiCancellationIsRethrown() {
+        val provider = MeteoAlarmProvider(defaultApi = { throw CancellationException("Worker stopped") })
+
+        val thrown = assertThrows(CancellationException::class.java) {
+            runBlocking { provider.fetchAlertsForLocation(berlinLocation) }
+        }
+
+        assertEquals("Worker stopped", thrown.message)
     }
 }

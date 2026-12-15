@@ -22,8 +22,13 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
+/**
+ * [defaultApi] is called during a fetch, never at construction: it throws when the MeteoGate
+ * key is missing, and that must fail one location, not the whole sync.
+ */
 class MeteoAlarmProvider(
-    private val api: MeteoGateApi = MeteoGateClient.api
+    private val api: MeteoGateApi? = null,
+    private val defaultApi: () -> MeteoGateApi = { MeteoGateClient.api }
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.METEOALARM
@@ -45,7 +50,8 @@ class MeteoAlarmProvider(
             val formatter = DateTimeFormatter.ISO_INSTANT
             val datetimeParam = "${formatter.format(now)}/${formatter.format(end)}"
 
-            val response = api.getWarningsForCountry(targetCountryCode, datetimeParam)
+            val meteoGateApi = api ?: defaultApi()
+            val response = meteoGateApi.getWarningsForCountry(targetCountryCode, datetimeParam)
             val features = response.features ?: emptyList()
 
             val matchedAlerts = mutableListOf<UnifiedAlert>()
@@ -56,7 +62,7 @@ class MeteoAlarmProvider(
                     ?: continue
 
                 val detailedCap = try {
-                    api.getDetailedCapJson(jsonLink)
+                    meteoGateApi.getDetailedCapJson(jsonLink)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
