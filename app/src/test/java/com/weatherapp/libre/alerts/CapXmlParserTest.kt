@@ -1,8 +1,14 @@
 package com.weatherapp.libre.alerts
 
 import com.weatherapp.libre.alerts.models.CapAlert
+import com.weatherapp.libre.alerts.models.CapInfo
 import org.junit.Assert.*
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.util.concurrent.atomic.AtomicReference
+import kotlin.concurrent.thread
 
 class CapXmlParserTest {
 
@@ -137,4 +143,97 @@ class CapXmlParserTest {
         val alert = CapXmlParser.parse(invalidXml)
         assertNull(alert)
     }
+
+    // --- responseType and isEnded ---
+
+    /** The English block of [tornadoXml] with [responseTypes] added and its urgency replaced. */
+    private fun tornadoInfo(responseTypes: String, urgency: String = "Immediate"): CapInfo {
+        val xml = tornadoXml
+            .replace("<event>Tornado Warning</event>", "<event>Tornado Warning</event>$responseTypes")
+            .replace("<urgency>Immediate</urgency>", "<urgency>$urgency</urgency>")
+        return CapXmlParser.parse(xml)!!.infoList.single()
+    }
+
+    @Test
+    fun responseTypesAreReadWhetherThereIsNoneOneOrSeveral() {
+        assertEquals(emptyList<String>(), tornadoInfo("").responseTypes)
+        assertEquals(listOf("Shelter"), tornadoInfo("<responseType>Shelter</responseType>").responseTypes)
+        assertEquals(
+            listOf("Shelter", "Monitor"),
+            tornadoInfo("<responseType>Shelter</responseType><responseType>Monitor</responseType>").responseTypes
+        )
+    }
+
+    @Test
+    fun blockIsEndedByAllClearOrByUrgencyPast() {
+        assertTrue(tornadoInfo("<responseType>AllClear</responseType>").isEnded)
+        assertTrue(tornadoInfo("<responseType>Monitor</responseType><responseType>allclear</responseType>").isEnded)
+        assertTrue(tornadoInfo("", urgency = "Past").isEnded)
+        assertTrue(tornadoInfo("<responseType>Monitor</responseType>", urgency = "PAST").isEnded)
+    }
+
+    @Test
+    fun blockWithNeitherMarkIsNotEnded() {
+        assertFalse(tornadoInfo("").isEnded)
+        assertFalse(tornadoInfo("<responseType>Monitor</responseType>", urgency = "Future").isEnded)
+    }
+}
+
+/**
+ * Real files cut off in transit, at the places where each loop of the parser reads on.
+ * Runs on Robolectric so that they go through Android's own XML parser, as on a phone: at the end of a
+ * cut-off file it repeats END_DOCUMENT, where the parser of the plain JVM tests throws.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class CapXmlParserCutOffTest {
+
+    private val mixedXml: String by lazy {
+        javaClass.getResourceAsStream("/eccc/T_WWCN12_C_CWWG_202612062011_3168462660.cap")!!
+            .bufferedReader(Charsets.UTF_8).use { it.readText() }
+    }
+
+    /** A parser that spins cannot be stopped, so it runs in a thread that may be left behind. */
+    private fun assertReturnsNullPromptly(cutOffXml: String) {
+        val result = AtomicReference<Result<CapAlert?>>()
+        val parsing = thread(isDaemon = true) { result.set(runCatching { CapXmlParser.parse(cutOffXml) }) }
+        parsing.join(5_000)
+
+        assertFalse("Still parsing after 5 s in ${parsing.stackTrace.take(4)}", parsing.isAlive)
+        assertNull(result.get().getOrThrow())
+    }
+
+    @Test
+    fun wholeRealFileIsRead() {
+        assertEquals(2, CapXmlParser.parse(mixedXml)!!.infoList.size)
+    }
+
+    @Test
+    fun invalidXmlOfCapXmlParserTestReturnsNullOnAndroidToo() =
+        assertReturnsNullPromptly("<alert><identifier>test</identifier><invalid>")
+
+    @Test
+    fun fileCutOffInsideAnEventCodeReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBefore("</eventCode>"))
+
+    @Test
+    fun fileCutOffInsideAGeocodeReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBefore("</geocode>"))
+
+    @Test
+    fun fileCutOffInsideAnAreaReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBefore("</area>"))
+
+    // No block of the real files has two areas; the cut right after one is where a second would follow.
+    @Test
+    fun fileCutOffAfterAnAreaReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBefore("</area>") + "</area>")
+
+    @Test
+    fun fileCutOffBetweenTwoInfoBlocksReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBefore("</info>") + "</info>")
+
+    @Test
+    fun fileCutOffJustBeforeTheAlertEndTagReturnsNull() =
+        assertReturnsNullPromptly(mixedXml.substringBeforeLast("</alert>"))
 }

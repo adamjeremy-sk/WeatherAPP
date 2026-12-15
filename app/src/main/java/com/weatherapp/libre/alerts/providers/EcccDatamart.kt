@@ -61,10 +61,7 @@ object EcccDatamart {
 
     private val LAND_FILE_NAME = Regex("""^T_([A-Z]{2})CN00_C_LAND_""")
 
-    /** Codes of water bodies in file names (DOC). */
-    private val WATER_CODES = setOf("GL", "PC", "AT", "AC")
-
-    private val KNOWN_CODES: Set<String> = NAMES_BY_REGION.keys.mapNotNull { it.province }.toSet() + WATER_CODES
+    private val PROVINCE_CODES: Set<String> = NAMES_BY_REGION.keys.mapNotNull { it.province }.toSet()
 
     /**
      * The region whose folders hold the alerts for [location], or null when it is not in Canada.
@@ -89,14 +86,15 @@ object EcccDatamart {
     }
 
     /**
-     * False only for a file in LAND whose name carries the code of another province or of a water body.
-     * Files in the office folders, and LAND files with any other name (tsunami alerts may carry another
-     * header), are always kept. When the province is not recognized, no code rules a file out.
+     * False only for a file in LAND whose name carries the code of another province or territory.
+     * Files in the office folders, and LAND files with any other name or code (tsunami alerts may carry
+     * another header; water body codes are described only for WATR), are always kept. When the province is
+     * not recognized, no code rules a file out.
      */
     fun mayConcern(region: Region, fileUrl: String): Boolean {
         if ("/$LAND/" !in fileUrl || region.province == null) return true
         val code = LAND_FILE_NAME.find(fileUrl.substringAfterLast("/"))?.groupValues?.get(1)
-        return code == null || code == region.province || code !in KNOWN_CODES
+        return code == null || code == region.province || code !in PROVINCE_CODES
     }
 
     private fun normalize(name: String): String =

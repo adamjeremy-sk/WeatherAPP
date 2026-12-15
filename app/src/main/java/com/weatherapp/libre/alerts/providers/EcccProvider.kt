@@ -163,8 +163,6 @@ class EcccProvider(
     override val source: AlertSource = AlertSource.ECCC
 
     companion object {
-        private val ALERT_END_TAG = Regex("""</(?:[^\s<>/:]+:)?alert\s*>""", RegexOption.IGNORE_CASE)
-
         private fun defaultHttpClient(): OkHttpClient {
             return OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
@@ -232,7 +230,7 @@ class EcccProvider(
 
                     val matchResult = AlertMatcher.matchesLocation(capAlert, location)
                     if (matchResult.isMatched) {
-                        val unifiedAlert = mapCapAlertToUnifiedAlert(capAlert, location, matchResult.matchedAreaDesc)
+                        val unifiedAlert = mapCapAlertToUnifiedAlert(capAlert, location, matchResult)
                         memoStore.put(memoKey, EcccMemoEntry(matched = true, alert = unifiedAlert))
                         if (unifiedAlert != null && matchedAlerts.none { it.id == unifiedAlert.id }) {
                             matchedAlerts.add(unifiedAlert)
@@ -261,14 +259,10 @@ class EcccProvider(
         }
     }
 
-    /**
-     * The alert in a CAP file, or null when the file is empty, cut off or unreadable.
-     * The end tag is looked for first: on a file that stops between two elements Android's XML parser
-     * repeats END_DOCUMENT instead of failing, and CapXmlParser would never return.
-     */
+    /** The alert in a CAP file, or null when the file is empty, cut off or unreadable. */
     private fun parseCapOrNull(filename: String, xml: String?): CapAlert? {
         val capAlert = try {
-            if (xml != null && ALERT_END_TAG.containsMatchIn(xml)) CapXmlParser.parse(xml) else null
+            xml?.let { CapXmlParser.parse(it) }
         } catch (e: Exception) {
             Log.w("EcccProvider", "Failed to parse ECCC CAP file $filename", e)
             null
@@ -411,9 +405,10 @@ class EcccProvider(
     private fun mapCapAlertToUnifiedAlert(
         capAlert: CapAlert,
         location: LocationItem,
-        matchedAreaDesc: String?
+        matchResult: AlertMatcher.MatchResult
     ): UnifiedAlert? {
-        val info = capAlert.infoList.firstOrNull() ?: return null
+        val matchedAreaDesc = matchResult.matchedAreaDesc
+        val info = matchResult.matchedInfo ?: capAlert.infoList.firstOrNull() ?: return null
         val severity = parseCapSeverity(info.severity)
 
         val eventName = info.event.ifBlank { info.headline ?: "Weather Alert" }
@@ -434,7 +429,8 @@ class EcccProvider(
             onset = info.onset?.toString(),
             expires = info.expires?.toString(),
             areaDesc = matchedAreaDesc ?: info.areaList.firstOrNull()?.areaDesc ?: location.displayName,
-            msgType = capAlert.msgType,
+            // ECCC ends a warning with an Update; as a Cancel it makes GlobalAlertCache drop the chain.
+            msgType = if (info.isEnded) "Cancel" else capAlert.msgType,
             references = referencedIds,
             sent = capAlert.sent.toString(),
             isTest = capAlert.isTestFixture

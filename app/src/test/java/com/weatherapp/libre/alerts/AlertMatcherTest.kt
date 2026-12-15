@@ -134,6 +134,105 @@ class AlertMatcherTest {
         assertFalse(resultVancouver.isMatched)
     }
 
+    // --- Ranking of the blocks of one message, and matchedInfo ---
+
+    private val aroundOttawa = CapArea("Around Ottawa", circles = listOf(CapCircle(45.4215, -75.6972, 50.0)))
+    private val aroundVancouver = CapArea("Around Vancouver", circles = listOf(CapCircle(49.2827, -123.1207, 50.0)))
+
+    private fun active(severity: String, area: CapArea? = aroundOttawa) =
+        CapInfo(event = "active $severity", severity = severity, areaList = listOfNotNull(area))
+
+    private fun ended(severity: String) = CapInfo(
+        event = "ended $severity",
+        urgency = "Past",
+        severity = severity,
+        areaList = listOf(aroundOttawa),
+        responseTypes = listOf("AllClear")
+    )
+
+    private fun message(vararg blocks: CapInfo) = CapAlert(
+        identifier = "urn:oid:test:ranking",
+        sender = "cap-pac@ec.gc.ca",
+        sent = Instant.parse("2026-12-11T12:00:00Z"),
+        status = "Actual",
+        msgType = "Update",
+        infoList = blocks.toList()
+    )
+
+    /** Asserts that [winner] is the matched block whichever of the two comes first. */
+    private fun assertWinsInEitherOrder(winner: CapInfo, loser: CapInfo) {
+        assertSame(winner, AlertMatcher.matchesLocation(message(winner, loser), ottawa).matchedInfo)
+        assertSame(winner, AlertMatcher.matchesLocation(message(loser, winner), ottawa).matchedInfo)
+    }
+
+    @Test
+    fun matchedInfoIsTheBlockThatCoversTheLocation() {
+        val west = active("Extreme", aroundVancouver)
+        val east = active("Minor", aroundOttawa)
+
+        val resultOttawa = AlertMatcher.matchesLocation(message(west, east), ottawa)
+        assertSame(east, resultOttawa.matchedInfo)
+        assertEquals("Around Ottawa", resultOttawa.matchedAreaDesc)
+        assertEquals(AlertMatcher.MatchRule.CIRCLE, resultOttawa.rule)
+        assertSame(west, AlertMatcher.matchesLocation(message(west, east), vancouver).matchedInfo)
+    }
+
+    @Test
+    fun matchedInfoIsNullWhenNothingMatches() {
+        val result = AlertMatcher.matchesLocation(message(active("Extreme", aroundVancouver)), ottawa)
+
+        assertFalse(result.isMatched)
+        assertNull(result.matchedInfo)
+    }
+
+    @Test
+    fun activeBlockBeatsAnEndedOneEvenWhenLessSevere() {
+        assertWinsInEitherOrder(winner = active("Minor"), loser = ended("Extreme"))
+    }
+
+    @Test
+    fun moreSevereActiveBlockWins() {
+        val ranking = listOf("Extreme", "Severe", "Moderate", "Minor", "Unknown")
+        for (i in ranking.indices) {
+            for (j in i + 1 until ranking.size) {
+                assertWinsInEitherOrder(winner = active(ranking[i]), loser = active(ranking[j]))
+            }
+        }
+    }
+
+    @Test
+    fun earlierBlockWinsBetweenEqualOnes() {
+        val first = active("Severe").copy(event = "first")
+        val second = active("Severe").copy(event = "second")
+
+        assertSame(first, AlertMatcher.matchesLocation(message(first, second), ottawa).matchedInfo)
+        assertSame(second, AlertMatcher.matchesLocation(message(second, first), ottawa).matchedInfo)
+    }
+
+    @Test
+    fun blockWithoutAreasIsRankedWithTheOthers() {
+        val everywhereMinor = active("Minor", area = null)
+        val everywhereExtreme = active("Extreme", area = null)
+        val here = active("Severe")
+
+        assertWinsInEitherOrder(winner = here, loser = everywhereMinor)
+        assertWinsInEitherOrder(winner = everywhereExtreme, loser = here)
+        assertEquals(
+            AlertMatcher.MatchRule.PUBLIC_CANADA,
+            AlertMatcher.matchesLocation(message(here, everywhereExtreme), ottawa).rule
+        )
+    }
+
+    @Test
+    fun blockWithoutAreasDoesNotEndTheSearchOutsideCanada() {
+        val buffalo = LocationItem(name = "Buffalo", admin1 = "New York", country = "United States", latitude = 42.8864, longitude = -78.8784)
+        val everywhere = active("Extreme", area = null)
+        val here = active("Minor", CapArea("Around Buffalo", circles = listOf(CapCircle(42.8864, -78.8784, 50.0))))
+
+        assertSame(here, AlertMatcher.matchesLocation(message(everywhere, here), buffalo).matchedInfo)
+        assertFalse(AlertMatcher.matchesLocation(message(everywhere), buffalo).isMatched)
+    }
+
     // --- Epsilon Boundary Regression (1e-9) ---
     //
     // These tests pin the inclusive boundary semantics of isPointInPolygon.

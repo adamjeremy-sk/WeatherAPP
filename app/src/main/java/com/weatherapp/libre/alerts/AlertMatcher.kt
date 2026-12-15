@@ -2,6 +2,8 @@ package com.weatherapp.libre.alerts
 
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.CapAlert
+import com.weatherapp.libre.alerts.models.CapInfo
+import java.util.Locale
 import kotlin.math.*
 
 object AlertMatcher {
@@ -17,62 +19,74 @@ object AlertMatcher {
     data class MatchResult(
         val isMatched: Boolean,
         val rule: MatchRule,
-        val matchedAreaDesc: String? = null
+        val matchedAreaDesc: String? = null,
+        val matchedInfo: CapInfo? = null
     )
 
+    /**
+     * The block of [alert] that matters most at [location]: one in effect before one that has ended,
+     * then the more severe, then the earlier in the file.
+     */
     fun matchesLocation(alert: CapAlert, location: LocationItem): MatchResult {
-        // If alert is expired or cancelled, it doesn't match
-        if (alert.infoList.isEmpty()) {
-            return MatchResult(false, MatchRule.NONE)
+        return alert.infoList
+            .mapNotNull { info -> matchBlock(info, alert.scope, location)?.let { match -> info to match } }
+            // minWith keeps the first of equal blocks, and false sorts before true
+            .minWithOrNull(compareBy({ (info, _) -> info.isEnded }, { (info, _) -> severityRank(info) }))
+            ?.second
+            ?: MatchResult(false, MatchRule.NONE)
+    }
+
+    private fun severityRank(info: CapInfo): Int = when (info.severity.trim().lowercase(Locale.US)) {
+        "extreme" -> 0
+        "severe" -> 1
+        "moderate" -> 2
+        "minor" -> 3
+        else -> 4
+    }
+
+    /** The match of one block, or null when it does not concern [location]. */
+    private fun matchBlock(info: CapInfo, scope: String, location: LocationItem): MatchResult? {
+        // Check areas
+        if (info.areaList.isEmpty()) {
+            val isCanada = location.countryCode.equals("CA", ignoreCase = true) ||
+                    location.country.equals("Canada", ignoreCase = true)
+            return if (isCanada && scope.equals("Public", ignoreCase = true)) {
+                MatchResult(true, MatchRule.PUBLIC_CANADA, "All Canada (Public Scope)", info)
+            } else null
         }
 
-        for (info in alert.infoList) {
-            // Check areas
-            if (info.areaList.isEmpty()) {
-                if (alert.scope.equals("Public", ignoreCase = true)) {
-                    val isCanada = location.countryCode.equals("CA", ignoreCase = true) ||
-                            location.country.equals("Canada", ignoreCase = true)
-                    if (isCanada) {
-                        return MatchResult(true, MatchRule.PUBLIC_CANADA, "All Canada (Public Scope)")
-                    } else {
-                        return MatchResult(false, MatchRule.NONE)
-                    }
+        for (area in info.areaList) {
+            // Rule 1: Point in polygon
+            for (polygon in area.polygons) {
+                if (isPointInPolygon(location.latitude, location.longitude, polygon)) {
+                    return MatchResult(true, MatchRule.POLYGON, area.areaDesc, info)
                 }
             }
 
-            for (area in info.areaList) {
-                // Rule 1: Point in polygon
-                for (polygon in area.polygons) {
-                    if (isPointInPolygon(location.latitude, location.longitude, polygon)) {
-                        return MatchResult(true, MatchRule.POLYGON, area.areaDesc)
-                    }
+            // Rule 2: Circle radius (Haversine)
+            for (circle in area.circles) {
+                val distKm = haversineKm(
+                    location.latitude, location.longitude,
+                    circle.centerLat, circle.centerLon
+                )
+                if (distKm <= circle.radiusKm) {
+                    return MatchResult(true, MatchRule.CIRCLE, area.areaDesc, info)
                 }
+            }
 
-                // Rule 2: Circle radius (Haversine)
-                for (circle in area.circles) {
-                    val distKm = haversineKm(
-                        location.latitude, location.longitude,
-                        circle.centerLat, circle.centerLon
-                    )
-                    if (distKm <= circle.radiusKm) {
-                        return MatchResult(true, MatchRule.CIRCLE, area.areaDesc)
-                    }
-                }
-
-                // Rule 3: CLC Geocode matching (if location has CLC or name match)
-                for (geocode in area.geocodes) {
-                    if (geocode.valueName.equals("CLC", ignoreCase = true)) {
-                        // Check if areaDesc contains location name or CLC value matches
-                        if (area.areaDesc.contains(location.name, ignoreCase = true) ||
-                            area.areaDesc.contains(location.displayName, ignoreCase = true)) {
-                            return MatchResult(true, MatchRule.GEOCODE, area.areaDesc)
-                        }
+            // Rule 3: CLC Geocode matching (if location has CLC or name match)
+            for (geocode in area.geocodes) {
+                if (geocode.valueName.equals("CLC", ignoreCase = true)) {
+                    // Check if areaDesc contains location name or CLC value matches
+                    if (area.areaDesc.contains(location.name, ignoreCase = true) ||
+                        area.areaDesc.contains(location.displayName, ignoreCase = true)) {
+                        return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info)
                     }
                 }
             }
         }
 
-        return MatchResult(false, MatchRule.NONE)
+        return null
     }
 
     /**

@@ -8,6 +8,7 @@ import com.weatherapp.libre.alerts.models.CapGeocode
 import com.weatherapp.libre.alerts.models.CapInfo
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
+import java.io.EOFException
 import java.io.InputStream
 import java.io.StringReader
 import java.time.Instant
@@ -95,7 +96,7 @@ object CapXmlParser {
 
         parser.require(XmlPullParser.START_TAG, null, "alert")
 
-        while (parser.next() != XmlPullParser.END_TAG) {
+        while (nextInside(parser) != XmlPullParser.END_TAG) {
             if (parser.eventType != XmlPullParser.START_TAG) continue
 
             when (parser.name.lowercase(Locale.ROOT)) {
@@ -162,14 +163,16 @@ object CapXmlParser {
         var instruction: String? = null
         var web: String? = null
         val areaList = mutableListOf<CapArea>()
+        val responseTypes = mutableListOf<String>()
 
-        while (parser.next() != XmlPullParser.END_TAG) {
+        while (nextInside(parser) != XmlPullParser.END_TAG) {
             if (parser.eventType != XmlPullParser.START_TAG) continue
 
             when (parser.name.lowercase(Locale.ROOT)) {
                 "language" -> language = readText(parser)
                 "category" -> category = readText(parser)
                 "event" -> event = readText(parser)
+                "responsetype" -> responseTypes.add(readText(parser))
                 "urgency" -> urgency = readText(parser)
                 "severity" -> severity = readText(parser)
                 "certainty" -> certainty = readText(parser)
@@ -204,7 +207,8 @@ object CapXmlParser {
             description = description,
             instruction = instruction,
             web = web,
-            areaList = areaList
+            areaList = areaList,
+            responseTypes = responseTypes
         )
     }
 
@@ -216,7 +220,7 @@ object CapXmlParser {
         val circles = mutableListOf<CapCircle>()
         val geocodes = mutableListOf<CapGeocode>()
 
-        while (parser.next() != XmlPullParser.END_TAG) {
+        while (nextInside(parser) != XmlPullParser.END_TAG) {
             if (parser.eventType != XmlPullParser.START_TAG) continue
 
             when (parser.name.lowercase(Locale.ROOT)) {
@@ -253,7 +257,7 @@ object CapXmlParser {
         var valueName = ""
         var value = ""
 
-        while (parser.next() != XmlPullParser.END_TAG) {
+        while (nextInside(parser) != XmlPullParser.END_TAG) {
             if (parser.eventType != XmlPullParser.START_TAG) continue
 
             when (parser.name.lowercase(Locale.ROOT)) {
@@ -266,6 +270,18 @@ object CapXmlParser {
         return if (valueName.isNotBlank() && value.isNotBlank()) {
             CapGeocode(valueName, value)
         } else null
+    }
+
+    /**
+     * The next event while an element is still open. Android's parser does not fail at the end of a
+     * cut-off document but repeats END_DOCUMENT, so a loop that waits for END_TAG would never stop.
+     */
+    private fun nextInside(parser: XmlPullParser): Int {
+        val eventType = parser.next()
+        if (eventType == XmlPullParser.END_DOCUMENT) {
+            throw EOFException("CAP document is cut off inside an element")
+        }
+        return eventType
     }
 
     private fun readText(parser: XmlPullParser): String {
@@ -283,7 +299,7 @@ object CapXmlParser {
         }
         var depth = 1
         while (depth != 0) {
-            when (parser.next()) {
+            when (nextInside(parser)) {
                 XmlPullParser.END_TAG -> depth--
                 XmlPullParser.START_TAG -> depth++
             }

@@ -169,14 +169,21 @@ class EcccDatamartTest {
     }
 
     @Test
-    fun landFileOfAnotherProvinceOrOfAWaterBodyIsSkipped() {
+    fun landFileOfAnotherProvinceIsSkipped() {
         val albertaFile = inLand("T_ABCN00_C_LAND_201608041521_0615296639.cap")
-        val greatLakesFile = inLand("T_GLCN00_C_LAND_201608041521_0615296639.cap")
 
         assertTrue(EcccDatamart.mayConcern(regionOfProvince("Alberta"), albertaFile))
         assertFalse(EcccDatamart.mayConcern(regionOfProvince("Ontario"), albertaFile))
-        for (row in table) {
-            assertFalse(row.name, EcccDatamart.mayConcern(regionOfProvince(row.name), greatLakesFile))
+    }
+
+    @Test
+    fun landFileWithAWaterBodyCodeIsKeptForEveryRegion() {
+        // ECCC's page describes these codes only for WATR, so one in LAND is unexpected and must be read.
+        for (code in listOf("GL", "PC", "AT", "AC")) {
+            for (row in table) {
+                val file = inLand("T_${code}CN00_C_LAND_201608041521_0615296639.cap")
+                assertTrue("$code ${row.name}", EcccDatamart.mayConcern(regionOfProvince(row.name), file))
+            }
         }
     }
 

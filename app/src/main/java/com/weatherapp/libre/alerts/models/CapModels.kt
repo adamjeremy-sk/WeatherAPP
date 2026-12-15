@@ -42,8 +42,14 @@ data class CapInfo(
     val description: String? = null,
     val instruction: String? = null,
     val web: String? = null,
-    val areaList: List<CapArea> = emptyList()
-)
+    val areaList: List<CapArea> = emptyList(),
+    val responseTypes: List<String> = emptyList() // Shelter, Monitor, AllClear, ...; CAP allows several
+) {
+    /** True when this block says that its alert is over for its areas. */
+    val isEnded: Boolean
+        get() = responseTypes.any { it.equals("AllClear", ignoreCase = true) } ||
+                urgency.equals("Past", ignoreCase = true)
+}
 
 data class CapArea(
     val areaDesc: String = "",
