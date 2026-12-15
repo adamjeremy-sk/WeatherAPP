@@ -116,7 +116,7 @@ class EcccProviderTest {
         val testMemoStore = InMemoryEcccMemoStore()
 
         val capFilename = "T_WWCN13_C_CWTO_20260301120000.cap"
-        val memoKey = "eccc_memo_CWTO_$capFilename"
+        val memoKey = "eccc_memo_CWTO_43.6532_-79.3832_$capFilename"
         testMemoStore.put(memoKey, EcccMemoEntry(matched = false))
 
         val mockClient = OkHttpClient.Builder()
@@ -160,7 +160,7 @@ class EcccProviderTest {
         val testMemoStore = InMemoryEcccMemoStore()
 
         val capFilename = "T_WWCN13_C_CWTO_20260301120000.cap"
-        val memoKey = "eccc_memo_CWTO_$capFilename"
+        val memoKey = "eccc_memo_CWTO_43.6532_-79.3832_$capFilename"
 
         val cachedAlert = UnifiedAlert(
             id = "test-cap-id",

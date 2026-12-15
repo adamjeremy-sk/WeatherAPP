@@ -211,7 +211,7 @@ class EcccProvider(
 
             for (capUrl in capXmlUrls) {
                 val filename = capUrl.substringAfterLast("/")
-                val memoKey = "eccc_memo_${ecccCode}_${filename}"
+                val memoKey = "eccc_memo_${ecccCode}_${location.latitude}_${location.longitude}_${filename}"
 
                 val cachedEntry = memoStore.get(memoKey)
                 if (cachedEntry != null) {
