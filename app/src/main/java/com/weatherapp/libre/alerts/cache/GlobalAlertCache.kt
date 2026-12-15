@@ -39,7 +39,7 @@ class AlertSeverityTypeAdapter : TypeAdapter<AlertSeverity>() {
 }
 
 object GlobalAlertCache {
-    private const val PREFS_NAME = "global_alert_cache_prefs"
+    internal const val PREFS_NAME = "global_alert_cache_prefs"
 
     private val gson = GsonBuilder()
         .registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter())

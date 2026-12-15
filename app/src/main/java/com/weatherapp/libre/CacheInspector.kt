@@ -2,6 +2,7 @@ package com.weatherapp.libre
 
 import android.content.Context
 import androidx.annotation.Keep
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 
 @Keep
 data class CacheEntry(
@@ -42,9 +43,9 @@ object CacheInspector {
         }
 
         // 2. Weather-specific SharedPreferences entries
-        // a) Alert cache ("alert_cache_prefs")
+        // a) Alert cache ("global_alert_cache_prefs")
         try {
-            val alertPrefs = context.getSharedPreferences("alert_cache_prefs", Context.MODE_PRIVATE)
+            val alertPrefs = context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE)
             for ((key, value) in alertPrefs.all) {
                 val valStr = value?.toString() ?: ""
                 entries.add(
@@ -97,9 +98,9 @@ object CacheInspector {
             // Ignore
         }
 
-        // 2. Try alert_cache_prefs
+        // 2. Try global_alert_cache_prefs
         try {
-            val alertPrefs = context.getSharedPreferences("alert_cache_prefs", Context.MODE_PRIVATE)
+            val alertPrefs = context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE)
             if (alertPrefs != null && alertPrefs.contains(entry.key)) {
                 return alertPrefs.all[entry.key]?.toString() ?: ""
             }
@@ -128,9 +129,9 @@ object CacheInspector {
             // Ignore failure
         }
 
-        // 2. Clear alert_cache_prefs
+        // 2. Clear global_alert_cache_prefs
         try {
-            context.getSharedPreferences("alert_cache_prefs", Context.MODE_PRIVATE).edit().clear().apply()
+            context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
         } catch (e: Throwable) {
             // Ignore failure
         }

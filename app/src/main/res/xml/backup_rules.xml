@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <full-backup-content>
-    <exclude domain="sharedpref" path="location_preferences.xml"/>
-    <exclude domain="sharedpref" path="widget_preferences.xml"/>
+    <exclude domain="sharedpref" path="weather_location_prefs.xml"/>
+    <exclude domain="sharedpref" path="weather_widget_prefs.xml"/>
     <exclude domain="sharedpref" path="global_alert_cache_prefs.xml"/>
     <exclude domain="sharedpref" path="alert_log_prefs.xml"/>
     <exclude domain="sharedpref" path="eccc_memo_prefs.xml"/>
+    <exclude domain="root" path="app_webview"/>
 </full-backup-content>

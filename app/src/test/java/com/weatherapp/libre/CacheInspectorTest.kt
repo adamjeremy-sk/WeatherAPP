@@ -2,12 +2,22 @@ package com.weatherapp.libre
 
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.UnifiedAlert
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class CacheInspectorTest {
+
+    @get:Rule
+    val tempFolder = TemporaryFolder()
 
     private class TestSharedPreferences : SharedPreferences {
         val map = mutableMapOf<String, Any?>()
@@ -175,5 +185,91 @@ class CacheInspectorTest {
 
         assertTrue("fetchedAtEpochMillis must be stamped with current time", response.fetchedAtEpochMillis >= beforeStamp)
         assertEquals("GEM", response.sourceModelName)
+    }
+
+    /** Keeps one prefs map per file name, as Android does, so that a wrong file name is visible. */
+    private class PerFileContext(private val cache: File) : ContextWrapper(null) {
+        private val prefsByName = mutableMapOf<String?, TestSharedPreferences>()
+
+        override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
+            return prefsByName.getOrPut(name) { TestSharedPreferences() }
+        }
+
+        override fun getCacheDir(): File = cache
+    }
+
+    private val alertLocation = LocationItem(
+        id = 100L,
+        name = "Winnipeg",
+        admin1 = "MB",
+        country = "Canada",
+        latitude = 49.8951,
+        longitude = -97.1384
+    )
+
+    /** Stores one alert the way the app does, checks which file it went to, and returns its key. */
+    private fun storeAlert(context: PerFileContext): String {
+        val alert = UnifiedAlert(
+            id = "alert-001",
+            source = AlertSource.ECCC,
+            locationLat = alertLocation.latitude,
+            locationLon = alertLocation.longitude,
+            severity = AlertSeverity.YELLOW,
+            eventNative = "Special Weather Statement",
+            headline = "Special Statement",
+            description = "Cached alert payload",
+            instruction = null,
+            onset = null,
+            expires = null,
+            areaDesc = "Winnipeg"
+        )
+        GlobalAlertCache.writeAlertsForLocation(context, alertLocation, listOf(alert))
+        val key = GlobalAlertCache.cacheKey(alertLocation)
+        assertTrue("The app must store alerts in global_alert_cache_prefs", context.getSharedPreferences("global_alert_cache_prefs", 0).contains(key))
+        return key
+    }
+
+    @Test
+    fun inspectAllListsAlertsFromTheRealAlertCache() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        val key = storeAlert(context)
+
+        val keys = CacheInspector.inspectAll(context).map { it.key }
+
+        assertTrue("Cached alert $key must be listed, got $keys", keys.contains(key))
+    }
+
+    @Test
+    fun readFullContentReturnsTheWholeCachedAlert() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        val key = storeAlert(context)
+        val stored = context.getSharedPreferences("global_alert_cache_prefs", 0).getString(key, null)
+
+        val entry = CacheEntry(source = "Prefs", key = key, snippet = "snippet only", sizeBytes = 0L)
+
+        assertEquals(stored, CacheInspector.readFullContent(context, entry))
+    }
+
+    @Test
+    fun clearWeatherCacheRemovesForecastsAndAlertsButKeepsSettings() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        val locationPrefs = context.getSharedPreferences("weather_location_prefs", 0)
+        locationPrefs.edit()
+            .putInt("app_alert_consent_state", LocationPreferences.ALERT_CONSENT_OPT_IN)
+            .putInt("app_location_tab_count", 3)
+            .putString("disk_cache_json_key", "{}")
+            .putLong("disk_cache_time_key", 1L)
+            .commit()
+        val alertKey = storeAlert(context)
+
+        CacheInspector.clearWeatherCache(context, LocationPreferences(context))
+
+        assertEquals(
+            "Only the forecast cache may leave weather_location_prefs",
+            mapOf("app_alert_consent_state" to LocationPreferences.ALERT_CONSENT_OPT_IN, "app_location_tab_count" to 3),
+            locationPrefs.all
+        )
+        assertFalse("Cached alerts must be gone", context.getSharedPreferences("global_alert_cache_prefs", 0).contains(alertKey))
+        assertEquals(emptyList<UnifiedAlert>(), GlobalAlertCache.readAlertsForLocation(context, alertLocation))
     }
 }
