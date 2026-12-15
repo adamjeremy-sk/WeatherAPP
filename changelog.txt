@@ -1,4 +1,18 @@
 ---------------
+Changelog 0.9.0VC31 - 2026/12/15
+---------------
+* Fixed missing tornado, severe thunderstorm and tsunami warnings in Canada. Environment Canada publishes these separately from its other alerts, and the app was not checking there.
+* Fixed missing Environment Canada alerts for Alberta, Yukon, the Northwest Territories, Nunavut, Gatineau and the Îles-de-la-Madeleine.
+* Fixed two saved locations in the same region (such as Ottawa and Toronto) missing an alert or showing each other's.
+* Alerts that have ended are now cleared right away. Before, they could stay on screen for up to an hour, or show as still in effect when the same message covered several areas.
+* Alerts now show the severity and end time for your own area when one message covers several areas.
+* Alerts issued earlier in the day are now found when you add a location in the evening or your phone has been offline.
+* Alert checks no longer stop or hang when a download is cut off or one alert service is unavailable.
+* Clearing the cache now also clears stored alerts and checks for current ones right away. The Cached Data Inspector now lists stored alerts.
+* Saved locations, settings and alert choices are now kept out of Android backups and phone-to-phone transfers, as intended. On a new phone, you set the app up again.
+* Removed the Statcounter visitor counter from our website, which also supplies the app's information screens.
+
+---------------
 Changelog 0.8.2VC30 - 2026/11/03
 ---------------
 * Fixed repeated weather alert notifications: an alert that was updated or cancelled by the issuing agency was re-notified on every background sync (roughly every 15 minutes), because older versions of the same alert were treated as new.
