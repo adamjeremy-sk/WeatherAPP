@@ -1,4 +1,4 @@
-// Tests that every SharedPreferences file the app opens, and WebView storage, is excluded from every backup and device-transfer channel.
+// Tests that every SharedPreferences file and WebView storage are excluded from every backup and device-transfer channel, and that the manifest uses those rules.
 package com.weatherapp.libre.rails
 
 import org.junit.Assert.assertEquals
@@ -11,6 +11,12 @@ import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 
 class BackupRulesTest {
+
+    private companion object {
+        /** Excludes everything in shared_prefs: Android leaves a `<name>.xml.bak` there when the process dies during a write. */
+        const val WHOLE_PREFS_FOLDER = "."
+        const val ANDROID_NAMESPACE = "http://schemas.android.com/apk/res/android"
+    }
 
     /** One `getSharedPreferences(` call; [name] is the prefs file it opens, or null when the argument cannot be resolved. */
     private data class PrefsCall(val path: String, val line: Int, val argument: String, val name: String?)
@@ -90,6 +96,22 @@ class BackupRulesTest {
             .toSet()
     }
 
+    /** One message per list that does not exclude [path] in [domain]. */
+    private fun listsMissing(path: String, domain: String): List<String> =
+        exclusionLists.filter { (listName, xmlPath) -> path !in excludedPaths(listName, xmlPath, domain) }
+            .map { (listName, xmlPath) -> "MISSING $domain $path in <$listName> of $xmlPath" }
+
+    /** One message per backup attribute that `<application>` in [manifest] does not point at our rules. */
+    private fun missingBackupAttributes(manifest: String): List<String> {
+        val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+        val applications = factory.newDocumentBuilder().parse(manifest.byteInputStream()).getElementsByTagName("application")
+        assertEquals("Number of <application> elements", 1, applications.length)
+        val application = applications.item(0) as Element
+        return listOf("dataExtractionRules" to "@xml/data_extraction_rules", "fullBackupContent" to "@xml/backup_rules")
+            .filter { (name, value) -> application.getAttributeNS(ANDROID_NAMESPACE, name) != value }
+            .map { (name, value) -> "MISSING android:$name=\"$value\"" }
+    }
+
     @Test
     fun everyPrefsFileIsExcludedFromEveryBackupList() {
         val needed = openedNames(appSources()).map { "$it.xml" }.sorted()
@@ -101,20 +123,46 @@ class BackupRulesTest {
 
     @Test
     fun everyExcludedPathIsAPrefsFileTheAppOpens() {
-        val opened = openedNames(appSources()).map { "$it.xml" }.toSet()
+        val allowed = openedNames(appSources()).map { "$it.xml" }.toSet() + WHOLE_PREFS_FOLDER
         val stale = exclusionLists.flatMap { (listName, xmlPath) ->
-            (excludedPaths(listName, xmlPath, "sharedpref") - opened).sorted().map { "STALE $it in <$listName> of $xmlPath" }
+            (excludedPaths(listName, xmlPath, "sharedpref") - allowed).sorted().map { "STALE $it in <$listName> of $xmlPath" }
         }
         assertTrue(stale.joinToString("\n"), stale.isEmpty())
+    }
+
+    @Test
+    fun wholePrefsFolderIsExcludedFromEveryList() {
+        val missing = listsMissing(WHOLE_PREFS_FOLDER, "sharedpref")
+        assertTrue(missing.joinToString("\n"), missing.isEmpty())
     }
 
     /** Android keeps WebView cookies and DOM storage in `app_webview`, in the app's data directory (domain `root`). */
     @Test
     fun webViewStorageIsExcludedFromEveryList() {
-        val missing = exclusionLists.filter { (listName, xmlPath) ->
-            "app_webview" !in excludedPaths(listName, xmlPath, "root")
-        }.map { (listName, xmlPath) -> "MISSING root app_webview in <$listName> of $xmlPath" }
+        val missing = listsMissing("app_webview", "root")
         assertTrue(missing.joinToString("\n"), missing.isEmpty())
+    }
+
+    @Test
+    fun manifestUsesTheBackupRules() {
+        val missing = missingBackupAttributes(File(RepoRoot.find(), "app/src/main/AndroidManifest.xml").readText())
+        assertTrue(missing.joinToString("\n"), missing.isEmpty())
+    }
+
+    @Test
+    fun manifestThatDoesNotUseTheBackupRulesIsReported() {
+        fun manifest(attributes: String) =
+            """<manifest xmlns:android="$ANDROID_NAMESPACE"><application $attributes/></manifest>"""
+        val extraction = "android:dataExtractionRules=\"@xml/data_extraction_rules\""
+        val fullBackup = "android:fullBackupContent=\"@xml/backup_rules\""
+
+        assertEquals(emptyList<String>(), missingBackupAttributes(manifest("$extraction $fullBackup")))
+        assertEquals(listOf("MISSING $extraction"), missingBackupAttributes(manifest(fullBackup)))
+        assertEquals(listOf("MISSING $fullBackup"), missingBackupAttributes(manifest(extraction)))
+        assertEquals(
+            listOf("MISSING $extraction", "MISSING $fullBackup"),
+            missingBackupAttributes(manifest("android:dataExtractionRules=\"@xml/other\" android:fullBackupContent=\"true\""))
+        )
     }
 
     @Test

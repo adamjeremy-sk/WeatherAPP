@@ -4,10 +4,15 @@ package com.weatherapp.libre.rails
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Rule
 import org.junit.Test
+import org.junit.rules.TemporaryFolder
 import java.io.File
 
 class WebsitePrivacyTest {
+
+    @get:Rule
+    val tempFolder = TemporaryFolder()
 
     @Test
     fun noPageLoadsThirdPartyContent() {
@@ -252,8 +257,83 @@ class WebsitePrivacyTest {
         )
     }
 
+    @Test
+    fun addressWithEscapedSlashesIsReported() {
+        assertFindings(
+            """
+            <script>
+            load("https:\/\/a.example.com\/t.js");
+            tag.src = '\/\/b.example.com\/u.js';
+            load("https:\/\/www.weatherapplibre.ca\/own.js");
+            </script>
+            <body onload="load('https:\/\/c.example.com\/hit')">
+            """.trimIndent(),
+            """2: script https:\/\/a.example.com\/t.js""",
+            """3: script \/\/b.example.com\/u.js""",
+            """6: <body onload> https:\/\/c.example.com\/hit"""
+        )
+    }
+
+    @Test
+    fun webSocketAddressIsReported() {
+        assertFindings(
+            """
+            <script>
+            new WebSocket("wss://a.example.com/live");
+            new WebSocket('ws://b.example.com/live');
+            new WebSocket("wss:\/\/c.example.com\/live");
+            new WebSocket("wss://www.weatherapplibre.ca/live");
+            </script>
+            """.trimIndent(),
+            "2: script wss://a.example.com/live",
+            "3: script ws://b.example.com/live",
+            """4: script wss:\/\/c.example.com\/live"""
+        )
+    }
+
+    @Test
+    fun everyWebsiteFileIsScanned() {
+        val unscanned = unscannedFiles(RepoRoot.find())
+        assertTrue("Not scanned for third-party content, so extend this test before adding them: $unscanned", unscanned.isEmpty())
+    }
+
+    @Test
+    fun scriptsAndStylesheetsInTheRootAreReported() {
+        createFiles("index.html", "site.js", "style.css", "logo.png", "changelog.txt")
+        assertEquals(listOf("site.js", "style.css"), unscannedFiles(tempFolder.root))
+    }
+
+    @Test
+    fun pagesInWebsiteSubfoldersAreReported() {
+        createFiles("index.html", "blog/index.html", "fr/app/aide.html", "images/1.png")
+        createFiles(*notWebsite.map { "$it/sub/page.html" }.toTypedArray())
+        assertEquals(listOf("blog/index.html", "fr/app/aide.html"), unscannedFiles(tempFolder.root))
+    }
+
+    private fun createFiles(vararg paths: String) {
+        for (path in paths) {
+            val file = File(tempFolder.root, path)
+            file.parentFile?.mkdirs()
+            file.writeText("")
+        }
+    }
+
     private fun websitePages(): List<File> =
         RepoRoot.find().listFiles { file -> file.isFile && file.name.endsWith(".html") }.orEmpty().sortedBy { it.name }
+
+    // Folders in the repo root that are not part of the website: the app and its theme module, build output, the project's
+    // own documents, evidence files, and what git, Gradle, Kotlin and Android Studio keep. Any other folder is checked,
+    // also config/ and gradle/, which hold no page.
+    private val notWebsite = setOf("app", "theme-engine", "build", "docs", "evidence", ".git", ".gradle", ".kotlin", ".idea")
+
+    /** The website files that [websitePages] leaves out: scripts and stylesheets in [root], and pages in its subfolders. */
+    private fun unscannedFiles(root: File): List<String> =
+        root.walkTopDown()
+            .onEnter { it.parentFile != root || it.name !in notWebsite }
+            .filter { it.isFile && it.extension.lowercase() in (if (it.parentFile == root) setOf("js", "css") else setOf("html")) }
+            .map { it.relativeTo(root).invariantSeparatorsPath }
+            .sorted()
+            .toList()
 
     private fun assertFindings(html: String, vararg expected: String) {
         assertEquals(expected.toList(), PageScanner.scan(html))
@@ -274,11 +354,13 @@ private object PageScanner {
     private const val ATTRIBUTE_VALUE = """\s*+=\s*+(?:"([^"]*+)"|'([^']*+)'|([^\s>"'][^\s>]*+))"""
     private val ATTRIBUTE = Regex("""([^\s/>=]++)$ATTRIBUTE_VALUE""")
     private val TAG = Regex("""<([a-z][^\s/>]*+)((?:[\s/]++|[^\s/>=]++(?:$ATTRIBUTE_VALUE)?+|=)*+)>""", RegexOption.IGNORE_CASE)
-    private val EXTERNAL = Regex("""^(?:https?:)?//(?:[^/?#]*@)?([^/?#:]*)""", RegexOption.IGNORE_CASE)
+    private val EXTERNAL = Regex("""^(?:(?:https?|wss?):)?//(?:[^/?#]*@)?([^/?#:]*)""", RegexOption.IGNORE_CASE)
     private val CSS_URL = Regex("""url\(\s*["']?\s*([^"')\s]+)""", RegexOption.IGNORE_CASE)
     private val CSS_IMPORT = Regex("""@import\s+["']\s*([^"'\s]+)""", RegexOption.IGNORE_CASE)
     private val SCRIPT = Regex("""<script\b[^>]*>(.*?)(?:</script|\z)""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
-    private val QUOTED_ADDRESS = Regex("""["'`]((?:https?://|//(?=[\w-]+\.))[^"'`\s]*)""", RegexOption.IGNORE_CASE)
+    // A script may write each "/" as "\/", which means the same.
+    private val QUOTED_ADDRESS =
+        Regex("""["'`]((?:(?:https?|wss?):(?:\\?/){2}|(?:\\?/){2}(?=[\w-]+\.))[^"'`\s]*)""", RegexOption.IGNORE_CASE)
     private val DOCUMENT_WRITE = Regex("""document\s*\.\s*write(?:ln)?\s*\(""", RegexOption.IGNORE_CASE)
     private val REFRESH_TARGET = Regex("""^[\s\d.]*[;,]?\s*(?:url\s*=\s*)?["']?([^"']*)""", RegexOption.IGNORE_CASE)
 
@@ -334,7 +416,7 @@ private object PageScanner {
             .map { Finding(textOffset + it.range.first, "$label ${it.value}") }.toList()
 
     private fun isExternal(address: String): Boolean {
-        val host = EXTERNAL.find(address)?.groupValues?.get(1) ?: return false
+        val host = EXTERNAL.find(address.replace("\\/", "/"))?.groupValues?.get(1) ?: return false
         return host.lowercase() !in OWN_HOSTS
     }
 

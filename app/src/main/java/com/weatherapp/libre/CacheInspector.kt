@@ -3,6 +3,7 @@ package com.weatherapp.libre
 import android.content.Context
 import androidx.annotation.Keep
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 
 @Keep
 data class CacheEntry(
@@ -121,7 +122,11 @@ object CacheInspector {
         return entry.snippet
     }
 
-    fun clearWeatherCache(context: Context, locationPreferences: LocationPreferences? = null) {
+    fun clearWeatherCache(
+        context: Context,
+        locationPreferences: LocationPreferences? = null,
+        syncAlerts: (Context) -> Unit = { AlertSyncWorker.runImmediateSync(it) }
+    ) {
         // 1. Clear cacheDir recursively
         try {
             context.cacheDir?.deleteRecursively()
@@ -138,5 +143,10 @@ object CacheInspector {
 
         // 3. Clear weather forecast disk cache keys in weather_location_prefs
         locationPreferences?.clearPersistentCache()
+
+        // 4. Fetch alerts again at once, or active warnings stay out of the banner until the next background sync
+        if (locationPreferences?.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN) {
+            syncAlerts(context)
+        }
     }
 }

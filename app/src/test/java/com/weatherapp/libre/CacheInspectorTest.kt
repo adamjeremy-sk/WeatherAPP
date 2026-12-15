@@ -262,7 +262,7 @@ class CacheInspectorTest {
             .commit()
         val alertKey = storeAlert(context)
 
-        CacheInspector.clearWeatherCache(context, LocationPreferences(context))
+        CacheInspector.clearWeatherCache(context, LocationPreferences(context), syncAlerts = {})
 
         assertEquals(
             "Only the forecast cache may leave weather_location_prefs",
@@ -271,5 +271,43 @@ class CacheInspectorTest {
         )
         assertFalse("Cached alerts must be gone", context.getSharedPreferences("global_alert_cache_prefs", 0).contains(alertKey))
         assertEquals(emptyList<UnifiedAlert>(), GlobalAlertCache.readAlertsForLocation(context, alertLocation))
+    }
+
+    /** Clears a filled cache and returns one entry per alert sync it started: the keys still cached at that moment. */
+    private fun syncsStartedByClearing(consent: Int?, passPreferences: Boolean = true): List<List<String>> {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        File(context.cacheDir, "cached_file.json").writeText("{}")
+        val editor = context.getSharedPreferences("weather_location_prefs", 0).edit().putString("disk_cache_json_key", "{}")
+        if (consent != null) editor.putInt("app_alert_consent_state", consent)
+        editor.commit()
+        storeAlert(context)
+        assertEquals("The cache must hold a file, an alert and a forecast", 3, CacheInspector.inspectAll(context).size)
+
+        val cachedAtSync = mutableListOf<List<String>>()
+        CacheInspector.clearWeatherCache(context, if (passPreferences) LocationPreferences(context) else null) { syncContext ->
+            cachedAtSync.add(CacheInspector.inspectAll(syncContext).map { it.key })
+        }
+        return cachedAtSync
+    }
+
+    @Test
+    fun clearingStartsOneAlertSyncAfterTheCacheIsEmptyWhenOptedIn() {
+        assertEquals(listOf(emptyList<String>()), syncsStartedByClearing(LocationPreferences.ALERT_CONSENT_OPT_IN))
+    }
+
+    @Test
+    fun clearingStartsNoAlertSyncWhenOptedOut() {
+        assertEquals(emptyList<List<String>>(), syncsStartedByClearing(LocationPreferences.ALERT_CONSENT_OPT_OUT))
+    }
+
+    @Test
+    fun clearingStartsNoAlertSyncWhenConsentIsUnset() {
+        assertEquals(emptyList<List<String>>(), syncsStartedByClearing(consent = null))
+    }
+
+    @Test
+    fun clearingStartsNoAlertSyncWithoutPreferences() {
+        val syncs = syncsStartedByClearing(LocationPreferences.ALERT_CONSENT_OPT_IN, passPreferences = false)
+        assertEquals(emptyList<List<String>>(), syncs)
     }
 }

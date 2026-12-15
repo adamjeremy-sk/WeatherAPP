@@ -189,7 +189,7 @@ tasks.withType<Test>().configureEach {
         rootProject.file("config/size-baseline.txt")
     ).withPropertyName("railsConfig")
     inputs.files(
-        rootProject.fileTree(rootProject.projectDir) { include("*.html") }
+        rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }
     ).withPropertyName("websitePages")
 }
 
