@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-15 01:05 (0.9.0 published; end of the first session with Claude subagents) |
+| Updated | 2026-12-15 02:10 (0.9.0 published; privacy policy corrected; end of the first session with Claude subagents) |
 | App version | **0.9.0 (VC31)**, published by Adam on Google Play (Beta) on 2026-12-15. Phones still on 0.8.2 (VC30) have every alert defect listed under R1.1, R1.6 and R1.7 in ACTION_PLAN. |
 | Repo | `main` on GitHub; hash in `git log -1`. Adam's folder is brought up to date after each push. |
 | Tests | 365, 0 failures (243 after R0). `bundleRelease` builds in the workspace (debug-signed). |
 | Done | Milestone R1 code: R1.1, R1.2, R1.3, R1.4, R1.6 (with R3.5), R1.7. Second readers: R1.2, R1.3 PASS WITH NOTES (fixed); R1.6, R1.7 FAIL / PASS WITH NOTES, then PASS after the fix. |
-| Awaiting Adam | (1) Phone check of 0.9.0, result not reported yet: alerts for a place that has one now, Clear All Cache, the info pages, the widgets. (2) Wording of the privacy policy: the corrected sentences proposed on 2026-12-15 (MeteoAlarm gets only the country code; Ko-fi opens in the browser; what is sent and when; backups). (3) The Play Data Safety answers. |
-| Next action | When Adam has answered (2), put the wording into `privacypolicy.html` with a new "Last revised" date. Then milestone review R1.5 with him, then R2 (astronomy): its decisions D3, D4, D8 and the UNLOCK (D11) are made. Before R2.3, find an openly licensed source for Meeus Ch. 49. |
+| Awaiting Adam | (1) Phone check of 0.9.0, result not reported yet: alerts for a place that has one now, Clear All Cache, the info pages, the widgets. (2) The Play Data Safety answers. (3) Optional additions to the privacy policy, not approved yet: §6.1 alerts can also be turned on in the settings, and are checked about every 15 minutes in the background for every tab; §3 alert history, saved alerts and saved pages; §13 the alarm permission, and what `INTERNET` is used for (alerts, info pages); §8.1 a saved page older than 7 days is still shown when a refresh fails. |
+| Next action | Milestone review R1.5 with Adam, then R2 (astronomy): its decisions D3, D4, D8 and the UNLOCK (D11) are made. Before R2.3, find an openly licensed source for Meeus Ch. 49. |
 | How to check alerts against the real server | Survey all CAP files of the last 30 days, compute with independent code which alerts are in force for points across Canada, and compare with what `EcccProvider` plus `GlobalAlertCache` give for a fixed clock. On 2026-12-15: 1,446 places at 7 moments, 992 alerts, no difference. Repeat it in summer, when `LAND` files (tornado, thunderstorm) exist: nobody here has seen a real one. |
 
 **Open decisions**: none needed before R2. Older: F-Droid eligibility vs play-app-update-ktx.
