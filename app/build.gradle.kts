@@ -188,5 +188,8 @@ tasks.withType<Test>().configureEach {
         rootProject.file("config/protected.sha256"),
         rootProject.file("config/size-baseline.txt")
     ).withPropertyName("railsConfig")
+    inputs.files(
+        rootProject.fileTree(rootProject.projectDir) { include("*.html") }
+    ).withPropertyName("websitePages")
 }
 
