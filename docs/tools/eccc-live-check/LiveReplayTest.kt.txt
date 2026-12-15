@@ -1,0 +1,69 @@
+// Workspace-only: compares what the app finds on the live ECCC server with an independent calculation. Never committed.
+package com.weatherapp.libre.alerts
+
+import android.content.Context
+import com.google.gson.JsonParser
+import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.providers.EcccProvider
+import com.weatherapp.libre.alerts.providers.InMemoryEcccMemoStore
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import java.io.File
+import java.util.concurrent.ConcurrentHashMap
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class LiveReplayTest {
+    @Test
+    fun compare() = runBlocking {
+        for (at in System.getenv("LIVE_AT").orEmpty().split(",").filter { it.isNotBlank() }) replay(java.time.Instant.parse(at))
+    }
+
+    /** Replays the server as it stood at [at]: later files are hidden, and expiry is judged against that moment. */
+    private suspend fun replay(at: java.time.Instant) {
+        val seen = ConcurrentHashMap<String, Pair<Int, String>>()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val url = chain.request().url.toString()
+            val (code, body) = seen.getOrPut(url) { chain.proceed(chain.request()).use { it.code to it.body!!.string() }.let { (c, b) -> c to asOf(b, at) } }
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(code).message("m").body(body.toResponseBody()).build()
+        }.build()
+        val context = org.robolectric.RuntimeEnvironment.getApplication() as Context
+        val out = StringBuilder()
+        for (e in JsonParser.parseString(File("/home/claude/live/exp-$at.json").readText()).asJsonArray) {
+            val o = e.asJsonObject
+            val loc = LocationItem(id = 1, name = o["name"].asString, admin1 = o["admin1"].asString, country = "Canada",
+                countryCode = "CA", latitude = o["lat"].asDouble, longitude = o["lon"].asDouble)
+            val r = EcccProvider(httpClient = client, memoStore = InMemoryEcccMemoStore(), clock = java.time.Clock.fixed(at, java.time.ZoneOffset.UTC)).fetchAlertsForLocation(loc)
+            val line = when (r) {
+                is AlertFetchResult.Success -> {
+                    GlobalAlertCache.writeAlertsForLocation(context, loc, r.alerts)
+                    GlobalAlertCache.readAlertsForLocation(context, loc).joinToString(";") { "${it.id}|${it.severity}|${it.headline}" }
+                }
+                is AlertFetchResult.Failure -> "FAILURE ${r.cause}"
+            }
+            out.append("${o["name"].asString}\t$line\n")
+        }
+        File("/home/claude/live/app-$at.tsv").writeText(out.toString())
+        context.getSharedPreferences("global_alert_cache_prefs", 0).edit().clear().commit()
+    }
+
+    private fun asOf(body: String, at: java.time.Instant): String {
+        if ("<alert" in body) return Regex("<expires>([^<]+)</expires>").replace(body) {
+            val e = java.time.OffsetDateTime.parse(it.groupValues[1]).toInstant()
+            "<expires>${if (e.isAfter(at)) "2099" else "2000"}-01-01T00:00:00-00:00</expires>"
+        }
+        return body.lines().filterNot { l ->
+            val m = Regex("_(\\d{12})_\\d+\\.cap\"").find(l)
+            m != null && java.time.LocalDateTime.parse(m.groupValues[1], java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmm")).toInstant(java.time.ZoneOffset.UTC).isAfter(at)
+        }.joinToString("\n")
+    }
+}
