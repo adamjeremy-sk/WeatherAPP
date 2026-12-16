@@ -84,6 +84,14 @@ class AlertSyncWorker(
         val tabCount = prefs.getTabCount()
         for (i in 0 until tabCount) {
             val loc = prefs.getTabLocation(i)
+            // Expired alerts leave the cache and the notification shade whatever the fetch below returns (N-12).
+            for (expired in GlobalAlertCache.removeExpiredForLocation(appContext, loc)) {
+                com.weatherapp.libre.alerts.AlertNotificationHelper.cancelChainNotification(
+                    appContext,
+                    GlobalAlertCache.chainKeyOf(expired),
+                    loc
+                )
+            }
             val countryCode = CountryCodeResolver.resolveAndCacheCountryCode(appContext, loc, prefs)
                 ?: loc.countryCode
 
@@ -139,6 +147,20 @@ class AlertSyncWorker(
                                     )
                                 )
                             } else {
+                                com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
+                                    context = appContext,
+                                    alert = c,
+                                    location = loc,
+                                    silent = true
+                                )
+                            }
+                        }
+
+                        // The same message with another expiry: re-post it silently, so that its timeout follows the new expiry.
+                        val previousById = previousAlerts.associateBy { it.id }
+                        for (c in currentAlerts) {
+                            val prev = previousById[c.id] ?: continue
+                            if (c.expires != prev.expires) {
                                 com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
                                     context = appContext,
                                     alert = c,

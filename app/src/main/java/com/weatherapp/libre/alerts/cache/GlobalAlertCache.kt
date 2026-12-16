@@ -1,6 +1,8 @@
 package com.weatherapp.libre.alerts.cache
 
 import android.content.Context
+import android.content.SharedPreferences
+import android.util.Log
 import androidx.annotation.Keep
 import com.google.gson.GsonBuilder
 import com.google.gson.TypeAdapter
@@ -40,6 +42,10 @@ class AlertSeverityTypeAdapter : TypeAdapter<AlertSeverity>() {
 
 object GlobalAlertCache {
     internal const val PREFS_NAME = "global_alert_cache_prefs"
+    private const val TAG = "GlobalAlertCache"
+
+    /** Guards every read-merge-write of the cache, so that two writers never overwrite each other (C-L7). */
+    private val lock = Any()
 
     private val gson = GsonBuilder()
         .registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter())
@@ -161,12 +167,12 @@ object GlobalAlertCache {
         }
     }
 
-    fun writeAlertsForLocation(context: Context, location: LocationItem, alerts: List<UnifiedAlert>) {
+    fun writeAlertsForLocation(context: Context, location: LocationItem, alerts: List<UnifiedAlert>) = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val key = cacheKey(location)
 
-        // Read existing alerts for this location
-        val existingAlerts = readAlertsForLocation(context, location)
+        // Read existing alerts for this location (expired ones too, as before; a corrupt entry counts as none)
+        val existingAlerts = readEntry(prefs, key) ?: emptyList()
 
         // Reconcile new alerts with existing ones
         val reconciledAlerts = reconcile(existingAlerts, alerts)
@@ -181,9 +187,15 @@ object GlobalAlertCache {
         prefs.edit().putString(key, gson.toJson(cacheEntry)).apply()
     }
 
-    fun readAlertsForLocation(context: Context, location: LocationItem): List<UnifiedAlert> {
+    /** The alerts cached for [location] that are active at [now]; a corrupt entry reads as no alerts. */
+    fun readAlertsForLocation(context: Context, location: LocationItem, now: Instant = Instant.now()): List<UnifiedAlert> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val key = cacheKey(location)
+        val alerts = readEntry(prefs, cacheKey(location)) ?: emptyList()
+        return alerts.filter { alert -> isAlertActive(alert.expires, now) }
+    }
+
+    /** Every alert stored under [key], expired or not: empty when there is no entry, null when the entry is corrupt. */
+    private fun readEntry(prefs: SharedPreferences, key: String): List<UnifiedAlert>? {
         return try {
             val json = prefs.getString(key, null)
             if (json != null) {
@@ -198,22 +210,44 @@ object GlobalAlertCache {
                 }
             } else emptyList()
         } catch (e: Exception) {
-            emptyList()
+            // The key holds the coordinates, so the log names neither the key nor anything from the entry.
+            Log.w(TAG, "Corrupt alert cache entry read as no alerts (${e.javaClass.simpleName})")
+            null
         }
     }
 
-    fun clearExpiredAlerts(context: Context) {
+    /**
+     * Removes from [location]'s entry the alerts expired at [now], writes the rest back (or removes the key when none
+     * is left) and returns the removed alerts. A missing or corrupt entry returns an empty list; a corrupt one is removed.
+     */
+    fun removeExpiredForLocation(context: Context, location: LocationItem, now: Instant = Instant.now()): List<UnifiedAlert> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val key = cacheKey(location)
+        synchronized(lock) {
+            if (!prefs.contains(key)) return emptyList()
+            val stored = readEntry(prefs, key) ?: emptyList()
+            val (active, expired) = stored.partition { alert -> isAlertActive(alert.expires, now) }
+            if (active.isEmpty()) {
+                prefs.edit().remove(key).apply()
+            } else if (expired.isNotEmpty()) {
+                prefs.edit().putString(key, gson.toJson(CacheEntry(active))).apply()
+            }
+            return expired
+        }
+    }
+
+    fun clearExpiredAlerts(context: Context) = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val allKeys = prefs.all.keys
         val now = Instant.now()
 
         val expiredKeys = allKeys.filter { key ->
-            key.startsWith("global_alerts_loc_") && prefs.getString(key, null) != null
+            key.startsWith("global_alerts_loc_")
         }
 
         for (key in expiredKeys) {
-            val cacheEntry = prefs.getString(key, null)?.let { gson.fromJson(it, CacheEntry::class.java) }
-            val filteredAlerts = cacheEntry?.alerts?.filter { alert ->
+            // Each key on its own: a corrupt entry reads as null, is removed below, and the other keys are still cleaned.
+            val filteredAlerts = readEntry(prefs, key)?.filter { alert ->
                 isAlertActive(alert.expires, now)
             } ?: emptyList()
 

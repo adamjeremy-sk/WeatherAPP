@@ -6,11 +6,13 @@ import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
+import com.google.gson.GsonBuilder
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.alerts.AlertLogEntry
 import com.weatherapp.libre.alerts.AlertLogRepository
 import com.weatherapp.libre.alerts.AlertNotificationHelper
+import com.weatherapp.libre.alerts.cache.AlertSeverityTypeAdapter
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
@@ -19,6 +21,7 @@ import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.AlertProvider
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -28,6 +31,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.IOException
+import java.time.Duration
+import java.time.Instant
 import java.time.OffsetDateTime
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -461,5 +466,99 @@ class AlertSyncWorkerTest {
 
         val cached = GlobalAlertCache.readAlertsForLocation(context, toronto)
         assertTrue("Cache must be empty after cancel", cached.isEmpty())
+    }
+
+    // ---------------------------------------------------------------------
+    // Expiry (R3.2, N-12): an alert that expired leaves the notification shade
+    // and the cache even when the fetch of that run fails.
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun testExpiredAlertLeavesShadeAndCacheWhenTheFetchFails() {
+        shadowOf(context.applicationContext as android.app.Application)
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        seedOptedInSingleTab()
+
+        val posted = alert("expiring-1", "Winter Storm Warning").copy(expires = "2099-01-01T00:00:00Z")
+        AlertNotificationHelper.postUnifiedAlertNotification(context, posted, toronto)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        assertEquals("Sanity: the notification is shown", 1, nm.activeNotifications.size)
+
+        // The same alert, so the same chain and notification id, now expired; raw JSON because writeAlertsForLocation would drop it.
+        val expired = posted.copy(expires = "2020-01-01T00:00:00Z")
+        val gson = GsonBuilder()
+            .registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter())
+            .create()
+        val key = GlobalAlertCache.cacheKey(toronto)
+        val cachePrefs = context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE)
+        cachePrefs.edit().putString(key, gson.toJson(GlobalAlertCache.CacheEntry(listOf(expired)))).commit()
+
+        runBlocking { buildWorker(FakeProvider(AlertFetchResult.Failure(IOException("Network unreachable")))).doWork() }
+
+        assertEquals("The notification of the expired alert must be gone", 0, nm.activeNotifications.size)
+        assertFalse("The cache must hold no alert for the location", cachePrefs.contains(key))
+    }
+
+    @Test
+    fun testExpiredUpdateIsCancelledByItsChainKey() {
+        shadowOf(context.applicationContext as android.app.Application)
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        seedOptedInSingleTab()
+
+        // An Update whose chain key is the original alert's id, not its own: its notification is posted under the chain key.
+        val update = fogAlert("fog-U", "Update", listOf("fog-A"), "2024-01-01T01:00:00Z")
+            .copy(expires = "2099-01-01T00:00:00Z", chainKey = "fog-A")
+        AlertNotificationHelper.postUnifiedAlertNotification(context, update, toronto)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        assertEquals(
+            "Sanity: the Update is shown under its chain key",
+            AlertNotificationHelper.notificationIdFor("fog-A", toronto),
+            nm.activeNotifications.single().id
+        )
+
+        // The same Update, now expired, as raw JSON because writeAlertsForLocation would drop it.
+        val expired = update.copy(expires = "2020-01-01T00:00:00Z")
+        val gson = GsonBuilder()
+            .registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter())
+            .create()
+        context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(GlobalAlertCache.cacheKey(toronto), gson.toJson(GlobalAlertCache.CacheEntry(listOf(expired))))
+            .commit()
+
+        runBlocking { buildWorker(FakeProvider(AlertFetchResult.Failure(IOException("Network unreachable")))).doWork() }
+
+        assertEquals("The notification of the expired Update must be gone", 0, nm.activeNotifications.size)
+    }
+
+    @Test
+    fun testLaterExpiryOfTheSameAlertIsRepostedSilentlyWithTheNewTimeout() {
+        shadowOf(context.applicationContext as android.app.Application)
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        seedOptedInSingleTab()
+
+        val cachedAlert = alert("x-1", "Winter Storm Warning").copy(expires = "2099-01-01T00:00:00Z")
+        GlobalAlertCache.writeAlertsForLocation(context, toronto, listOf(cachedAlert))
+        AlertNotificationHelper.postUnifiedAlertNotification(context, cachedAlert, toronto)
+        runBlocking { AlertLogRepository.clearAll(context) }
+
+        // The provider returns the same alert (same id) with a later expiry.
+        val extended = cachedAlert.copy(expires = "2099-06-01T00:00:00Z")
+        runBlocking { buildWorker(FakeProvider(AlertFetchResult.Success(listOf(extended)))).doWork() }
+
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val shown = nm.activeNotifications.single { it.id == AlertNotificationHelper.notificationIdFor("x-1", toronto) }
+        val millisUntilNewExpiry = Duration.between(Instant.now(), Instant.parse("2099-06-01T00:00:00Z")).toMillis()
+        assertEquals(
+            "The timeout must follow the new expiry",
+            millisUntilNewExpiry.toDouble(),
+            shown.notification.timeoutAfter.toDouble(),
+            60_000.0
+        )
+        assertEquals("No log entry may be added", 0, AlertLogRepository.getAllEntries(context).size)
+        assertEquals(
+            "The re-post must be silent",
+            Notification.GROUP_ALERT_SUMMARY,
+            shown.notification.groupAlertBehavior
+        )
     }
 }

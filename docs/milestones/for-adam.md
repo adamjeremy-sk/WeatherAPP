@@ -6,6 +6,7 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 |---|---|---|
 | R3.2 | A corrupt alert-cache entry still reads as "no alerts", so a warning may alert a second time after it | The alternative (treat the next alerts as already known) could make a new warning silent |
 | R3.2 | An alert notification is removed by Android at the alert's expiry, without network; an already expired alert is not posted | The app's sync needs a network, so it could not clear them offline |
+| R3.2 | When a message keeps its id but its expiry changes, its notification is re-posted silently, even if you had swiped it away | Same as the existing rule for updates; the timeout must follow the new expiry |
 | R3.8 | MeteoAlarm warning details are kept in memory for 3 hours, at most 500 | A CAP message does not change; the time limit bounds the damage if a link's content ever did |
 | R3.9 | The search and recent-places screens are full-screen like the settings screens; the results list fills the screen; content stays above the keyboard | Rail 4 (no bottom sheets); the keyboard covered the results once the dialog drew edge to edge |
 | R3.14 | No log line prints a place name either, not only coordinates; the routing log names the model and the host | A saved place tells where someone lives as well as coordinates do |

@@ -17,6 +17,9 @@ import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import java.time.Duration
+import java.time.Instant
+import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -82,6 +85,14 @@ object AlertNotificationHelper {
             if (ContextCompat.checkSelfPermission(context, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
                 return
             }
+        }
+
+        // An alert that has expired is not posted; one that will expire is removed by Android at that moment,
+        // without network and without the app running (N-12).
+        val now = Instant.now()
+        val expiresAt = expiryInstantOf(alert.expires)
+        if (expiresAt != null && !expiresAt.isAfter(now)) {
+            return
         }
 
         createNotificationChannels(context)
@@ -158,6 +169,10 @@ object AlertNotificationHelper {
             builder.setSilent(true)
         }
 
+        if (expiresAt != null) {
+            builder.setTimeoutAfter(Duration.between(now, expiresAt).toMillis())
+        }
+
         val notification = builder.build()
 
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -170,4 +185,18 @@ object AlertNotificationHelper {
     }
 
     private fun String?.isNull_or_blank_compat(): Boolean = this == null || this.trim().isEmpty()
+
+    /** The moment [expires] names (OffsetDateTime.parse first, then Instant.parse), or null when it is missing or does not parse. */
+    private fun expiryInstantOf(expires: String?): Instant? {
+        if (expires == null) return null
+        return try {
+            OffsetDateTime.parse(expires).toInstant()
+        } catch (_: Exception) {
+            try {
+                Instant.parse(expires)
+            } catch (_: Exception) {
+                null
+            }
+        }
+    }
 }

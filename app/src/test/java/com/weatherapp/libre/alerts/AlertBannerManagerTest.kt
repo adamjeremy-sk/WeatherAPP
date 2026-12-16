@@ -3,8 +3,10 @@ package com.weatherapp.libre.alerts
 import android.content.SharedPreferences
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.google.gson.GsonBuilder
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
+import com.weatherapp.libre.alerts.cache.AlertSeverityTypeAdapter
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
@@ -282,5 +284,36 @@ class AlertBannerManagerTest {
             "Header title for test alert should start with 'TEST — ', got: '$titleText'",
             titleText.startsWith("TEST — "),
         )
+    }
+
+    @Test
+    fun testBannerHiddenWhenTheCachedAlertHasExpired() {
+        locationPreferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
+
+        val expiredAlert = UnifiedAlert(
+            id = "alert-expired-01",
+            source = AlertSource.ECCC,
+            locationLat = ottawa.latitude,
+            locationLon = ottawa.longitude,
+            severity = AlertSeverity.RED,
+            eventNative = "Tornado Warning",
+            headline = "Tornado Warning in effect for Ottawa",
+            description = "Severe weather imminent",
+            instruction = "Take shelter immediately",
+            onset = null,
+            expires = "2020-01-01T00:00:00Z",
+            areaDesc = "Ottawa Region",
+        )
+        // Raw JSON, as an alert that expired without network stays cached; writeAlertsForLocation would drop it.
+        val gson = GsonBuilder()
+            .registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter())
+            .create()
+        activity.getInMemoryPrefs(GlobalAlertCache.PREFS_NAME).edit()
+            .putString(GlobalAlertCache.cacheKey(ottawa), gson.toJson(GlobalAlertCache.CacheEntry(listOf(expiredAlert))))
+            .apply()
+
+        bannerManager.updateAlertBanner(ottawa)
+
+        assertEquals(View.GONE, bannerBinding.root.visibility)
     }
 }

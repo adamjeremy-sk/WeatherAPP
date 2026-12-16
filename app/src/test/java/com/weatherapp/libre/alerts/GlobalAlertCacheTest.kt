@@ -8,10 +8,15 @@ import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 
 class GlobalAlertCacheTest {
 
@@ -615,7 +620,7 @@ class GlobalAlertCacheTest {
                   "locationLon": -97.1384,
                   "severity": "ORANGE",
                   "eventNative": "Blizzard Warning",
-                  "expires": "2030-01-01T00:00:00Z"
+                  "expires": "2099-01-01T00:00:00Z"
                 }
               ]
             }
@@ -640,5 +645,65 @@ class GlobalAlertCacheTest {
         val ids = updatedCached.map { it.id }.toSet()
         assertTrue(ids.contains("legacy-alert-1"))
         assertTrue(ids.contains("alert-b-legacy"))
+    }
+
+    @Test
+    fun testClearExpiredAlertsSurvivesACorruptEntry() {
+        val context = MockContext()
+        val otherLocation = testLocation.copy(id = 101L, name = "Brandon", latitude = 49.8485, longitude = -99.9501)
+        val corruptKey = GlobalAlertCache.cacheKey(otherLocation)
+        val goodKey = GlobalAlertCache.cacheKey(testLocation)
+        val gson = com.google.gson.GsonBuilder()
+            .registerTypeAdapter(AlertSeverity::class.java, com.weatherapp.libre.alerts.cache.AlertSeverityTypeAdapter())
+            .create()
+        val goodEntry = GlobalAlertCache.CacheEntry(
+            listOf(
+                makeAlert("alert-expired", "Blizzard Warning").copy(expires = "2020-01-01T00:00:00Z"),
+                makeAlert("alert-future", "Blizzard Warning").copy(expires = "2099-01-01T00:00:00Z")
+            )
+        )
+        context.prefs.edit()
+            .putString(corruptKey, "not json{")
+            .putString(goodKey, gson.toJson(goodEntry))
+            .apply()
+
+        GlobalAlertCache.clearExpiredAlerts(context)
+
+        assertFalse("The corrupt entry must be removed", context.prefs.contains(corruptKey))
+        val kept = gson.fromJson(context.prefs.getString(goodKey, null), GlobalAlertCache.CacheEntry::class.java)
+        assertEquals(listOf("alert-future"), kept.alerts.map { it.id })
+    }
+
+    @Test
+    fun testConcurrentWritesForOneLocationLoseNoAlert() {
+        val context = MockContext()
+        val threadCount = 8
+        val writesPerThread = 25
+        val start = CountDownLatch(1)
+        val finished = CountDownLatch(threadCount)
+        val failure = AtomicReference<Throwable?>(null)
+
+        repeat(threadCount) { t ->
+            val writer = Thread {
+                try {
+                    start.await()
+                    repeat(writesPerThread) { i ->
+                        val alert = makeAlert("thread-$t-write-$i", "Wind Warning").copy(expires = "2099-01-01T00:00:00Z")
+                        GlobalAlertCache.writeAlertsForLocation(context, testLocation, listOf(alert))
+                    }
+                } catch (e: Throwable) {
+                    failure.compareAndSet(null, e)
+                } finally {
+                    finished.countDown()
+                }
+            }
+            writer.isDaemon = true
+            writer.start()
+        }
+        start.countDown()
+
+        assertTrue("The writers must finish within 60 s", finished.await(60, TimeUnit.SECONDS))
+        assertNull("No writer may throw", failure.get())
+        assertEquals(200, GlobalAlertCache.readAlertsForLocation(context, testLocation).size)
     }
 }
