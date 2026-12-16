@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-15 02:10 (0.9.0 published; privacy policy corrected; end of the first session with Claude subagents) |
+| Updated | 2026-12-15 20:10 (R1 closed; Adam away, R3 then R2 under way unattended) |
 | App version | **0.9.0 (VC31)**, published by Adam on Google Play (Beta) on 2026-12-15. Phones still on 0.8.2 (VC30) have every alert defect listed under R1.1, R1.6 and R1.7 in ACTION_PLAN. |
-| Repo | `main` on GitHub; hash in `git log -1`. Adam's folder is brought up to date after each push. |
+| Repo | `main` on GitHub; hash in `git log -1`. While Adam is away his folder is not touched; it is brought up to date when he is back. |
 | Tests | 365, 0 failures (243 after R0). `bundleRelease` builds in the workspace (debug-signed). |
-| Done | Milestone R1 code: R1.1, R1.2, R1.3, R1.4, R1.6 (with R3.5), R1.7. Second readers: R1.2, R1.3 PASS WITH NOTES (fixed); R1.6, R1.7 FAIL / PASS WITH NOTES, then PASS after the fix. |
-| Awaiting Adam | (1) Phone check of 0.9.0, result not reported yet: alerts for a place that has one now, Clear All Cache, the info pages, the widgets. (2) The Play Data Safety answers. (3) Optional additions to the privacy policy, not approved yet: §6.1 alerts can also be turned on in the settings, and are checked about every 15 minutes in the background for every tab; §3 alert history, saved alerts and saved pages; §13 the alarm permission, and what `INTERNET` is used for (alerts, info pages); §8.1 a saved page older than 7 days is still shown when a refresh fails. |
-| Next action | Milestone review R1.5 with Adam, then R2 (astronomy): its decisions D3, D4, D8 and the UNLOCK (D11) are made. Before R2.3, find an openly licensed source for Meeus Ch. 49. |
+| Done | Milestone R1, review agreed (`docs/milestones/R1-review.md`). Adam's phone check of 0.9.0 passed; he reviewed the Play Data Safety answers. |
+| Awaiting Adam | Nothing blocking. At the next release: the website wording collected in `docs/milestones/website-pending.md`, the list of design choices the Orchestrator made, and the R3 and R2 review files. |
+| Next action | R3.2, R3.13, R3.14, then the rest of R3 in the order of `R1-review.md`, then R2.1 to R2.7. Before R2.3, find an openly licensed source for Meeus Ch. 49. |
 | How to check alerts against the real server | Survey all CAP files of the last 30 days, compute with independent code which alerts are in force for points across Canada, and compare with what `EcccProvider` plus `GlobalAlertCache` give for a fixed clock. On 2026-12-15: 1,446 places at 7 moments, 992 alerts, no difference. Repeat it in summer, when `LAND` files (tornado, thunderstorm) exist: nobody here has seen a real one. |
 
 **Open decisions**: none needed before R2. Older: F-Droid eligibility vs play-app-update-ktx.
@@ -38,9 +38,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - Adam has no copy of Meeus: Ch. 49 coefficients and Example 49.a need an openly licensed source, checked against published phase times.
 - Versions follow SemVer (Adam, 2026-12-15): the R1 release is 0.9.0 (VC31), published as Beta on Google Play the same day.
 
+**2026-12-15 (Adam, R1 review; full text in `docs/milestones/R1-review.md`)**
+- R1 closed. Next all of R3 (R3.2, R3.13, R3.14 first), then all of R2, no review stop between them. The optional privacy policy additions are declined.
+- While Adam is away no root `*.html` page changes; wording goes to `docs/milestones/website-pending.md`. The Orchestrator may approve the saved-data plans of R3.7 and R3.12 if old values stay as a fallback and a second reader checks them, and decides small design choices inside gates, listing each one.
+- R3.3 looks at the live Open-Meteo responses instead of waiting for a phone check.
+
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
-**Workspace facts.** Full suite about 20 s after the first build; first build about 3 minutes plus downloads. Maven Central answers 429 at times: wait a minute, retry. Builds go through a `flock` wrapper, one at a time (2 CPU cores). Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
+**Workspace facts.** Full suite about 20 s after the first build; first build about 3 minutes plus downloads. Maven Central answers 429 at times: wait a minute, retry. Robolectric's own download of `android-all-instrumented` failed with 429 every time on 2026-12-15; the jar (SHA-1 checked) came from Google's mirror `maven-central.storage-download.googleapis.com/maven2` into `~/.m2/repository`. The SDK platform zip has no `package.xml`; one is written from Google's repository entry, or Gradle asks for the licence again. Builds go through a `flock` wrapper, one at a time (2 CPU cores). Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
 
 ## 3. Backlog & Known Debt
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
