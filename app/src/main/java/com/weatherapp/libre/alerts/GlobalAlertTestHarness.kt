@@ -208,7 +208,7 @@ object GlobalAlertTestHarness {
                 gson.fromJson(restampedJson, MeteoGateDetailedCap::class.java)
                     ?: MeteoGateDetailedCap()
             } catch (e: Exception) {
-                Log.e(TAG, "Failed to parse restamped global fixture for ${location.displayName}", e)
+                Log.e(TAG, "Failed to parse restamped global fixture", e)
                 MeteoGateDetailedCap()
             }
 
@@ -228,7 +228,7 @@ object GlobalAlertTestHarness {
             }
 
             GlobalAlertCache.writeAlertsForLocation(context, location, restampedAlerts)
-            Log.d(TAG, "Injected ${restampedAlerts.size} global test alerts for location ${location.displayName}")
+            Log.d(TAG, "Injected ${restampedAlerts.size} global test alerts")
             allInjectedAlerts.addAll(restampedAlerts)
 
             for (alert in restampedAlerts) {

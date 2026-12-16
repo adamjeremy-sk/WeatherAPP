@@ -126,7 +126,7 @@ object DefaultEcccMemoStore : EcccMemoStore {
             p.edit().putString(key, json).apply()
             purgePrefsOldEntries()
         } catch (e: Exception) {
-            Log.w("EcccProvider", "Failed to persist ECCC memo entry for key $key", e)
+            Log.w("EcccProvider", "Failed to persist ECCC memo entry", e)
         }
     }
 

@@ -138,7 +138,7 @@ class WeatherDisplayManager(
 
             ensureActive()
             if (targetLocation.latitude != currentLocation.latitude || targetLocation.longitude != currentLocation.longitude || targetLocation.name != currentLocation.name) {
-                android.util.Log.d("WeatherDisplayManager", "Discarding stale weather response for ${targetLocation.name} (current is ${currentLocation.name})")
+                android.util.Log.d("WeatherDisplayManager", "Discarding stale weather response")
                 return@launch
             }
 

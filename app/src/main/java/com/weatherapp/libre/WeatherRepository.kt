@@ -208,7 +208,7 @@ class WeatherRepository(
                                 return@withContext Result.success(response)
                             }
                         } catch (e: Exception) {
-                            Log.w("WeatherRepository", "Failed to parse persistent cache JSON for key $cacheKey", e)
+                            Log.w("WeatherRepository", "Failed to parse persistent cache JSON for model ${model.openMeteoKey}", e)
                         }
                     }
                 }
@@ -303,7 +303,7 @@ class WeatherRepository(
                         val json = gson.toJson(weatherResponse)
                         locationPreferences.savePersistentCache(cacheKey, json, now)
                     } catch (e: Exception) {
-                        Log.w("WeatherRepository", "Failed to write persistent cache JSON for key $cacheKey", e)
+                        Log.w("WeatherRepository", "Failed to write persistent cache JSON for model ${model.openMeteoKey}", e)
                     }
                 }
 
@@ -331,7 +331,7 @@ class WeatherRepository(
                     "&timeformat=iso8601" +
                     "&timezone=auto"
 
-            android.util.Log.d("WeatherAPI_Routing", "Requesting Model: ${model.displayName} | Endpoint: $baseUrl | URL: $url")
+            android.util.Log.d("WeatherAPI_Routing", "Requesting Model: $modelApiString | Endpoint: ${java.net.URI(baseUrl).host}")
 
             val request = Request.Builder().url(url).get().build()
             val bodyString = executeCancellableRequest(request)

@@ -143,7 +143,7 @@ class AlertBannerManager(
             bannerBinding.btnDismissAlert.setTextColor(severityColor)
 
             bannerBinding.btnDismissAlert.setOnClickListener {
-                Log.d(TAG, "Dismissing alert ${alert.id} for location ${currentLocation.latitude}, ${currentLocation.longitude}")
+                Log.d(TAG, "Dismissing alert")
                 locationPreferences.dismissAlert(alert.id, currentLocation)
                 updateAlertBanner(currentLocation)
             }
@@ -175,7 +175,7 @@ class AlertBannerManager(
 
             bannerBinding.btnDismissAlert.setOnClickListener {
                 val topAlert = activeDisplayAlerts.first()
-                Log.d(TAG, "Dismissing top alert ${topAlert.id} for location ${currentLocation.latitude}, ${currentLocation.longitude}")
+                Log.d(TAG, "Dismissing top alert")
                 locationPreferences.dismissAlert(topAlert.id, currentLocation)
                 updateAlertBanner(currentLocation)
             }

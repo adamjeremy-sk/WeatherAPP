@@ -182,7 +182,7 @@ class AlertSyncWorker(
                     }
                     is AlertFetchResult.Failure -> {
                         failedAttempts++
-                        Log.w(TAG, "Alert sync failed for ${loc.name}", result.cause)
+                        Log.w(TAG, "Alert sync failed for tab $i", result.cause)
                         // DO NOT write to GlobalAlertCache
                         // DO NOT clear existing alerts
                         // DO NOT trigger notifications

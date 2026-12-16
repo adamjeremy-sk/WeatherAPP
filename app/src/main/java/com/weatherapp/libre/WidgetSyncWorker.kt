@@ -594,7 +594,7 @@ class WidgetSyncWorker(
                     locationPreferences = locationPreferences
                 )
             } catch (e: Exception) {
-                Log.e("WidgetSyncWorker", "Failed to refresh weather for widget location: ${location.name}", e)
+                Log.e("WidgetSyncWorker", "Failed to refresh weather for a widget location", e)
             }
         }
 
