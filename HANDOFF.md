@@ -6,7 +6,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 |---|---|
 | Updated | 2026-12-15 21:05. Adam stopped the session; resume next Thursday. |
 | App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Nothing of R3 is released yet. |
-| Repo | `main` at 2785bca on GitHub. Branch `wip/r3.7-saved-places` (439d25c) holds R3.7, reviewed by nobody yet: never merge it before its second reader passes. **Adam's folder is still at f989982**: bring it up to date (fast-forward) at the start of the next session. |
+| Repo | `main` at 4accdc4 on GitHub (last code gate R3.14, 2785bca; then docs). Branch `wip/r3.7-saved-places` (439d25c) holds R3.7, reviewed by nobody yet: never merge it before its second reader passes. **Adam's folder is still at f989982**: bring it up to date (fast-forward) at the start of the next session. |
 | Tests | 416, 0 failures (365 at the start of R3). |
 | Done | R1 closed (`docs/milestones/R1-review.md`). R3 gates committed: R3.8 (7298a07), R3.9 (0bbb970), R3.2 (0b3361c), R3.14 (2785bca); R3.2 and R3.14 passed second readers with notes, all fixed. |
 | Awaiting Adam | Nothing blocking. After the next release: phone checks and the choices made for him in `docs/milestones/for-adam.md`; website wording in `docs/milestones/website-pending.md` (empty so far). |
