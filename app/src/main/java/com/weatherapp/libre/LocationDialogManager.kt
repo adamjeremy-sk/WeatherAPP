@@ -1,9 +1,11 @@
 package com.weatherapp.libre
 
 import com.weatherapp.theme.BoutiqueThemeEngine
+import android.app.Dialog
 import android.content.res.ColorStateList
 import android.util.TypedValue
 import android.view.View
+import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
@@ -12,7 +14,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.databinding.DialogRecentLocationsBinding
 import com.weatherapp.libre.databinding.DialogSearchLocationBinding
@@ -35,9 +36,13 @@ class LocationDialogManager(
     ) {
         if (activity.isFinishing || activity.isDestroyed) return
 
-        val dialog = BottomSheetDialog(activity)
+        val dialog = Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar)
         val dialogBinding = DialogSearchLocationBinding.inflate(activity.layoutInflater)
         dialog.setContentView(dialogBinding.root)
+        SystemBarContrastHelper.applyDialogEdgeToEdge(dialog)
+        dialog.window?.setSoftInputMode(
+            WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE or WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE
+        )
 
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
         dialogBinding.root.setBackgroundColor(palette.surfaceCard)
@@ -146,9 +151,10 @@ class LocationDialogManager(
             return
         }
 
-        val dialog = BottomSheetDialog(activity)
+        val dialog = Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar)
         val dialogBinding = DialogRecentLocationsBinding.inflate(activity.layoutInflater)
         dialog.setContentView(dialogBinding.root)
+        SystemBarContrastHelper.applyDialogEdgeToEdge(dialog)
 
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
         dialogBinding.root.setBackgroundColor(palette.surfaceCard)

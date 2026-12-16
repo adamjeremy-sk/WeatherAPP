@@ -16,7 +16,6 @@ object SystemBarContrastHelper {
         // of wrap_content floating dialogs. Only apply to fullscreen dialogs.
         if (dialog is androidx.appcompat.app.AlertDialog ||
             dialog is android.app.AlertDialog ||
-            dialog is com.google.android.material.bottomsheet.BottomSheetDialog ||
             dialog is android.app.DatePickerDialog) {
             return
         }
@@ -29,7 +28,7 @@ object SystemBarContrastHelper {
                 systemBars.left,
                 systemBars.top,
                 systemBars.right,
-                systemBars.bottom
+                insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime()).bottom
             )
             insets
         }
