@@ -4,14 +4,15 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-15 20:10 (R1 closed; Adam away, R3 then R2 under way unattended) |
-| App version | **0.9.0 (VC31)**, published by Adam on Google Play (Beta) on 2026-12-15. Phones still on 0.8.2 (VC30) have every alert defect listed under R1.1, R1.6 and R1.7 in ACTION_PLAN. |
-| Repo | `main` on GitHub; hash in `git log -1`. While Adam is away his folder is not touched; it is brought up to date when he is back. |
-| Tests | 365, 0 failures (243 after R0). `bundleRelease` builds in the workspace (debug-signed). |
-| Done | Milestone R1, review agreed (`docs/milestones/R1-review.md`). Adam's phone check of 0.9.0 passed; he reviewed the Play Data Safety answers. |
-| Awaiting Adam | Nothing blocking. At the next release: the website wording collected in `docs/milestones/website-pending.md`, the list of design choices the Orchestrator made, and the R3 and R2 review files. |
-| Next action | R3.2, R3.13, R3.14, then the rest of R3 in the order of `R1-review.md`, then R2.1 to R2.7. Before R2.3, find an openly licensed source for Meeus Ch. 49. |
-| How to check alerts against the real server | Survey all CAP files of the last 30 days, compute with independent code which alerts are in force for points across Canada, and compare with what `EcccProvider` plus `GlobalAlertCache` give for a fixed clock. On 2026-12-15: 1,446 places at 7 moments, 992 alerts, no difference. Repeat it in summer, when `LAND` files (tornado, thunderstorm) exist: nobody here has seen a real one. |
+| Updated | 2026-12-15 21:05. Adam stopped the session; resume next Thursday. |
+| App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Nothing of R3 is released yet. |
+| Repo | `main` at 2785bca on GitHub. Branch `wip/r3.7-saved-places` (439d25c) holds R3.7, reviewed by nobody yet: never merge it before its second reader passes. **Adam's folder is still at f989982**: bring it up to date (fast-forward) at the start of the next session. |
+| Tests | 416, 0 failures (365 at the start of R3). |
+| Done | R1 closed (`docs/milestones/R1-review.md`). R3 gates committed: R3.8 (7298a07), R3.9 (0bbb970), R3.2 (0b3361c), R3.14 (2785bca); R3.2 and R3.14 passed second readers with notes, all fixed. |
+| Awaiting Adam | Nothing blocking. After the next release: phone checks and the choices made for him in `docs/milestones/for-adam.md`; website wording in `docs/milestones/website-pending.md` (empty so far). |
+| Next action | (1) Session start as in AI_ONBOARDING §6.1, plus the workspace setup below. (2) Second reader for R3.7 on the WIP branch (cold copy; check every migration path, the downgrade guard, wrong types, `LOCATION_LOCK`), then commit to `main`. (3) Gates with saved prompts in `docs/milestones/`, in this order: R3.10, R3.13a, R3.15, R3.4, R3.1, R3.3, R3.6a, R3.6b, R3.6c, R3.12; then R3.11 (review). **Stop before R2** (Adam). Gates that share files run one after another: alerts R3.13a → R3.15 → R3.4 → R3.6b; widgets and forecast R3.1 → R3.3 → R3.6a; R3.12 after R3.7 and R3.13a; only one gate at a time edits `strings.xml`. HIGH gates get a second reader: R3.7, R3.13a, R3.15, R3.6c, R3.12. |
+| Workspace setup (cloud) | Clone; SDK platform 37.0 r02, build-tools 36.0.0, platform-tools from dl.google.com (SHA-1 checked), plus a `package.xml` for the platform written from Google's repository entry; `METEOGATE_API_KEY=placeholder` in `~/.gradle/gradle.properties`; Robolectric's `android-all-instrumented-14-robolectric-10818077-i7` jar from `maven-central.storage-download.googleapis.com` into `~/.m2`; wrapper `/home/claude/gw` (flock). Gate copies by `git clone` of the main clone; changes move back with a patch of the copy (`git diff --binary` over a temporary index) and `git apply --3way`. |
+| How to check alerts against the real server | As on 2026-12-15 (R1.6): survey 30 days of CAP files, compute with independent code, compare with `EcccProvider` + `GlobalAlertCache` at a fixed clock. Repeat in summer, when `LAND` files exist. Note: from the cloud workspace, dd.weather.gc.ca and its mirror hpfx.collab.science.gc.ca answered only about half the requests on 2026-12-15 (the proxy's tunnel closed); retry, and keep parallel requests to four. |
 
 **Open decisions**: none needed before R2. Older: F-Droid eligibility vs play-app-update-ktx.
 
@@ -42,15 +43,20 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - R1 closed. Next all of R3 (R3.2, R3.13, R3.14 first), then all of R2, no review stop between them. The optional privacy policy additions are declined.
 - While Adam is away no root `*.html` page changes; wording goes to `docs/milestones/website-pending.md`. The Orchestrator may approve the saved-data plans of R3.7 and R3.12 if old values stay as a fallback and a second reader checks them, and decides small design choices inside gates, listing each one.
 - R3.3 looks at the live Open-Meteo responses instead of waiting for a phone check.
+- 20:50 to 20:53 (Adam): R2 waits for another day; all of R3 is done first, with the usual gates and second readers (usage is spread over the weeks, thoroughness kept). 21:02: session stopped; resume next Thursday.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
-**Workspace facts.** Full suite about 20 s after the first build; first build about 3 minutes plus downloads. Maven Central answers 429 at times: wait a minute, retry. Robolectric's own download of `android-all-instrumented` failed with 429 every time on 2026-12-15; the jar (SHA-1 checked) came from Google's mirror `maven-central.storage-download.googleapis.com/maven2` into `~/.m2/repository`. The SDK platform zip has no `package.xml`; one is written from Google's repository entry, or Gradle asks for the licence again. Builds go through a `flock` wrapper, one at a time (2 CPU cores). Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
+**Workspace facts.** Full suite about 20 s after the first build; first build about 3 minutes plus downloads. Maven Central answers 429 at times: wait a minute, retry. Robolectric's own download of `android-all-instrumented` failed with 429 every time on 2026-12-15; the jar (SHA-1 checked) came from Google's mirror `maven-central.storage-download.googleapis.com/maven2` into `~/.m2/repository`. The SDK platform zip has no `package.xml`; one is written from Google's repository entry, or Gradle asks for the licence again. Builds go through a `flock` wrapper, one at a time (2 CPU cores). On 2026-12-15 the second readers again found what the Coder and the Orchestrator missed: R3.2 two untested paths and a timeout that the next sync did not move; R3.14 an alert id built from coordinates and a test that failed without an API key. Coders that keep their context make the fix continuations cheap. Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
 
 ## 3. Backlog & Known Debt
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-15 evening — R1 closed; R3 started
+- Adam's phone check of 0.9.0 passed; R1 review agreed; optional privacy wording declined. Adam away; decisions for unattended work recorded in `R1-review.md`.
+- Committed R3.8, R3.9, R3.2, R3.14 (416 tests). R3.7 done but unreviewed (WIP branch). Prompts saved for every remaining R3 gate.
+- Live checks: Open-Meteo (GEM and ECMWF give no UV or visibility; CMA-GFS stops after 5 days; GEFS works but has no precipitation probability) saved in `docs/sources/open-meteo-2026-12-16/`; R2 reference data (USNO phases, IERS Bulletin A, astronomia's Meeus examples, MIT) in `docs/sources/r2-reference/`. Ch. 49 now has an openly licensed source.
 ### 2026-12-14/15 — Milestone R1 with Claude subagents
 - Adam dropped Gemini; new setup, twelve questions answered (decisions above). Built the app in the cloud for the first time.
 - Looking at the live Environment Canada server showed defects that the November audit had missed: tornado and thunderstorm warnings never read, no alerts for Alberta, alerts lost over midnight UTC, ended alerts shown as active (R1.6, R1.7).
@@ -58,5 +64,3 @@ All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, e
 - Statcounter is off the live website since 2026-12-15 00:03.
 ### 2026-11-12 — R1.1 prompt and Steps 0-2; R0 closed
 - R0.1 to R0.3 done (secrets guard, protected-path hashes, size ratchet, review). R1.1 written and taken to Step 2 with Gemini. Full entries: `docs/archive/HANDOFF_2026-12-14.md`.
-### 2026-11-12 — Audits, drift analysis, process alignment
-- Code, astronomy and drift audits; process docs rewritten; D1, D2, D7, D9 decided. Full entry: `docs/archive/HANDOFF_2026-11-12_log.md`.
