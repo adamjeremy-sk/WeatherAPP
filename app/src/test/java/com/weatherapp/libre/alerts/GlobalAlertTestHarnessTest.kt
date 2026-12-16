@@ -11,6 +11,7 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateBasicProperties
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapArea
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapInfo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapParameter
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
@@ -66,7 +67,7 @@ class GlobalAlertTestHarnessTest {
             override suspend fun getDetailedCapJson(url: String) = mockDetail
         }
 
-        val provider = MeteoAlarmProvider(api = mockApi)
+        val provider = MeteoAlarmProvider(api = mockApi, detailMemo = MeteoGateDetailMemo())
         val location = LocationItem(
             id = 500L,
             name = "Paris",
@@ -151,5 +152,41 @@ class GlobalAlertTestHarnessTest {
         assertTrue("Expected isTest to be true", entry.isTest)
         assertEquals(location.displayName, entry.locationName)
         assertTrue("Expected non-blank severity", entry.severity.isNotBlank())
+    }
+
+    @Test
+    fun testGlobalInjectionGivesEachTabItsOwnAlert() = runBlocking {
+        val context: Context = RuntimeEnvironment.getApplication()
+
+        // Far apart, so the fixture re-stamped around one does not cover the other.
+        val paris = LocationItem(
+            id = 701L,
+            name = "Paris",
+            admin1 = "Ile-de-France",
+            country = "France",
+            countryCode = "FR",
+            latitude = 48.8566,
+            longitude = 2.3522
+        )
+        val rome = LocationItem(
+            id = 702L,
+            name = "Rome",
+            admin1 = "Lazio",
+            country = "Italy",
+            countryCode = "IT",
+            latitude = 41.9028,
+            longitude = 12.4964
+        )
+
+        val injected = GlobalAlertTestHarness.injectGlobalTestFixture(
+            context = context,
+            fixture = GlobalAlertTestHarness.GlobalTestFixture.RED_WIND,
+            locations = listOf(paris, rome),
+            timezoneStr = "Europe/Paris"
+        )
+
+        // The harness labels each injected alert with its tab's name.
+        assertEquals(1, injected.count { it.areaDesc == "${paris.displayName} Region (Test)" })
+        assertEquals(1, injected.count { it.areaDesc == "${rome.displayName} Region (Test)" })
     }
 }

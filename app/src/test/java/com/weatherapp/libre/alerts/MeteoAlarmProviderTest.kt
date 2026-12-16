@@ -10,6 +10,7 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateBasicProperties
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapArea
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapInfo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapParameter
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
@@ -73,7 +74,7 @@ class MeteoAlarmProviderTest {
     @Test
     fun testNonEuropeanLocationReturnsEmptyList() = runBlocking {
         val fakeApi = FakeMeteoGateApi(MeteoGateFeatureCollection(features = emptyList()))
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(newYorkLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -116,7 +117,7 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(feature)),
             detailsMap = mapOf("mock://detail/1" to detail)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -163,7 +164,7 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(feature)),
             detailsMap = mapOf("mock://detail/green" to detail)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -203,7 +204,7 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(f1, f2)),
             detailsMap = mapOf("mock://detail/ok" to detail2)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -217,7 +218,7 @@ class MeteoAlarmProviderTest {
     @Test
     fun testHttpErrorReturnsFailure() = runBlocking {
         val fakeApi = FailingMeteoGateApi(IOException("HTTP 500 Internal Server Error"))
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
 
@@ -230,7 +231,7 @@ class MeteoAlarmProviderTest {
     @Test
     fun testIOExceptionReturnsFailure() = runBlocking {
         val fakeApi = FailingMeteoGateApi(IOException("Network timeout"))
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
 
@@ -253,7 +254,7 @@ class MeteoAlarmProviderTest {
                 throw IOException("Not needed")
             }
         }
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
         val gbLocation = LocationItem(
             id = 201L,
             name = "London",
@@ -302,7 +303,7 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(feature)),
             detailsMap = mapOf("mock://detail/yellow" to detail)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -342,7 +343,7 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(feature)),
             detailsMap = mapOf("mock://detail/unknown" to detail)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -363,7 +364,7 @@ class MeteoAlarmProviderTest {
                 throw IOException("Not needed")
             }
         }
-        val provider = MeteoAlarmProvider(api = fakeApi)
+        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
         val germanLocationNoCode = LocationItem(
             id = 301L,
@@ -384,7 +385,7 @@ class MeteoAlarmProviderTest {
     fun testConstructionDoesNotResolveDefaultApi() {
         var supplierCalls = 0
 
-        val provider = MeteoAlarmProvider(defaultApi = {
+        val provider = MeteoAlarmProvider(detailMemo = MeteoGateDetailMemo(), defaultApi = {
             supplierCalls++
             throw IllegalStateException("No API key")
         })
@@ -396,7 +397,7 @@ class MeteoAlarmProviderTest {
     @Test
     fun testDefaultApiFailureReturnsFailureWithSameCause() = runBlocking {
         val missingKey = IllegalStateException("No API key")
-        val provider = MeteoAlarmProvider(defaultApi = { throw missingKey })
+        val provider = MeteoAlarmProvider(detailMemo = MeteoGateDetailMemo(), defaultApi = { throw missingKey })
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
 
@@ -407,7 +408,7 @@ class MeteoAlarmProviderTest {
     @Test
     fun testDefaultApiNotRequestedOutsideMeteoAlarmCountries() = runBlocking {
         var supplierCalls = 0
-        val provider = MeteoAlarmProvider(defaultApi = {
+        val provider = MeteoAlarmProvider(detailMemo = MeteoGateDetailMemo(), defaultApi = {
             supplierCalls++
             throw IllegalStateException("No API key")
         })
@@ -421,7 +422,7 @@ class MeteoAlarmProviderTest {
 
     @Test
     fun testDefaultApiCancellationIsRethrown() {
-        val provider = MeteoAlarmProvider(defaultApi = { throw CancellationException("Worker stopped") })
+        val provider = MeteoAlarmProvider(detailMemo = MeteoGateDetailMemo(), defaultApi = { throw CancellationException("Worker stopped") })
 
         val thrown = assertThrows(CancellationException::class.java) {
             runBlocking { provider.fetchAlertsForLocation(berlinLocation) }

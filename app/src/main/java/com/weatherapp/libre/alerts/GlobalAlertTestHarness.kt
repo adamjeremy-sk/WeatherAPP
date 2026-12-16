@@ -199,7 +199,7 @@ object GlobalAlertTestHarness {
             }
         }
 
-        val provider = MeteoAlarmProvider(api = mockApi)
+        val provider = MeteoAlarmProvider(api = mockApi, detailMemo = com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo.NONE)
         val allInjectedAlerts = mutableListOf<UnifiedAlert>()
 
         for (location in eligibleLocations) {

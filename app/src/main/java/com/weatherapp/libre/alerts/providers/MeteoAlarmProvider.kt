@@ -13,6 +13,7 @@ import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateApi
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapParameter
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateClient
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import com.weatherapp.libre.alerts.utils.CountryCodeMapper
 import kotlinx.coroutines.CancellationException
@@ -25,10 +26,14 @@ import java.util.Locale
 /**
  * [defaultApi] is called during a fetch, never at construction: it throws when the MeteoGate
  * key is missing, and that must fail one location, not the whole sync.
+ * [detailMemo] keeps fetched warning details for a few hours; the default is shared by every
+ * tab and sync of the process. [nowMillis] is the memo's clock.
  */
 class MeteoAlarmProvider(
     private val api: MeteoGateApi? = null,
-    private val defaultApi: () -> MeteoGateApi = { MeteoGateClient.api }
+    private val defaultApi: () -> MeteoGateApi = { MeteoGateClient.api },
+    private val detailMemo: MeteoGateDetailMemo = MeteoGateDetailMemo.shared,
+    private val nowMillis: () -> Long = System::currentTimeMillis
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.METEOALARM
@@ -61,13 +66,17 @@ class MeteoAlarmProvider(
                 val jsonLink = links.firstOrNull { it.type == "application/json" }?.href
                     ?: continue
 
-                val detailedCap = try {
+                val memoizedCap = detailMemo.get(jsonLink, nowMillis())
+                val detailedCap = memoizedCap ?: try {
                     meteoGateApi.getDetailedCapJson(jsonLink)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
                     Log.w("MeteoAlarmProvider", "Failed to fetch/parse CAP detail for $jsonLink", e)
                     continue
+                }
+                if (memoizedCap == null) {
+                    detailMemo.put(jsonLink, detailedCap, nowMillis())
                 }
 
                 val info = detailedCap.info?.firstOrNull() ?: continue
