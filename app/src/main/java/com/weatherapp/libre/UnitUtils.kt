@@ -7,7 +7,8 @@ import java.util.Locale
 
 object UnitUtils {
 
-    fun formatTemp(celsius: Double, unitSystem: UnitSystem): String {
+    fun formatTemp(celsius: Double?, unitSystem: UnitSystem): String {
+        if (celsius == null) return "——"
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val fahrenheit = celsius * 9 / 5 + 32
             "${kotlin.math.round(fahrenheit).toInt()}°F"
@@ -25,11 +26,11 @@ object UnitUtils {
         }
     }
 
-    fun shouldShowGusts(windKmh: Double, gustKmh: Double?): Boolean {
-        return gustKmh != null && gustKmh > windKmh + 3.0
+    fun shouldShowGusts(windKmh: Double?, gustKmh: Double?): Boolean {
+        return gustKmh != null && (windKmh == null || gustKmh > windKmh + 3.0)
     }
 
-    fun formatWindGusts(windKmh: Double, gustKmh: Double?, unitSystem: UnitSystem): String? {
+    fun formatWindGusts(windKmh: Double?, gustKmh: Double?, unitSystem: UnitSystem): String? {
         if (!shouldShowGusts(windKmh, gustKmh) || gustKmh == null) return null
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val gustMph = kotlin.math.round(gustKmh * 0.621371).toInt()
@@ -40,7 +41,8 @@ object UnitUtils {
         }
     }
 
-    fun formatWindSpeed(kmh: Double, unitSystem: UnitSystem, directionDeg: Double? = null): String {
+    fun formatWindSpeed(kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String {
+        if (kmh == null) return "——"
         val dirText = if (directionDeg != null) " ${getDegreesToCompass(directionDeg)}" else ""
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val mph = kotlin.math.round(kmh * 0.621371).toInt()
@@ -51,7 +53,8 @@ object UnitUtils {
         }
     }
 
-    fun formatWindSpeedPrimary(kmh: Double, unitSystem: UnitSystem, directionDeg: Double? = null): String {
+    fun formatWindSpeedPrimary(kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String {
+        if (kmh == null) return "——"
         val dirText = if (directionDeg != null) " ${getDegreesToCompass(directionDeg)}" else ""
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val mph = kotlin.math.round(kmh * 0.621371).toInt()
@@ -62,7 +65,17 @@ object UnitUtils {
         }
     }
 
-    fun formatVisibility(meters: Double, unitSystem: UnitSystem): String {
+    fun formatHumidity(percent: Int?): String = formatProbability(percent)
+
+    fun formatCloudCover(percent: Int?): String = formatProbability(percent)
+
+    fun formatUvIndex(uv: Double?): String {
+        if (uv == null) return "——"
+        return String.format(Locale.getDefault(), "%.1f • %s", uv, getUvDescription(uv))
+    }
+
+    fun formatVisibility(meters: Double?, unitSystem: UnitSystem): String {
+        if (meters == null) return "——"
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val miles = meters * 0.000621371
             String.format(Locale.getDefault(), "%.1f mi", miles)
@@ -103,6 +116,14 @@ object UnitUtils {
         } else {
             "${(kotlin.math.round(boundedMeters / 100.0) * 100).toInt()} m"
         }
+    }
+
+    fun formatAqi(aqi: Int?): String {
+        return if (aqi != null) "$aqi • ${getAqiDescription(aqi)}" else "——"
+    }
+
+    fun formatHighLow(high: Double?, low: Double?, unitSystem: UnitSystem): String {
+        return "H: ${formatTemp(high, unitSystem)} / L: ${formatTemp(low, unitSystem)}"
     }
 
     fun getAqiDescription(aqi: Int): String {

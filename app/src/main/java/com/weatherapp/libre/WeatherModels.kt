@@ -122,19 +122,19 @@ data class DailyData(
     @SerializedName("time")
     var time: List<String>?,
     @SerializedName("weather_code")
-    var weatherCode: List<Int>?,
+    var weatherCode: List<Int?>?,
     @SerializedName("temperature_2m_max")
-    var temperatureMax: List<Double>?,
+    var temperatureMax: List<Double?>?,
     @SerializedName("temperature_2m_min")
-    var temperatureMin: List<Double>?,
+    var temperatureMin: List<Double?>?,
     @SerializedName("sunrise")
-    var sunrise: List<String>?,
+    var sunrise: List<String?>?,
     @SerializedName("sunset")
-    var sunset: List<String>?,
+    var sunset: List<String?>?,
     @SerializedName("uv_index_max")
-    var uvIndexMax: List<Double>?,
+    var uvIndexMax: List<Double?>?,
     @SerializedName("wind_speed_10m_max")
-    var windSpeedMax: List<Double>?,
+    var windSpeedMax: List<Double?>?,
     @SerializedName("wind_gusts_10m_max")
     var windGustsMax: List<Double?>? = null,
     @SerializedName("wind_direction_10m_dominant")
@@ -235,18 +235,18 @@ data class DayForecast(
     val dateString: String,
     val dayOfWeek: String,
     val formattedDate: String,
-    val weatherCode: Int,
+    val weatherCode: Int?,
     val weatherDescription: String,
     val iconEmoji: String,
-    val tempMax: Double,
-    val tempMin: Double,
-    val windSpeedMaxKmH: Double,
+    val tempMax: Double?,
+    val tempMin: Double?,
+    val windSpeedMaxKmH: Double?,
     val windGustsMaxKmH: Double? = null,
     val windDirectionDominant: Double? = null,
-    val uvIndexMax: Double,
-    val humidityPct: Int,
-    val visibilityMeters: Double,
-    val cloudCoverPct: Int,
+    val uvIndexMax: Double?,
+    val humidityPct: Int?,
+    val visibilityMeters: Double?,
+    val cloudCoverPct: Int?,
     val airQualityIndex: Int?,
     val solarSummary: SolarDaySummary? = null,
     val precipitationSumMm: Double? = null,

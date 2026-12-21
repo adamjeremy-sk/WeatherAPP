@@ -213,21 +213,15 @@ class WidgetSyncWorker(
                 } ?: context.getString(R.string.position_unavailable)
                 remoteViews.setTextViewText(R.id.tv_widget_temp, tempStr)
 
-                val weatherCode = response?.current?.weatherCode ?: 0
+                val weatherCode = response?.current?.weatherCode
                 val condIconRes = WeatherCodeUtils.conditionIconRes(weatherCode)
                 val condText = WeatherCodeUtils.getWeatherDescription(context, weatherCode)
 
                 remoteViews.setImageViewResource(R.id.iv_widget_condition_icon, condIconRes)
                 remoteViews.setTextViewText(R.id.tv_widget_condition, condText)
 
-                val maxTemp = response?.daily?.temperatureMax?.firstOrNull()
-                val minTemp = response?.daily?.temperatureMin?.firstOrNull()
-                val highLowStr = if (maxTemp != null && minTemp != null) {
-                    "H: ${UnitUtils.formatTemp(maxTemp, unitSystem)} / L: ${UnitUtils.formatTemp(minTemp, unitSystem)}"
-                } else {
-                    "--"
-                }
-                remoteViews.setTextViewText(R.id.tv_widget_high_low, highLowStr)
+                val (maxTemp, minTemp) = todayHighLow(response)
+                remoteViews.setTextViewText(R.id.tv_widget_high_low, UnitUtils.formatHighLow(maxTemp, minTemp, unitSystem))
 
                 // Moon Phase calculation
                 val moonInfo = LunarCalculator.phaseAt(Instant.now())

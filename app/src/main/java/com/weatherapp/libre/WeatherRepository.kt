@@ -24,7 +24,6 @@ import okhttp3.Response
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
@@ -263,11 +262,11 @@ class WeatherRepository(
 
                     val maxCount = (exD.time?.size ?: 8).coerceAtLeast(d.time?.size ?: 0)
                     val mergedTimes = MutableList<String>(maxCount) { i -> d.time?.getOrNull(i) ?: exD.time?.getOrNull(i) ?: "" }
-                    val mergedCodes = MutableList<Int>(maxCount) { i -> d.weatherCode?.getOrNull(i) ?: exD.weatherCode?.getOrNull(i) ?: 0 }
-                    val mergedMax = MutableList<Double>(maxCount) { i -> d.temperatureMax?.getOrNull(i) ?: exD.temperatureMax?.getOrNull(i) ?: 0.0 }
-                    val mergedMin = MutableList<Double>(maxCount) { i -> d.temperatureMin?.getOrNull(i) ?: exD.temperatureMin?.getOrNull(i) ?: 0.0 }
-                    val mergedUv = MutableList<Double>(maxCount) { i -> d.uvIndexMax?.getOrNull(i) ?: exD.uvIndexMax?.getOrNull(i) ?: 0.0 }
-                    val mergedWind = MutableList<Double>(maxCount) { i -> d.windSpeedMax?.getOrNull(i) ?: exD.windSpeedMax?.getOrNull(i) ?: 0.0 }
+                    val mergedCodes = MutableList<Int?>(maxCount) { i -> d.weatherCode?.getOrNull(i) ?: exD.weatherCode?.getOrNull(i) }
+                    val mergedMax = MutableList<Double?>(maxCount) { i -> d.temperatureMax?.getOrNull(i) ?: exD.temperatureMax?.getOrNull(i) }
+                    val mergedMin = MutableList<Double?>(maxCount) { i -> d.temperatureMin?.getOrNull(i) ?: exD.temperatureMin?.getOrNull(i) }
+                    val mergedUv = MutableList<Double?>(maxCount) { i -> d.uvIndexMax?.getOrNull(i) ?: exD.uvIndexMax?.getOrNull(i) }
+                    val mergedWind = MutableList<Double?>(maxCount) { i -> d.windSpeedMax?.getOrNull(i) ?: exD.windSpeedMax?.getOrNull(i) }
                     val mergedGusts = MutableList<Double?>(maxCount) { i -> d.windGustsMax?.getOrNull(i) ?: exD.windGustsMax?.getOrNull(i) }
                     val mergedWindDirs = MutableList<Double?>(maxCount) { i -> d.windDirectionDominant?.getOrNull(i) ?: exD.windDirectionDominant?.getOrNull(i) }
                     val mergedSunrise = MutableList<String>(maxCount) { i -> d.sunrise?.getOrNull(i) ?: exD.sunrise?.getOrNull(i) ?: "" }
@@ -484,182 +483,5 @@ class WeatherRepository(
             solarNoonElevationDegrees = lighting.solarNoon?.apparentAltitudeDegrees?.let { round(it).toInt() },
             daylightDurationMinutes = durationMins
         )
-    }
-
-    fun processTodayForecast(response: WeatherResponse, latitude: Double, longitude: Double): DayForecast? {
-        val daily = response.daily ?: return null
-        val times = daily.time ?: return null
-        if (times.isEmpty()) return null
-
-        val localZone = try {
-            ZoneId.of(response.timezone ?: "UTC")
-        } catch (e: Exception) {
-            ZoneId.of("UTC")
-        }
-
-        val nowLocal = LocalDate.now(localZone)
-        var todayIdx = -1
-
-        for (i in times.indices) {
-            try {
-                val parsedDate = LocalDate.parse(times[i])
-                if (parsedDate.isEqual(nowLocal)) {
-                    todayIdx = i
-                    break
-                }
-            } catch (e: Exception) {
-                // Ignore date parse
-            }
-        }
-
-        if (todayIdx == -1) todayIdx = 0
-
-        val dateStr = times[todayIdx]
-        val parsedTodayDate = try {
-            LocalDate.parse(dateStr)
-        } catch (e: Exception) {
-            nowLocal
-        }
-
-        val formattedDate = try {
-            val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-            parsedTodayDate.format(formatter)
-        } catch (e: Exception) {
-            dateStr
-        }
-
-        val weatherCode = daily.weatherCode?.getOrNull(todayIdx) ?: 0
-        val tempMax = daily.temperatureMax?.getOrNull(todayIdx) ?: 0.0
-        val tempMin = daily.temperatureMin?.getOrNull(todayIdx) ?: 0.0
-        val uvIndex = daily.uvIndexMax?.getOrNull(todayIdx) ?: 0.0
-        val windSpeed = daily.windSpeedMax?.getOrNull(todayIdx) ?: 0.0
-        val windGusts = daily.windGustsMax?.getOrNull(todayIdx)
-        val windDir = daily.windDirectionDominant?.getOrNull(todayIdx)
-        val precipSum = daily.precipitationSum?.getOrNull(todayIdx)
-        val rainSum = daily.rainSum?.getOrNull(todayIdx)
-        val snowfallSum = daily.snowfallSum?.getOrNull(todayIdx)
-        val precipProbMax = daily.precipitationProbabilityMax?.getOrNull(todayIdx)
-
-        val weatherDescription = WeatherCodeUtils.getWeatherDescription(weatherCode)
-        val current = response.current
-
-        val elevation = response.elevation ?: 0.0
-        val solarSummary = calculateSolarSummary(latitude, longitude, elevation, parsedTodayDate, response.timezone)
-
-        return DayForecast(
-            dateString = dateStr,
-            dayOfWeek = "Today",
-            formattedDate = formattedDate,
-            weatherCode = weatherCode,
-            weatherDescription = weatherDescription,
-            iconEmoji = "",
-            tempMax = tempMax,
-            tempMin = tempMin,
-            windSpeedMaxKmH = windSpeed,
-            windGustsMaxKmH = windGusts,
-            windDirectionDominant = windDir,
-            uvIndexMax = uvIndex,
-            humidityPct = current?.relativeHumidity?.toInt() ?: 0,
-            visibilityMeters = current?.visibilityMeters ?: 10000.0,
-            cloudCoverPct = current?.cloudCoverPct?.toInt() ?: 0,
-            airQualityIndex = current?.airQualityIndex,
-            solarSummary = solarSummary,
-            precipitationSumMm = precipSum,
-            rainSumMm = rainSum,
-            snowfallSumMm = snowfallSum,
-            precipitationProbabilityMax = precipProbMax
-        )
-    }
-
-    fun processDailyForecast(response: WeatherResponse, latitude: Double, longitude: Double): List<DayForecast> {
-        val daily = response.daily ?: return emptyList()
-        val times = daily.time ?: return emptyList()
-        if (times.isEmpty()) return emptyList()
-
-        val localZone = try {
-            ZoneId.of(response.timezone ?: "UTC")
-        } catch (e: Exception) {
-            ZoneId.of("UTC")
-        }
-
-        val nowLocal = LocalDate.now(localZone)
-        val resultList = mutableListOf<DayForecast>()
-
-        for (i in times.indices) {
-            val dateStr = times[i]
-            val parsedDate = try {
-                LocalDate.parse(dateStr)
-            } catch (e: Exception) {
-                null
-            }
-
-            if (parsedDate != null && parsedDate.isBefore(nowLocal)) {
-                continue
-            }
-
-            val dayOfWeekStr = if (parsedDate != null) {
-                val diffDays = ChronoUnit.DAYS.between(nowLocal, parsedDate)
-                when (diffDays) {
-                    0L -> "Today"
-                    1L -> "Tomorrow"
-                    else -> parsedDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
-                }
-            } else {
-                "Day ${i + 1}"
-            }
-
-            val formattedDate = if (parsedDate != null) {
-                val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-                parsedDate.format(formatter)
-            } else {
-                dateStr
-            }
-
-            val weatherCode = daily.weatherCode?.getOrNull(i) ?: 0
-            val tempMax = daily.temperatureMax?.getOrNull(i) ?: 0.0
-            val tempMin = daily.temperatureMin?.getOrNull(i) ?: 0.0
-            val uvIndex = daily.uvIndexMax?.getOrNull(i) ?: 0.0
-            val windSpeed = daily.windSpeedMax?.getOrNull(i) ?: 0.0
-            val windGusts = daily.windGustsMax?.getOrNull(i)
-            val windDir = daily.windDirectionDominant?.getOrNull(i)
-            val precipSum = daily.precipitationSum?.getOrNull(i)
-            val rainSum = daily.rainSum?.getOrNull(i)
-            val snowfallSum = daily.snowfallSum?.getOrNull(i)
-            val precipProbMax = daily.precipitationProbabilityMax?.getOrNull(i)
-
-            val weatherDescription = WeatherCodeUtils.getWeatherDescription(weatherCode)
-
-            val dayDate = parsedDate ?: nowLocal
-            val elevation = response.elevation ?: 0.0
-            val solarSummary = calculateSolarSummary(latitude, longitude, elevation, dayDate, response.timezone)
-
-            resultList.add(
-                DayForecast(
-                    dateString = dateStr,
-                    dayOfWeek = dayOfWeekStr,
-                    formattedDate = formattedDate,
-                    weatherCode = weatherCode,
-                    weatherDescription = weatherDescription,
-                    iconEmoji = "",
-                    tempMax = tempMax,
-                    tempMin = tempMin,
-                    windSpeedMaxKmH = windSpeed,
-                    windGustsMaxKmH = windGusts,
-                    windDirectionDominant = windDir,
-                    uvIndexMax = uvIndex,
-                    humidityPct = response.current?.relativeHumidity?.toInt() ?: 0,
-                    visibilityMeters = response.current?.visibilityMeters ?: 10000.0,
-                    cloudCoverPct = response.current?.cloudCoverPct?.toInt() ?: 0,
-                    airQualityIndex = response.current?.airQualityIndex,
-                    solarSummary = solarSummary,
-                    precipitationSumMm = precipSum,
-                    rainSumMm = rainSum,
-                    snowfallSumMm = snowfallSum,
-                    precipitationProbabilityMax = precipProbMax
-                )
-            )
-        }
-
-        return resultList
     }
 }

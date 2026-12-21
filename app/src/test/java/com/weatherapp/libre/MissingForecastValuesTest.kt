@@ -1,0 +1,223 @@
+// Tests that values the forecast model does not give stay missing, from recorded Open-Meteo responses.
+package com.weatherapp.libre
+
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.widget.FrameLayout
+import com.google.gson.Gson
+import com.google.gson.JsonParser
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class MissingForecastValuesTest {
+
+    private val repository = WeatherRepository()
+
+    private fun fixture(name: String): String =
+        javaClass.getResourceAsStream("/openmeteo/$name.json")!!.bufferedReader().use { it.readText() }
+
+    private fun response(name: String): WeatherResponse =
+        Gson().fromJson(fixture(name), WeatherResponse::class.java)
+
+    private fun clockFor(response: WeatherResponse): Clock =
+        Clock.fixed(Instant.parse("2026-12-16T02:18:43Z"), ZoneId.of(response.timezone))
+
+    private fun today(response: WeatherResponse): DayForecast =
+        repository.processTodayForecast(response, 43.6532, -79.3832, clockFor(response))!!
+
+    private fun days(response: WeatherResponse): List<DayForecast> =
+        repository.processDailyForecast(response, 43.6532, -79.3832, clockFor(response))
+
+    private fun firstMaxInFile(name: String): Double =
+        JsonParser.parseString(fixture(name)).asJsonObject
+            .getAsJsonObject("daily").getAsJsonArray("temperature_2m_max")[0].asDouble
+
+    @Test
+    fun testGem_missingUvAndVisibilityStayNull() {
+        val day = today(response("GEM"))
+
+        assertNull(day.uvIndexMax)
+        assertNull(day.visibilityMeters)
+        assertEquals(firstMaxInFile("GEM"), day.tempMax!!, 0.0001)
+    }
+
+    @Test
+    fun testEcmwf_missingUvAndVisibilityStayNull() {
+        val day = today(response("ECMWF"))
+
+        assertNull(day.uvIndexMax)
+        assertNull(day.visibilityMeters)
+    }
+
+    @Test
+    fun testCmaGfs_listEndsWhereTheModelForecastEnds() {
+        val days = days(response("CMA_GFS"))
+
+        assertEquals(
+            listOf("2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19"),
+            days.map { it.dateString }
+        )
+        for (day in days) {
+            assertNotNull(day.weatherCode)
+            assertNotNull(day.tempMax)
+            assertNotNull(day.tempMin)
+            assertNotNull(day.windSpeedMaxKmH)
+            assertNull(day.uvIndexMax)
+        }
+    }
+
+    @Test
+    fun testGefs_daysHaveTemperaturesButNoPrecipitationProbability() {
+        val days = days(response("GEFS"))
+
+        assertTrue(days.isNotEmpty())
+        for (day in days) {
+            assertNotNull(day.tempMax)
+            assertNotNull(day.tempMin)
+            assertNull(day.precipitationProbabilityMax)
+        }
+    }
+
+    @Test
+    fun testFormat_missingValuesShowTwoDashes() {
+        assertEquals("——", UnitUtils.formatUvIndex(null))
+        assertEquals("——", UnitUtils.formatVisibility(null, UnitSystem.METRIC))
+        assertEquals("——", UnitUtils.formatHumidity(null))
+        assertEquals("——", UnitUtils.formatTemp(null, UnitSystem.METRIC))
+        assertEquals("——", UnitUtils.formatWindSpeed(null, UnitSystem.METRIC, 180.0))
+    }
+
+    @Test
+    fun testFormat_presentValuesAreShownAsBefore() {
+        Locale.setDefault(Locale.US)
+
+        assertEquals("3.0 • Moderate", UnitUtils.formatUvIndex(3.0))
+        assertEquals("10.0 km", UnitUtils.formatVisibility(10000.0, UnitSystem.METRIC))
+        assertEquals("60%", UnitUtils.formatHumidity(60))
+        assertEquals("0°C", UnitUtils.formatTemp(0.0, UnitSystem.METRIC))
+        assertEquals("10 km/h S", UnitUtils.formatWindSpeed(10.0, UnitSystem.METRIC, 180.0))
+    }
+
+    @Test
+    fun testBestMatchMerge_fillsOnlyWhatTheModelLacksAndKeepsNulls() {
+        // The model answer is CMA-GFS without its current weather code, which makes the app ask
+        // for best-match; GEM's recorded response stands in for that second answer.
+        val modelJson = JsonParser.parseString(fixture("CMA_GFS")).asJsonObject
+        modelJson.getAsJsonObject("current").remove("weather_code")
+        val bestMatchJson = fixture("GEM")
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val url = chain.request().url
+            val body = when {
+                url.host == "air-quality-api.open-meteo.com" -> "{}"
+                url.queryParameter("models") != null -> modelJson.toString()
+                else -> bestMatchJson
+            }
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .body(body.toResponseBody(null))
+                .build()
+        }.build()
+
+        val merged = runBlocking {
+            WeatherRepository(client).getWeatherForecast(43.6532, -79.3832, ForecastModel.CMA_GFS)
+        }.getOrThrow().daily!!
+
+        val model = response("CMA_GFS").daily!!
+        val bestMatch = response("GEM").daily!!
+        assertEquals(model.temperatureMax!![0]!!, merged.temperatureMax!![0]!!, 0.0001)
+        assertEquals(bestMatch.temperatureMax!![5]!!, merged.temperatureMax!![5]!!, 0.0001)
+        assertEquals(List(8) { null }, merged.uvIndexMax)
+    }
+
+    @Test
+    fun testHourlyRow_missingValuesShowTwoDashes() {
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_WeatherAPP)
+        val adapter = HourlyForecastAdapter()
+        // A far-future hour, so that the 36-hour window never depends on today's date.
+        adapter.submitForecastData(listOf(HourlyForecast(time = Instant.parse("2100-01-01T12:00:00Z"))), "UTC")
+        val position = 1 // position 0 is the day divider
+        val holder = adapter.createViewHolder(FrameLayout(context), adapter.getItemViewType(position))
+        adapter.bindViewHolder(holder, position)
+        val row = (holder as HourlyForecastAdapter.RowViewHolder).binding
+
+        assertEquals("——", row.tvHourlyConditionText.text.toString())
+        for (text in listOf(row.tvStatWind, row.tvStatHumidity, row.tvStatCloudCover, row.tvStatVisibility, row.tvStatUvIndex)) {
+            assertEquals("——", text.text.toString())
+        }
+        for (box in listOf(row.boxWind, row.boxHumidity, row.boxCloudCover, row.boxVisibility, row.boxUvIndex)) {
+            assertEquals(View.VISIBLE, box.visibility)
+        }
+    }
+
+    @Test
+    fun testAqi_missingIndexIsNotShownAsGood() {
+        assertEquals("——", UnitUtils.formatAqi(null))
+        assertEquals("42 • Good", UnitUtils.formatAqi(42))
+    }
+
+    private fun highLowAt(instant: String): Pair<Double?, Double?> =
+        todayHighLow(response("GEM"), Clock.fixed(Instant.parse(instant), ZoneId.of("UTC")))
+
+    private fun dailyValueInFile(variable: String, index: Int): Double =
+        JsonParser.parseString(fixture("GEM")).asJsonObject
+            .getAsJsonObject("daily").getAsJsonArray(variable)[index].asDouble
+
+    @Test
+    fun testWidgetHighLow_atRetrievalTimeIsTheFirstDay() {
+        // 02:18 UTC on the 16th is still the 15th in Toronto, the first date in the file.
+        val (high, low) = highLowAt("2026-12-16T02:18:43Z")
+
+        assertEquals(dailyValueInFile("temperature_2m_max", 0), high!!, 0.0001)
+        assertEquals(dailyValueInFile("temperature_2m_min", 0), low!!, 0.0001)
+    }
+
+    @Test
+    fun testWidgetHighLow_oneDayLaterIsTheSecondDay() {
+        val (high, low) = highLowAt("2026-12-17T02:18:43Z")
+
+        assertEquals(dailyValueInFile("temperature_2m_max", 1), high!!, 0.0001)
+        assertEquals(dailyValueInFile("temperature_2m_min", 1), low!!, 0.0001)
+    }
+
+    @Test
+    fun testWidgetHighLow_tenDaysLaterShowsNoOtherDay() {
+        val (high, low) = highLowAt("2026-12-26T02:18:43Z")
+
+        assertNull(high)
+        assertNull(low)
+        assertEquals("H: —— / L: ——", UnitUtils.formatHighLow(high, low, UnitSystem.METRIC))
+    }
+
+    @Test
+    fun testWeatherCode_missingIsNotClearSky() {
+        assertNotEquals("Clear Sky", WeatherCodeUtils.getWeatherDescription(null))
+        assertEquals("——", WeatherCodeUtils.getWeatherDescription(null))
+        assertEquals(R.drawable.ic_condition_unknown, WeatherCodeUtils.conditionIconRes(null))
+
+        val response = response("GEM")
+        response.daily!!.weatherCode = response.daily!!.weatherCode!!.map { null }
+        assertEquals("——", today(response).weatherDescription)
+    }
+}

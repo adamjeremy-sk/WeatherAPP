@@ -2,7 +2,7 @@ package com.weatherapp.libre
 
 object WeatherCodeUtils {
 
-    fun conditionIconRes(code: Int): Int {
+    fun conditionIconRes(code: Int?): Int {
         return when (code) {
             0 -> R.drawable.ic_condition_clear_sky
             1 -> R.drawable.ic_condition_mainly_clear
@@ -61,11 +61,12 @@ object WeatherCodeUtils {
         }
     }
 
-    fun getWeatherDescription(context: android.content.Context, code: Int): String {
-        return context.getString(conditionStringRes(code))
+    fun getWeatherDescription(context: android.content.Context, code: Int?): String {
+        return if (code == null) "——" else context.getString(conditionStringRes(code))
     }
 
-    fun getWeatherDescription(code: Int): String {
+    fun getWeatherDescription(code: Int?): String {
+        if (code == null) return "——"
         return when (code) {
             0 -> "Clear Sky"
             1 -> "Mainly Clear"

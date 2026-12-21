@@ -263,13 +263,13 @@ class WeatherDisplayManager(
         val gustText = if (gustVal != null) activity.getString(R.string.gusts_secondary_format, gustVal) else null
 
         val aqi = current?.airQualityIndex ?: day.airQualityIndex
-        val aqiStr = if (aqi != null) "$aqi • ${UnitUtils.getAqiDescription(aqi)}" else "Good"
+        val aqiStr = UnitUtils.formatAqi(aqi)
 
         val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
-        val humidityStr = activity.getString(R.string.humidity_label_format, humidity)
+        val humidityStr = humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(null)
 
         val uv = current?.uvIndex ?: day.uvIndexMax
-        val uvStr = String.format(java.util.Locale.getDefault(), "%.1f • %s", uv, UnitUtils.getUvDescription(uv))
+        val uvStr = UnitUtils.formatUvIndex(uv)
 
         val visibility = current?.visibilityMeters ?: day.visibilityMeters
         val visStr = UnitUtils.formatVisibility(visibility, unitSystem)

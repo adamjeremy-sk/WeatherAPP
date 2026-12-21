@@ -153,7 +153,7 @@ class HourlyForecastAdapter(
             }
             binding.tvHourlyTime.text = timeText
 
-            val code = forecast.weatherCode ?: 0
+            val code = forecast.weatherCode
             val iconRes = WeatherCodeUtils.conditionIconRes(code)
             binding.ivHourlyConditionIcon.setImageResource(iconRes)
             val conditionText = WeatherCodeUtils.getWeatherDescription(binding.root.context, code)
@@ -245,28 +245,18 @@ class HourlyForecastAdapter(
                 binding.boxFeelsLike.visibility = View.GONE
             }
 
-            val windSpeed = forecast.windSpeed
-            if (windSpeed != null) {
-                binding.boxWind.visibility = View.VISIBLE
-                val baseWind = UnitUtils.formatWindSpeed(windSpeed, unitSystem, directionDeg = forecast.windDirection)
-                val gustVal = UnitUtils.formatWindGusts(windSpeed, forecast.windGusts, unitSystem)
-                if (gustVal != null) {
-                    val gustInline = binding.root.context.getString(R.string.gusts_inline_format, gustVal)
-                    binding.tvStatWind.text = "$baseWind $gustInline"
-                } else {
-                    binding.tvStatWind.text = baseWind
-                }
+            binding.boxWind.visibility = View.VISIBLE
+            val baseWind = UnitUtils.formatWindSpeed(forecast.windSpeed, unitSystem, directionDeg = forecast.windDirection)
+            val gustVal = UnitUtils.formatWindGusts(forecast.windSpeed, forecast.windGusts, unitSystem)
+            if (gustVal != null) {
+                val gustInline = binding.root.context.getString(R.string.gusts_inline_format, gustVal)
+                binding.tvStatWind.text = "$baseWind $gustInline"
             } else {
-                binding.boxWind.visibility = View.GONE
+                binding.tvStatWind.text = baseWind
             }
 
-            val hum = forecast.humidity
-            if (hum != null) {
-                binding.boxHumidity.visibility = View.VISIBLE
-                binding.tvStatHumidity.text = "$hum%"
-            } else {
-                binding.boxHumidity.visibility = View.GONE
-            }
+            binding.boxHumidity.visibility = View.VISIBLE
+            binding.tvStatHumidity.text = UnitUtils.formatHumidity(forecast.humidity)
 
             val dew = forecast.dewPoint
             if (dew != null) {
@@ -276,26 +266,17 @@ class HourlyForecastAdapter(
                 binding.boxDewPoint.visibility = View.GONE
             }
 
-            val cloud = forecast.cloudCover
-            if (cloud != null) {
-                binding.boxCloudCover.visibility = View.VISIBLE
-                binding.tvStatCloudCover.text = "$cloud%"
-            } else {
-                binding.boxCloudCover.visibility = View.GONE
-            }
+            binding.boxCloudCover.visibility = View.VISIBLE
+            binding.tvStatCloudCover.text = UnitUtils.formatCloudCover(forecast.cloudCover)
 
-            val vis = forecast.visibility
-            if (vis != null) {
-                binding.boxVisibility.visibility = View.VISIBLE
-                binding.tvStatVisibility.text = UnitUtils.formatVisibility(vis, unitSystem)
-            } else {
-                binding.boxVisibility.visibility = View.GONE
-            }
+            binding.boxVisibility.visibility = View.VISIBLE
+            binding.tvStatVisibility.text = UnitUtils.formatVisibility(forecast.visibility, unitSystem)
 
+            // A missing UV index shows as such; a real zero (night) keeps the box hidden.
             val uv = forecast.uvIndex
-            if (uv != null && uv > 0.0) {
+            if (uv == null || uv > 0.0) {
                 binding.boxUvIndex.visibility = View.VISIBLE
-                binding.tvStatUvIndex.text = String.format(Locale.getDefault(), "%.1f", uv)
+                binding.tvStatUvIndex.text = if (uv == null) "——" else String.format(Locale.getDefault(), "%.1f", uv)
             } else {
                 binding.boxUvIndex.visibility = View.GONE
             }
