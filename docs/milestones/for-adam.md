@@ -11,9 +11,11 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.9 | The search and recent-places screens are full-screen like the settings screens; the results list fills the screen; content stays above the keyboard | Rail 4 (no bottom sheets); the keyboard covered the results once the dialog drew edge to edge |
 | R3.14 | No log line prints a place name either, not only coordinates; the routing log names the model and the host | A saved place tells where someone lives as well as coordinates do |
 | R3.10 | An alert area without a drawn shape matches a place only on its whole name ("York" no longer matches "North York", but "Toronto" does not match "City of Toronto" either) | Every real alert file checked so far has a shape, so this is a fallback; a wrong warning is worse there than none from the fallback |
+| R3.1 | Of the two hourly widget triggers, Android's own is switched off and the app's (needs a network, not on low battery) stays | The app's job waits for a network and spares a low battery; Android's did neither |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
 |---|---|
 | R3.2 | Debug menu, "Short Expiry (2 Minutes)" test alert, then airplane mode: the banner and the notification both clear after 2 minutes |
 | R3.9 | Search a city: the keyboard opens, results are visible above it and fill the screen; recent places open full screen; Back closes both |
+| R3.1 | Place a 4x2 and a 2x1 widget, remove the 4x2: the 2x1 still updates within the next two hours. Restart the phone: widgets still update |

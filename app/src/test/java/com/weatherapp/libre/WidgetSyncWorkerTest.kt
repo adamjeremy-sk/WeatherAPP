@@ -5,6 +5,9 @@ import android.content.ComponentName
 import android.content.Context
 import androidx.work.ListenableWorker
 import androidx.work.testing.TestListenableWorkerBuilder
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
@@ -22,6 +25,8 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.util.Locale
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -204,6 +209,43 @@ class WidgetSyncWorkerTest {
         assertFalse(
             "rebuildAndUpdate must not throw given a valid cached forecast",
             threw
+        )
+    }
+
+    // ---------------------------------------------------------------------
+    // Cancellation
+    // ---------------------------------------------------------------------
+
+    @Test
+    fun testCancelledDuringFetchEndsWithCancellation() {
+        bindWidget(400, WeatherWidgetProvider4x2::class.java)
+
+        // Holds the forecast requests open until the worker has been cancelled.
+        val fetchStarted = CountDownLatch(1)
+        val releaseFetch = CountDownLatch(1)
+        val canned = CountingInterceptor()
+        val worker = buildWorker(Interceptor { chain ->
+            fetchStarted.countDown()
+            releaseFetch.await(10, TimeUnit.SECONDS)
+            canned.intercept(chain)
+        })
+
+        // What doWork itself ends with: a cancelled Job alone would hide a swallowed cancellation.
+        var outcome: kotlin.Result<ListenableWorker.Result>? = null
+        try {
+            runBlocking {
+                val job = launch(Dispatchers.Default) { outcome = runCatching { worker.doWork() } }
+                assertTrue("The forecast fetch must start", fetchStarted.await(10, TimeUnit.SECONDS))
+                job.cancel()
+                job.join()
+            }
+        } finally {
+            releaseFetch.countDown()
+        }
+
+        assertTrue(
+            "A cancelled doWork must end with CancellationException, not $outcome",
+            outcome?.exceptionOrNull() is CancellationException
         )
     }
 }

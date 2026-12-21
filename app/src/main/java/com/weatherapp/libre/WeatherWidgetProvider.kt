@@ -24,6 +24,7 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         super.onUpdate(context, appWidgetManager, appWidgetIds)
+        WidgetSyncWorker.enqueuePeriodic(context)
         val now = System.currentTimeMillis()
         if (now - lastUpdateTime < DEBOUNCE_WINDOW_MS) {
             Log.i("WidgetSync", "onUpdate DEBOUNCED (last update ${now - lastUpdateTime}ms ago)")
@@ -65,7 +66,7 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
                 val pendingResult = goAsync()
                 CoroutineScope(Dispatchers.Default).launch {
                     try {
-                        WidgetSyncWorker.rebuildAndUpdate(context, appWidgetId)
+                        redrawEach(context, listOf(appWidgetId))
                     } finally {
                         pendingResult.finish()
                     }
@@ -84,7 +85,7 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
 
     override fun onDisabled(context: Context) {
         super.onDisabled(context)
-        WidgetSyncWorker.cancelPeriodic(context)
+        if (placedWidgetIds(context).isEmpty()) WidgetSyncWorker.cancelPeriodic(context)
     }
 
     override fun onDeleted(context: Context, appWidgetIds: IntArray) {
@@ -108,3 +109,13 @@ open class WeatherWidgetProvider : BaseWeatherWidgetProvider() {
 class WeatherWidgetProvider4x2 : BaseWeatherWidgetProvider()
 class WeatherWidgetProvider4x1 : BaseWeatherWidgetProvider()
 class WeatherWidgetProvider2x1 : BaseWeatherWidgetProvider()
+
+/** The ids of every placed widget, of all three sizes. */
+fun placedWidgetIds(context: Context): List<Int> {
+    val appWidgetManager = AppWidgetManager.getInstance(context) ?: return emptyList()
+    return listOf(
+        WeatherWidgetProvider4x2::class.java,
+        WeatherWidgetProvider4x1::class.java,
+        WeatherWidgetProvider2x1::class.java
+    ).flatMap { appWidgetManager.getAppWidgetIds(ComponentName(context, it)).toList() }
+}

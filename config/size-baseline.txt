@@ -7,4 +7,4 @@
 2317 app/src/main/java/com/weatherapp/libre/SettingsDialogManager.kt
 514 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
 665 app/src/main/java/com/weatherapp/libre/WeatherRepository.kt
-612 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt
+572 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt

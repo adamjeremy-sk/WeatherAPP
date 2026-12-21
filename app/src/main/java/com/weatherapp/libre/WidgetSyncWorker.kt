@@ -2,7 +2,6 @@ package com.weatherapp.libre
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.graphics.Color
@@ -30,6 +29,7 @@ import com.weatherapp.libre.solar.SolarLightingEngine
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -87,47 +87,18 @@ class WidgetSyncWorker(
         }
 
         fun notifyWidgetsInvalidated(context: Context) {
-            val appWidgetManager = AppWidgetManager.getInstance(context) ?: return
-            val widgetTypes = listOf(
-                ComponentName(context, WeatherWidgetProvider4x2::class.java),
-                ComponentName(context, WeatherWidgetProvider4x1::class.java),
-                ComponentName(context, WeatherWidgetProvider2x1::class.java)
-            )
-
-            var hasActiveWidgets = false
-            val activeWidgetIds = mutableListOf<Int>()
-
-            for (component in widgetTypes) {
-                val ids = appWidgetManager.getAppWidgetIds(component)
-                if (ids.isNotEmpty()) {
-                    hasActiveWidgets = true
-                    activeWidgetIds.addAll(ids.toList())
-                }
-            }
-
-            if (!hasActiveWidgets || activeWidgetIds.isEmpty()) return
+            val activeWidgetIds = placedWidgetIds(context)
+            if (activeWidgetIds.isEmpty()) return
 
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
-                for (appWidgetId in activeWidgetIds.distinct()) {
-                    rebuildAndUpdate(context, appWidgetId)
-                }
+                redrawEach(context, activeWidgetIds.distinct())
             }
         }
 
         fun notifyWidgetsThemeChanged(context: Context) {
-            val appWidgetManager = AppWidgetManager.getInstance(context) ?: return
-            val widgetTypes = listOf(
-                ComponentName(context, WeatherWidgetProvider4x2::class.java),
-                ComponentName(context, WeatherWidgetProvider4x1::class.java),
-                ComponentName(context, WeatherWidgetProvider2x1::class.java)
-            )
+            val widgetIds = placedWidgetIds(context)
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Default).launch {
-                for (component in widgetTypes) {
-                    val ids = appWidgetManager.getAppWidgetIds(component)
-                    for (appWidgetId in ids) {
-                        rebuildAndUpdate(context, appWidgetId)
-                    }
-                }
+                redrawEach(context, widgetIds)
             }
         }
 
@@ -547,24 +518,11 @@ class WidgetSyncWorker(
 
     override suspend fun doWork(): Result {
         val context = applicationContext
-        val appWidgetManager = AppWidgetManager.getInstance(context)
         val locationPreferences = LocationPreferences(context)
         val widgetPrefs = WidgetPreferences(context)
         val weatherRepository = weatherRepositoryOverride ?: WeatherRepository()
 
-        val widgetTypes = listOf(
-            ComponentName(context, WeatherWidgetProvider4x2::class.java),
-            ComponentName(context, WeatherWidgetProvider4x1::class.java),
-            ComponentName(context, WeatherWidgetProvider2x1::class.java)
-        )
-
-        val allWidgetIds = mutableListOf<Int>()
-        for (component in widgetTypes) {
-            val widgetIds = appWidgetManager.getAppWidgetIds(component)
-            allWidgetIds.addAll(widgetIds.toList())
-        }
-
-        val distinctWidgetIds = allWidgetIds.distinct()
+        val distinctWidgetIds = placedWidgetIds(context).distinct()
         if (distinctWidgetIds.isEmpty()) {
             return Result.success()
         }
@@ -594,6 +552,7 @@ class WidgetSyncWorker(
                     locationPreferences = locationPreferences
                 )
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("WidgetSyncWorker", "Failed to refresh weather for a widget location", e)
             }
         }
@@ -603,6 +562,7 @@ class WidgetSyncWorker(
             try {
                 rebuildAndUpdate(context, appWidgetId)
             } catch (e: Exception) {
+                if (e is CancellationException) throw e
                 Log.e("WidgetSyncWorker", "Failed to rebuild widget $appWidgetId", e)
             }
         }
