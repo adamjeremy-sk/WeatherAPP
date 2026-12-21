@@ -74,19 +74,26 @@ object AlertMatcher {
                 }
             }
 
-            // Rule 3: CLC Geocode matching (if location has CLC or name match)
-            for (geocode in area.geocodes) {
-                if (geocode.valueName.equals("CLC", ignoreCase = true)) {
-                    // Check if areaDesc contains location name or CLC value matches
-                    if (area.areaDesc.contains(location.name, ignoreCase = true) ||
-                        area.areaDesc.contains(location.displayName, ignoreCase = true)) {
-                        return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info)
-                    }
-                }
+            // Rule 3: by name, only for a CLC area without a shape (geometry decides otherwise)
+            if (area.polygons.isEmpty() && area.circles.isEmpty() &&
+                area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) } &&
+                areaNameMatches(area.areaDesc, location.name)
+            ) {
+                return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info)
             }
         }
 
         return null
+    }
+
+    private val areaNameSeparators = Regex(" - |,|;| / ")
+
+    /** True when [name] equals the whole of [areaDesc] or one of its parts, ignoring case. */
+    internal fun areaNameMatches(areaDesc: String, name: String): Boolean {
+        val wanted = name.trim()
+        if (wanted.isEmpty()) return false
+        return (areaDesc.split(areaNameSeparators) + areaDesc)
+            .any { it.trim().equals(wanted, ignoreCase = true) }
     }
 
     /**

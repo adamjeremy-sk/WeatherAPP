@@ -134,6 +134,90 @@ class AlertMatcherTest {
         assertFalse(resultVancouver.isMatched)
     }
 
+    // --- Matching by name: only an area without a shape, only on a whole part ---
+
+    private val winnipeg = LocationItem(name = "Winnipeg", admin1 = "Manitoba", country = "Canada", latitude = 49.8951, longitude = -97.1384)
+
+    private fun named(areaDesc: String, polygons: List<List<Pair<Double, Double>>> = emptyList()) =
+        message(
+            active(
+                "Severe",
+                CapArea(areaDesc, polygons = polygons, geocodes = listOf(CapGeocode("CLC", "054321")))
+            )
+        )
+
+    @Test
+    fun nameInsideALongerAreaNameDoesNotMatch() {
+        val york = LocationItem(name = "York", admin1 = "Ontario", country = "Canada", latitude = 43.6896, longitude = -79.4871)
+
+        assertFalse(AlertMatcher.matchesLocation(named("North York"), york).isMatched)
+    }
+
+    @Test
+    fun nameEqualToOnePartOfTheAreaNameMatches() {
+        val levis = LocationItem(name = "Lévis", admin1 = "Québec", country = "Canada", latitude = 46.8033, longitude = -71.1779)
+
+        for (location in listOf(levis, levis.copy(name = "lévis"))) {
+            val result = AlertMatcher.matchesLocation(named("Lévis - Bellechasse"), location)
+
+            assertTrue(result.isMatched)
+            assertEquals(AlertMatcher.MatchRule.GEOCODE, result.rule)
+        }
+    }
+
+    @Test
+    fun polygonElsewhereIsNotOverriddenByTheName() {
+        val farAway = listOf(Pair(45.0, -76.0), Pair(46.0, -76.0), Pair(46.0, -75.0), Pair(45.0, -75.0))
+
+        assertFalse(AlertMatcher.matchesLocation(named("Winnipeg", listOf(farAway)), winnipeg).isMatched)
+    }
+
+    @Test
+    fun polygonAroundTheLocationMatchesByPolygon() {
+        val around = listOf(Pair(49.0, -98.0), Pair(50.5, -98.0), Pair(50.5, -96.0), Pair(49.0, -96.0))
+
+        val result = AlertMatcher.matchesLocation(named("Winnipeg", listOf(around)), winnipeg)
+
+        assertTrue(result.isMatched)
+        assertEquals(AlertMatcher.MatchRule.POLYGON, result.rule)
+    }
+
+    @Test
+    fun theWholeNameMustEqualAPartOfTheAreaName() {
+        val toronto = LocationItem(name = "Toronto", admin1 = "Ontario", country = "Canada", latitude = 43.6532, longitude = -79.3832)
+
+        assertFalse(AlertMatcher.matchesLocation(named("City of Toronto"), toronto).isMatched)
+        assertTrue(AlertMatcher.matchesLocation(named("Toronto"), toronto).isMatched)
+    }
+
+    @Test
+    fun ecccClcLayerNameIsAClcGeocode() {
+        fun winnipegArea(valueName: String) =
+            message(active("Severe", CapArea("Winnipeg", geocodes = listOf(CapGeocode(valueName, "054321")))))
+
+        val result = AlertMatcher.matchesLocation(winnipegArea("layer:EC-MSC-SMC:1.0:CLC"), winnipeg)
+
+        assertTrue(result.isMatched)
+        assertEquals(AlertMatcher.MatchRule.GEOCODE, result.rule)
+        assertFalse(AlertMatcher.matchesLocation(winnipegArea("layer:EC-MSC-SMC:1.1:Newly_Active_Areas"), winnipeg).isMatched)
+    }
+
+    @Test
+    fun areaNameMatchesAWholePartOnly() {
+        assertTrue(AlertMatcher.areaNameMatches("Toronto", "toronto"))
+        assertTrue(AlertMatcher.areaNameMatches("Lévis - Bellechasse", " LÉVIS "))
+        assertTrue(AlertMatcher.areaNameMatches("Lévis - Bellechasse", "bellechasse"))
+        assertTrue(AlertMatcher.areaNameMatches("Brandon,  Neepawa ; Carberry", "Neepawa"))
+        assertTrue(AlertMatcher.areaNameMatches("Brandon / Carberry", "Carberry"))
+        assertTrue(AlertMatcher.areaNameMatches("Ottawa, Ontario", "Ottawa, Ontario"))
+        assertFalse(AlertMatcher.areaNameMatches("North York", "York"))
+        assertFalse(AlertMatcher.areaNameMatches("Hope Bay", "Hope"))
+        assertFalse(AlertMatcher.areaNameMatches("Lévis - Bellechasse", "Ste"))
+        assertFalse(AlertMatcher.areaNameMatches("Lévis - ", ""))
+        assertFalse(AlertMatcher.areaNameMatches("", ""))
+        assertFalse(AlertMatcher.areaNameMatches("Brandon,, Carberry", "  "))
+    }
+
     // --- Ranking of the blocks of one message, and matchedInfo ---
 
     private val aroundOttawa = CapArea("Around Ottawa", circles = listOf(CapCircle(45.4215, -75.6972, 50.0)))

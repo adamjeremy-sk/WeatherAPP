@@ -10,6 +10,7 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.8 | MeteoAlarm warning details are kept in memory for 3 hours, at most 500 | A CAP message does not change; the time limit bounds the damage if a link's content ever did |
 | R3.9 | The search and recent-places screens are full-screen like the settings screens; the results list fills the screen; content stays above the keyboard | Rail 4 (no bottom sheets); the keyboard covered the results once the dialog drew edge to edge |
 | R3.14 | No log line prints a place name either, not only coordinates; the routing log names the model and the host | A saved place tells where someone lives as well as coordinates do |
+| R3.10 | An alert area without a drawn shape matches a place only on its whole name ("York" no longer matches "North York", but "Toronto" does not match "City of Toronto" either) | Every real alert file checked so far has a shape, so this is a fallback; a wrong warning is worse there than none from the fallback |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
