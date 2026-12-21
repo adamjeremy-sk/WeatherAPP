@@ -106,6 +106,8 @@ class LocationPreferences(val context: Context) {
     private val prefs: SharedPreferences =
         context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
 
+    private val savedPlaces = SavedPlaceStore(prefs)
+
     companion object {
         private val LOCATION_LOCK = Any()
 
@@ -122,19 +124,7 @@ class LocationPreferences(val context: Context) {
         private const val KEY_FIRST_LAUNCH = "is_first_launch"
         private const val KEY_STARTUP_MODE = "app_startup_mode"
 
-        // Last Used Location Keys
-        private const val KEY_LAST_NAME = "last_location_name"
-        private const val KEY_LAST_ADMIN1 = "last_location_admin1"
-        private const val KEY_LAST_COUNTRY = "last_location_country"
-        private const val KEY_LAST_LAT = "last_location_lat"
-        private const val KEY_LAST_LON = "last_location_lon"
-
-        // Fixed Default Location Keys
-        private const val KEY_DEFAULT_NAME = "default_location_name"
-        private const val KEY_DEFAULT_ADMIN1 = "default_location_admin1"
-        private const val KEY_DEFAULT_COUNTRY = "default_location_country"
-        private const val KEY_DEFAULT_LAT = "default_location_lat"
-        private const val KEY_DEFAULT_LON = "default_location_lon"
+        // Last-used and fixed-default place keys: SavedPlaceStore
 
         private const val KEY_THEME = "app_theme_mode"
         private const val KEY_PENDING_REOPEN_THEME = "app_pending_reopen_theme_settings"
@@ -676,60 +666,20 @@ class LocationPreferences(val context: Context) {
         }
     }
 
-    fun getLastUsedLocation(): LocationItem {
-        val name = prefs.getString(KEY_LAST_NAME, null) ?: return DEFAULT_OTTAWA
-        val admin1 = prefs.getString(KEY_LAST_ADMIN1, null)
-        val country = prefs.getString(KEY_LAST_COUNTRY, null)
-        val lat = prefs.getFloat(KEY_LAST_LAT, DEFAULT_OTTAWA.latitude.toFloat()).toDouble()
-        val lon = prefs.getFloat(KEY_LAST_LON, DEFAULT_OTTAWA.longitude.toFloat()).toDouble()
-
-        return LocationItem(
-            name = name,
-            admin1 = admin1,
-            country = country,
-            latitude = lat,
-            longitude = lon
-        )
-    }
+    fun getLastUsedLocation(): LocationItem = savedPlaces.readLastUsed() ?: DEFAULT_OTTAWA
 
     fun saveLastUsedLocation(location: LocationItem) {
         synchronized(LOCATION_LOCK) {
-            prefs.edit()
-                .putString(KEY_LAST_NAME, location.name)
-                .putString(KEY_LAST_ADMIN1, location.admin1)
-                .putString(KEY_LAST_COUNTRY, location.country)
-                .putFloat(KEY_LAST_LAT, location.latitude.toFloat())
-                .putFloat(KEY_LAST_LON, location.longitude.toFloat())
-                .apply()
+            savedPlaces.writeLastUsed(location)
 
             saveRecentLocation(location)
         }
     }
 
-    fun getFixedDefaultLocation(): LocationItem {
-        val name = prefs.getString(KEY_DEFAULT_NAME, null) ?: return getLastUsedLocation()
-        val admin1 = prefs.getString(KEY_DEFAULT_ADMIN1, null)
-        val country = prefs.getString(KEY_DEFAULT_COUNTRY, null)
-        val lat = prefs.getFloat(KEY_DEFAULT_LAT, DEFAULT_OTTAWA.latitude.toFloat()).toDouble()
-        val lon = prefs.getFloat(KEY_DEFAULT_LON, DEFAULT_OTTAWA.longitude.toFloat()).toDouble()
-
-        return LocationItem(
-            name = name,
-            admin1 = admin1,
-            country = country,
-            latitude = lat,
-            longitude = lon
-        )
-    }
+    fun getFixedDefaultLocation(): LocationItem = savedPlaces.readFixedDefault() ?: getLastUsedLocation()
 
     fun saveFixedDefaultLocation(location: LocationItem) {
-        prefs.edit()
-            .putString(KEY_DEFAULT_NAME, location.name)
-            .putString(KEY_DEFAULT_ADMIN1, location.admin1)
-            .putString(KEY_DEFAULT_COUNTRY, location.country)
-            .putFloat(KEY_DEFAULT_LAT, location.latitude.toFloat())
-            .putFloat(KEY_DEFAULT_LON, location.longitude.toFloat())
-            .apply()
+        savedPlaces.writeFixedDefault(location)
     }
 
     fun getSavedUnitSystem(): UnitSystem {
