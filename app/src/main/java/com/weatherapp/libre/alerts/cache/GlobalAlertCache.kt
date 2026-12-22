@@ -154,15 +154,18 @@ object GlobalAlertCache {
         return msgTypeRank(a).compareTo(msgTypeRank(b))
     }
 
-    internal fun isAlertActive(expiresStr: String?, now: Instant): Boolean {
-        if (expiresStr == null) return true
+    internal fun isAlertActive(expiresStr: String?, now: Instant): Boolean =
+        expiryOf(expiresStr)?.isAfter(now) ?: true // Keep alert if it has no expiry or parsing fails
+
+    private fun expiryOf(expiresStr: String?): Instant? {
+        if (expiresStr == null) return null
         return try {
-            OffsetDateTime.parse(expiresStr).toInstant().isAfter(now)
+            OffsetDateTime.parse(expiresStr).toInstant()
         } catch (_: Exception) {
             try {
-                Instant.parse(expiresStr).isAfter(now)
+                Instant.parse(expiresStr)
             } catch (_: Exception) {
-                true // Keep alert if parsing fails
+                null
             }
         }
     }
@@ -197,6 +200,24 @@ object GlobalAlertCache {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val alerts = readEntry(prefs, cacheKey(location)) ?: emptyList()
         return alerts.filter { alert -> isAlertActive(alert.expires, now) }
+    }
+
+    /** The earliest expiry after [now] among [location]'s cached alerts, or null; an alert without a readable expiry has none. */
+    fun nextExpiry(context: Context, location: LocationItem, now: Instant = Instant.now()): Instant? =
+        readAlertsForLocation(context, location, now).mapNotNull { alert -> expiryOf(alert.expires) }.minOrNull()
+
+    /** Whether [key] has an entry that can be read, so that what it holds is known. */
+    fun hasReadableEntry(context: Context, key: String): Boolean {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.contains(key) && readEntry(prefs, key) != null
+    }
+
+    /** Removes every location's entry whose key is not in [keepKeys]; they are gone from the disk too when this returns. */
+    fun removeEntriesExcept(context: Context, keepKeys: Set<String>): Unit = synchronized(lock) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val editor = prefs.edit()
+        prefs.all.keys.filter { it.startsWith("global_alerts_loc_") && it !in keepKeys }.forEach { editor.remove(it) }
+        editor.commit()
     }
 
     /** Every alert stored under [key], expired or not: empty when there is no entry, null when the entry is corrupt. */

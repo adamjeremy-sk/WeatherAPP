@@ -110,6 +110,8 @@ class AlertSyncWorker(
     private suspend fun syncAllTabs(prefs: LocationPreferences): Result {
         val knownAlerts = KnownAlerts.fromInput(inputData)
         val fetchedPlaces = mutableSetOf<String>()
+        val syncedAlerts = mutableMapOf<String, List<UnifiedAlert>>()
+        val failedPlaces = mutableSetOf<String>()
         var totalAttempts = 0
         var failedAttempts = 0
 
@@ -142,6 +144,7 @@ class AlertSyncWorker(
                         // Reconciled cache is the source of truth. "Previous" is what the write found, not what was
                         // cached before the fetch: an alert cleared during the fetch lost its notification and is new.
                         val (previousAlerts, currentAlerts) = GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
+                        syncedAlerts[place] = currentAlerts
                         val previousIds = previousAlerts.map { it.id }.toSet()
                         val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
                         val currentChainKeys = currentAlerts.map { GlobalAlertCache.chainKeyOf(it) }.toSet()
@@ -229,6 +232,7 @@ class AlertSyncWorker(
                     is AlertFetchResult.Failure -> {
                         failedAttempts++
                         fetchedPlaces.remove(place)
+                        failedPlaces.add(place)
                         Log.w(TAG, "Alert sync failed for tab $i", result.cause)
                         // DO NOT write to GlobalAlertCache
                         // DO NOT clear existing alerts
@@ -239,6 +243,7 @@ class AlertSyncWorker(
         }
 
         GlobalAlertCache.clearExpiredAlerts(appContext)
+        if (hasConsentOrCancels(prefs)) StaleAlertCleanup.run(appContext, prefs, syncedAlerts, failedPlaces - syncedAlerts.keys)
 
         // One early retry only: WorkManager lengthens the wait after each one, up to 5 hours, while success
         // brings the next regular run after 15 minutes.

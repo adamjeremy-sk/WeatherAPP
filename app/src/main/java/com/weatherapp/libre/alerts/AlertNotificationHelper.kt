@@ -47,6 +47,20 @@ object AlertNotificationHelper {
         notificationManager.cancel(notificationIdFor(chainKey, cacheKey))
     }
 
+    /**
+     * Cancels the app's notifications on the two alert channels whose id is not in [keepIds], and returns the ids it
+     * cancelled; other channels are left alone.
+     */
+    fun cancelUnbackedAlertNotifications(context: Context, keepIds: Set<Int>): Set<Int> {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val unbacked = notificationManager.activeNotifications.filter { shown ->
+            val channelId = shown.notification.channelId
+            (channelId == CHANNEL_SEVERE_ID || channelId == CHANNEL_DEFAULT_ID) && shown.id !in keepIds
+        }
+        for (shown in unbacked) notificationManager.cancel(shown.tag, shown.id)
+        return unbacked.map { it.id }.toSet()
+    }
+
     fun createNotificationChannels(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -176,8 +190,10 @@ object AlertNotificationHelper {
             builder.setSilent(true)
         }
 
-        if (expiresAt != null) {
-            builder.setTimeoutAfter(Duration.between(now, expiresAt).toMillis())
+        // An expiry so far away that its milliseconds do not fit a Long gets no timeout.
+        val wait = expiresAt?.let { Duration.between(now, it) }
+        if (wait != null && wait <= Duration.ofMillis(Long.MAX_VALUE)) {
+            builder.setTimeoutAfter(wait.toMillis())
         }
 
         val notification = builder.build()

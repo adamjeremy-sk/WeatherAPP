@@ -3,6 +3,7 @@ package com.weatherapp.libre.alerts
 import android.util.Log
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
@@ -14,6 +15,11 @@ import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.databinding.SectionAlertBannerBinding
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -25,7 +31,8 @@ import java.util.Locale
 class AlertBannerManager(
     private val activity: AppCompatActivity,
     private val binding: ActivityMainBinding,
-    private val locationPreferences: LocationPreferences
+    private val locationPreferences: LocationPreferences,
+    private val now: () -> Instant = Instant::now
 ) {
     companion object {
         private const val TAG = "AlertBannerManager"
@@ -46,7 +53,26 @@ class AlertBannerManager(
 
     private val bannerBinding = SectionAlertBannerBinding.bind(binding.layoutAlertBanner.root)
 
+    /** The one update waiting for the next expiry, if any. */
+    private var pendingRefresh: Job? = null
+
+    /** Shows [currentLocation]'s active alerts now, and again just after the next of them expires (N-17). */
     fun updateAlertBanner(currentLocation: LocationItem) {
+        val moment = now()
+        showActiveAlerts(currentLocation, moment)
+
+        // Also when the pending refresh itself got here: it has done its waiting, so cancelling it stops nothing.
+        pendingRefresh?.cancel()
+        pendingRefresh = GlobalAlertCache.nextExpiry(activity, currentLocation, moment)?.let { expiry ->
+            activity.lifecycleScope.launch {
+                // At most a day, then it looks again: the milliseconds to an absurdly late expiry do not fit a Long.
+                delay(minOf(Duration.between(moment, expiry).plusSeconds(1), Duration.ofDays(1)).toMillis())
+                updateAlertBanner(currentLocation)
+            }
+        }
+    }
+
+    private fun showActiveAlerts(currentLocation: LocationItem, moment: Instant) {
         val isAlertsEnabled = locationPreferences.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN
         val activeDisplayAlerts = mutableListOf<DisplayAlert>()
 
@@ -57,7 +83,7 @@ class AlertBannerManager(
 
         // Read active alerts from GlobalAlertCache for both Canadian and MeteoAlarm-eligible locations
         if (isAlertsEnabled && (isCanada || isMeteoAlarmEligible)) {
-            val globalAlerts = GlobalAlertCache.readAlertsForLocation(activity, currentLocation)
+            val globalAlerts = GlobalAlertCache.readAlertsForLocation(activity, currentLocation, moment)
             val unDismissedGlobal = globalAlerts.filter { !locationPreferences.isAlertDismissed(it.id, currentLocation) }
             for (alert in unDismissedGlobal) {
                 val level = when (alert.severity) {
