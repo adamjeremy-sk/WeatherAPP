@@ -3,33 +3,34 @@ package com.weatherapp.libre
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 import com.weatherapp.libre.BuildConfig
+import android.annotation.SuppressLint
 import android.app.Dialog
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
+import android.util.Log
 import android.util.TypedValue
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
-import android.webkit.WebResourceRequest
-import android.webkit.WebView
-import android.webkit.WebViewClient
 import android.widget.ImageButton
 import android.widget.LinearLayout
-import android.widget.ProgressBar
 import android.widget.RadioButton
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import java.util.Locale
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.widget.AppCompatTextView
 import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -53,17 +54,8 @@ import com.weatherapp.libre.databinding.DialogModelsSettingsBinding
 import com.weatherapp.libre.databinding.DialogPrivacySettingsBinding
 import com.weatherapp.libre.databinding.DialogSystemScreenBinding
 import com.weatherapp.libre.databinding.DialogTabsSettingsBinding
-import kotlinx.coroutines.Dispatchers
+import com.weatherapp.libre.pages.InfoPageScreen
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
-import kotlinx.coroutines.withContext
-import okhttp3.Call
-import okhttp3.Callback
-import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.Response
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 class SettingsDialogManager(
     private val activity: AppCompatActivity,
@@ -133,191 +125,6 @@ class SettingsDialogManager(
 
         val luminance = 0.2126 * rs + 0.7152 * gs + 0.0722 * bs
         return if (luminance > 0.4) Color.BLACK else Color.WHITE
-    }
-
-    fun showWebViewSettingsPage(title: String, url: String) {
-        if (activity.isFinishing || activity.isDestroyed) return
-
-        val dialog = Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar)
-        val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
-        val density = activity.resources.displayMetrics.density
-
-        val headerBg = palette.surfaceCard
-        val headerTitleColor = getAaaTitleColor(headerBg)
-
-        val root = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            setBackgroundColor(palette.backgroundLight)
-        }
-
-        // Top Header Bar
-        val cardHeader = MaterialCardView(activity).apply {
-            radius = 0f
-            strokeWidth = 0
-            setCardBackgroundColor(ColorStateList.valueOf(headerBg))
-            cardElevation = 2 * density
-        }
-
-        val headerRow = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
-        }
-
-        val btnBack = ImageButton(activity).apply {
-            setImageResource(R.drawable.ic_back)
-            contentDescription = "Back"
-            val typedValue = TypedValue()
-            activity.theme.resolveAttribute(android.R.attr.selectableItemBackgroundBorderless, typedValue, true)
-            setBackgroundResource(typedValue.resourceId)
-            setPadding((8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt(), (8 * density).toInt())
-            setColorFilter(headerTitleColor)
-            setOnClickListener { dialog.dismiss() }
-        }
-
-        val tvTitle = TextView(activity).apply {
-            text = title
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(headerTitleColor)
-            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
-            lp.setMargins((16 * density).toInt(), 0, 0, 0)
-            layoutParams = lp
-        }
-
-        headerRow.addView(btnBack)
-        headerRow.addView(tvTitle)
-        cardHeader.addView(headerRow)
-        root.addView(cardHeader)
-
-        // Progress Bar
-        val progressBar = ProgressBar(activity, null, android.R.attr.progressBarStyleHorizontal).apply {
-            isIndeterminate = true
-            visibility = View.VISIBLE
-        }
-        root.addView(progressBar)
-
-        // Fullscreen In-App WebView with Pull-to-Refresh
-        val swipeRefresh = androidx.swiperefreshlayout.widget.SwipeRefreshLayout(activity).apply {
-            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        }
-
-        val webView = WebView(activity).apply {
-            layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-            settings.javaScriptEnabled = true
-            settings.domStorageEnabled = true
-            webViewClient = object : WebViewClient() {
-                override fun onPageFinished(view: WebView?, url: String?) {
-                    super.onPageFinished(view, url)
-                    progressBar.visibility = View.GONE
-                    swipeRefresh.isRefreshing = false
-                }
-
-                override fun shouldOverrideUrlLoading(view: WebView?, request: WebResourceRequest): Boolean {
-                    val host = request.url.host?.lowercase(Locale.ROOT) ?: return false
-                    if (host == "weatherapplibre.ca" || host == "www.weatherapplibre.ca") {
-                        return false
-                    }
-                    try {
-                        activity.startActivity(Intent(Intent.ACTION_VIEW, request.url))
-                    } catch (e: Exception) {
-                        Toast.makeText(activity, activity.getString(R.string.toast_could_not_open_browser), Toast.LENGTH_SHORT).show()
-                    }
-                    return true
-                }
-            }
-        }
-
-        swipeRefresh.addView(webView)
-        root.addView(swipeRefresh)
-
-        fun fetchPageContent(forceRefresh: Boolean = false) {
-            val pageKey = url.substringAfterLast("/")
-            val cachedHtml = locationPreferences.getCachedPageHtml(pageKey)
-            val cachedTime = locationPreferences.getCachedPageTime(pageKey)
-            val sevenDaysMs = 7 * 24 * 60 * 60 * 1000L
-            val isCacheValid = !forceRefresh && cachedHtml != null && (System.currentTimeMillis() - cachedTime) < sevenDaysMs
-
-            if (isCacheValid) {
-                progressBar.visibility = View.GONE
-                swipeRefresh.isRefreshing = false
-                webView.loadDataWithBaseURL(url, cachedHtml, "text/html", "UTF-8", null)
-            } else {
-                if (!forceRefresh) progressBar.visibility = View.VISIBLE
-                activity.lifecycleScope.launch(Dispatchers.IO) {
-                    try {
-                        val client = OkHttpClient()
-                        val request = Request.Builder().url(url).build()
-                        val html = suspendCancellableCoroutine<String> { continuation ->
-                            val call = client.newCall(request)
-                            continuation.invokeOnCancellation {
-                                try {
-                                    call.cancel()
-                                } catch (e: Exception) {
-                                    // Ignore cancellation exception during call.cancel()
-                                }
-                            }
-                            call.enqueue(object : Callback {
-                                override fun onResponse(call: Call, response: Response) {
-                                    response.use { resp ->
-                                        val body = resp.body?.string()
-                                        if (!resp.isSuccessful || body.isNullOrEmpty()) {
-                                            if (continuation.isActive) {
-                                                continuation.resumeWithException(java.io.IOException("HTTP ${resp.code}"))
-                                            }
-                                        } else {
-                                            if (continuation.isActive) {
-                                                continuation.resume(body)
-                                            }
-                                        }
-                                    }
-                                }
-
-                                override fun onFailure(call: Call, e: java.io.IOException) {
-                                    if (continuation.isActive) {
-                                        continuation.resumeWithException(e)
-                                    }
-                                }
-                            })
-                        }
-                        locationPreferences.saveCachedPageHtml(pageKey, html)
-                        withContext(Dispatchers.Main) {
-                            if (!activity.isFinishing && !activity.isDestroyed) {
-                                progressBar.visibility = View.GONE
-                                swipeRefresh.isRefreshing = false
-                                webView.loadDataWithBaseURL(url, html, "text/html", "UTF-8", null)
-                            }
-                        }
-                    } catch (e: Exception) {
-                        withContext(Dispatchers.Main) {
-                            if (!activity.isFinishing && !activity.isDestroyed) {
-                                progressBar.visibility = View.GONE
-                                swipeRefresh.isRefreshing = false
-                                if (cachedHtml != null) {
-                                    webView.loadDataWithBaseURL(url, cachedHtml, "text/html", "UTF-8", null)
-                                } else {
-                                    webView.loadUrl(url)
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        swipeRefresh.setOnRefreshListener {
-            fetchPageContent(forceRefresh = true)
-        }
-
-        fetchPageContent(forceRefresh = false)
-
-        dialog.setContentView(root)
-        trackDialog(dialog)
-
-        if (!activity.isFinishing && !activity.isDestroyed) {
-            dialog.show()
-        }
     }
 
     fun showLocationTabsSettingsScreen() {
@@ -1242,71 +1049,20 @@ class SettingsDialogManager(
         cardHeader.addView(headerRow)
         root.addView(cardHeader)
 
-        // WebView for full content display
-        val webView = android.webkit.WebView(activity).apply {
-            val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f)
-            layoutParams = lp
-
-            settings.apply {
-                javaScriptEnabled = false
-                setSupportZoom(true)
-                builtInZoomControls = true
-                displayZoomControls = false
-            }
+        val contentTv = CacheEntryTextView(activity, CacheInspector.readFullContent(activity, entry)).apply {
+            typeface = android.graphics.Typeface.MONOSPACE
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+            setTextColor(palette.textPrimary)
+            setTextIsSelectable(true)
+            // An entry can be one very long line of JSON: the simple strategy lays it out fastest.
+            breakStrategy = android.text.Layout.BREAK_STRATEGY_SIMPLE
+            setPadding((16 * density).toInt(), (16 * density).toInt(), (16 * density).toInt(), (16 * density).toInt())
         }
-
-        fun Int.toHexColor(): String = String.format("#%06X", 0xFFFFFF and this)
-
-        val fullPayload = CacheInspector.readFullContent(activity, entry)
-        val escapedPayload = fullPayload
-            .replace("&", "&amp;")
-            .replace("<", "&lt;")
-            .replace(">", "&gt;")
-            .replace("\"", "&quot;")
-            .replace("'", "&#39;")
-
-        val bgColorHex = palette.backgroundLight.toHexColor()
-        val textColorHex = palette.textPrimary.toHexColor()
-        val accentColorHex = palette.brandPrimary.toHexColor()
-
-        val htmlContent = """
-            <!DOCTYPE html>
-            <html>
-            <head>
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <style>
-                body {
-                    background-color: $bgColorHex;
-                    color: $textColorHex;
-                    margin: 0;
-                    padding: 16px;
-                    font-family: monospace;
-                    font-size: 13px;
-                    line-height: 1.4;
-                    word-wrap: break-word;
-                    white-space: pre-wrap;
-                }
-                pre {
-                    margin: 0;
-                    padding: 0;
-                    font-family: monospace;
-                    white-space: pre-wrap;
-                    word-wrap: break-word;
-                    overflow-wrap: break-word;
-                    color: $textColorHex;
-                    border-left: 3px solid $accentColorHex;
-                    padding-left: 10px;
-                }
-            </style>
-            </head>
-            <body>
-            <pre>$escapedPayload</pre>
-            </body>
-            </html>
-        """.trimIndent()
-
-        webView.loadDataWithBaseURL(null, htmlContent, "text/html", "UTF-8", null)
-        root.addView(webView)
+        val scrollView = ScrollView(activity).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f)
+            addView(contentTv)
+        }
+        root.addView(scrollView)
 
         detailDialog.setContentView(root)
         trackDialog(detailDialog)
@@ -1549,16 +1305,25 @@ class SettingsDialogManager(
         return view
     }
 
+    private fun showInfoPage(title: String, assetName: String) {
+        if (activity.isFinishing || activity.isDestroyed) return
+
+        val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
+        val dialog = InfoPageScreen(activity, palette).createDialog(title, assetName)
+        trackDialog(dialog)
+        dialog.show()
+    }
+
     fun showLicensesSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_licenses_sources), UrlConfig.URL_LICENSES)
+        showInfoPage(activity.getString(R.string.title_licenses_sources), "licenses.md")
     }
 
     fun showPrivacySettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_privacy_policy), UrlConfig.URL_PRIVACY)
+        showInfoPage(activity.getString(R.string.title_privacy_policy), "privacypolicy.md")
     }
 
     fun showAboutSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.about_page_title, BuildConfig.VERSION_NAME), UrlConfig.URL_ABOUT)
+        showInfoPage(activity.getString(R.string.about_page_title, BuildConfig.VERSION_NAME), "about.md")
     }
 
     fun showDonateSettingsScreen() {
@@ -1570,19 +1335,19 @@ class SettingsDialogManager(
     }
 
     fun showRoadmapSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_roadmap), UrlConfig.URL_ROADMAP)
+        showInfoPage(activity.getString(R.string.title_roadmap), "roadmap.md")
     }
 
     fun showChangelogSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_changelog), UrlConfig.URL_CHANGELOG)
+        showInfoPage(activity.getString(R.string.title_changelog), "changelog.md")
     }
 
     fun showUserManualSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_user_manual), UrlConfig.URL_USER_MANUAL)
+        showInfoPage(activity.getString(R.string.title_user_manual), "usermanual.md")
     }
 
     fun showLunarAlmanacSettingsScreen() {
-        showWebViewSettingsPage(activity.getString(R.string.title_lunar_almanac), UrlConfig.URL_LUNAR_ALMANAC)
+        showInfoPage(activity.getString(R.string.title_lunar_almanac), "almanac.md")
     }
 
     fun showDefaultLocationSettingsScreen(locationDialogManager: LocationDialogManager) {
@@ -2313,5 +2078,61 @@ class SettingsDialogManager(
     companion object {
         const val PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.weatherapp.libre"
         const val WEBSITE_URL = "https://www.weatherapplibre.ca"
+    }
+}
+
+/**
+ * Shows [original], the content of a cache entry. A very long line takes seconds to lay out, so a large entry is shown
+ * with added line breaks; what the user copies or shares does not have them.
+ */
+@SuppressLint("ViewConstructor") // built in code only
+private class CacheEntryTextView(context: Context, private val original: String) : AppCompatTextView(context) {
+
+    /** The positions of the added breaks in the shown text. */
+    private val addedBreaks = mutableSetOf<Int>()
+
+    init {
+        text = if (original.length > LARGE_ENTRY) withAddedBreaks() else original
+    }
+
+    private fun withAddedBreaks(): String {
+        val shown = StringBuilder(original.length + original.length / LONGEST_LINE)
+        var lineLength = 0
+        for (char in original) {
+            if (lineLength >= LONGEST_LINE && char != '\n' && !char.isLowSurrogate()) {
+                addedBreaks += shown.length
+                shown.append('\n')
+                lineLength = 0
+            }
+            shown.append(char)
+            if (char == '\n') lineLength = 0 else lineLength++
+        }
+        return shown.toString()
+    }
+
+    override fun onTextContextMenuItem(id: Int): Boolean {
+        if (addedBreaks.isEmpty() || (id != android.R.id.copy && id != android.R.id.shareText)) return super.onTextContextMenuItem(id)
+        val selection = minOf(selectionStart, selectionEnd).coerceAtLeast(0) until maxOf(selectionStart, selectionEnd)
+        val selected = selection.filter { it !in addedBreaks }.map { text[it] }.joinToString("")
+        if (id == android.R.id.copy) {
+            val handled = super.onTextContextMenuItem(id) // closes the toolbar, and copies the shown text
+            try {
+                context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, selected))
+            } catch (e: Exception) {
+                Log.w("CacheInspector", "Selection not copied (${e.javaClass.simpleName})")
+            }
+            return handled
+        }
+        val sendIntent = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, selected.take(LARGEST_SHARE))
+        context.startActivity(Intent.createChooser(sendIntent, null))
+        return true
+    }
+
+    private companion object {
+        const val LARGE_ENTRY = 100_000
+        const val LONGEST_LINE = 1_000
+
+        /** Android shares at most this many characters of a selection, because a larger intent can fail. */
+        const val LARGEST_SHARE = 100_000
     }
 }

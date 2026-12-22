@@ -4,6 +4,6 @@
 755 app/src/main/java/com/weatherapp/libre/AstronomyDisplayManager.kt
 839 app/src/main/java/com/weatherapp/libre/LocationPreferences.kt
 517 app/src/main/java/com/weatherapp/libre/MainActivity.kt
-2317 app/src/main/java/com/weatherapp/libre/SettingsDialogManager.kt
+2138 app/src/main/java/com/weatherapp/libre/SettingsDialogManager.kt
 514 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
 510 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt

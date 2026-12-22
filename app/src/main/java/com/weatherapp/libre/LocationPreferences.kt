@@ -138,6 +138,7 @@ class LocationPreferences(val context: Context) {
         // Maximum number of persistent forecast cache entries before the oldest are evicted
         private const val MAX_CACHE_ENTRIES = 50
         private const val KEY_ALERT_DISMISSED = "app_alert_dismissed"
+        private const val KEY_PAGE_CACHE_CLEARED = "app_page_cache_cleared_v1"
         private const val KEY_SOLAR_EVENTS_FIRST_LAUNCH = "is_solar_events_first_launch"
         private const val KEY_RECENT_LOCATIONS_JSON = "app_recent_locations_json"
 
@@ -532,21 +533,6 @@ class LocationPreferences(val context: Context) {
         return prefs.getLong("disk_cache_time_$cacheKey", 0L)
     }
 
-    fun getCachedPageHtml(pageKey: String): String? {
-        return prefs.getString("web_page_html_$pageKey", null)
-    }
-
-    fun getCachedPageTime(pageKey: String): Long {
-        return prefs.getLong("web_page_time_$pageKey", 0L)
-    }
-
-    fun saveCachedPageHtml(pageKey: String, html: String) {
-        prefs.edit()
-            .putString("web_page_html_$pageKey", html)
-            .putLong("web_page_time_$pageKey", System.currentTimeMillis())
-            .apply()
-    }
-
     fun savePersistentCache(cacheKey: String, json: String, timestampMillis: Long) {
         synchronized(LOCATION_LOCK) {
             prefs.edit()
@@ -753,7 +739,21 @@ class LocationPreferences(val context: Context) {
         editor.apply()
     }
 
+    /** Removes the website pages that versions up to 0.9.0 cached here, and their WebView's folder; tried again until that is gone. */
+    private fun clearPageCacheOnce() {
+        if (prefs.getBoolean(KEY_PAGE_CACHE_CLEARED, false)) return
+        prefs.edit().apply { prefs.all.keys.filter { it.startsWith("web_page_") }.forEach { remove(it) } }.apply()
+        try {
+            val folder = java.io.File(context.dataDir, "app_webview").also { it.deleteRecursively() }
+            if (folder.exists()) Log.w("MigrationManager", "WebView folder not fully deleted")
+            else prefs.edit().putBoolean(KEY_PAGE_CACHE_CLEARED, true).apply()
+        } catch (e: Exception) {
+            Log.w("MigrationManager", "WebView folder not deleted (${e.javaClass.simpleName})")
+        }
+    }
+
     fun checkAndPerformVersionMigration(currentVersionCode: Int, repository: WeatherRepository) {
+        clearPageCacheOnce()
         val lastVersionCode = prefs.getInt("app_last_run_version_code", -1)
         if (lastVersionCode != -1 && currentVersionCode > lastVersionCode) {
             val lastVersionName = prefs.getString("app_last_run_version_name", "v$lastVersionCode") ?: "v$lastVersionCode"
