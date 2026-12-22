@@ -113,17 +113,4 @@ object AstroTime {
      */
     fun julianCenturiesTT(jdeTT: Double): Double =
         (jdeTT - 2451545.0) / 36525.0
-
-    /**
-     * Computes Julian Centuries T relative to J2000.0 (2451545.0).
-     *
-     * New and edited code must use [julianCenturiesTT]; this function is retained only for existing call sites
-     * and is scheduled for removal after per-module migration.
-     *
-     * @param jd Julian Date (or JDE).
-     * @return Julian Centuries T.
-     */
-    fun julianCenturies(jd: Double): Double {
-        return (jd - 2451545.0) / 36525.0
-    }
 }

@@ -1,6 +1,6 @@
 # Meeus Chapter 47 tables (Moon longitude, distance, latitude) — source file for gate R2.2
 
-**Status: verified source data, not yet used by the app.** Prepared by the Orchestrator on 2026-11-12 for ACTION_PLAN gate R2.2 (decision D2, option b: an openly licensed implementation, fetched, then checked).
+**Status: verified source data, used by the app since R2.2 (`lunar/LunarPeriodicTerms.kt`; `MoonTableGoldenTest` compares every number with these files).** Prepared by the Orchestrator on 2026-11-12 for ACTION_PLAN gate R2.2 (decision D2, option b: an openly licensed implementation, fetched, then checked).
 
 ## Provenance
 - The two tables are Table 47.A (periodic terms for longitude and distance, 60 rows) and Table 47.B (latitude, 60 rows) of Jean Meeus, *Astronomical Algorithms*, 2nd ed.

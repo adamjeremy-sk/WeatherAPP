@@ -42,7 +42,7 @@ class LunarEclipseCalculatorTest {
         assertTrue("Magnitude should be >= 1.0 for Total Eclipse (was ${eclipse.magnitude})", eclipse.magnitude >= 1.0)
 
         // NASA published peak / greatest eclipse: 06:58:43 UTC
-        assertWithinMinutes("2025-03-14T06:58:43Z", eclipse.peakInstant, maxDiffMinutes = 10)
+        assertWithinMinutes("2025-03-14T06:58:43Z", eclipse.peakInstant, maxDiffMinutes = 2)
 
         // NASA published contact times:
         // P1: 03:57:28 UTC, U1: 05:09:33 UTC, U2: 06:26:00 UTC, U3: 07:31:25 UTC, U4: 08:47:52 UTC, P4: 09:59:58 UTC
@@ -71,7 +71,7 @@ class LunarEclipseCalculatorTest {
         assertTrue("Magnitude should be between 0 and 1 for Partial Eclipse", eclipse.magnitude > 0.0 && eclipse.magnitude < 1.0)
 
         // NASA published peak: 02:44:18 UTC
-        assertWithinMinutes("2024-09-18T02:44:18Z", eclipse.peakInstant, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-09-18T02:44:18Z", eclipse.peakInstant, maxDiffMinutes = 2)
 
         // NASA published contacts:
         // P1: 00:41:07 UTC, U1: 02:12:48 UTC, U4: 03:15:41 UTC, P4: 04:47:27 UTC
@@ -99,7 +99,7 @@ class LunarEclipseCalculatorTest {
         assertEquals(EclipseType.PENUMBRAL, eclipse!!.type)
 
         // NASA published peak: 07:12:51 UTC
-        assertWithinMinutes("2024-03-25T07:12:51Z", eclipse.peakInstant, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-03-25T07:12:51Z", eclipse.peakInstant, maxDiffMinutes = 2)
 
         // NASA published contacts:
         // P1: 04:53:16 UTC, P4: 09:32:18 UTC

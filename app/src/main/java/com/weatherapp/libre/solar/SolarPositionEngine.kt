@@ -21,7 +21,7 @@ object SolarPositionEngine {
     fun computeTopocentric(instant: Instant, observer: Observer): TopocentricSolarPosition {
         val jdUtc = AstroTime.instantToJdUtc(instant)
         val jdeTT = AstroTime.jdUtcToJdeTT(jdUtc)
-        val T = AstroTime.julianCenturies(jdeTT)
+        val T = AstroTime.julianCenturiesTT(jdeTT)
 
         // Geometric Mean Longitude of the Sun L0 (Meeus Eq 25.2)
         val L0 = AstronomyMath.normalizeDegrees(280.46646 + 36000.76983 * T + 0.0003032 * T * T)
@@ -44,10 +44,9 @@ object SolarPositionEngine {
 
         // Nutation and Obliquity of date
         val nut = AstronomyMath.nutationAndObliquity(jdeTT)
-        val omegaRad = AstronomyMath.degToRad(125.04 - 1934.136 * T)
 
         // Apparent ecliptic longitude of Sun (including aberration & nutation)
-        val lambdaApparentDeg = AstronomyMath.normalizeDegrees(sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569 - 0.00478 * sin(omegaRad))
+        val lambdaApparentDeg = AstronomyMath.normalizeDegrees(sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569)
         val betaDeg = 0.0 // Sun's ecliptic latitude is negligible (< 0.0002°)
 
         // Convert Ecliptic (lambda, beta) to Equatorial (RA, Dec)

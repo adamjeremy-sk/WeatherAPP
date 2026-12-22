@@ -31,8 +31,7 @@ object SolarPosition {
         val R = (1.000001018 * (1.0 - e * e)) / (1.0 + e * cos(v))
 
         val nut = AstronomyMath.nutationAndObliquity(jdeTT)
-        val omegaRad = AstronomyMath.degToRad(AstronomyMath.normalizeDegrees(125.04 - 1934.136 * T))
-        val lambdaApparent = sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569 - 0.00478 * sin(omegaRad)
+        val lambdaApparent = sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569
 
         return SolarCoordinates(
             apparentLongitudeDeg = AstronomyMath.normalizeDegrees(lambdaApparent),

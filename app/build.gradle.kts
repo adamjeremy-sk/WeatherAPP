@@ -191,5 +191,8 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }
     ).withPropertyName("websitePages")
+    inputs.files(
+        rootProject.fileTree("docs/sources/meeus-ch47")
+    ).withPropertyName("moonTables")
 }
 
