@@ -1,6 +1,7 @@
 package com.weatherapp.libre.alerts.routing
 
 import com.weatherapp.libre.alerts.providers.AlertProvider
+import com.weatherapp.libre.alerts.providers.EcccFolderMemo
 import com.weatherapp.libre.alerts.providers.EcccProvider
 import com.weatherapp.libre.alerts.providers.MeteoAlarmProvider
 import java.util.Locale
@@ -18,7 +19,7 @@ object AlertProviderRouter {
         if (countryCode == null) return null
         val cleanCode = countryCode.trim().uppercase(Locale.US)
         return when {
-            cleanCode == "CA" || cleanCode == "CAN" -> EcccProvider()
+            cleanCode == "CA" || cleanCode == "CAN" -> EcccProvider(folderMemo = EcccFolderMemo.shared)
             METEOALARM_COUNTRY_CODES.contains(cleanCode) -> MeteoAlarmProvider()
             else -> null
         }

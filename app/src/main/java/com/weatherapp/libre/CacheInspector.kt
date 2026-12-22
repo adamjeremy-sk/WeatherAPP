@@ -6,6 +6,7 @@ import androidx.annotation.Keep
 import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.EcccFolderMemo
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.alerts.workers.KnownAlert
 import java.time.Instant
@@ -138,6 +139,8 @@ object CacheInspector {
         } catch (e: Throwable) {
             // Ignore failure
         }
+        // Its file went with cacheDir; what it holds in memory would be used, and written, again
+        EcccFolderMemo.shared.clear()
 
         // 2. Clear global_alert_cache_prefs, and cancel the notifications of its alerts: the sync below posts again,
         // silently, those that are still in effect (N-8)

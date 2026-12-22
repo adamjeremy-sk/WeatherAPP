@@ -22,7 +22,9 @@ import okhttp3.Request
 import okhttp3.Response
 import kotlin.coroutines.resumeWithException
 import java.io.IOException
+import java.net.URI
 import java.time.Clock
+import java.time.Instant
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.Locale
@@ -88,6 +90,7 @@ object DefaultEcccMemoStore : EcccMemoStore {
                     val appCtx = context.applicationContext ?: context
                     prefs = appCtx.getSharedPreferences("eccc_memo_prefs", Context.MODE_PRIVATE)
                     loadFromPrefs()
+                    EcccFolderMemo.shared.useCacheDir(appCtx.cacheDir)
                 } catch (e: Exception) {
                     // Ignore in test environments with unmocked Context
                 }
@@ -165,12 +168,16 @@ object DefaultEcccMemoStore : EcccMemoStore {
 class EcccProvider(
     private val httpClient: OkHttpClient = defaultHttpClient(),
     private val memoStore: EcccMemoStore = DefaultEcccMemoStore,
-    private val clock: Clock = Clock.systemUTC()
+    private val clock: Clock = Clock.systemUTC(),
+    private val folderMemo: EcccFolderMemo = EcccFolderMemo()
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.ECCC
 
     companion object {
+        private val CAP_FILE_LINK = Regex("""href=["']([^"']+\.(?:cap|xml))["']""", RegexOption.IGNORE_CASE)
+        private val HOUR_FOLDER_LINK = Regex("""href=["'](\d{2}/?)["']""")
+
         private fun defaultHttpClient(): OkHttpClient {
             return OkHttpClient.Builder()
                 .connectTimeout(15, TimeUnit.SECONDS)
@@ -186,7 +193,11 @@ class EcccProvider(
             val now = ZonedDateTime.ofInstant(clock.instant(), ZoneOffset.UTC)
             val failures = mutableListOf<Exception>()
 
-            val capXmlUrls = collectCapXmlUrls(region, now, failures).distinctBy { it.substringAfterLast("/") }
+            val capXmlUrls = try {
+                collectCapXmlUrls(region, now, failures).distinctBy { it.substringAfterLast("/") }
+            } finally {
+                folderMemo.save(clock.instant())
+            }
             val matchedAlerts = mutableListOf<UnifiedAlert>()
             val memoPrefix = "eccc_memo_${region.memoOffice}_${location.latitude}_${location.longitude}_"
 
@@ -205,38 +216,8 @@ class EcccProvider(
                 }
 
                 try {
-                    val capReq = Request.Builder().url(capUrl).build()
-                    val capResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
-                        val call = httpClient.newCall(capReq)
-                        continuation.invokeOnCancellation {
-                            try {
-                                call.cancel()
-                            } catch (e: Exception) {
-                                // Ignore cancellation exception during call.cancel()
-                            }
-                        }
-                        call.enqueue(object : Callback {
-                            override fun onResponse(call: Call, response: Response) {
-                                response.use { resp ->
-                                    if (continuation.isActive) {
-                                        // A body that breaks off must resume the sync, not hang it.
-                                        continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
-                                    }
-                                }
-                            }
-
-                            override fun onFailure(call: Call, e: IOException) {
-                                if (continuation.isActive) {
-                                    continuation.resumeWithException(e)
-                                }
-                            }
-                        })
-                    }
-                    if (capResult.first !in 200..299) {
-                        throw IOException("HTTP ${capResult.first} fetching $capUrl")
-                    }
                     // An unreadable file is not memoized, so the next sync reads it again.
-                    val capAlert = parseCapOrNull(filename, capResult.second) ?: continue
+                    val capAlert = readCapFile(capUrl) ?: continue
 
                     val matchResult = AlertMatcher.matchesLocation(capAlert, location)
                     if (matchResult.isMatched) {
@@ -274,6 +255,90 @@ class EcccProvider(
         }
     }
 
+    /** An answer of the server; [serverTime] is its Date header, [redirected] true when another address gave it. */
+    private class Answer(val code: Int, val body: String?, val serverTime: Instant?, val redirected: Boolean)
+
+    /** Asks for [url]; throws when there is no complete answer. */
+    private suspend fun get(url: String): Answer = suspendCancellableCoroutine { continuation ->
+        val call = httpClient.newCall(Request.Builder().url(url).build())
+        continuation.invokeOnCancellation { call.cancel() }
+        call.enqueue(object : Callback {
+            override fun onResponse(call: Call, response: Response) {
+                response.use { resp ->
+                    if (continuation.isActive) {
+                        // A body that breaks off must resume the sync, not hang it.
+                        continuation.resumeWith(runCatching {
+                            val serverTime = resp.headers.getDate("Date")?.toInstant()
+                            Answer(resp.code, resp.body?.string(), serverTime, resp.priorResponse != null)
+                        })
+                    }
+                }
+            }
+
+            override fun onFailure(call: Call, e: IOException) {
+                if (continuation.isActive) {
+                    continuation.resumeWithException(e)
+                }
+            }
+        })
+    }
+
+    /** The alert in the CAP file at [capUrl], shared between the tabs; null when the file cannot be read. */
+    private suspend fun readCapFile(capUrl: String): CapAlert? {
+        val askedAt = clock.instant()
+        folderMemo.capFile(capUrl, askedAt)?.let { return it }
+        val answer = get(capUrl)
+        if (answer.code == 404) {
+            // The listing that names the file is out of date: without this, every sync would fail while it is used.
+            folderMemo.forgetFoldersWith(capUrl.substringAfterLast("/"), askedAt)
+            folderMemo.save(askedAt)
+        }
+        if (answer.code !in 200..299) {
+            throw IOException("HTTP ${answer.code} fetching $capUrl")
+        }
+        return parseCapOrNull(capUrl.substringAfterLast("/"), answer.body)
+            ?.also { folderMemo.putCapFile(capUrl, it, askedAt) }
+    }
+
+    /**
+     * What the folder at [url] lists, nothing when it does not exist (404: nothing filed there); throws when it
+     * cannot be read. [hourEnd] is the end of an hour folder's hour, null for a day folder.
+     */
+    private suspend fun listFolder(url: String, hourEnd: Instant? = null): EcccFolderListing {
+        // The time before the request: a file may be filed while the answer is under way.
+        val askedAt = clock.instant()
+        folderMemo.listing(url, askedAt)?.let { return it }
+        val answer = get(url)
+        if (answer.code == 404) {
+            return EcccFolderListing().also { folderMemo.share(url, it, askedAt) }
+        }
+        if (answer.code !in 200..299) {
+            throw IOException("HTTP ${answer.code} fetching $url")
+        }
+        val page = answer.body.orEmpty()
+        val listing = EcccFolderListing(
+            files = CAP_FILE_LINK.findAll(page).map { it.groupValues[1] }.toList(),
+            hours = HOUR_FOLDER_LINK.findAll(page).map { it.groupValues[1].removeSuffix("/") }.distinct().toList()
+        )
+        if (answer.code != 200) return listing
+        folderMemo.share(url, listing, askedAt)
+        // Remembered only when the hour is finished by both clocks: the phone's may run fast. A page from another
+        // address, or one without the folder's title, may be a notice instead of the listing.
+        if (hourEnd != null && !answer.redirected && isListingOf(url, page) &&
+            answer.serverTime != null && EcccFolderMemo.isFinished(hourEnd, answer.serverTime)
+        ) {
+            folderMemo.remember(url, listing.files, hourEnd, askedAt)
+        }
+        return listing
+    }
+
+    /**
+     * Whether [page] is the server's whole listing of [url]: its title is "Index of" and the path, without the last
+     * slash, and it has its end, which a page cut short by a clean close has not.
+     */
+    private fun isListingOf(url: String, page: String): Boolean =
+        "Index of ${URI(url).path.removeSuffix("/")}" in page && page.trimEnd().endsWith("</html>", ignoreCase = true)
+
     /** The alert in a CAP file, or null when the file is empty, cut off or unreadable. */
     private fun parseCapOrNull(filename: String, xml: String?): CapAlert? {
         val capAlert = try {
@@ -295,8 +360,6 @@ class EcccProvider(
         failures: MutableList<Exception>
     ): List<String> {
         val fileUrls = mutableListOf<String>()
-        val capFileRegex = Regex("""href=["']([^"']+\.(?:cap|xml))["']""", RegexOption.IGNORE_CASE)
-        val hourDirRegex = Regex("""href=["'](\d{2}/?)["']""")
         val cutoff = now.minusHours(24)
 
         val today = now.toLocalDate()
@@ -305,55 +368,16 @@ class EcccProvider(
         }
         for ((date, regionUrl) in folders) {
             try {
-                val request = Request.Builder().url(regionUrl).build()
-                val regionResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
-                    val call = httpClient.newCall(request)
-                    continuation.invokeOnCancellation {
-                        try {
-                            call.cancel()
-                        } catch (e: Exception) {
-                            // Ignore cancellation exception during call.cancel()
-                        }
-                    }
-                    call.enqueue(object : Callback {
-                        override fun onResponse(call: Call, response: Response) {
-                            response.use { resp ->
-                                if (continuation.isActive) {
-                                    continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
-                                }
-                            }
-                        }
-
-                        override fun onFailure(call: Call, e: IOException) {
-                            if (continuation.isActive) {
-                                continuation.resumeWithException(e)
-                            }
-                        }
-                    })
-                }
-                val regionCode = regionResult.first
-                val htmlBody = regionResult.second
-                if (regionCode == 404) continue // Nothing filed there that day
-                if (regionCode !in 200..299) {
-                    throw IOException("HTTP $regionCode fetching $regionUrl")
-                }
-                if (htmlBody == null) {
-                    continue
-                }
+                val dayFolder = listFolder(regionUrl)
 
                 // Direct CAP/XML files in region directory (if any)
-                for (match in capFileRegex.findAll(htmlBody)) {
-                    val path = match.groupValues[1]
+                for (path in dayFolder.files) {
                     val fullUrl = if (path.startsWith("http")) path else "$regionUrl${path.removePrefix("/")}"
                     fileUrls.add(fullUrl)
                 }
 
                 // Hourly subdirectories (e.g., "00/", "01/", ..., "23/")
-                val hourDirs = hourDirRegex.findAll(htmlBody)
-                    .map { it.groupValues[1].removeSuffix("/") }
-                    .distinct()
-
-                for (hh in hourDirs) {
+                for (hh in dayFolder.hours) {
                     val hour = hh.toIntOrNull()?.takeIf { it in 0..23 } ?: continue
                     val folderTime = date.atTime(hour, 0).atZone(ZoneOffset.UTC)
                     val folderEnd = folderTime.plusHours(1)
@@ -365,39 +389,7 @@ class EcccProvider(
 
                     val hourUrl = "$regionUrl$hh/"
                     try {
-                        val hourReq = Request.Builder().url(hourUrl).build()
-                        val hourResult = suspendCancellableCoroutine<Pair<Int, String?>> { continuation ->
-                            val call = httpClient.newCall(hourReq)
-                            continuation.invokeOnCancellation {
-                                try {
-                                    call.cancel()
-                                } catch (e: Exception) {
-                                    // Ignore cancellation exception during call.cancel()
-                                }
-                            }
-                            call.enqueue(object : Callback {
-                                override fun onResponse(call: Call, response: Response) {
-                                    response.use { resp ->
-                                        if (continuation.isActive) {
-                                            continuation.resumeWith(runCatching { resp.code to resp.body?.string() })
-                                        }
-                                    }
-                                }
-
-                                override fun onFailure(call: Call, e: IOException) {
-                                    if (continuation.isActive) {
-                                        continuation.resumeWithException(e)
-                                    }
-                                }
-                            })
-                        }
-                        if (hourResult.first == 404) continue // Nothing filed there in that hour
-                        if (hourResult.first !in 200..299) {
-                            throw IOException("HTTP ${hourResult.first} fetching $hourUrl")
-                        }
-                        val hourBody = hourResult.second ?: ""
-                        for (match in capFileRegex.findAll(hourBody)) {
-                            val path = match.groupValues[1]
+                        for (path in listFolder(hourUrl, folderEnd.toInstant()).files) {
                             val fullUrl = if (path.startsWith("http")) path else "$hourUrl${path.removePrefix("/")}"
                             fileUrls.add(fullUrl)
                         }
