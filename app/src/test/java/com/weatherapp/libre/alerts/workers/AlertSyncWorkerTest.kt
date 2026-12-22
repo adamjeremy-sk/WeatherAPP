@@ -3,7 +3,15 @@ package com.weatherapp.libre.alerts.workers
 import android.app.Notification
 import android.app.NotificationManager
 import android.content.Context
+import androidx.work.Configuration
+import androidx.work.Data
 import androidx.work.ListenableWorker
+import androidx.work.NetworkType
+import androidx.work.WorkInfo
+import androidx.work.WorkManager
+import androidx.work.Worker
+import androidx.work.WorkerFactory
+import androidx.work.WorkerParameters
 import androidx.work.testing.TestListenableWorkerBuilder
 import androidx.work.testing.WorkManagerTestInitHelper
 import com.google.gson.GsonBuilder
@@ -19,7 +27,12 @@ import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.AlertProvider
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -30,10 +43,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadows.ShadowNotificationManager
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.atomic.AtomicInteger
 
 /**
@@ -560,5 +577,166 @@ class AlertSyncWorkerTest {
             Notification.GROUP_ALERT_SUMMARY,
             shown.notification.groupAlertBehavior
         )
+    }
+
+    // ---------------------------------------------------------------------
+    // Two syncs at once (R3.13a, N-7): the periodic and the immediate sync
+    // have different unique names, so WorkManager can run them together.
+    // ---------------------------------------------------------------------
+
+    /** Keeps every post, also when a later one replaces it under the same id. */
+    @Implements(NotificationManager::class)
+    class RecordingNotificationManager : ShadowNotificationManager() {
+        @Implementation
+        override fun notify(tag: String?, id: Int, notification: Notification) {
+            posts.add(notification)
+            super.notify(tag, id, notification)
+        }
+
+        companion object {
+            val posts = CopyOnWriteArrayList<Notification>()
+        }
+    }
+
+    /** Holds its first caller until a second one arrives, or for two seconds when none can. */
+    private class MeetingProvider(private val result: AlertFetchResult) : AlertProvider {
+        private val calls = AtomicInteger(0)
+        private val secondCall = CompletableDeferred<Unit>()
+        val firstCall = CompletableDeferred<Unit>()
+        override val source: AlertSource get() = AlertSource.ECCC
+        override suspend fun fetchAlertsForLocation(location: LocationItem): AlertFetchResult {
+            if (calls.incrementAndGet() == 1) {
+                firstCall.complete(Unit)
+                withTimeoutOrNull(2_000) { secondCall.await() }
+            } else {
+                secondCall.complete(Unit)
+            }
+            return result
+        }
+    }
+
+    // The cache's locked write is enough for this one; KnownAlertSyncTest.optingOutWhileASyncWaitsStopsIt needs the mutex itself.
+    @Test
+    @Config(sdk = [34], shadows = [RecordingNotificationManager::class])
+    fun testTwoSyncsAtOnceAlertAndLogOnce() {
+        shadowOf(context.applicationContext as android.app.Application)
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        seedOptedInSingleTab()
+        RecordingNotificationManager.posts.clear()
+
+        val provider = MeetingProvider(AlertFetchResult.Success(listOf(alert("new-1", "Tornado Warning"))))
+        val workers = List(2) { buildWorker(provider) }
+        runBlocking {
+            val first = async(Dispatchers.Default) { workers[0].doWork() }
+            provider.firstCall.await()
+            val second = async(Dispatchers.Default) { workers[1].doWork() }
+            awaitAll(first, second)
+        }
+
+        val sounding = RecordingNotificationManager.posts.filter { it.groupAlertBehavior != Notification.GROUP_ALERT_SUMMARY }
+        assertEquals(
+            "(log entries, sounding notifications)",
+            1 to 1,
+            AlertLogRepository.getAllEntries(context).size to sounding.size
+        )
+    }
+
+    // ---------------------------------------------------------------------
+    // The immediate sync's request (R3.13a)
+    // ---------------------------------------------------------------------
+
+    /** Starts a WorkManager whose workers only record their input, so that nothing reaches the network. */
+    private fun recordInputsOfStartedWork(): List<Data> {
+        val inputs = CopyOnWriteArrayList<Data>()
+        val factory = object : WorkerFactory() {
+            override fun createWorker(
+                appContext: Context,
+                workerClassName: String,
+                workerParameters: WorkerParameters
+            ): ListenableWorker {
+                inputs.add(workerParameters.inputData)
+                return object : Worker(appContext, workerParameters) {
+                    override fun doWork(): Result = Result.success()
+                }
+            }
+        }
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setWorkerFactory(factory).build())
+        return inputs
+    }
+
+    private fun immediateSyncs(): List<WorkInfo> =
+        WorkManager.getInstance(context).getWorkInfosForUniqueWork("GlobalAlertImmediateSyncWork").get()
+
+    /** Asks for a sync that knows [known], by place, lets it run once its constraints are met, and returns the input it got. */
+    private fun inputOfImmediateSync(vararg known: Pair<String, Map<String, KnownAlert>>): Data {
+        val inputs = recordInputsOfStartedWork()
+        AlertSyncWorker.runImmediateSync(context, mapOf(*known))
+        val request = immediateSyncs().single()
+        assertEquals("The sync must wait for a network", NetworkType.CONNECTED, request.constraints.requiredNetworkType)
+        assertEquals(WorkInfo.State.ENQUEUED, request.state)
+        WorkManagerTestInitHelper.getTestDriver(context)!!.setAllConstraintsMet(request.id)
+        return inputs.single()
+    }
+
+    @Test
+    fun testImmediateSyncKeepsItsInputUnderTheWorkManagerLimit() {
+        // WorkManager refuses input data over 10,240 bytes (Data.MAX_DATA_BYTES).
+        val longIds = (1..1_000).map { it.toString().padStart(40, '0') }
+        val longInput = inputOfImmediateSync("A" to longIds.associateWith { KnownAlert(AlertSeverity.ORANGE, 4_070_908_800) })
+        assertTrue("${longInput.toByteArray().size} bytes", longInput.toByteArray().size < 10_240)
+        val passedOn = longInput.getStringArray(KnownAlerts.KEY)!!.toList()
+        val given = longIds.map { "ORANGE:4070908800:$it" }
+        assertEquals("PLACE:A", passedOn.first())
+        assertTrue("Some alerts must be passed on, and only given ones", passedOn.size > 1 && given.containsAll(passedOn.drop(1)))
+        assertTrue("At most 8,000 bytes of alerts", passedOn.sumOf { it.toByteArray().size } <= 8_000)
+    }
+
+    @Test
+    fun testImmediateSyncAcceptsManyShortIds() {
+        val shortInput = inputOfImmediateSync("A" to (1..9_000).associate { it.toString() to KnownAlert(AlertSeverity.RED, null) })
+        assertTrue("${shortInput.toByteArray().size} bytes", shortInput.toByteArray().size < 10_240)
+    }
+
+    @Test
+    fun testImmediateSyncAcceptsManyIdsOfFourByteCharacters() {
+        // Ten characters outside the Basic Multilingual Plane, different for each id: 40 bytes in UTF-8, 60 in WorkManager's form.
+        val ids = (0 until 2_000).map { n -> n.toString().padStart(10, '0').map { String(Character.toChars(0x1F300 + it.digitToInt())) }.joinToString("") }
+        val input = inputOfImmediateSync("A" to ids.associateWith { KnownAlert(AlertSeverity.RED, null) })
+        assertTrue("${input.toByteArray().size} bytes", input.toByteArray().size < 10_240)
+    }
+
+    @Test
+    fun testImmediateSyncPassesOnEveryIdOfEachPlaceWhenTheyFit() {
+        val input = inputOfImmediateSync(
+            "A" to mapOf("urn:a-1" to KnownAlert(AlertSeverity.YELLOW, 1_800_000_000), "b-2" to KnownAlert(AlertSeverity.RED, null)),
+            "B" to mapOf("b-2" to KnownAlert(AlertSeverity.INFO, 1_800_000_001))
+        )
+        assertEquals(
+            listOf("PLACE:A", "YELLOW:1800000000:urn:a-1", "RED::b-2", "PLACE:B", "INFO:1800000001:b-2"),
+            input.getStringArray(KnownAlerts.KEY)!!.toList()
+        )
+    }
+
+    @Test
+    fun testImmediateSyncKeepsTheFirstIdsOfEveryPlaceWhenThereAreTooMany() {
+        val input = inputOfImmediateSync(
+            "A" to (1..1_000).associate { it.toString().padStart(40, '0') to KnownAlert(AlertSeverity.RED, null) },
+            "B" to mapOf("b-1" to KnownAlert(AlertSeverity.RED, null))
+        )
+        val passedOn = input.getStringArray(KnownAlerts.KEY)!!.toList()
+        assertEquals(listOf("PLACE:B", "RED::b-1"), passedOn.takeLast(2))
+    }
+
+    @Test
+    fun testSecondImmediateSyncWaitsForTheFirstInsteadOfCancellingIt() {
+        recordInputsOfStartedWork()
+        AlertSyncWorker.runImmediateSync(context)
+        val first = immediateSyncs().single().id
+        AlertSyncWorker.runImmediateSync(context)
+
+        val states = immediateSyncs().associate { it.id to it.state }
+        assertEquals("Both requests must be kept", 2, states.size)
+        assertEquals(WorkInfo.State.ENQUEUED, states[first])
+        assertEquals(setOf(WorkInfo.State.BLOCKED), states.filterKeys { it != first }.values.toSet())
     }
 }

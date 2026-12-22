@@ -154,7 +154,7 @@ object GlobalAlertCache {
         return msgTypeRank(a).compareTo(msgTypeRank(b))
     }
 
-    private fun isAlertActive(expiresStr: String?, now: Instant): Boolean {
+    internal fun isAlertActive(expiresStr: String?, now: Instant): Boolean {
         if (expiresStr == null) return true
         return try {
             OffsetDateTime.parse(expiresStr).toInstant().isAfter(now)
@@ -167,7 +167,11 @@ object GlobalAlertCache {
         }
     }
 
-    fun writeAlertsForLocation(context: Context, location: LocationItem, alerts: List<UnifiedAlert>) = synchronized(lock) {
+    /** A location's alerts around one write: all those stored [before] it, and the active ones stored [after] it. */
+    data class WriteResult(val before: List<UnifiedAlert>, val after: List<UnifiedAlert>)
+
+    /** Merges [alerts] into [location]'s entry. The result is read under the lock, so no clear or other write comes between. */
+    fun writeAlertsForLocation(context: Context, location: LocationItem, alerts: List<UnifiedAlert>): WriteResult = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val key = cacheKey(location)
 
@@ -185,6 +189,7 @@ object GlobalAlertCache {
 
         val cacheEntry = CacheEntry(activeAlerts)
         prefs.edit().putString(key, gson.toJson(cacheEntry)).apply()
+        WriteResult(existingAlerts, activeAlerts)
     }
 
     /** The alerts cached for [location] that are active at [now]; a corrupt entry reads as no alerts. */
@@ -257,5 +262,17 @@ object GlobalAlertCache {
                 prefs.edit().putString(key, gson.toJson(CacheEntry(filteredAlerts))).apply()
             }
         }
+    }
+
+    /**
+     * Empties the cache. First [beforeClear] gets each key with its alerts, expired ones too; a corrupt entry is
+     * skipped. All of it happens under the lock, so that no alert is written between the reading and the clearing.
+     */
+    fun clearAll(context: Context, beforeClear: (key: String, alerts: List<UnifiedAlert>) -> Unit = { _, _ -> }) = synchronized(lock) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        for (key in prefs.all.keys) {
+            readEntry(prefs, key)?.let { alerts -> beforeClear(key, alerts) }
+        }
+        prefs.edit().clear().apply()
     }
 }

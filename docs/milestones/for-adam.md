@@ -13,6 +13,7 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.10 | An alert area without a drawn shape matches a place only on its whole name ("York" no longer matches "North York", but "Toronto" does not match "City of Toronto" either) | Every real alert file checked so far has a shape, so this is a fallback; a wrong warning is worse there than none from the fallback |
 | R3.1 | Of the two hourly widget triggers, Android's own is switched off and the app's (needs a network, not on low battery) stays | The app's job waits for a network and spares a low battery; Android's did neither |
 | R3.3 | With GEM (the default model) and ECMWF, the hourly details now show "——" for UV and visibility in every hour, where the boxes used to be hidden | These models do not give them; before, the main card showed UV 0 and 10 km as if they were real |
+| R3.13a | "Clear cache" during a warning removes its notification at once; it comes back, silently, with the next sync. Without a network it stays away until there is one | The old notification had no cached alert behind it any more, and a second one was posted beside it |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
@@ -21,3 +22,4 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.9 | Search a city: the keyboard opens, results are visible above it and fill the screen; recent places open full screen; Back closes both |
 | R3.1 | Place a 4x2 and a 2x1 widget, remove the 4x2: the 2x1 still updates within the next two hours. Restart the phone: widgets still update |
 | R3.3 | Model GEM: the main card shows "——" for UV index and visibility. Model CMA-GFS: the 7-day list ends after about 5 days |
+| R3.13a | With a warning active: clear the cache; the notification goes and comes back once, without sound. Add a tab for a place with a warning: the notification comes within a minute |

@@ -428,7 +428,7 @@ class SettingsDialogManager(
 
             card.setOnClickListener {
                 locationPreferences.saveTabCount(count)
-                WidgetSyncWorker.notifyWidgetsInvalidated(activity.applicationContext)
+                afterTabsChanged(activity.applicationContext)
                 if (activity is MainActivity) {
                     activity.setupLocationTabs()
                 }

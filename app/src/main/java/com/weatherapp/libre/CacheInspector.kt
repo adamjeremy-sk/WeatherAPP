@@ -1,9 +1,14 @@
 package com.weatherapp.libre
 
 import android.content.Context
+import android.util.Log
 import androidx.annotation.Keep
+import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
+import com.weatherapp.libre.alerts.workers.KnownAlert
+import java.time.Instant
 
 @Keep
 data class CacheEntry(
@@ -125,7 +130,7 @@ object CacheInspector {
     fun clearWeatherCache(
         context: Context,
         locationPreferences: LocationPreferences? = null,
-        syncAlerts: (Context) -> Unit = { AlertSyncWorker.runImmediateSync(it) }
+        syncAlerts: (Context, Map<String, Map<String, KnownAlert>>) -> Unit = { syncContext, known -> AlertSyncWorker.runImmediateSync(syncContext, known) }
     ) {
         // 1. Clear cacheDir recursively
         try {
@@ -134,9 +139,16 @@ object CacheInspector {
             // Ignore failure
         }
 
-        // 2. Clear global_alert_cache_prefs
+        // 2. Clear global_alert_cache_prefs, and cancel the notifications of its alerts: the sync below posts again,
+        // silently, those that are still in effect (N-8)
+        val knownAlerts = mutableMapOf<String, Map<String, KnownAlert>>()
         try {
-            context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE).edit().clear().apply()
+            GlobalAlertCache.clearAll(context) { key, alerts ->
+                // An expired alert is not known: a later message of its chain is news to the user.
+                val active = alerts.filter { GlobalAlertCache.isAlertActive(it.expires, Instant.now()) }
+                if (active.isNotEmpty()) knownAlerts[key] = knownById(active)
+                cancelNotifications(context, key, alerts)
+            }
         } catch (e: Throwable) {
             // Ignore failure
         }
@@ -146,7 +158,33 @@ object CacheInspector {
 
         // 4. Fetch alerts again at once, or active warnings stay out of the banner until the next background sync
         if (locationPreferences?.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN) {
-            syncAlerts(context)
+            syncAlerts(context, knownAlerts)
+        }
+    }
+
+    /**
+     * The id, chain key and references of each of [alerts]. One that occurs more than once gets the highest severity and,
+     * at that severity, the latest expiry; what is left out can only make an alert sound again.
+     */
+    private fun knownById(alerts: List<UnifiedAlert>): Map<String, KnownAlert> {
+        fun known(alert: UnifiedAlert) =
+            KnownAlert(alert.severity, AlertNotificationHelper.expiryInstantOf(alert.expires)?.epochSecond)
+        // References last: they are the first to be dropped when there are too many for the sync's input.
+        val pairs = alerts.map { it.id to known(it) } +
+            alerts.map { GlobalAlertCache.chainKeyOf(it) to known(it) } +
+            alerts.flatMap { alert -> alert.references.map { it to known(alert) } }
+        return pairs.groupBy({ it.first }, { it.second })
+            .mapValues { (_, same) -> same.maxWith(compareBy({ it.severity }, { it.expiresAt ?: Long.MAX_VALUE })) }
+    }
+
+    /** Cancels the notifications of the [alerts] cached under [cacheKey]; a failure is logged and does not stop the clear. */
+    private fun cancelNotifications(context: Context, cacheKey: String, alerts: List<UnifiedAlert>) {
+        try {
+            for (alert in alerts) {
+                AlertNotificationHelper.cancelChainNotification(context, GlobalAlertCache.chainKeyOf(alert), cacheKey)
+            }
+        } catch (e: Exception) {
+            Log.w("CacheInspector", "Notifications of cleared alerts not cancelled (${e.javaClass.simpleName})")
         }
     }
 }

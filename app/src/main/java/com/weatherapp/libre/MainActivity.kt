@@ -434,7 +434,7 @@ class MainActivity : AppCompatActivity() {
                 locationDialogManager.showRecentLocationsDialog { selectedLoc ->
                     locationPreferences.saveTabLocation(i, selectedLoc)
                     tab.text = selectedLoc.name
-                    WidgetSyncWorker.notifyWidgetsInvalidated(this@MainActivity)
+                    afterTabsChanged(this@MainActivity)
                     if (shouldReloadAfterTabEdit(i, locationPreferences.getActiveTabIndex())) {
                         loadTabData(i)
                     }
@@ -469,7 +469,7 @@ class MainActivity : AppCompatActivity() {
         val activeIndex = locationPreferences.getActiveTabIndex()
         locationPreferences.saveTabLocation(activeIndex, location)
         setupLocationTabs()
-        WidgetSyncWorker.notifyWidgetsInvalidated(this)
+        afterTabsChanged(this)
     }
 
     private fun setupDrawerNavigation() {

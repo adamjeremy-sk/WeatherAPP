@@ -33,11 +33,18 @@ object AlertNotificationHelper {
     const val CHANNEL_DEFAULT_NAME = "Weather Watches and Statements (ECCC)"
 
     fun notificationIdFor(chainKey: String, location: LocationItem): Int =
-        "${chainKey}_${GlobalAlertCache.cacheKey(location)}".hashCode()
+        notificationIdFor(chainKey, GlobalAlertCache.cacheKey(location))
 
-    fun cancelChainNotification(context: Context, chainKey: String, location: LocationItem) {
+    /** The same id from a location's [cacheKey] in [GlobalAlertCache]. */
+    private fun notificationIdFor(chainKey: String, cacheKey: String): Int = "${chainKey}_$cacheKey".hashCode()
+
+    fun cancelChainNotification(context: Context, chainKey: String, location: LocationItem) =
+        cancelChainNotification(context, chainKey, GlobalAlertCache.cacheKey(location))
+
+    /** For a caller that has only the location's [cacheKey] in [GlobalAlertCache]. */
+    fun cancelChainNotification(context: Context, chainKey: String, cacheKey: String) {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        notificationManager.cancel(notificationIdFor(chainKey, location))
+        notificationManager.cancel(notificationIdFor(chainKey, cacheKey))
     }
 
     fun createNotificationChannels(context: Context) {
@@ -187,7 +194,7 @@ object AlertNotificationHelper {
     private fun String?.isNull_or_blank_compat(): Boolean = this == null || this.trim().isEmpty()
 
     /** The moment [expires] names (OffsetDateTime.parse first, then Instant.parse), or null when it is missing or does not parse. */
-    private fun expiryInstantOf(expires: String?): Instant? {
+    internal fun expiryInstantOf(expires: String?): Instant? {
         if (expires == null) return null
         return try {
             OffsetDateTime.parse(expires).toInstant()

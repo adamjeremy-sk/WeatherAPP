@@ -212,6 +212,33 @@ class EcccProviderTest {
     }
 
     @Test
+    fun testRememberedAlertIsStillAFailureWhenEveryFolderFails() = runBlocking {
+        val memoStore = InMemoryEcccMemoStore()
+        val remembered = UnifiedAlert(
+            id = "remembered-id",
+            source = AlertSource.ECCC,
+            locationLat = 43.6532,
+            locationLon = -79.3832,
+            severity = AlertSeverity.ORANGE,
+            eventNative = "Severe Thunderstorm Warning",
+            headline = null,
+            description = null,
+            instruction = null,
+            onset = null,
+            expires = null,
+            areaDesc = "Toronto"
+        )
+        val keyPrefix = "eccc_memo_CWTO_43.6532_-79.3832_"
+        memoStore.put("${keyPrefix}T_WWCN13_C_CWTO_20260301120000.cap", EcccMemoEntry(matched = true, alert = remembered))
+        assertEquals("Sanity: the alert is remembered", 1, memoStore.matchedAlerts(keyPrefix).size)
+
+        val provider = EcccProvider(httpClient = createFailingHttpClient(500), memoStore = memoStore)
+        val result = provider.fetchAlertsForLocation(torontoLocation)
+
+        assertTrue("Every folder failed, so the result must be a Failure, got $result", result is AlertFetchResult.Failure)
+    }
+
+    @Test
     fun testEndToEndHappyPath() = runBlocking {
         val testMemoStore = InMemoryEcccMemoStore()
         val capXml = """

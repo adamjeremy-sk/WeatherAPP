@@ -13,9 +13,14 @@ import androidx.work.WorkerParameters
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.AlertProvider
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import com.weatherapp.libre.alerts.utils.CountryCodeResolver
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.Instant
 import java.util.concurrent.TimeUnit
 
 class AlertSyncWorker(
@@ -59,25 +64,52 @@ class AlertSyncWorker(
             Log.d(TAG, "Cancelled background global alert sync worker.")
         }
 
-        fun runImmediateSync(context: Context) {
-            val request = androidx.work.OneTimeWorkRequestBuilder<AlertSyncWorker>().build()
+        /**
+         * Asks for one sync as soon as there is a network, after any immediate sync already asked for. [knownAlerts]
+         * holds what the user has already been told, by the place's [GlobalAlertCache.cacheKey]: an alert id, chain key or
+         * reference, and its severity and expiry. At that place, an alert of such a chain comes back silently and is not
+         * logged, unless it is more severe now or the known one has expired.
+         */
+        fun runImmediateSync(context: Context, knownAlerts: Map<String, Map<String, KnownAlert>> = emptyMap()) {
+            val constraints = Constraints.Builder()
+                .setRequiredNetworkType(NetworkType.CONNECTED)
+                .build()
+
+            val request = androidx.work.OneTimeWorkRequestBuilder<AlertSyncWorker>()
+                .setConstraints(constraints)
+                .setInputData(KnownAlerts.toInput(knownAlerts))
+                .build()
             WorkManager.getInstance(context).enqueueUniqueWork(
                 "GlobalAlertImmediateSyncWork",
-                androidx.work.ExistingWorkPolicy.REPLACE,
+                androidx.work.ExistingWorkPolicy.APPEND_OR_REPLACE,
                 request
             )
             Log.d(TAG, "Enqueued immediate global alert sync worker.")
         }
+
+        /** Lets one sync run at a time in this process: a second one waits, then sees what the first one cached. */
+        private val syncMutex = Mutex()
     }
 
     override suspend fun doWork(): Result {
         val prefs = LocationPreferences(appContext)
-        if (prefs.getAlertConsentState() != LocationPreferences.ALERT_CONSENT_OPT_IN) {
-            Log.d(TAG, "Alerts disabled in preferences. Cancelling GlobalAlertSyncWorker.")
-            cancel(appContext)
-            return Result.success()
-        }
+        if (!hasConsentOrCancels(prefs)) return Result.success()
 
+        // Consent is checked again when it is this sync's turn: the user may have opted out while it waited.
+        return syncMutex.withLock { if (hasConsentOrCancels(prefs)) syncAllTabs(prefs) else Result.success() }
+    }
+
+    /** Whether the user opted in to alerts; when not, the regular sync is cancelled. */
+    private fun hasConsentOrCancels(prefs: LocationPreferences): Boolean {
+        if (prefs.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN) return true
+        Log.d(TAG, "Alerts disabled in preferences. Cancelling GlobalAlertSyncWorker.")
+        cancel(appContext)
+        return false
+    }
+
+    private suspend fun syncAllTabs(prefs: LocationPreferences): Result {
+        val knownAlerts = KnownAlerts.fromInput(inputData)
+        val fetchedPlaces = mutableSetOf<String>()
         var totalAttempts = 0
         var failedAttempts = 0
 
@@ -96,27 +128,40 @@ class AlertSyncWorker(
                 ?: loc.countryCode
 
             val provider = providerOverride ?: AlertProviderRouter.getProviderForCountryCode(countryCode)
-            if (provider != null) {
+            // A place shown on several tabs is handled once; when its fetch fails, its next tab tries again.
+            val place = GlobalAlertCache.cacheKey(loc)
+            if (provider != null && fetchedPlaces.add(place)) {
                 totalAttempts++
-                val previousAlerts = GlobalAlertCache.readAlertsForLocation(appContext, loc)
-                val previousIds = previousAlerts.map { it.id }.toSet()
-                val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
-
-                when (val result = provider.fetchAlertsForLocation(loc)) {
+                // Like a cached alert, a known one that expired before the fetch no longer counts.
+                val knownHere = knownAlerts[place].orEmpty().filterValues { it.isActive(Instant.now()) }
+                val result = provider.fetchAlertsForLocation(loc)
+                // The user may have opted out during the fetch: then nothing of it is kept, logged or shown.
+                if (!hasConsentOrCancels(prefs)) return Result.success()
+                when (result) {
                     is AlertFetchResult.Success -> {
-                        GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
-
-                        // Reconciled cache is the source of truth
-                        val currentAlerts = GlobalAlertCache.readAlertsForLocation(appContext, loc)
+                        // Reconciled cache is the source of truth. "Previous" is what the write found, not what was
+                        // cached before the fetch: an alert cleared during the fetch lost its notification and is new.
+                        val (previousAlerts, currentAlerts) = GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
+                        val previousIds = previousAlerts.map { it.id }.toSet()
+                        val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
                         val currentChainKeys = currentAlerts.map { GlobalAlertCache.chainKeyOf(it) }.toSet()
 
-                        val newAlerts = currentAlerts.filter { !previousIds.contains(it.id) }
-                        for (c in newAlerts) {
+                        // The highest severity the user was told for the alert's chain at this place before the cache
+                        // was cleared; null when not known (N-8).
+                        fun knownSeverityOf(alert: UnifiedAlert): AlertSeverity? =
+                            (alert.references + alert.id + GlobalAlertCache.chainKeyOf(alert)).mapNotNull { knownHere[it]?.severity }.maxOrNull()
+
+                        // A known alert is posted even when a sync after the clear has cached it already: the clear
+                        // cancelled its notification.
+                        val alertsToPost = currentAlerts.filter { !previousIds.contains(it.id) || knownSeverityOf(it) != null }
+                        for (c in alertsToPost) {
                             val chainKey = GlobalAlertCache.chainKeyOf(c)
                             val prev = previousByKey[chainKey]
+                            val knownSeverity = knownSeverityOf(c)
 
-                            val isEscalation = prev != null && c.severity.ordinal > prev.severity.ordinal
-                            val isNewChain = prev == null
+                            val isEscalation = (prev != null && c.severity.ordinal > prev.severity.ordinal) ||
+                                (knownSeverity != null && c.severity.ordinal > knownSeverity.ordinal)
+                            val isNewChain = prev == null && knownSeverity == null
 
                             if (isNewChain || isEscalation) {
                                 com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
@@ -160,7 +205,8 @@ class AlertSyncWorker(
                         val previousById = previousAlerts.associateBy { it.id }
                         for (c in currentAlerts) {
                             val prev = previousById[c.id] ?: continue
-                            if (c.expires != prev.expires) {
+                            // A known alert was posted above, perhaps with sound: a silent post would replace that one.
+                            if (c.expires != prev.expires && knownSeverityOf(c) == null) {
                                 com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
                                     context = appContext,
                                     alert = c,
@@ -182,6 +228,7 @@ class AlertSyncWorker(
                     }
                     is AlertFetchResult.Failure -> {
                         failedAttempts++
+                        fetchedPlaces.remove(place)
                         Log.w(TAG, "Alert sync failed for tab $i", result.cause)
                         // DO NOT write to GlobalAlertCache
                         // DO NOT clear existing alerts
