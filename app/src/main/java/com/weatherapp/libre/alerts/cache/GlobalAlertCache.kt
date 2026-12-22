@@ -42,6 +42,7 @@ class AlertSeverityTypeAdapter : TypeAdapter<AlertSeverity>() {
 
 object GlobalAlertCache {
     internal const val PREFS_NAME = "global_alert_cache_prefs"
+    internal const val ENTRY_PREFIX = "global_alerts_loc_" // Of every alert entry's key; other keys of the file hold no alerts.
     private const val TAG = "GlobalAlertCache"
 
     /** Guards every read-merge-write of the cache, so that two writers never overwrite each other (C-L7). */
@@ -57,7 +58,7 @@ object GlobalAlertCache {
     )
 
     fun cacheKey(location: LocationItem): String {
-        return String.format(Locale.US, "global_alerts_loc_%.4f_%.4f", location.latitude, location.longitude)
+        return String.format(Locale.US, "${ENTRY_PREFIX}%.4f_%.4f", location.latitude, location.longitude)
     }
 
     /** Stable key for a chain: the alert's own chainKey if present, else its id. */
@@ -216,7 +217,7 @@ object GlobalAlertCache {
     fun removeEntriesExcept(context: Context, keepKeys: Set<String>): Unit = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val editor = prefs.edit()
-        prefs.all.keys.filter { it.startsWith("global_alerts_loc_") && it !in keepKeys }.forEach { editor.remove(it) }
+        prefs.all.keys.filter { it.startsWith(ENTRY_PREFIX) && it !in keepKeys }.forEach { editor.remove(it) }
         editor.commit()
     }
 
@@ -268,7 +269,7 @@ object GlobalAlertCache {
         val now = Instant.now()
 
         val expiredKeys = allKeys.filter { key ->
-            key.startsWith("global_alerts_loc_")
+            key.startsWith(ENTRY_PREFIX)
         }
 
         for (key in expiredKeys) {
@@ -286,14 +287,17 @@ object GlobalAlertCache {
     }
 
     /**
-     * Empties the cache. First [beforeClear] gets each key with its alerts, expired ones too; a corrupt entry is
-     * skipped. All of it happens under the lock, so that no alert is written between the reading and the clearing.
+     * Removes every alert entry; other keys stay. Before that, [beforeClear] gets its key with its alerts, expired ones
+     * too, unless it is corrupt. All under the lock, so that no alert is written between the reading and the clearing.
      */
     fun clearAll(context: Context, beforeClear: (key: String, alerts: List<UnifiedAlert>) -> Unit = { _, _ -> }) = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        for (key in prefs.all.keys) {
+        val entryKeys = prefs.all.keys.filter { it.startsWith(ENTRY_PREFIX) }
+        for (key in entryKeys) {
             readEntry(prefs, key)?.let { alerts -> beforeClear(key, alerts) }
         }
-        prefs.edit().clear().apply()
+        val editor = prefs.edit()
+        entryKeys.forEach { editor.remove(it) }
+        editor.apply()
     }
 }

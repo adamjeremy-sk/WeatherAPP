@@ -2,6 +2,7 @@ package com.weatherapp.libre.alerts
 
 import android.content.Context
 import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
@@ -188,5 +189,7 @@ class GlobalAlertTestHarnessTest {
         // The harness labels each injected alert with its tab's name.
         assertEquals(1, injected.count { it.areaDesc == "${paris.displayName} Region (Test)" })
         assertEquals(1, injected.count { it.areaDesc == "${rome.displayName} Region (Test)" })
+        // What posts them again from the cache must know that they are tests.
+        assertEquals("isTest as cached", listOf(true, true), listOf(paris, rome).flatMap { GlobalAlertCache.readAlertsForLocation(context, it) }.map { it.isTest })
     }
 }

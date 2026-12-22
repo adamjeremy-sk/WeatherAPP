@@ -223,7 +223,8 @@ object GlobalAlertTestHarness {
                     id = uniqueId,
                     onset = Instant.now().toString(),
                     expires = futureExpiryStr,
-                    areaDesc = "${location.displayName} Region (Test)"
+                    areaDesc = "${location.displayName} Region (Test)",
+                    isTest = true
                 )
             }
 

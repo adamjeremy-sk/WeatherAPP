@@ -27,3 +27,5 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.13a | With a warning active: clear the cache; the notification goes and comes back once, without sound. Add a tab for a place with a warning: the notification comes within a minute |
 | R3.15 | Leave the app open on a place with the "Short Expiry" test alert: the banner disappears by itself after 2 minutes |
 | R3.12 | Airplane mode: About, Licenses, Privacy, Roadmap, Changelog, User Manual and Almanac all open; links open in the browser; in Cache Inspector the largest entry opens within a second |
+| R3.18 | With a warning in force: restart the phone; within about 15 minutes its notification is back, without sound |
+| R2.4 | Compare sunrise, sunset, moonrise and moonset of your place with https://aa.usno.navy.mil/data/RS_OneDay : at most one minute apart |

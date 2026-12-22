@@ -108,6 +108,9 @@ class AlertSyncWorker(
     }
 
     private suspend fun syncAllTabs(prefs: LocationPreferences): Result {
+        // First, so that what the fetches bring (an escalation, a Cancel) comes on top of it.
+        // Only inside the mutex: of two syncs at once, one could replace what the other has just posted with sound.
+        RestartNotifications.run(appContext, prefs)
         val knownAlerts = KnownAlerts.fromInput(inputData)
         val fetchedPlaces = mutableSetOf<String>()
         val syncedAlerts = mutableMapOf<String, List<UnifiedAlert>>()

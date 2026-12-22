@@ -54,6 +54,7 @@ object CacheInspector {
         try {
             val alertPrefs = context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE)
             for ((key, value) in alertPrefs.all) {
+                if (!key.startsWith(GlobalAlertCache.ENTRY_PREFIX)) continue
                 val valStr = value?.toString() ?: ""
                 entries.add(
                     CacheEntry(

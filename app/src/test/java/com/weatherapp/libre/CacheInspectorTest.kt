@@ -133,7 +133,7 @@ class CacheInspectorTest {
     fun testCacheInspectorReturnsSnippets() {
         val fakePrefs = TestSharedPreferences()
         val dummyLongValue = "X".repeat(100) // 100 characters long
-        fakePrefs.edit().putString("alert_long_key", dummyLongValue).commit()
+        fakePrefs.edit().putString("global_alerts_loc_1.0000_1.0000", dummyLongValue).commit()
 
         val fakeContext = object : ContextWrapper(null) {
             override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
@@ -148,7 +148,7 @@ class CacheInspectorTest {
         }
 
         val entries = CacheInspector.inspectAll(fakeContext)
-        val dummyEntry = entries.firstOrNull { it.key == "alert_long_key" }
+        val dummyEntry = entries.firstOrNull { it.key == "global_alerts_loc_1.0000_1.0000" }
 
         assertTrue("Dummy long entry must be present in inspector results", dummyEntry != null)
         assertEquals(60, dummyEntry!!.snippet.length)
@@ -160,7 +160,7 @@ class CacheInspectorTest {
     fun testCacheInspectorReadFullContent() {
         val fakePrefs = TestSharedPreferences()
         val dummyLongValue = "{" + "\"test\":".repeat(10) + "\"full_content_payload\"}"
-        fakePrefs.edit().putString("alert_full_key", dummyLongValue).commit()
+        fakePrefs.edit().putString("global_alerts_loc_1.0000_1.0000", dummyLongValue).commit()
 
         val tempDir = File(System.getProperty("java.io.tmpdir"), "test_cache_dir_${System.currentTimeMillis()}")
         tempDir.mkdirs()
@@ -178,7 +178,7 @@ class CacheInspectorTest {
         }
 
         val entries = CacheInspector.inspectAll(fakeContext)
-        val prefEntry = entries.first { it.key == "alert_full_key" }
+        val prefEntry = entries.first { it.key == "global_alerts_loc_1.0000_1.0000" }
         val fileEntry = entries.first { it.key == "cached_file.json" }
 
         val fullPrefContent = CacheInspector.readFullContent(fakeContext, prefEntry)
