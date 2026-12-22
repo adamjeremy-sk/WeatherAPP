@@ -43,7 +43,8 @@ object ExpandCollapseHelper {
     }
 
     fun setupExpandableAccessibility(view: View, label: String, isExpanded: Boolean) {
-        val stateAction = if (isExpanded) "expanded, double tap to collapse" else "collapsed, double tap to expand"
-        view.contentDescription = "$label, $stateAction"
+        // State only: the card is clickable, so a screen reader announces the double tap by itself.
+        val state = view.context.getString(if (isExpanded) R.string.cd_state_expanded else R.string.cd_state_collapsed)
+        view.contentDescription = "$label, $state"
     }
 }

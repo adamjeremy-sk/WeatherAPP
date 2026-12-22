@@ -436,6 +436,9 @@
     <string name="badge_lunar_parselene">Parasélène</string>
     <string name="badge_lunar_glory">Gloire lunaire</string>
     <string name="cd_select_date">Sélectionner une date</string>
+    <string name="cd_widget_tab_selected">%1$s, sélectionné</string>
+    <string name="cd_state_expanded">développé</string>
+    <string name="cd_state_collapsed">réduit</string>
     <string name="lunar_moonbow_likely">Arc-en-ciel lunaire probable (%1$d %%)</string>
     <string name="lunar_halo_possible">Halo lunaire possible (%1$d %%)</string>
     <string name="lunar_corona_possible">Couronne lunaire possible (%1$d %%)</string>

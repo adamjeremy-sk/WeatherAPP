@@ -279,6 +279,7 @@
 
                             <ImageView
                                 android:id="@+id/ivWindIcon"
+                                android:importantForAccessibility="no"
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_wind"
@@ -342,6 +343,7 @@
 
                             <ImageView
                                 android:id="@+id/ivAqiIcon"
+                                android:importantForAccessibility="no"
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_aqi"
@@ -414,6 +416,7 @@
 
                             <ImageView
                                 android:id="@+id/ivUvIcon"
+                                android:importantForAccessibility="no"
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_uv"
@@ -465,6 +468,7 @@
 
                             <ImageView
                                 android:id="@+id/ivVisIcon"
+                                android:importantForAccessibility="no"
                                 android:layout_width="16dp"
                                 android:layout_height="16dp"
                                 android:src="@drawable/ic_visibility"

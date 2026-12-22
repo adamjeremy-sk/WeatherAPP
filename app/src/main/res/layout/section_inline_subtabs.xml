@@ -190,6 +190,7 @@
                 <!-- Lower Layer: Large Left Icon -->
                 <ImageView
                     android:id="@+id/ivWindIcon"
+                    android:importantForAccessibility="no"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_gravity="start|center_vertical"
@@ -257,6 +258,7 @@
                 <!-- Lower Layer: Large Left Icon -->
                 <ImageView
                     android:id="@+id/ivAqiIcon"
+                    android:importantForAccessibility="no"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_gravity="start|center_vertical"
@@ -333,6 +335,7 @@
                 <!-- Lower Layer: Large Left Icon -->
                 <ImageView
                     android:id="@+id/ivUvIcon"
+                    android:importantForAccessibility="no"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_gravity="start|center_vertical"
@@ -388,6 +391,7 @@
                 <!-- Lower Layer: Large Left Icon -->
                 <ImageView
                     android:id="@+id/ivVisIcon"
+                    android:importantForAccessibility="no"
                     android:layout_width="48dp"
                     android:layout_height="48dp"
                     android:layout_gravity="start|center_vertical"

@@ -19,6 +19,7 @@
 
         <ImageView
             android:id="@+id/ivMetricIcon"
+            android:importantForAccessibility="no"
             android:layout_width="16dp"
             android:layout_height="16dp"
             app:tint="@color/brand_primary"

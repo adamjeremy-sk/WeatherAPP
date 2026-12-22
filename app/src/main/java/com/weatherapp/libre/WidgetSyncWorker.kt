@@ -9,7 +9,6 @@ import android.net.Uri
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.graphics.ColorUtils
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 import androidx.work.Constraints
@@ -426,62 +425,7 @@ class WidgetSyncWorker(
 
             // Configure Tab Pills (for 4x2 and 4x1)
             if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1) {
-                val pillFrameIds = arrayOf(
-                    R.id.btn_widget_tab_0,
-                    R.id.btn_widget_tab_1,
-                    R.id.btn_widget_tab_2,
-                    R.id.btn_widget_tab_3
-                )
-                val pillBgIds = arrayOf(
-                    R.id.iv_pill_bg_0,
-                    R.id.iv_pill_bg_1,
-                    R.id.iv_pill_bg_2,
-                    R.id.iv_pill_bg_3
-                )
-                val pillTextIds = arrayOf(
-                    R.id.tv_pill_text_0,
-                    R.id.tv_pill_text_1,
-                    R.id.tv_pill_text_2,
-                    R.id.tv_pill_text_3
-                )
-
-                for (i in 0 until 4) {
-                    if (i < tabCount) {
-                        val tabLoc = locationPreferences.getTabLocation(i)
-                        val isSelected = (i == safeActiveTab)
-
-                        remoteViews.setTextViewText(pillTextIds[i], tabLoc.name)
-                        remoteViews.setViewVisibility(pillFrameIds[i], View.VISIBLE)
-
-                        val pillBgColor = if (isSelected) palette.primary else palette.surfaceCardSecondary
-                        remoteViews.setInt(pillBgIds[i], "setColorFilter", pillBgColor)
-
-                        val pillTextColor = if (isSelected) {
-                            if (ColorUtils.calculateLuminance(palette.primary) > 0.5) Color.BLACK else Color.WHITE
-                        } else {
-                            palette.textSecondary
-                        }
-                        remoteViews.setTextColor(pillTextIds[i], pillTextColor)
-
-                        val switchIntent = Intent().apply {
-                            component = providerComponent
-                            action = WeatherWidgetProvider.ACTION_WIDGET_SWITCH_TAB
-                            data = Uri.parse("weatherwidget://tab/$appWidgetId/$i")
-                            putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                            putExtra(WeatherWidgetProvider.EXTRA_TAB_INDEX, i)
-                        }
-
-                        val switchPendingIntent = PendingIntent.getBroadcast(
-                            context,
-                            (appWidgetId * 100) + i,
-                            switchIntent,
-                            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-                        )
-                        remoteViews.setOnClickPendingIntent(pillFrameIds[i], switchPendingIntent)
-                    } else {
-                        remoteViews.setViewVisibility(pillFrameIds[i], View.GONE)
-                    }
-                }
+                bindTabPills(context, remoteViews, locationPreferences, palette, appWidgetId, providerComponent, safeActiveTab)
             }
 
             // Attach Deep-Linking PendingIntent to main body
