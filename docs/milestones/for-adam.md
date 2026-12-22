@@ -16,6 +16,7 @@ Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small de
 | R3.13a | "Clear cache" during a warning removes its notification at once; it comes back, silently, with the next sync. Without a network it stays away until there is one | The old notification had no cached alert behind it any more, and a second one was posted beside it |
 | R3.15 | Removing a tab also forgets its warnings; when the place comes back as a tab, a warning in force sounds again, like for a new tab | Its notification was cancelled with the tab, and without this it would never have come back |
 | R3.12 | The app's own pages: links are in the text colour and underlined (the theme colour was too pale on five themes); the privacy policy says that the info screens need no network, names the storage host of the European warnings, and is dated December 21, 2026 | Please read the privacy policy inside the app once before the release: its wording is yours. Change the date to the release date |
+| R2.12 | A summer evening whose dusk ends after midnight (London in late July, St. John's in June) belongs to the day it began. So on the Natural Light tab, just after midnight, today's list may have no highlighted row for up to 45 minutes; the widget shows the right phase. Under the midnight sun the daylight now reads "24h 00m", in the polar night "0h 00m" (it was "——") | The alternative, showing the end of yesterday's dusk on today's list as well, can be added if you miss it |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
