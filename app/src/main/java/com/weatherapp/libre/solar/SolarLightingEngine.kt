@@ -1,6 +1,7 @@
 package com.weatherapp.libre.solar
 
 import com.weatherapp.libre.SolarPhaseDetail
+import com.weatherapp.libre.SolarPhaseKind
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,18 +56,16 @@ object SolarLightingEngine {
 
         if (srInstant == null && ssInstant == null) {
             val isMidnightSun = (lighting.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
-            val label = if (isMidnightSun) "Continuous Daylight (Sun does not set)" else "Polar Night (Sun does not rise)"
             val emoji = if (isMidnightSun) "☀️" else "🌌"
-            val desc = if (isMidnightSun) "24 hours of continuous daylight • Sun remains above the horizon" else "24 hours of polar night • Sun remains below the horizon"
 
             return listOf(
                 SolarPhaseDetail(
                     stepIndex = 1,
                     name = if (isMidnightSun) "Midnight Sun" else "Polar Night",
+                    kind = if (isMidnightSun) SolarPhaseKind.MIDNIGHT_SUN else SolarPhaseKind.POLAR_NIGHT,
                     iconEmoji = emoji,
-                    timeRangeText = label,
+                    timeRangeText = "",
                     durationText = "24h 00m",
-                    elevationDescription = desc,
                     isCurrentActivePhase = isToday,
                     startInstant = date.atStartOfDay(zoneId).toInstant(),
                     endInstant = date.plusDays(1).atStartOfDay(zoneId).toInstant()
@@ -108,10 +107,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Night",
+                    kind = SolarPhaseKind.NIGHT_MORNING,
                     iconEmoji = "🌌",
-                    timeRangeText = "Midnight – ${fmt(firstMorningEvent)}",
+                    timeRangeText = "${fmt(dayStartInstant)} – ${fmt(firstMorningEvent)}",
                     durationText = dur(dayStartInstant, firstMorningEvent),
-                    elevationDescription = "Sun elevation < -18° • Complete astronomical darkness",
                     isCurrentActivePhase = false,
                     startInstant = dayStartInstant,
                     endInstant = firstMorningEvent
@@ -124,10 +123,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Astronomical Twilight",
+                    kind = SolarPhaseKind.ASTRONOMICAL_TWILIGHT_MORNING,
                     iconEmoji = "🌌",
                     timeRangeText = "${fmt(astroStart)} – ${fmt(nautStart)}",
                     durationText = dur(astroStart, nautStart),
-                    elevationDescription = "Sun elevation -18° to -12° • Sky begins subtle morning glow",
                     isCurrentActivePhase = false,
                     startInstant = astroStart,
                     endInstant = nautStart
@@ -140,10 +139,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Nautical Twilight",
+                    kind = SolarPhaseKind.NAUTICAL_TWILIGHT_MORNING,
                     iconEmoji = "⛵",
                     timeRangeText = "${fmt(nautStart)} – ${fmt(civilStart)}",
                     durationText = dur(nautStart, civilStart),
-                    elevationDescription = "Sun elevation -12° to -6° • Horizon clearly visible at sea",
                     isCurrentActivePhase = false,
                     startInstant = nautStart,
                     endInstant = civilStart
@@ -156,10 +155,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Blue Hour",
+                    kind = SolarPhaseKind.BLUE_HOUR_MORNING,
                     iconEmoji = "🟦",
                     timeRangeText = "${fmt(mbStart)} – ${fmt(mbEnd)}",
                     durationText = dur(mbStart, mbEnd),
-                    elevationDescription = "Sun elevation -8° to -4° • Extended deep blue sky for photography",
                     isCurrentActivePhase = false,
                     startInstant = mbStart,
                     endInstant = mbEnd
@@ -172,10 +171,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Civil Twilight",
+                    kind = SolarPhaseKind.CIVIL_TWILIGHT_MORNING,
                     iconEmoji = "🌅",
                     timeRangeText = "${fmt(civilStart)} – ${fmt(srInstant)}",
                     durationText = dur(civilStart, srInstant),
-                    elevationDescription = "Sun elevation -6° to -0.83° • Natural outdoor light, no lamps needed",
                     isCurrentActivePhase = false,
                     startInstant = civilStart,
                     endInstant = srInstant
@@ -188,10 +187,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Sunrise",
+                    kind = SolarPhaseKind.SUNRISE,
                     iconEmoji = "☀️",
                     timeRangeText = fmt(srInstant),
-                    durationText = "Event",
-                    elevationDescription = "Sun upper limb crosses eastern horizon (elevation -0.83°)",
+                    durationText = "",
                     isCurrentActivePhase = false,
                     startInstant = srInstant,
                     endInstant = srInstant
@@ -204,10 +203,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Golden Hour",
+                    kind = SolarPhaseKind.GOLDEN_HOUR_MORNING,
                     iconEmoji = "🟧",
                     timeRangeText = "${fmt(mgStart)} – ${fmt(mgEnd)}",
                     durationText = dur(mgStart, mgEnd),
-                    elevationDescription = "Sun elevation -4° to +6° • Warm golden hues, soft long shadows",
                     isCurrentActivePhase = false,
                     startInstant = mgStart,
                     endInstant = mgEnd
@@ -220,10 +219,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Daytime",
+                    kind = SolarPhaseKind.DAYTIME,
                     iconEmoji = "☀️",
                     timeRangeText = "${fmt(srInstant)} – ${fmt(ssInstant)}",
                     durationText = dur(srInstant, ssInstant),
-                    elevationDescription = "Sun elevation > -0.83° • Daylight from end of morning civil twilight to start of evening civil twilight",
                     isCurrentActivePhase = false,
                     startInstant = srInstant,
                     endInstant = ssInstant
@@ -236,10 +235,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Golden Hour",
+                    kind = SolarPhaseKind.GOLDEN_HOUR_EVENING,
                     iconEmoji = "🟧",
                     timeRangeText = "${fmt(egStart)} – ${fmt(egEnd)}",
                     durationText = dur(egStart, egEnd),
-                    elevationDescription = "Sun elevation +6° to -4° • Warm magical evening photography light",
                     isCurrentActivePhase = false,
                     startInstant = egStart,
                     endInstant = egEnd
@@ -252,10 +251,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Sunset",
+                    kind = SolarPhaseKind.SUNSET,
                     iconEmoji = "🌇",
                     timeRangeText = fmt(ssInstant),
-                    durationText = "Event",
-                    elevationDescription = "Sun upper limb disappears below western horizon (elevation -0.83°)",
+                    durationText = "",
                     isCurrentActivePhase = false,
                     startInstant = ssInstant,
                     endInstant = ssInstant
@@ -268,10 +267,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Civil Twilight",
+                    kind = SolarPhaseKind.CIVIL_TWILIGHT_EVENING,
                     iconEmoji = "🌆",
                     timeRangeText = "${fmt(ssInstant)} – ${fmt(ecEnd)}",
                     durationText = dur(ssInstant, ecEnd),
-                    elevationDescription = "Sun elevation -0.83° to -6° • Dusk light, city lamps turn on",
                     isCurrentActivePhase = false,
                     startInstant = ssInstant,
                     endInstant = ecEnd
@@ -284,10 +283,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Blue Hour",
+                    kind = SolarPhaseKind.BLUE_HOUR_EVENING,
                     iconEmoji = "🟦",
                     timeRangeText = "${fmt(ebStart)} – ${fmt(ebEnd)}",
                     durationText = dur(ebStart, ebEnd),
-                    elevationDescription = "Sun elevation -4° to -8° • Extended deep cobalt evening sky",
                     isCurrentActivePhase = false,
                     startInstant = ebStart,
                     endInstant = ebEnd
@@ -300,10 +299,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Nautical Twilight",
+                    kind = SolarPhaseKind.NAUTICAL_TWILIGHT_EVENING,
                     iconEmoji = "⛵",
                     timeRangeText = "${fmt(ecEnd)} – ${fmt(enEnd)}",
                     durationText = dur(ecEnd, enEnd),
-                    elevationDescription = "Sun elevation -6° to -12° • Stars appear, marine navigation horizon",
                     isCurrentActivePhase = false,
                     startInstant = ecEnd,
                     endInstant = enEnd
@@ -316,10 +315,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Astronomical Twilight",
+                    kind = SolarPhaseKind.ASTRONOMICAL_TWILIGHT_EVENING,
                     iconEmoji = "🌌",
                     timeRangeText = "${fmt(enEnd)} – ${fmt(eaEnd)}",
                     durationText = dur(enEnd, eaEnd),
-                    elevationDescription = "Sun elevation -12° to -18° • Faint stars and galaxies visible",
                     isCurrentActivePhase = false,
                     startInstant = enEnd,
                     endInstant = eaEnd
@@ -332,10 +331,10 @@ object SolarLightingEngine {
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Night",
+                    kind = SolarPhaseKind.NIGHT_EVENING,
                     iconEmoji = "🌌",
                     timeRangeText = "${fmt(lastEveningEvent)} – ${fmt(dayEndInstant)}",
                     durationText = dur(lastEveningEvent, dayEndInstant),
-                    elevationDescription = "Sun elevation < -18° • Complete night sky darkness",
                     isCurrentActivePhase = false,
                     startInstant = lastEveningEvent,
                     endInstant = dayEndInstant

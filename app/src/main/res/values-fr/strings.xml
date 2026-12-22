@@ -120,7 +120,7 @@
     <string name="subtab_solunar_dropdown">Activité solunaire</string>
     <string name="toast_continuous_event_alarm_error">Impossible de définir une alarme pour un événement continu</string>
     <string name="title_set_solar_alarm">Définir une alarme solaire</string>
-    <string name="msg_set_solar_alarm">Définir une alarme système %1$d minutes avant %2$s (%3$s) ?\n\nHeure de l\'alarme : %4$s</string>
+    <string name="msg_set_solar_alarm">Définir une alarme système %1$d minutes avant : %2$s (%3$s) ?\n\nHeure de l\'alarme : %4$s</string>
     <string name="btn_set_alarm">Définir l\'alarme</string>
     <string name="toast_alarm_set">Alarme définie pour %1$s</string>
     <string name="toast_snowfall_activated">❄️ Effet de chute de neige activé !</string>
@@ -494,6 +494,11 @@
     <string name="phase_golden_hour">Heure dorée</string>
     <string name="phase_daytime">Jour</string>
     <string name="phase_sunset">Coucher du soleil</string>
+    <string name="phase_midnight_sun">Soleil de minuit</string>
+    <string name="phase_polar_night">Nuit polaire</string>
+    <string name="solar_label_midnight_sun">Jour continu (le soleil ne se couche pas)</string>
+    <string name="solar_label_polar_night">Nuit polaire (le soleil ne se lève pas)</string>
+    <string name="solar_duration_event">Instant</string>
     <string name="widget_phase_civil_twilight">Crép. civil</string>
     <string name="widget_phase_nautical_twilight">Crép. nautique</string>
     <string name="widget_phase_astronomical_twilight">Crép. astro</string>

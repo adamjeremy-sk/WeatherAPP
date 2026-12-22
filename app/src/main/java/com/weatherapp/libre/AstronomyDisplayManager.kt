@@ -613,7 +613,7 @@ class AstronomyDisplayManager(
         val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault())
         val isToday = inlineGoldenDate.isEqual(LocalDate.now(resolveZoneId(locationTimezoneStr)))
         activity.findViewById<android.widget.TextView>(R.id.tvInlineSelectedDate)?.text = if (isToday) {
-            "TODAY • ${inlineGoldenDate.format(dateFormatter).uppercase(Locale.getDefault())}"
+            "${activity.getString(R.string.label_today).uppercase(Locale.getDefault())} • ${inlineGoldenDate.format(dateFormatter).uppercase(Locale.getDefault())}"
         } else {
             inlineGoldenDate.format(dateFormatter).uppercase(Locale.getDefault())
         }
@@ -641,19 +641,19 @@ class AstronomyDisplayManager(
         val alarmZdt = ZonedDateTime.ofInstant(alarmInstant, zoneId)
         val phaseZdt = ZonedDateTime.ofInstant(startInstant, zoneId)
 
-        val formatter = DateTimeFormatter.ofPattern("h:mm a", Locale.getDefault())
+        val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
         val alarmFormatted = alarmZdt.format(formatter)
         val phaseFormatted = phaseZdt.format(formatter)
 
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.title_set_solar_alarm))
-            .setMessage(activity.getString(R.string.msg_set_solar_alarm, leadMins, item.name, phaseFormatted, alarmFormatted))
+            .setMessage(activity.getString(R.string.msg_set_solar_alarm, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted))
             .setPositiveButton(activity.getString(R.string.btn_set_alarm)) { dialog, _ ->
                 try {
                     val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
                         putExtra(AlarmClock.EXTRA_HOUR, alarmZdt.hour)
                         putExtra(AlarmClock.EXTRA_MINUTES, alarmZdt.minute)
-                        putExtra(AlarmClock.EXTRA_MESSAGE, "${item.name} (${currentLocationItem.displayName})")
+                        putExtra(AlarmClock.EXTRA_MESSAGE, "${item.getDisplayName(activity)} (${currentLocationItem.displayName})")
                         putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                     }
                     activity.startActivity(intent)

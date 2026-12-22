@@ -46,8 +46,8 @@ class SolarPhaseAdapter(
 
         fun bind(item: SolarPhaseDetail) {
             binding.tvPhaseName.text = item.getDisplayName(binding.root.context)
-            binding.tvPhaseTimeRange.text = item.timeRangeText
-            binding.tvPhaseDuration.text = item.durationText
+            binding.tvPhaseTimeRange.text = SolarPhaseText.timeRange(binding.root.context, item)
+            binding.tvPhaseDuration.text = SolarPhaseText.duration(binding.root.context, item)
 
             val isEvent = item.name.equals("Sunrise", ignoreCase = true) || item.name.equals("Sunset", ignoreCase = true)
             val isHighlighted = item.isCurrentActivePhase
