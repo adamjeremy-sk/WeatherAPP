@@ -234,7 +234,7 @@ class LunarDayAdapter(
             val localTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
             val pct = (day.primaryPhase.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
             if (day.exactPhasePeakTime != null) {
-                val peakStr = localTimeFormatter.format(day.exactPhasePeakTime)
+                val peakStr = localTimeFormatter.format(MoonPhaseDisplayTime.nearestMinute(day.exactPhasePeakTime))
                 tvIlluminationText.text = "$pct% • ${itemView.context.getString(R.string.label_phase_peak_time, peakStr)}"
             } else {
                 tvIlluminationText.text = itemView.context.getString(R.string.illumination_percentage_format, pct)

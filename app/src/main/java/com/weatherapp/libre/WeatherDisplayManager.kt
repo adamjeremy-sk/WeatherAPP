@@ -335,7 +335,7 @@ class WeatherDisplayManager(
 
         val formatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
         val upcomingLines = upcomingPhases.take(4).map { ev ->
-            val localTimeStr = ev.instantUtc.atZone(zoneId).format(formatter)
+            val localTimeStr = com.weatherapp.libre.almanac.MoonPhaseDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
             val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"
             "• $phaseNameStr: $localTimeStr"
         }

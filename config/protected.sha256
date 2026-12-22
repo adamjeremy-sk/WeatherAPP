@@ -7,7 +7,8 @@ fb6f76adc9295883431ce8c2514961cd3ba7cbefb3fa807c783fb03f41fbe749  app/src/main/j
 4ffb0b6a6232c44d5485ef91c7c5a19e28f330ad1dadef9d2fe212c3329343d7  app/src/main/java/com/weatherapp/libre/lunar/LunarEclipseCalculator.kt
 1720f9b5baa3aabded48dfc74829feb09c48e6856d5255250008e96623ef89f0  app/src/main/java/com/weatherapp/libre/lunar/LunarPeriodicTerms.kt
 6ec1d0bb8a1b48a280e135bba8cd3031258528dbdf908306ed4ba51be5ea2846  app/src/main/java/com/weatherapp/libre/lunar/LunarPosition.kt
-3129ef333d5fa9571d220e0e96e7c8d408058d83804c074df76853c38b0c3a2a  app/src/main/java/com/weatherapp/libre/lunar/MoonPhaseCalculator.kt
+58069929a28491c1dc9d375476388fc2210ae0daefaed4dc416fd8fc4f4d1fa9  app/src/main/java/com/weatherapp/libre/lunar/MoonPhaseCalculator.kt
+f918c7e9790aa10106f9d4ec62323d7850979a16393494a38457dddf05ecc0c1  app/src/main/java/com/weatherapp/libre/lunar/MoonPhaseTerms.kt
 bb679c5b098be2c4cdd10f67068ad610f65e7eb5693b60d1ef3107a37ca7efab  app/src/main/java/com/weatherapp/libre/lunar/MoonRiseSetCalculator.kt
 83b83fc983c5130aa6f7026e79a7501a562d5408acfbf708868d0795d0715dde  app/src/main/java/com/weatherapp/libre/lunar/Observer.kt
 6ef48b1994f4fff813a78bdf291a95f782445c5dc8f4c06c976fd809ecc1988a  app/src/main/java/com/weatherapp/libre/lunar/SolarPosition.kt
@@ -23,6 +24,8 @@ fa92b5fe601568be2eb9011fe93c196902feafeb1564dfaad3033e37d10103de  app/src/test/j
 3a0ff8c7fecc9586fbf8ad66ec8b49da8fd4607d01533edebdb24f27ff7eae69  app/src/test/java/com/weatherapp/libre/golden/MeeusMoonGoldenTest.kt
 bfb02b7a805fb189c8596cca1e977656bbd4ee14c7d9759f7981f1bd0a6e08a6  app/src/test/java/com/weatherapp/libre/golden/MeeusSunGoldenTest.kt
 0ced834af26510dc23cbf9887431d1014c863813d94c2cf95bdfae075e3324a1  app/src/test/java/com/weatherapp/libre/golden/MeeusTimeAndFrameGoldenTest.kt
+a0f16b6608fc161b4cbcf1275d73bd6eed7baa62471e5d37e49605d2e81b8668  app/src/test/java/com/weatherapp/libre/golden/MoonPhaseGoldenTest.kt
+c29a1f693298512705b5b4f4e7319b1bd6a80846456459083484c6b364335eec  app/src/test/java/com/weatherapp/libre/golden/MoonPhaseTableGoldenTest.kt
 d34b5b48f0c98f21664bfef37d90efbf51c94225e616ac1e765268a53c1c6805  app/src/test/java/com/weatherapp/libre/golden/MoonTableGoldenTest.kt
 08f43c06abe13d47d2c91835e216c83412c5bb0740e075d7cca839a90829d52d  app/src/test/java/com/weatherapp/libre/golden/RefractionGoldenTest.kt
 bf801b5051bcde3250430fa458cd7b7f8d86ff8979a81b01d69e2104448c84a3  app/src/test/java/com/weatherapp/libre/golden/SunLongitudeGoldenTest.kt
@@ -30,6 +33,7 @@ bf801b5051bcde3250430fa458cd7b7f8d86ff8979a81b01d69e2104448c84a3  app/src/test/j
 d9e0c0680ef66750f742330d842528d5134b2a1881ba4c3a8ee4476c6ef65330  app/src/test/java/com/weatherapp/libre/golden/UsnoRiseSet.kt
 2d5693fb3d244f80aa377f384619f8bf24d49e011d4d2acfac6195170f1ff032  app/src/test/resources/golden/horizons_moon.txt
 fbccc8ddabb2d0dad1e9cecf5e1fad4ac80812a186d184f0fae0d45c8973bcf6  app/src/test/resources/golden/horizons_sun.txt
+fc0226adc16dea51a14988668f593967c7220dd4327d68ac8725cafb3c523885  app/src/test/resources/golden/moonphase.src.js
 f47ac872d1419e3fed33a5baa81586220ed7bd7594e400a206a248787e3d2dca  app/src/test/resources/golden/usno-rstt/README.md
 bacb62401c571955ada34074dd0716f8fb8d53b9124aa72884bc4e2c3bac4342  app/src/test/resources/golden/usno-rstt/usno_rstt_calgary_2026-03-20.json
 4307b1bed5fcccf3290a959494339ececb6c5fc01a8e5952c07cd9abab50ab11  app/src/test/resources/golden/usno-rstt/usno_rstt_calgary_2026-06-21.json
@@ -59,3 +63,5 @@ ed6e2e67813308f76e8eafe08e000b9c01190964a0d313d5859fdca3a1c9e6a6  app/src/test/r
 9ce3392fb3dae86a66eecf75f2ac50be3a3db33f69d70bd0641301d5f30c4f09  app/src/test/resources/golden/usno-rstt/usno_rstt_vancouver_2026-06-21.json
 3f7f249b2dde15328cc3b0ab02ab96b84664e7241649d1f496cefaa44c3fd3a9  app/src/test/resources/golden/usno-rstt/usno_rstt_vancouver_2026-11-12.json
 e8ddd0019d08f0b775bceaba4d68e73d97489a9fe54afd8de88ddde64128d731  app/src/test/resources/golden/usno-rstt/usno_rstt_vancouver_2026-12-21.json
+64107d6828e5d1cb8b3e7ff0c0fc9e147aaf4bc873db6640f2d104fb8e31ebf5  app/src/test/resources/golden/usno_moon_phases_2024.json
+8e063694ffbf6cb49a650875f4bf1df6c361f955c63886c9fccfbe8aec084fa8  app/src/test/resources/golden/usno_moon_phases_2026.json

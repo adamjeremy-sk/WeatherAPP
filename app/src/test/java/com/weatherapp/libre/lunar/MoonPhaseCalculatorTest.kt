@@ -9,14 +9,15 @@ class MoonPhaseCalculatorTest {
 
     @Test
     fun testQuarterPhaseWCorrection() {
+        // Expected times: U.S. Naval Observatory, https://aa.usno.navy.mil/api/moon/phases/year?year=2000, read 2026-12-21,
+        // in UT and rounded to the minute.
         // k = 0.25 corresponds to First Quarter of Jan 2000
-        val jdeFirstQuarter = MoonPhaseCalculator.computeMeeusPhaseJde(0.25)
-        // J2000 New Moon is 2451550.09766, so First Quarter ~ +7.38 days = 2451557.48
-        assertEquals(2451557.48, jdeFirstQuarter, 1.0)
+        val firstQuarter = AstroTime.jdeTTToInstant(MoonPhaseCalculator.computeMeeusPhaseJde(0.25))
+        assertEquals(Instant.parse("2000-01-14T13:34:00Z").epochSecond.toDouble(), firstQuarter.toEpochMilli() / 1000.0, 60.0)
 
         // k = 0.75 corresponds to Last Quarter of Jan 2000
-        val jdeLastQuarter = MoonPhaseCalculator.computeMeeusPhaseJde(0.75)
-        assertEquals(2451572.22, jdeLastQuarter, 1.0)
+        val lastQuarter = AstroTime.jdeTTToInstant(MoonPhaseCalculator.computeMeeusPhaseJde(0.75))
+        assertEquals(Instant.parse("2000-01-28T07:57:00Z").epochSecond.toDouble(), lastQuarter.toEpochMilli() / 1000.0, 60.0)
     }
 
     @Test
@@ -37,5 +38,15 @@ class MoonPhaseCalculatorTest {
         // 1 second before New Moon -> age should be ~29.53 days (falls back to previous synodic month)
         val infoBefore = MoonPhaseCalculator.phaseAt(newMoonInstant.minusSeconds(1))
         assertTrue("Age 1 sec before New Moon (${infoBefore.ageDays}) should be near ~29.5 days", (infoBefore.ageDays >= 29.0) && (infoBefore.ageDays <= 30.0))
+    }
+
+    @Test
+    fun testIntervalIncludesItsStartAndNotItsEnd() {
+        val yearStart = Instant.parse("2026-01-01T00:00:00Z")
+        val event = MoonPhaseCalculator.phaseEventsBetween(yearStart, yearStart.plusSeconds(10 * 86400L)).first()
+
+        assertEquals(listOf(event), MoonPhaseCalculator.phaseEventsBetween(event.instantUtc, event.instantUtc.plusSeconds(86400L)))
+        assertTrue(MoonPhaseCalculator.phaseEventsBetween(event.instantUtc.minusSeconds(86400L), event.instantUtc).isEmpty())
+        assertEquals(listOf(event), MoonPhaseCalculator.phaseEventsBetween(event.instantUtc.minusSeconds(86400L), event.instantUtc.plusNanos(1)))
     }
 }

@@ -54,117 +54,64 @@ object MoonPhaseCalculator {
     }
 
     /**
-     * Meeus Ch. 49 algorithm for phase event instants.
-     * k = 0 corresponds to the New Moon of Jan 6, 2000 (JDE 2451550.09766).
+     * Time (JDE, in TT) of a phase of the Moon: Meeus Ch. 49, the published formula alone.
+     * k is a whole number for a new moon, plus 0.25, 0.5 or 0.75 for the first quarter, full moon or last quarter;
+     * k = 0 is the new moon of Jan 6, 2000. The numbers come from the source file named in [MoonPhaseTerms].
      */
     fun computeMeeusPhaseJde(k: Double): Double {
         val T = k / 1236.85
-        val T2 = T * T
-        val T3 = T2 * T
-        val T4 = T3 * T
-
         val phaseFrac = k - floor(k)
         val phaseIndex = (round(phaseFrac * 4.0).toInt() % 4 + 4) % 4
 
-        var jde0 = 2451550.09766 + 29.530588861 * k + 0.0001178 * T2 - 0.000000155 * T3 + 0.00033 * sin(AstronomyMath.degToRad(166.56 + 132.87 * T - 0.009173 * T2))
-
-        val M = AstronomyMath.degToRad(2.5534 + 29.10535670 * k - 0.0000218 * T2 - 0.00000011 * T3)
-        val Mdash = AstronomyMath.degToRad(201.5643 + 385.81693528 * k + 0.0107438 * T2 + 0.00001239 * T3 - 0.000000058 * T4)
-        val F = AstronomyMath.degToRad(160.7108 + 390.67050274 * k - 0.0036539 * T2 - T * T * T / 3526000.0 + T * T * T * T / 863310000.0)
-        val Omega = AstronomyMath.degToRad(124.7746 - 1.56375580 * k + 0.0020691 * T2 + 0.00000215 * T3)
-
-        val E = 1.0 - 0.002516 * T - 0.0000074 * T2
-
-        var corr = 0.0
-
-        when (phaseIndex) {
-            0 -> { // New Moon
-                corr = -0.40720 * sin(Mdash) +
-                        0.17241 * E * sin(M) +
-                        0.01608 * sin(2.0 * Mdash) +
-                        0.01044 * sin(2.0 * F) -
-                        0.00739 * E * sin(Mdash - M) -
-                        0.00514 * E * sin(Mdash + M) +
-                        0.00208 * E * E * sin(2.0 * M) -
-                        0.00111 * sin(Mdash - 2.0 * F) -
-                        0.00057 * sin(Mdash + 2.0 * F) +
-                        0.00056 * E * sin(2.0 * Mdash + M) -
-                        0.00042 * sin(3.0 * Mdash) +
-                        0.00042 * E * sin(M + 2.0 * F) +
-                        0.00038 * E * sin(M - 2.0 * F) -
-                        0.00024 * E * sin(2.0 * Mdash - M) -
-                        0.00017 * sin(Omega)
-            }
-            2 -> { // Full Moon
-                corr = -0.40614 * sin(Mdash) +
-                        0.17302 * E * sin(M) +
-                        0.01614 * sin(2.0 * Mdash) +
-                        0.01043 * sin(2.0 * F) -
-                        0.00734 * E * sin(Mdash - M) -
-                        0.00515 * E * sin(Mdash + M) +
-                        0.00209 * E * E * sin(2.0 * M) -
-                        0.00111 * sin(Mdash - 2.0 * F) -
-                        0.00057 * sin(Mdash + 2.0 * F) +
-                        0.00056 * E * sin(2.0 * Mdash + M) -
-                        0.00042 * sin(3.0 * Mdash) +
-                        0.00042 * E * sin(M + 2.0 * F) +
-                        0.00038 * E * sin(M - 2.0 * F) -
-                        0.00024 * E * sin(2.0 * Mdash - M) -
-                        0.00017 * sin(Omega)
-            }
-            1, 3 -> { // Quarters
-                val sign = if (phaseIndex == 1) +1.0 else -1.0
-                val W = 0.00306 - 0.00038 * E * cos(M) + 0.00026 * cos(Mdash) -
-                        0.00002 * cos(Mdash - M) + 0.00002 * cos(Mdash + M)
-                corr = -0.38662 * sin(Mdash) +
-                        0.16524 * E * sin(M) +
-                        0.01602 * sin(2.0 * Mdash) +
-                        0.01016 * sin(2.0 * F) -
-                        0.00703 * E * sin(Mdash - M) -
-                        0.00481 * E * sin(Mdash + M) +
-                        0.00192 * E * E * sin(2.0 * M) -
-                        0.00111 * sin(Mdash - 2.0 * F) +
-                        sign * W
-            }
+        val arguments = phaseArguments(k, T)
+        val corr = when (phaseIndex) {
+            0 -> sumOfTerms(MoonPhaseTerms.NEW_MOON, arguments)
+            1 -> sumOfTerms(MoonPhaseTerms.QUARTER, arguments) + quarterCorrection(arguments)
+            2 -> sumOfTerms(MoonPhaseTerms.FULL_MOON, arguments)
+            else -> sumOfTerms(MoonPhaseTerms.QUARTER, arguments) - quarterCorrection(arguments)
         }
 
-        jde0 += corr
-
-        val additionalCorr = 0.000325 * sin(AstronomyMath.degToRad(299.77 + 0.107408 * k - 0.009173 * T2)) +
-                0.000165 * sin(AstronomyMath.degToRad(251.88 + 0.016321 * k)) +
-                0.000164 * sin(AstronomyMath.degToRad(251.83 + 26.651886 * k)) +
-                0.000126 * sin(AstronomyMath.degToRad(349.42 + 36.412478 * k)) +
-                0.000110 * sin(AstronomyMath.degToRad(84.66 + 18.206239 * k)) +
-                0.000062 * sin(AstronomyMath.degToRad(141.74 + 35.258784 * k)) +
-                0.000060 * sin(AstronomyMath.degToRad(208.50 + 2.302194 * k)) +
-                0.000056 * sin(AstronomyMath.degToRad(154.21 + 29.225698 * k))
-
-        jde0 += additionalCorr
-
-        val targetElongation = when (phaseIndex) {
-            0 -> 0.0
-            1 -> 90.0
-            2 -> 180.0
-            3 -> 270.0
-            else -> 0.0
-        }
-
-        var refinedJde = jde0
-        for (iter in 0..2) {
-            val sun = SolarPosition.compute(refinedJde)
-            val moon = LunarPosition.compute(refinedJde)
-            val currentElongation = AstronomyMath.normalizeDegrees(moon.apparentLongitudeDeg - sun.apparentLongitudeDeg)
-
-            var diff = currentElongation - targetElongation
-            if (diff > 180.0) diff -= 360.0
-            if (diff < -180.0) diff += 360.0
-
-            val deltaDays = diff / 12.190749
-            refinedJde -= deltaDays
-        }
-
-        return refinedJde
+        return meanPhaseJde(k, T) + corr + additionalCorrection(k, T)
     }
+
+    private fun meanPhaseJde(k: Double, T: Double): Double {
+        val T2 = T * T
+        val T3 = T2 * T
+        val T4 = T3 * T
+        return 2451550.09766 + 29.530588861 * k + 0.00015437 * T2 - 0.00000015 * T3 + 0.00000000073 * T4
+    }
+
+    /** E, and the angles M (Sun), M' (Moon), F and Omega in radians. */
+    private class PhaseArguments(val E: Double, val M: Double, val Mdash: Double, val F: Double, val Omega: Double)
+
+    private fun phaseArguments(k: Double, T: Double): PhaseArguments {
+        val T2 = T * T
+        val T3 = T2 * T
+        val T4 = T3 * T
+        return PhaseArguments(
+            E = 1.0 - 0.002516 * T - 0.0000074 * T2,
+            M = AstronomyMath.degToRad(2.5534 + 29.1053567 * k - 0.0000014 * T2 - 0.00000011 * T3),
+            Mdash = AstronomyMath.degToRad(201.5643 + 385.81693528 * k + 0.0107582 * T2 + 0.00001238 * T3 - 0.000000058 * T4),
+            F = AstronomyMath.degToRad(160.7108 + 390.67050284 * k - 0.0016118 * T2 - 0.00000227 * T3 + 0.000000011 * T4),
+            Omega = AstronomyMath.degToRad(124.7746 - 1.56375588 * k + 0.0020672 * T2 + 0.00000215 * T3)
+        )
+    }
+
+    private fun sumOfTerms(terms: List<MoonPhaseTerms.PhaseTerm>, a: PhaseArguments): Double = terms.sumOf { term ->
+        val argument = term.mDash * a.Mdash + term.m * a.M + term.f * a.F + term.omega * a.Omega
+        term.days * a.E.pow(term.ePower) * sin(argument)
+    }
+
+    /** W, in days: added for the first quarter, subtracted for the last quarter. */
+    private fun quarterCorrection(a: PhaseArguments): Double =
+        0.00306 - 0.00038 * a.E * cos(a.M) + 0.00026 * cos(a.Mdash) -
+                0.00002 * (cos(a.Mdash - a.M) - cos(a.Mdash + a.M) - cos(2.0 * a.F))
+
+    private fun additionalCorrection(k: Double, T: Double): Double =
+        MoonPhaseTerms.ADDITIONAL.withIndex().sumOf { (index, term) ->
+            val T2Term = if (index == 0) -0.009173 * T * T else 0.0
+            term.days * sin(AstronomyMath.degToRad(term.constantDeg + term.degPerLunation * k + T2Term))
+        }
 
     private fun findPrecedingNewMoonInstant(instant: Instant): Instant {
         val jdUtc = AstroTime.instantToJdUtc(instant)

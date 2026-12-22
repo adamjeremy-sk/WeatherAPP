@@ -59,7 +59,7 @@ data class Lunar3YearCacheWrapper(
 object LunarCacheManager {
 
     private const val CACHE_FILE_NAME = "lunar_events_3yr_cache.json"
-    const val CACHE_SCHEMA_VERSION = 1
+    const val CACHE_SCHEMA_VERSION = 2
 
     val gson: Gson = GsonBuilder()
         .registerTypeAdapter(LocalDate::class.java, LocalDateAdapter())

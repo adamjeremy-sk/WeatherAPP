@@ -71,10 +71,14 @@ object MoonAlmanacManager {
             val dayStartUtc = date.atStartOfDay(zoneId).toInstant()
             val dayEndUtc = date.plusDays(1).atStartOfDay(zoneId).toInstant()
 
+            // A phase belongs to the day of the minute it is shown with
+            val phaseDayStartUtc = MoonPhaseDisplayTime.firstShownFrom(dayStartUtc)
+            val phaseDayEndUtc = MoonPhaseDisplayTime.firstShownFrom(dayEndUtc)
+
             val phaseInfo = MoonPhaseCalculator.phaseAt(localNoonInstant)
             val distanceKm = phaseInfo.geocentricDistanceKm
 
-            val phaseEvents = MoonPhaseCalculator.phaseEventsBetween(dayStartUtc, dayEndUtc)
+            val phaseEvents = MoonPhaseCalculator.phaseEventsBetween(phaseDayStartUtc, phaseDayEndUtc)
             val dayPhaseEvent = phaseEvents.firstOrNull()
             val exactPhasePeakTime = dayPhaseEvent?.instantUtc
 
@@ -146,8 +150,8 @@ object MoonAlmanacManager {
             }
 
             // Next major phase event calculation
-            val futureEvents = MoonPhaseCalculator.phaseEventsBetween(dayStartUtc, dayStartUtc.plusSeconds(35 * 86400L))
-            val nextEvent = futureEvents.firstOrNull { it.instantUtc.isAfter(dayStartUtc) }
+            val futureEvents = MoonPhaseCalculator.phaseEventsBetween(phaseDayStartUtc, dayStartUtc.plusSeconds(35 * 86400L))
+            val nextEvent = futureEvents.firstOrNull { it.instantUtc.isAfter(phaseDayStartUtc) }
             val nextPhaseName = when (nextEvent?.type) {
                 MoonPhaseName.NEW_MOON -> "New Moon"
                 MoonPhaseName.FIRST_QUARTER -> "First Quarter"
@@ -156,7 +160,7 @@ object MoonAlmanacManager {
                 null -> "New Moon"
             }
             val daysUntil = if (nextEvent != null) {
-                val nextDate = nextEvent.instantUtc.atZone(zoneId).toLocalDate()
+                val nextDate = MoonPhaseDisplayTime.nearestMinute(nextEvent.instantUtc).atZone(zoneId).toLocalDate()
                 ChronoUnit.DAYS.between(date, nextDate).toInt().coerceAtLeast(0)
             } else 0
 
