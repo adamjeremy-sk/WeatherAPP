@@ -22,6 +22,14 @@ private fun localToday(response: WeatherResponse, clock: Clock): LocalDate {
 private fun indexOfDay(times: List<String>, day: LocalDate): Int =
     times.indexOfFirst { runCatching { LocalDate.parse(it) }.getOrNull() == day }
 
+/** The weekday of [date] in the phone's language; empty when the date could not be parsed. */
+private fun weekdayName(date: LocalDate?): String =
+    date?.dayOfWeek?.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault()).orEmpty()
+
+/** Days from [today] to [date]; null when the date could not be parsed. */
+private fun daysAhead(today: LocalDate, date: LocalDate?): Int? =
+    date?.let { ChronoUnit.DAYS.between(today, it).toInt() }
+
 /** Today's maximum and minimum; both null when the list does not have today. */
 fun todayHighLow(response: WeatherResponse?, clock: Clock = Clock.systemUTC()): Pair<Double?, Double?> {
     val daily = response?.daily ?: return null to null
@@ -43,11 +51,12 @@ fun WeatherRepository.processTodayForecast(
     val todayIdx = indexOfDay(times, nowLocal).coerceAtLeast(0)
 
     val dateStr = times[todayIdx]
-    val parsedTodayDate = try {
+    val ownDate = try {
         LocalDate.parse(dateStr)
     } catch (e: Exception) {
-        nowLocal
+        null
     }
+    val parsedTodayDate = ownDate ?: nowLocal
 
     val formattedDate = try {
         val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
@@ -76,7 +85,9 @@ fun WeatherRepository.processTodayForecast(
 
     return DayForecast(
         dateString = dateStr,
-        dayOfWeek = "Today",
+        dayOfWeek = weekdayName(ownDate),
+        dayOffset = daysAhead(nowLocal, ownDate),
+        index = todayIdx,
         formattedDate = formattedDate,
         weatherCode = weatherCode,
         weatherDescription = weatherDescription,
@@ -124,17 +135,6 @@ fun WeatherRepository.processDailyForecast(
             continue
         }
 
-        val dayOfWeekStr = if (parsedDate != null) {
-            val diffDays = ChronoUnit.DAYS.between(nowLocal, parsedDate)
-            when (diffDays) {
-                0L -> "Today"
-                1L -> "Tomorrow"
-                else -> parsedDate.dayOfWeek.getDisplayName(java.time.format.TextStyle.FULL, Locale.getDefault())
-            }
-        } else {
-            "Day ${i + 1}"
-        }
-
         val formattedDate = if (parsedDate != null) {
             val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
             parsedDate.format(formatter)
@@ -165,7 +165,9 @@ fun WeatherRepository.processDailyForecast(
         resultList.add(
             DayForecast(
                 dateString = dateStr,
-                dayOfWeek = dayOfWeekStr,
+                dayOfWeek = weekdayName(parsedDate),
+                dayOffset = daysAhead(nowLocal, parsedDate),
+                index = i,
                 formattedDate = formattedDate,
                 weatherCode = weatherCode,
                 weatherDescription = weatherDescription,

@@ -253,8 +253,15 @@ data class DayForecast(
     val rainSumMm: Double? = null,
     val snowfallSumMm: Double? = null,
     val precipitationProbabilityMax: Int? = null,
-    var isExpanded: Boolean = false
+    var isExpanded: Boolean = false,
+    /** 0 today, 1 tomorrow, n days ahead; null when the date could not be parsed. */
+    val dayOffset: Int? = null,
+    /** Position in the model's list, for "Day N". */
+    val index: Int = 0
 ) {
+    val isToday: Boolean
+        get() = dayOffset == 0
+
     val date: LocalDate
         get() = try {
             LocalDate.parse(dateString)

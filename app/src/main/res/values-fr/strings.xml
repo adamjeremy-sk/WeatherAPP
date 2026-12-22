@@ -498,6 +498,7 @@
     <string name="widget_phase_nautical_twilight">Crép. nautique</string>
     <string name="widget_phase_astronomical_twilight">Crép. astro</string>
     <string name="label_today">Aujourd\'hui</string>
+    <string name="label_day_n">Jour %1$d</string>
 
     <!-- Night Visibility & Solunar Labels (Step 4) -->
     <string name="vis_bright_night">Nuit claire</string>

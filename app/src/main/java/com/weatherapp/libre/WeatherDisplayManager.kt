@@ -54,7 +54,7 @@ class WeatherDisplayManager(
             val nowInstant = Instant.now()
             if (locationTimezone != null) {
                 selectedDayForecast?.let { day ->
-                    val isToday = day.dayOfWeek.equals("Today", ignoreCase = true)
+                    val isToday = day.isToday
                     if (isToday) {
                         val is24Hour = DateFormat.is24HourFormat(activity)
                         val baseDateStr = day.formattedDate.uppercase(Locale.getDefault())
@@ -214,7 +214,7 @@ class WeatherDisplayManager(
         val unitSystem = locationPreferences.getUnitSystem()
         val is24Hour = DateFormat.is24HourFormat(activity)
 
-        val isToday = day.dayOfWeek.equals("Today", ignoreCase = true)
+        val isToday = day.isToday
         val dateHeader = if (isToday) {
             val baseDateStr = day.formattedDate.uppercase(Locale.getDefault())
             val currentTime = UnitUtils.formatLocationTime(locationTimezone, is24Hour)

@@ -70,7 +70,8 @@ class DayForecastAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: DayForecast) {
-            binding.tvDayName.text = item.dayOfWeek
+            val label = dayLabel(binding.root.context, item)
+            binding.tvDayName.text = label
             binding.tvDayDate.text = item.formattedDate
             val iconRes = WeatherCodeUtils.conditionIconRes(item.weatherCode)
             binding.ivWeatherIcon.setImageResource(iconRes)
@@ -201,7 +202,7 @@ class DayForecastAdapter(
             ExpandCollapseHelper.togglePanel(binding.layoutExpandedDetails, item.isExpanded, binding.cardDay)
             ExpandCollapseHelper.setupExpandableAccessibility(
                 binding.cardDay,
-                "${item.dayOfWeek}, ${item.formattedDate}, $localizedDesc",
+                "$label, ${item.formattedDate}, $localizedDesc",
                 item.isExpanded
             )
 
@@ -212,7 +213,7 @@ class DayForecastAdapter(
                     ExpandCollapseHelper.togglePanel(binding.layoutExpandedDetails, item.isExpanded, binding.cardDay)
                     ExpandCollapseHelper.setupExpandableAccessibility(
                         binding.cardDay,
-                        "${item.dayOfWeek}, ${item.formattedDate}, $localizedDesc",
+                        "$label, ${item.formattedDate}, $localizedDesc",
                         item.isExpanded
                     )
                     notifyItemChanged(pos)
