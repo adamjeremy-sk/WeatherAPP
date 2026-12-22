@@ -1,4 +1,3 @@
-# To switch it on: move this file to .github/workflows/ci.yml and push (ACTION_PLAN R4.6: Adam commits the workflow file).
 # Builds and tests every push to main and every pull request. No secrets, no signing, no release.
 name: CI
 
