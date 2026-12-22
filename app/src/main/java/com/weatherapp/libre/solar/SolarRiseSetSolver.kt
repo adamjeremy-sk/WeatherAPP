@@ -227,24 +227,29 @@ object SolarRiseSetSolver {
         return buildMorningPhase(getCrossings, localStartInstant, localEndInstant, lowerTarget, upperTarget)
     }
 
+    /**
+     * Every target is a true altitude of the Sun's centre, as in the U.S. Naval Observatory's definitions: sunrise and
+     * sunset at -0.8333° already contain 34' of refraction and 16' of semidiameter. So neither the refracted altitude
+     * nor the observer's elevation (horizon dip) enters here; the apparent altitude in the events is for display.
+     */
     private fun findAllCrossings(
         samples: List<SolarPositionEngine.TopocentricSolarPosition>,
         targetAltitude: Double,
         observer: Observer
     ): List<CrossingEvent> {
         val events = mutableListOf<CrossingEvent>()
-        val adjustedTarget = targetAltitude - observer.horizonDipDegrees
+        val points = withTurningPoints(samples, targetAltitude, observer)
 
-        for (i in 0 until samples.size - 1) {
-            val s1 = samples[i]
-            val s2 = samples[i + 1]
+        for (i in 0 until points.size - 1) {
+            val s1 = points[i]
+            val s2 = points[i + 1]
 
-            val f1 = s1.apparentAltitudeDegrees - adjustedTarget
-            val f2 = s2.apparentAltitudeDegrees - adjustedTarget
+            val f1 = s1.trueAltitudeDegrees - targetAltitude
+            val f2 = s2.trueAltitudeDegrees - targetAltitude
 
             if (f1 * f2 <= 0.0) {
                 val isRising = f1 < f2
-                val rootInstant = solveRootBrent(s1.instantUtc, s2.instantUtc, f1, f2, adjustedTarget, observer)
+                val rootInstant = solveRootBrent(s1.instantUtc, s2.instantUtc, f1, f2, targetAltitude, observer)
                 val pos = SolarPositionEngine.computeTopocentric(rootInstant, observer)
 
                 events.add(
@@ -259,6 +264,38 @@ object SolarRiseSetSolver {
         }
 
         return events.distinctBy { Pair(it.isRising, it.instantUtc.epochSecond / 10) }.sortedBy { it.instantUtc }
+    }
+
+    /**
+     * Near the polar night and the midnight sun the Sun can cross the target and come back between two samples, and both
+     * crossings would be lost. So where the parabola through three samples turns on the other side of the target, its
+     * turning point is added to the samples. On all other days the samples come back unchanged.
+     */
+    private fun withTurningPoints(
+        samples: List<SolarPositionEngine.TopocentricSolarPosition>,
+        targetAltitude: Double,
+        observer: Observer
+    ): List<SolarPositionEngine.TopocentricSolarPosition> {
+        val turningPoints = mutableListOf<SolarPositionEngine.TopocentricSolarPosition>()
+
+        for (i in 1 until samples.size - 1) {
+            val before = samples[i - 1].trueAltitudeDegrees - targetAltitude
+            val middle = samples[i].trueAltitudeDegrees - targetAltitude
+            val after = samples[i + 1].trueAltitudeDegrees - targetAltitude
+            val turnsTowardsTarget = if (middle < 0.0) middle >= before && middle > after else middle <= before && middle < after
+            if (!turnsTowardsTarget) continue
+
+            val curvature = before - 2.0 * middle + after
+            val slope = after - before
+            val turningAltitude = middle - slope * slope / (8.0 * curvature)
+            if (turningAltitude * middle >= 0.0) continue
+
+            val stepMillis = samples[i + 1].instantUtc.toEpochMilli() - samples[i].instantUtc.toEpochMilli()
+            val offsetMillis = (-slope / (2.0 * curvature) * stepMillis).roundToLong()
+            turningPoints.add(SolarPositionEngine.computeTopocentric(samples[i].instantUtc.plusMillis(offsetMillis), observer))
+        }
+
+        return if (turningPoints.isEmpty()) samples else (samples + turningPoints).sortedBy { it.instantUtc }
     }
 
     private fun solveRootBrent(
@@ -315,7 +352,7 @@ object SolarRiseSetSolver {
             val nanos = ((s - secs) * 1e9).roundToLong()
             val instS = Instant.ofEpochSecond(secs, nanos)
             val posS = SolarPositionEngine.computeTopocentric(instS, observer)
-            val fs = posS.apparentAltitudeDegrees - targetAltitude
+            val fs = posS.trueAltitudeDegrees - targetAltitude
 
             d = c
             c = b

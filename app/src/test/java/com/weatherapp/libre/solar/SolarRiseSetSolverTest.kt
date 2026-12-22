@@ -1,8 +1,10 @@
 package com.weatherapp.libre.solar
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -22,7 +24,7 @@ class SolarRiseSetSolverTest {
     }
 
     @Test
-    fun testHorizonDipEffect() {
+    fun testElevationDoesNotMoveSunrise() {
         val date = LocalDate.of(2026, 6, 21)
         val zoneId = ZoneId.of("America/Toronto")
         val observerSeaLevel = Observer(45.0, -75.0, elevationMeters = 0.0)
@@ -37,7 +39,8 @@ class SolarRiseSetSolverTest {
         val sr0m = res0m.sunrise!!.instantUtc
         val sr1000m = res1000m.sunrise!!.instantUtc
 
-        assertTrue("1000m sunrise ($sr1000m) must be strictly EARLIER than 0m sunrise ($sr0m)", sr1000m.isBefore(sr0m))
+        val differenceMillis = Duration.between(sr0m, sr1000m).toMillis()
+        assertEquals("0 m sunrise $sr0m, 1000 m sunrise $sr1000m", 0.0, differenceMillis / 1000.0, 1.0)
     }
 
     @Test

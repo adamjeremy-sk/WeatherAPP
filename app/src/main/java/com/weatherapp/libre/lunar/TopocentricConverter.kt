@@ -22,24 +22,12 @@ object TopocentricConverter {
         val lunar = LunarPosition.compute(jdeTT)
         val topo = computeTopocentric(lunar, observer, jdUtc, jdeTT)
 
-        // Standard rise/set occurs when the apparent upper limb touches
-        // the visible horizon (altitude = 0). Since
-        // Apparent Upper Limb = Apparent Center + Semidiameter, and the
-        // visible horizon is at -horizonDip, we want:
-        // Apparent Center + Semidiameter = -horizonDip
-        // Apparent Center = -(Semidiameter + horizonDip).
-        // Because altitudeDegrees stores the refracted apparent center,
-        // comparing it against this h0 correctly accounts for both
-        // refraction and horizon dip without double-counting.
-        val h0 = -lunar.semidiameterDeg - observer.effectiveHorizonDipDegrees
-
         return LunarTopocentricHorizontalState(
             instantUtc = instantUtc,
             altitudeDegrees = topo.apparentAltitudeDegrees,
             azimuthDegrees = topo.azimuthDegrees,
             topocentricRightAscensionDegrees = topo.topocentricRaDeg,
-            topocentricDeclinationDegrees = topo.topocentricDecDeg,
-            horizonThresholdDegrees = h0
+            topocentricDeclinationDegrees = topo.topocentricDecDeg
         )
     }
 

@@ -9,19 +9,17 @@ import java.time.Instant
 class TopocentricConverterTest {
 
     @Test
-    fun testHorizonDipIntegration() {
-        val observer = Observer(latitudeDegrees = 45.0, longitudeDegrees = -75.0, elevationMeters = 1000.0)
+    fun testElevationEntersTheParallaxOnly() {
+        val seaLevel = Observer(latitudeDegrees = 45.0, longitudeDegrees = -75.0, elevationMeters = 0.0)
+        val high = Observer(latitudeDegrees = 45.0, longitudeDegrees = -75.0, elevationMeters = 1000.0)
         val now = Instant.parse("2026-06-21T12:00:00Z")
 
-        val state = TopocentricConverter.topocentricHorizontalState(now, observer)
-        val jdUtc = AstroTime.instantToJdUtc(now)
-        val jdeTT = AstroTime.jdUtcToJdeTT(jdUtc)
-        val lunar = LunarPosition.compute(jdeTT)
+        val low = TopocentricConverter.topocentricHorizontalState(now, seaLevel).altitudeDegrees
+        val raised = TopocentricConverter.topocentricHorizontalState(now, high).altitudeDegrees
 
-        val dip = observer.effectiveHorizonDipDegrees
-        val expectedH0 = -lunar.semidiameterDeg - dip
-
-        assertEquals(expectedH0, state.horizonThresholdDegrees, 0.01)
+        // The parallax of the Moon is about 1 degree for one Earth radius (6378 km), so 1 km changes it by 1/6378 of that;
+        // a horizon dip for 1000 m would be about 1 degree.
+        assertEquals(low, raised, 1.1 / 6378.0)
     }
 
     @Test

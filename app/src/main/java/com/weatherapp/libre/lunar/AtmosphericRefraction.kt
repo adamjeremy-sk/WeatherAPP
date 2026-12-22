@@ -12,8 +12,8 @@ object AtmosphericRefraction {
      *   which also bypasses the formula's division asymptote at -5.11 degrees.
      * - The 0.0 to 60.0 arcminute clamp is a defensive physical sanity bound (maximum physical refraction near the
      *   horizon is approximately 40 arcminutes), not a domain correction.
-     * - Note there is a documented discontinuity at the -1.0 degree boundary; it lies strictly below all rise/set
-     *   event thresholds used by the library.
+     * - The result jumps at the -1.0 degree boundary. Refraction is for the displayed altitude only: no rise, set or
+     *   twilight search uses it (they compare true altitudes), so no event can fall on the jump.
      *
      * @param trueAltitudeDeg True (geometric) altitude in degrees.
      * @param pressureHpa Atmospheric pressure in hPa (default: 1013.25 hPa).

@@ -14,21 +14,37 @@ object UsnoRiseSet {
     const val BEGIN_CIVIL_TWILIGHT = "Begin Civil Twilight"
     const val END_CIVIL_TWILIGHT = "End Civil Twilight"
 
-    data class City(val name: String, val latitudeDegrees: Double, val longitudeDegrees: Double, val zone: ZoneId)
+    const val RISE = "Rise"
+    const val SET = "Set"
+
+    /** [elevationMeters] is the elevation the prompt of gate R2.4 names, 0 for most cities. The published times are for sea level. */
+    data class City(
+        val name: String,
+        val latitudeDegrees: Double,
+        val longitudeDegrees: Double,
+        val zone: ZoneId,
+        val elevationMeters: Double = 0.0
+    )
 
     /** One published time; the Naval Observatory rounds it to the minute. */
-    data class SunEvent(val phenomenon: String, val instantUtc: Instant)
+    data class PublishedEvent(val phenomenon: String, val instantUtc: Instant)
 
-    /** One file: a city and a UT day. [text] is the file as published; [sunEvents] are its Sun entries that carry a time. */
-    data class Page(val city: City, val dateUtc: LocalDate, val text: String, val sunEvents: List<SunEvent>)
+    /** One file: a city and a UT day. [text] is the file as published; the events are its entries that carry a time. */
+    data class Page(
+        val city: City,
+        val dateUtc: LocalDate,
+        val text: String,
+        val sunEvents: List<PublishedEvent>,
+        val moonEvents: List<PublishedEvent>
+    )
 
     private val CITIES = listOf(
-        City("ottawa", 45.4215, -75.6972, ZoneId.of("America/Toronto")),
+        City("ottawa", 45.4215, -75.6972, ZoneId.of("America/Toronto"), elevationMeters = 70.0),
         City("halifax", 44.6488, -63.5752, ZoneId.of("America/Halifax")),
         City("vancouver", 49.2827, -123.1207, ZoneId.of("America/Vancouver")),
-        City("calgary", 51.0447, -114.0719, ZoneId.of("America/Edmonton")),
+        City("calgary", 51.0447, -114.0719, ZoneId.of("America/Edmonton"), elevationMeters = 1045.0),
         City("sydney", -33.8688, 151.2093, ZoneId.of("Australia/Sydney")),
-        City("quito", -0.1807, -78.4678, ZoneId.of("America/Guayaquil")),
+        City("quito", -0.1807, -78.4678, ZoneId.of("America/Guayaquil"), elevationMeters = 2850.0),
         City("reykjavik", 64.1466, -21.9426, ZoneId.of("Atlantic/Reykjavik"))
     )
 
@@ -55,12 +71,12 @@ object UsnoRiseSet {
         check(fileDate == dateUtc) { "$path is for $fileDate" }
         check(data["tz"].asDouble == 0.0) { "$path is not in UT" }
 
-        val sunEvents = data.getAsJsonArray("sundata").map { it.asJsonObject }
+        fun events(body: String) = data.getAsJsonArray(body).map { it.asJsonObject }
             .filterNot { it["time"].isJsonNull }
             .map {
                 val time = LocalTime.parse(it["time"].asString)
-                SunEvent(it["phen"].asString, dateUtc.atTime(time).toInstant(ZoneOffset.UTC))
+                PublishedEvent(it["phen"].asString, dateUtc.atTime(time).toInstant(ZoneOffset.UTC))
             }
-        return Page(city, dateUtc, text, sunEvents)
+        return Page(city, dateUtc, text, events("sundata"), events("moondata"))
     }
 }

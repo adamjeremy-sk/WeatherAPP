@@ -32,26 +32,26 @@ object MoonRiseSetCalculator {
         return filtered.sortedBy { it.instantUtc }
     }
 
+    /** Refraction at the horizon in the U.S. Naval Observatory's definition of rise and set: always 34', whatever the weather. */
+    private const val HORIZON_REFRACTION_DEGREES = 34.0 / 60.0
+
     /**
-     * Standard rise/set is defined as the moment the apparent upper
-     * limb crosses the horizon (apparent altitude = 0). Since
-     * Apparent Upper Limb = Apparent Center + Semidiameter, we want
-     * Apparent Center = -Semidiameter. Because the caller compares
-     * this target against the refracted apparentAltitudeDegrees, this
-     * correctly accounts for atmospheric refraction without double-
-     * counting it.
+     * The Moon rises and sets when its upper limb is on the sea-level horizon, with the almanac's fixed refraction:
+     * the true (not refracted) topocentric altitude of its centre is then -(34' + semidiameter). The refracted
+     * altitude and the observer's elevation (horizon dip) do not enter.
      */
     private fun computeTargetAltitude(lunar: LunarPosition.LunarCoordinates): Double {
-        return -lunar.semidiameterDeg
+        return -(HORIZON_REFRACTION_DEGREES + lunar.semidiameterDeg)
     }
 
-    private fun getApparentAltitudeAt(instant: Instant, observer: Observer): Pair<Double, TopocentricConverter.TopocentricPosition> {
+    /** Degrees of the Moon's true altitude above the rise and set altitude, and the position it comes from. */
+    private fun getHeightAboveTargetAt(instant: Instant, observer: Observer): Pair<Double, TopocentricConverter.TopocentricPosition> {
         val jdUtc = AstroTime.instantToJdUtc(instant)
         val jdeTT = AstroTime.jdUtcToJdeTT(jdUtc)
         val lunar = LunarPosition.compute(jdeTT)
         val topo = TopocentricConverter.computeTopocentric(lunar, observer, jdUtc, jdeTT)
         val targetAlt = computeTargetAltitude(lunar)
-        val fVal = topo.apparentAltitudeDegrees - targetAlt
+        val fVal = topo.trueAltitudeDegrees - targetAlt
         return Pair(fVal, topo)
     }
 
@@ -68,7 +68,7 @@ object MoonRiseSetCalculator {
         var curSec = 0L
         while (curSec <= totalSecs) {
             val inst = startInstant.plusSeconds(curSec)
-            val (fVal, topo) = getApparentAltitudeAt(inst, observer)
+            val (fVal, topo) = getHeightAboveTargetAt(inst, observer)
             samples.add(Triple(inst, fVal, topo))
             curSec += stepSeconds
         }
@@ -82,7 +82,7 @@ object MoonRiseSetCalculator {
             if (f1 * f2 <= 0.0) {
                 val eventType = if (f1 < f2) MoonEventType.MOONRISE else MoonEventType.MOONSET
                 val rootInstant = solveRootBrent(t1, t2, f1, f2, observer)
-                val (_, topoRoot) = getApparentAltitudeAt(rootInstant, observer)
+                val (_, topoRoot) = getHeightAboveTargetAt(rootInstant, observer)
 
                 foundEvents.add(
                     MoonEvent(
@@ -159,7 +159,7 @@ object MoonRiseSetCalculator {
             val secs = floor(s).toLong()
             val nanos = ((s - secs) * 1e9).roundToLong()
             val instS = Instant.ofEpochSecond(secs, nanos)
-            val fs = getApparentAltitudeAt(instS, observer).first
+            val fs = getHeightAboveTargetAt(instS, observer).first
 
             d = c
             c = b

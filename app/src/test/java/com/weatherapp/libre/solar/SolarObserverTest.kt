@@ -3,6 +3,8 @@ package com.weatherapp.libre.solar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 
 class SolarObserverTest {
 
@@ -25,14 +27,18 @@ class SolarObserverTest {
     }
 
     @Test
-    fun testHorizonDipCalculation() {
-        val observer = Observer(45.0, -75.0, elevationMeters = 1000.0)
-        assertEquals(1.015, observer.horizonDipDegrees, 0.01)
+    fun testElevationDoesNotMoveSunset() {
+        assertEquals(sunsetSeconds(elevationMeters = 0.0), sunsetSeconds(elevationMeters = 1000.0), 1.0)
     }
 
     @Test
-    fun testBelowSeaLevel() {
-        val observer = Observer(45.0, -75.0, elevationMeters = -50.0)
-        assertEquals(0.0, observer.horizonDipDegrees, 1e-12)
+    fun testBelowSeaLevelDoesNotMoveSunset() {
+        assertEquals(sunsetSeconds(elevationMeters = 0.0), sunsetSeconds(elevationMeters = -50.0), 1.0)
+    }
+
+    private fun sunsetSeconds(elevationMeters: Double): Double {
+        val observer = Observer(45.0, -75.0, elevationMeters = elevationMeters)
+        val day = SolarRiseSetSolver.solve(LocalDate.of(2026, 6, 21), ZoneId.of("America/Toronto"), observer)
+        return day.sunset!!.instantUtc.toEpochMilli() / 1000.0
     }
 }

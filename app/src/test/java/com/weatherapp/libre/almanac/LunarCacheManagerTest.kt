@@ -46,6 +46,14 @@ class LunarCacheManagerTest {
         assertNull(LunarCacheManager.getCached3YearMap(context))
     }
 
+    /** Version 2 holds moonrise and moonset from before gate R2.4, with the wrong horizon. */
+    @Test
+    fun cacheWrittenWithVersion2_isNotReturned() {
+        writeCacheFile(version = 2)
+
+        assertNull(LunarCacheManager.getCached3YearMap(context))
+    }
+
     @Test
     fun cacheWrittenWithTheCurrentVersion_isReturned() {
         writeCacheFile(version = LunarCacheManager.CACHE_SCHEMA_VERSION)

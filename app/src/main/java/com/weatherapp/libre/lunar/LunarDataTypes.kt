@@ -101,5 +101,4 @@ data class LunarTopocentricHorizontalState(
     val azimuthDegrees: Double,
     val topocentricRightAscensionDegrees: Double,
     val topocentricDeclinationDegrees: Double,
-    val horizonThresholdDegrees: Double,
 )

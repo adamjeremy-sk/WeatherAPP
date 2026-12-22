@@ -2,6 +2,10 @@ package com.weatherapp.libre.solar
 
 import java.time.Instant
 
+/**
+ * The altitudes that begin and end each phase: true altitudes of the Sun's centre, without refraction, for a sea-level
+ * horizon. Sunrise and sunset are the almanac's 90°50' of zenith distance (34' of refraction + 16' of semidiameter).
+ */
 data class LightingDefinitions(
     val sunriseSunsetAltitudeDegrees: Double = -0.8333,
     val civilTwilightDegrees: Double = -6.0,

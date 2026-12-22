@@ -52,8 +52,11 @@ class MoonRiseSetCalculatorTest {
         val jdeTT = AstroTime.jdUtcToJdeTT(jdUtc)
         val lunar = LunarPosition.compute(jdeTT)
 
-        // Returned altitudeDegrees is the apparent altitude, which should match targetAlt = -semidiameterDeg
-        val expectedAlt = -lunar.semidiameterDeg
-        assertEquals(expectedAlt, moonrise.altitudeDegrees, 0.01)
+        // The almanac's definition: true altitude of the centre = -(34' of refraction + semidiameter)
+        val expectedAlt = -(34.0 / 60.0 + lunar.semidiameterDeg)
+        val topo = TopocentricConverter.computeTopocentric(lunar, observer, jdUtc, jdeTT)
+        assertEquals(expectedAlt, topo.trueAltitudeDegrees, 0.01)
+        // The returned altitudeDegrees stays the refracted altitude, for display
+        assertEquals(topo.apparentAltitudeDegrees, moonrise.altitudeDegrees, 0.01)
     }
 }

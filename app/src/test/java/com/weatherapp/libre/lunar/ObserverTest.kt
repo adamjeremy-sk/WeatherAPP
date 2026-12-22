@@ -3,6 +3,8 @@ package com.weatherapp.libre.lunar
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Test
+import java.time.LocalDate
+import java.time.ZoneId
 
 class ObserverTest {
 
@@ -34,20 +36,23 @@ class ObserverTest {
     }
 
     @Test
-    fun testHorizonDipExplicit() {
-        val observer = Observer(45.0, -75.0, horizonDipDegrees = 0.5)
-        assertEquals(0.5, observer.effectiveHorizonDipDegrees, 1e-12)
+    fun testElevationDoesNotMoveMoonrise() {
+        assertEquals(eventSeconds(MoonEventType.MOONRISE, 0.0), eventSeconds(MoonEventType.MOONRISE, 1000.0), 1.0)
     }
 
     @Test
-    fun testHorizonDipCalculated() {
-        val observer = Observer(45.0, -75.0, elevationMeters = 100.0)
-        assertEquals(0.293, observer.effectiveHorizonDipDegrees, 0.001)
+    fun testElevationDoesNotMoveMoonset() {
+        assertEquals(eventSeconds(MoonEventType.MOONSET, 0.0), eventSeconds(MoonEventType.MOONSET, 1000.0), 1.0)
     }
 
     @Test
-    fun testBelowSeaLevel() {
-        val observer = Observer(45.0, -75.0, elevationMeters = -50.0)
-        assertEquals(0.0, observer.effectiveHorizonDipDegrees, 1e-12)
+    fun testBelowSeaLevelDoesNotMoveMoonrise() {
+        assertEquals(eventSeconds(MoonEventType.MOONRISE, 0.0), eventSeconds(MoonEventType.MOONRISE, -50.0), 1.0)
+    }
+
+    private fun eventSeconds(type: MoonEventType, elevationMeters: Double): Double {
+        val observer = Observer(45.0, -75.0, elevationMeters = elevationMeters)
+        val events = MoonRiseSetCalculator.moonEventsForLocalDate(LocalDate.of(2026, 6, 21), ZoneId.of("America/Toronto"), observer)
+        return events.single { it.type == type }.instantUtc.toEpochMilli() / 1000.0
     }
 }
