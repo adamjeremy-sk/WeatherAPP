@@ -112,6 +112,7 @@ Order inside the milestone is by user impact.
 | R4.10 | **C pattern 4** Agent-isms: `isNull_or_blank_compat`, `as String?` casts, empty catches (102 `catch (e: Exception)` sites; ratchet: no new empty catch) | CODE / ORD | Counts before/after | ☐ |
 | R4.11 | **D5** Formatter adoption (if chosen) and AGENTS.md rule 19 updated | DECISION → CODE / ORD | A format check in CI | ☐ |
 | R4.12 | **C pattern 2, HO** Collapse the OkHttp callback→coroutine wrappers (about five copies); two types named `CacheEntry`; widget layouts' demo text (Tab 1-4, "Partly Cloudy", "18°C"); `.kotlin/` is done in R0.1 | CODE / ORD | grep proofs | ☐ |
+| R4.14 | Found by the R4.2 Coder with probe tests (2026-12-21; line numbers of that day). **N-33** `LocationDialogManager` ~115: after a failed search, an empty search still shows "Error searching location". **N-34** `ThemeManager` ~273: switching "system default" off saves Dark but does not set the night mode. **N-35** `ThemeManager` ~268: the "reopen settings" flag stays set when the look does not change, so the settings open at the next start. **N-36** `ThemeManager` ~262: the theme cards are disabled before they are built, so they stay enabled. **N-37** `AppUpdateManager` ~154: without Play Store and browser the app crashes (ActivityNotFoundException) | CODE / ORD | Its five probe cases as tests; prompt to be written | ☐ |
 | R4.13 | Milestone review R4, and a final audit (repeat the code and astronomy audits against the new HEAD) | DOCS | `R4-review.md` and a dated audit file | ☐ |
 
 ## Standing rules while this plan runs
