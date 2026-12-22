@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-21 18:30, mid-session (R3, R2 and R4 are being done in one go; Adam 2026-12-21). |
+| Updated | 2026-12-21 21:35, mid-session (R3, R2 and R4 are being done in one go; Adam 2026-12-21). |
 | App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Nothing of R3 or R2 is released yet. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once. Adam's folder: at 7bb7813, bring it up to date (fast-forward) at the end of the session. Branch `wip/r3.7-saved-places` is merged in substance (R3.7) and can go when Adam says so. |
-| Tests | 493, 0 failures (416 at the start of this session). |
-| Done this session | R3.10, R3.1, R3.7, R3.3, R3.6a, R2.1 committed and pushed. |
-| In work | R3.13a (second reader FAIL, fixes 1-3), R3.16 (European alerts; coder done, R8 fix, then second reader and live check), R2.2 (Moon tables; fix 1, then second reader), R3.6c. If this session is lost: their copies were in the cloud workspace only; start each again from its prompt in `docs/milestones/`, and add the notes in ACTION_PLAN. |
+| Tests | 683, 0 failures (416 at the start of this session). |
+| Done this session | R3.1, R3.3, R3.6a, R3.6c, R3.7, R3.10, R3.12, R3.13a, R3.13b, R3.15; R2.1, R2.2, R2.3; R4.9. |
+| In work | R3.16 (European alerts; fix 3 done, second reader round 2; pushed as branch `wip/r3.16`), R3.18 (second reader), R2.4 (second reader), R4.1 and R4.2 (coders). Except for `wip/r3.16` their copies are in the cloud workspace only: if the session is lost, start each again from its prompt in `docs/milestones/`. |
 | Awaiting Adam | Nothing blocking. Release: European alerts do not work in 0.9.0 (N-21, N-22, and very likely N-24), so a release soon after R3.16 is worth it. Phone checks and choices: `docs/milestones/for-adam.md`; website wording: `website-pending.md`. |
-| Next action | R3: finish the four above, then R3.15, R3.4, R3.6b, N-9, R3.12, R3.11. R2: R2.3, R2.4 (with R2.5), R2.6, R2.7, R2.8. R4: prompts still to be written; the formatter last. Prompts for R2.2 to R2.7 and R3.16 are saved. Gates that share files run one after another (alerts; `strings.xml`; `config/protected.sha256`). HIGH gates get a second reader. |
+| Next action | R3: R3.16, R3.18, then R3.4, R3.6b, R3.11 (review). R2: R2.4, R2.11, R2.6, R2.7, R2.8. R4: R4.1, R4.2, R4.5, R4.3, R4.4a-c, R4.8, R4.10, R4.12, R4.6, R4.11 (formatter), R4.13. Every prompt is saved except R2.8, R3.11 and R4.13 (reviews, the Orchestrator's own). Gates that share files run one after another. HIGH gates get a second reader. |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar from `maven-central.storage-download.googleapis.com` into `~/.m2`; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/sources/meteogate-2026-12-21/` (answers without a key). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
