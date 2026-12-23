@@ -130,13 +130,13 @@ class MenuOrganizationAdapter(
                     binding.cardOrgRow.alpha = 0.5f
                     binding.switchOrgItemEnabled.isChecked = false
                     binding.switchOrgItemEnabled.isEnabled = false
-                    
+
                     binding.cardOrgRow.setOnClickListener(null)
                     binding.cardOrgRow.setOnLongClickListener(null)
                 } else {
                     binding.tvOrgItemName.setTextColor(palette.textPrimary)
                     binding.cardOrgRow.alpha = 1.0f
-                    
+
                     if (isDefault) {
                         binding.switchOrgItemEnabled.isChecked = true
                         binding.switchOrgItemEnabled.isEnabled = false

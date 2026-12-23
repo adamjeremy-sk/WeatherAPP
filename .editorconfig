@@ -1,0 +1,40 @@
+# Describes the Kotlin style the code already has; `spotlessCheck` (ktlint) holds it there.
+root = true
+
+[*.{kt,kts}]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+ktlint_code_style = intellij_idea
+# Lines are not limited: existing ones run well past 160 columns.
+max_line_length = off
+ij_kotlin_allow_trailing_comma = false
+ij_kotlin_allow_trailing_comma_on_call_site = false
+
+# Not reported by this code style unless asked for.
+ktlint_standard_no-unused-imports = enabled
+
+# Off: trailing commas stay as written, wildcard imports are allowed, signatures are not reshaped.
+ktlint_standard_trailing-comma-on-call-site = disabled
+ktlint_standard_trailing-comma-on-declaration-site = disabled
+ktlint_standard_no-wildcard-imports = disabled
+ktlint_standard_function-signature = disabled
+ktlint_standard_class-signature = disabled
+
+# Off: they only move existing code around (wrapping, braces, blank lines, import order).
+ktlint_standard_argument-list-wrapping = disabled
+ktlint_standard_function-expression-body = disabled
+ktlint_standard_blank-line-between-when-conditions = disabled
+ktlint_standard_statement-wrapping = disabled
+ktlint_standard_multiline-if-else = disabled
+ktlint_standard_multiline-loop = disabled
+ktlint_standard_wrapping = disabled
+ktlint_standard_import-ordering = disabled
+ktlint_standard_string-template = disabled
+ktlint_standard_spacing-between-declarations-with-comments = disabled
+
+# Off: it cannot correct what it reports (a comment beside a constructor parameter).
+ktlint_standard_value-parameter-comment = disabled

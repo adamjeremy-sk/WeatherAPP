@@ -49,7 +49,7 @@ object AlertMatcher {
         // Check areas
         if (info.areaList.isEmpty()) {
             val isCanada = location.countryCode.equals("CA", ignoreCase = true) ||
-                    location.country.equals("Canada", ignoreCase = true)
+                location.country.equals("Canada", ignoreCase = true)
             return if (isCanada && scope.equals("Public", ignoreCase = true)) {
                 MatchResult(true, MatchRule.PUBLIC_CANADA, "All Canada (Public Scope)", info)
             } else null
@@ -113,7 +113,7 @@ object AlertMatcher {
             // edge (or within floating-point ULP noise of it) count as inside, matching the
             // inclusive (<=) semantics of the circle rule.
             val intersect = ((yi > lon) != (yj > lon)) &&
-                    (lat <= (xj - xi) * (lon - yi) / (yj - yi) + xi + 1e-9)
+                (lat <= (xj - xi) * (lon - yi) / (yj - yi) + xi + 1e-9)
             if (intersect) inside = !inside
             j = i
         }
@@ -128,8 +128,8 @@ object AlertMatcher {
         val dLat = Math.toRadians(lat2 - lat1)
         val dLon = Math.toRadians(lon2 - lon1)
         val a = sin(dLat / 2).pow(2) +
-                cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
-                sin(dLon / 2).pow(2)
+            cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) *
+            sin(dLon / 2).pow(2)
         val c = 2 * atan2(sqrt(a), sqrt(1 - a))
         return r * c
     }

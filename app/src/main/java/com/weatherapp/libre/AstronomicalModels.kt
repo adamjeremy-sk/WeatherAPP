@@ -38,8 +38,8 @@ data class NightVisibilityDaySummary(
 data class SolunarPeriod(
     val startUtc: Instant,
     val endUtc: Instant,
-    val type: String,        // "Major" or "Minor"
-    val centerEvent: String  // "Transit", "Nadir", "Moonrise", "Moonset"
+    val type: String, // "Major" or "Minor"
+    val centerEvent: String // "Transit", "Nadir", "Moonrise", "Moonset"
 )
 
 data class SolunarDaySummary(

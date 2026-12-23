@@ -42,13 +42,13 @@ class AlertLogScreen(
         view.setBackgroundColor(palette.backgroundLight)
         val cardHeader = view.findViewById<com.google.android.material.card.MaterialCardView>(com.weatherapp.libre.R.id.cardHeader)
         cardHeader.setCardBackgroundColor(ColorStateList.valueOf(headerBg))
-        
+
         val btnBack = view.findViewById<ImageButton>(com.weatherapp.libre.R.id.btnBack)
         btnBack.setColorFilter(headerTitleColor)
-        
+
         val tvHeaderTitle = view.findViewById<TextView>(com.weatherapp.libre.R.id.tvHeaderTitle)
         tvHeaderTitle.setTextColor(headerTitleColor)
-        
+
         cardHeader.strokeColor = palette.dividerColor
 
         btnBack.setOnClickListener { onBack() }
@@ -62,7 +62,7 @@ class AlertLogScreen(
         btnSort.setTextColor(palette.textPrimary)
         btnFilter.setTextColor(palette.textPrimary)
         btnClear.setTextColor(palette.textPrimary)
-        
+
         btnSort.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
         btnFilter.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
         btnClear.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)

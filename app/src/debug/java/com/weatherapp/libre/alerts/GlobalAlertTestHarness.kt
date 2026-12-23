@@ -54,7 +54,7 @@ object GlobalAlertTestHarness {
     ): List<UnifiedAlert> = withContext(Dispatchers.IO) {
         val eligibleLocations = locations.filter { loc ->
             loc.countryCode.equals("CA", ignoreCase = true) ||
-                    loc.country.equals("Canada", ignoreCase = true)
+                loc.country.equals("Canada", ignoreCase = true)
         }
 
         if (eligibleLocations.isEmpty()) {

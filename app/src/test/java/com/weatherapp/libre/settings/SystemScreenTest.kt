@@ -1,10 +1,7 @@
 // Tests the system screen: its cards, the screen each one opens, Back and the texts.
 package com.weatherapp.libre.settings
 
-import android.app.Dialog
 import android.view.View
-import android.widget.LinearLayout
-import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.R
 import com.google.android.material.card.MaterialCardView
 import org.junit.Assert.assertEquals
@@ -14,7 +11,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)

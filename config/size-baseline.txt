@@ -2,6 +2,6 @@
 # A number may only fall. When a file drops to its limit or below, or is deleted, remove its line.
 # Format: <newline count, as wc -l> <path from the repository root>
 735 app/src/main/java/com/weatherapp/libre/AstronomyDisplayManager.kt
-790 app/src/main/java/com/weatherapp/libre/LocationPreferences.kt
+789 app/src/main/java/com/weatherapp/libre/LocationPreferences.kt
 507 app/src/main/java/com/weatherapp/libre/MainActivity.kt
-514 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
+511 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt

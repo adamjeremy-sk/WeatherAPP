@@ -190,7 +190,7 @@ class AlertLogScreenTest : CacheScreensTestBase() {
         // The words that the app stores today; the seeded entries have those of the alert messages.
         runBlocking {
             for ((index, stored) in listOf("UNKNOWN", "INFO", "YELLOW", "ORANGE", "RED").withIndex()) {
-                AlertLogRepository.saveEntry(activity, AlertLogEntry(10L + index,1_000L * (index + 1), "Dax", "Orage", stored, false))
+                AlertLogRepository.saveEntry(activity, AlertLogEntry(10L + index, 1_000L * (index + 1), "Dax", "Orage", stored, false))
             }
         }
 

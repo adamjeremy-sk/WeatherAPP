@@ -4,11 +4,9 @@ import androidx.annotation.StringRes
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
-import com.weatherapp.libre.solar.SolarPositionEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Duration
-import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt

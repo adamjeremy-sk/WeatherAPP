@@ -3,13 +3,11 @@ package com.weatherapp.libre
 import com.weatherapp.theme.ColorPalette
 import android.text.format.DateFormat
 import android.view.LayoutInflater
-import android.view.View
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemDayForecastBinding
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.MoonEventType
-import com.weatherapp.libre.lunar.MoonPhaseName
 import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes

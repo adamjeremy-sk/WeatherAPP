@@ -3,7 +3,6 @@ package com.weatherapp.libre.settings
 
 import android.app.Dialog
 import android.content.res.ColorStateList
-import android.view.View
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -99,7 +98,7 @@ class CacheSettingsScreen(
         val alertLogCard = dialogBinding.root.findViewById<com.google.android.material.card.MaterialCardView>(com.weatherapp.libre.R.id.cardAlertLog)
         val tvAlertLogTitle = dialogBinding.root.findViewById<TextView>(com.weatherapp.libre.R.id.tvAlertLogTitle)
         val tvAlertLogDesc = dialogBinding.root.findViewById<TextView>(com.weatherapp.libre.R.id.tvAlertLogDesc)
-        
+
         alertLogCard?.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
         alertLogCard?.strokeColor = palette.dividerColor
         tvAlertLogTitle?.setTextColor(palette.textPrimary)

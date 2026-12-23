@@ -13,7 +13,6 @@ import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.MoonEventType
-import com.weatherapp.libre.lunar.MoonPhaseName
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import com.weatherapp.libre.lunar.Observer
@@ -252,7 +251,6 @@ class WeatherDisplayManager(
         binding.root.findViewById<android.widget.TextView>(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
         binding.root.findViewById<android.widget.TextView>(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(day.tempMin, unitSystem)
 
-        
         val current = currentWeatherData
         val windSpeed = current?.windSpeed ?: day.windSpeedMaxKmH
         val windDir = current?.windDirection
@@ -280,7 +278,6 @@ class WeatherDisplayManager(
         binding.root.findViewById<android.widget.TextView>(R.id.tvHumidity)?.text = humidityStr
         binding.root.findViewById<android.widget.TextView>(R.id.tvUvIndex)?.text = uvStr
         binding.root.findViewById<android.widget.TextView>(R.id.tvVisibility)?.text = visStr
-
 
         // Solar Summary
         val zoneId = astronomyManager.resolveZoneId(locationTimezone)

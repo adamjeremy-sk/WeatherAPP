@@ -48,7 +48,7 @@ data class CapInfo(
     /** True when this block says that its alert is over for its areas. */
     val isEnded: Boolean
         get() = responseTypes.any { it.equals("AllClear", ignoreCase = true) } ||
-                urgency.equals("Past", ignoreCase = true)
+            urgency.equals("Past", ignoreCase = true)
 }
 
 data class CapArea(

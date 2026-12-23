@@ -12,7 +12,7 @@ object SystemBarContrastHelper {
 
     @JvmStatic
     fun applyDialogEdgeToEdge(dialog: Dialog) {
-        // Defensive guard: Edge-to-edge system bar insets corrupt the measure/positioning 
+        // Defensive guard: Edge-to-edge system bar insets corrupt the measure/positioning
         // of wrap_content floating dialogs. Only apply to fullscreen dialogs.
         if (dialog is androidx.appcompat.app.AlertDialog ||
             dialog is android.app.AlertDialog ||

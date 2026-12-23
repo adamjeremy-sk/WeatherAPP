@@ -134,7 +134,7 @@ class MenuOrganizationTest {
     @Test
     fun testActiveTabValidityEdgeCase() {
         prefs.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
-        
+
         fun resolveActiveTabAfterToggle(
             activeTab: InlineSubTab,
             showSevenDayInMenu: Boolean,

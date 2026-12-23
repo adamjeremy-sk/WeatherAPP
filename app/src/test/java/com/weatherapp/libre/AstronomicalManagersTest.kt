@@ -197,12 +197,12 @@ class AstronomicalManagersTest {
         val testDate = listOf(LocalDate.of(2025, 3, 20))
 
         val locations = listOf(
-            quitoLocation to quitoZone,         // Equatorial
-            sydneyLocation to sydneyZone,       // Southern mid-latitude
-            tromsoLocation to tromsoZone,       // High latitude northern
-            mcMurdoLocation to mcMurdoZone,     // High latitude southern
-            fijiLocation to fijiZone,           // Near Int'l Date Line
-            adelaideLocation to adelaideZone    // Fractional timezone offset (+9:30)
+            quitoLocation to quitoZone, // Equatorial
+            sydneyLocation to sydneyZone, // Southern mid-latitude
+            tromsoLocation to tromsoZone, // High latitude northern
+            mcMurdoLocation to mcMurdoZone, // High latitude southern
+            fijiLocation to fijiZone, // Near Int'l Date Line
+            adelaideLocation to adelaideZone // Fractional timezone offset (+9:30)
         )
 
         for ((loc, zone) in locations) {

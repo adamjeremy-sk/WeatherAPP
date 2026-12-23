@@ -42,7 +42,7 @@ class AlertLogList(
         if (filterMode == "hide_tests") {
             displayList = displayList.filter { !it.isTest }
         }
-            
+
         displayList = when (sortMode) {
             "severity" -> {
                 displayList.sortedWith(
@@ -125,7 +125,7 @@ class AlertLogList(
             layoutParams = lp
         }
         row1.addView(locTv)
-                
+
         if (entry.isTest) {
             val testBadge = TextView(activity).apply {
                 text = activity.getString(com.weatherapp.libre.R.string.alert_log_test_badge)

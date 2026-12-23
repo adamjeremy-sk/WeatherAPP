@@ -236,12 +236,12 @@ class BackupRulesTest {
             }
         """.trimIndent()
         val arguments = listOf(
-            "name",                      // a variable
-            "OTHER_PREFS",               // a constant of another file, without its qualifier
-            "Missing.PREFS_NAME",        // an object that does not exist
-            "\"prefs_\" + user",         // a concatenation
-            "\"prefs_\$user\"",          // a string template
-            "prefsName()"                // a function call
+            "name", // a variable
+            "OTHER_PREFS", // a constant of another file, without its qualifier
+            "Missing.PREFS_NAME", // an object that does not exist
+            "\"prefs_\" + user", // a concatenation
+            "\"prefs_\$user\"", // a string template
+            "prefsName()" // a function call
         )
         for (argument in arguments) {
             val source = "class A {\n    fun open(context: Context, name: String) =\n" +

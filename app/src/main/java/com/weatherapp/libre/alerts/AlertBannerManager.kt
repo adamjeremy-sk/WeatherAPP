@@ -105,7 +105,7 @@ class AlertBannerManager(
         val activeDisplayAlerts = mutableListOf<DisplayAlert>()
 
         val isCanada = currentLocation.countryCode.equals("CA", ignoreCase = true) ||
-                currentLocation.country.equals("Canada", ignoreCase = true)
+            currentLocation.country.equals("Canada", ignoreCase = true)
         val countryCode = currentLocation.countryCode?.uppercase(Locale.US) ?: ""
         val isMeteoAlarmEligible = AlertProviderRouter.METEOALARM_COUNTRY_CODES.contains(countryCode)
 

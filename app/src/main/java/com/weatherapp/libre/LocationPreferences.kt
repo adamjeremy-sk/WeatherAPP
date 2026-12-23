@@ -113,8 +113,8 @@ class LocationPreferences(val context: Context) {
         private val LOCATION_LOCK = Any()
 
         val DEFAULT_MENU_ORDER = listOf(
-            "CURRENT", "HOURLY", "SEVEN_DAY", "SEPARATOR", 
-            "NATURAL_LIGHT", "LUNAR_CALENDAR", "NIGHT_VISIBILITY", "DARK_SKY", 
+            "CURRENT", "HOURLY", "SEVEN_DAY", "SEPARATOR",
+            "NATURAL_LIGHT", "LUNAR_CALENDAR", "NIGHT_VISIBILITY", "DARK_SKY",
             "SEPARATOR", "SOLUNAR"
         )
 
@@ -162,6 +162,7 @@ class LocationPreferences(val context: Context) {
         const val THEME_AURORA = 7
         const val THEME_TERRACOTTA = 8
         const val THEME_FROST = 9
+
         @Deprecated("retained solely to migrate legacy installs")
         const val THEME_FIRE_ENGINE = 10
         const val THEME_ORANGE_GROVE = 11
@@ -441,9 +442,9 @@ class LocationPreferences(val context: Context) {
     fun isChinaLocation(location: LocationItem): Boolean {
         val country = location.country?.trim() ?: ""
         return country.equals("China", ignoreCase = true) ||
-                country.equals("CN", ignoreCase = true) ||
-                country.equals("PRC", ignoreCase = true) ||
-                country.contains("China", ignoreCase = true)
+            country.equals("CN", ignoreCase = true) ||
+            country.equals("PRC", ignoreCase = true) ||
+            country.contains("China", ignoreCase = true)
     }
 
     fun getActiveModelForLocation(location: LocationItem): ForecastModel {
@@ -761,8 +762,6 @@ class LocationPreferences(val context: Context) {
         }
         return context.getString(resId)
     }
-
-
 
     fun clearTestAlertDismissals() {
         val editor = prefs.edit()

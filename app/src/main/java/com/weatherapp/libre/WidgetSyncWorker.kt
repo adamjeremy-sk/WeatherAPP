@@ -23,7 +23,6 @@ import com.weatherapp.libre.lunar.getNameRes
 import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import java.time.Instant
-import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -132,7 +131,6 @@ class WidgetSyncWorker(
 
             val palettes = widgetPalettes(context, widgetPrefs, locationPreferences)
             bindWidgetColors(remoteViews, layoutId, palettes, widgetPrefs.getWidgetOpacity())
-
 
             if (weatherResponse != null) {
                 val response = weatherResponse
@@ -273,67 +271,67 @@ class WidgetSyncWorker(
                         val timingsStr = "$transitText  •  $nadirText"
                         remoteViews.setTextViewText(R.id.tv_widget_lunar_timings, timingsStr)
 
-                    // Bind True Dark Sky Period Row
-                    val darkSkySummaries = DarkSkyManager().calculateDarkSkyWindows(
-                        dates = listOf(today),
-                        zoneId = zoneId,
-                        location = location
-                    )
-                    val todayDarkSky = darkSkySummaries.firstOrNull()
-                    val darkSkyWindows = todayDarkSky?.windows ?: emptyList()
-
-                    val currentDarkSkyWindow = darkSkyWindows.find { w ->
-                        !now.isBefore(w.startUtc) && now.isBefore(w.endUtc)
-                    }
-                    val upcomingDarkSkyWindow = if (currentDarkSkyWindow == null) {
-                        darkSkyWindows.find { w -> w.startUtc.isAfter(now) }
-                    } else null
-
-                    val darkSkyLabel = context.getString(R.string.subtab_dark_sky_dropdown)
-                    val activeDarkSkyWindow = currentDarkSkyWindow ?: upcomingDarkSkyWindow
-
-                    if (activeDarkSkyWindow != null) {
-                        val startStr = formatInstantTime(activeDarkSkyWindow.startUtc, zoneId)
-                        val endStr = formatInstantTime(activeDarkSkyWindow.endUtc, zoneId)
-                        val text = context.getString(R.string.widget_labeled_value, darkSkyLabel, "$startStr - $endStr")
-                        remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, text)
-                    } else {
-                        remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, context.getString(R.string.widget_no_dark_sky))
-                    }
-                    remoteViews.setViewVisibility(R.id.tv_widget_dark_sky_period, View.VISIBLE)
-
-                    if (showNightVis) {
-                        val visSummaries = NightVisibilityManager().calculateVisibilityPeriods(
+                        // Bind True Dark Sky Period Row
+                        val darkSkySummaries = DarkSkyManager().calculateDarkSkyWindows(
                             dates = listOf(today),
                             zoneId = zoneId,
                             location = location
                         )
-                        val category = visSummaries.firstOrNull()?.periods?.firstOrNull()?.getLocalizedCategory(context)
-                            ?: context.getString(R.string.rating_moderate)
-                        remoteViews.setTextViewText(
-                            R.id.tv_widget_night_vis,
-                            "${context.getString(R.string.widget_night_vis_label)} $category"
-                        )
-                        remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.VISIBLE)
-                    } else {
-                        remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.GONE)
-                    }
+                        val todayDarkSky = darkSkySummaries.firstOrNull()
+                        val darkSkyWindows = todayDarkSky?.windows ?: emptyList()
 
-                    if (showSolunar) {
-                        val rating = todaySolunar?.getLocalizedRatingLabel(context)
-                            ?: context.getString(R.string.rating_moderate)
-                        remoteViews.setTextViewText(
-                            R.id.tv_widget_solunar,
-                            "${context.getString(R.string.widget_solunar_label)} $rating"
-                        )
-                        remoteViews.setViewVisibility(R.id.tv_widget_solunar, View.VISIBLE)
-                    } else {
-                        remoteViews.setViewVisibility(R.id.tv_widget_solunar, View.GONE)
-                    }
+                        val currentDarkSkyWindow = darkSkyWindows.find { w ->
+                            !now.isBefore(w.startUtc) && now.isBefore(w.endUtc)
+                        }
+                        val upcomingDarkSkyWindow = if (currentDarkSkyWindow == null) {
+                            darkSkyWindows.find { w -> w.startUtc.isAfter(now) }
+                        } else null
 
-                    remoteViews.setViewVisibility(R.id.layout_widget_features, View.VISIBLE)
+                        val darkSkyLabel = context.getString(R.string.subtab_dark_sky_dropdown)
+                        val activeDarkSkyWindow = currentDarkSkyWindow ?: upcomingDarkSkyWindow
+
+                        if (activeDarkSkyWindow != null) {
+                            val startStr = formatInstantTime(activeDarkSkyWindow.startUtc, zoneId)
+                            val endStr = formatInstantTime(activeDarkSkyWindow.endUtc, zoneId)
+                            val text = context.getString(R.string.widget_labeled_value, darkSkyLabel, "$startStr - $endStr")
+                            remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, text)
+                        } else {
+                            remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, context.getString(R.string.widget_no_dark_sky))
+                        }
+                        remoteViews.setViewVisibility(R.id.tv_widget_dark_sky_period, View.VISIBLE)
+
+                        if (showNightVis) {
+                            val visSummaries = NightVisibilityManager().calculateVisibilityPeriods(
+                                dates = listOf(today),
+                                zoneId = zoneId,
+                                location = location
+                            )
+                            val category = visSummaries.firstOrNull()?.periods?.firstOrNull()?.getLocalizedCategory(context)
+                                ?: context.getString(R.string.rating_moderate)
+                            remoteViews.setTextViewText(
+                                R.id.tv_widget_night_vis,
+                                "${context.getString(R.string.widget_night_vis_label)} $category"
+                            )
+                            remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.VISIBLE)
+                        } else {
+                            remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.GONE)
+                        }
+
+                        if (showSolunar) {
+                            val rating = todaySolunar?.getLocalizedRatingLabel(context)
+                                ?: context.getString(R.string.rating_moderate)
+                            remoteViews.setTextViewText(
+                                R.id.tv_widget_solunar,
+                                "${context.getString(R.string.widget_solunar_label)} $rating"
+                            )
+                            remoteViews.setViewVisibility(R.id.tv_widget_solunar, View.VISIBLE)
+                        } else {
+                            remoteViews.setViewVisibility(R.id.tv_widget_solunar, View.GONE)
+                        }
+
+                        remoteViews.setViewVisibility(R.id.layout_widget_features, View.VISIBLE)
+                    }
                 }
-            }
             } else {
                 remoteViews.setTextViewText(R.id.tv_widget_temp, "--")
                 remoteViews.setTextViewText(R.id.tv_widget_condition, context.getString(R.string.widget_no_data))

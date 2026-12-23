@@ -98,8 +98,7 @@ class MeteoGateListingMerge(
             if (key !in goneKeys && area.alertId !in goneAlerts) continue
             if (area.messageLink != null && isKnown(area.messageLink)) {
                 merged[key] = area.copy(isEnded = true, endedMillis = area.endedMillis ?: endedAt[area.alertId] ?: nowMillis)
-            }
-            else merged.remove(key)
+            } else merged.remove(key)
         }
     }
 

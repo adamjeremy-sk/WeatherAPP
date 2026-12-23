@@ -6,7 +6,6 @@ import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.net.await
 import com.weatherapp.libre.net.sharedHttpClient
 import com.weatherapp.libre.solar.SolarLightingEngine
-import com.weatherapp.libre.solar.SolarRiseSetSolver
 import kotlin.math.round
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -295,15 +294,15 @@ class WeatherRepository(
             val modelApiString = model.openMeteoKey
 
             val url = "$baseUrl?" +
-                    "latitude=$latitude" +
-                    "&longitude=$longitude" +
-                    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
-                    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
-                    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
-                    "&forecast_days=8" +
-                    "&models=$modelApiString" +
-                    "&timeformat=iso8601" +
-                    "&timezone=auto"
+                "latitude=$latitude" +
+                "&longitude=$longitude" +
+                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
+                "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
+                "&forecast_days=8" +
+                "&models=$modelApiString" +
+                "&timeformat=iso8601" +
+                "&timezone=auto"
 
             android.util.Log.d("WeatherAPI_Routing", "Requesting Model: $modelApiString | Endpoint: ${java.net.URI(baseUrl).host}")
 
@@ -340,14 +339,14 @@ class WeatherRepository(
     private suspend fun fetchBestMatchMetrics(latitude: Double, longitude: Double): Result<WeatherResponse> {
         return try {
             val url = "https://api.open-meteo.com/v1/forecast?" +
-                    "latitude=$latitude" +
-                    "&longitude=$longitude" +
-                    "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
-                    "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
-                    "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
-                    "&forecast_days=8" +
-                    "&timeformat=iso8601" +
-                    "&timezone=auto"
+                "latitude=$latitude" +
+                "&longitude=$longitude" +
+                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
+                "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
+                "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
+                "&forecast_days=8" +
+                "&timeformat=iso8601" +
+                "&timezone=auto"
 
             val request = Request.Builder().url(url).get().build()
             val bodyString = executeCancellableRequest(request)
@@ -362,7 +361,7 @@ class WeatherRepository(
     private suspend fun fetchAirQualityData(latitude: Double, longitude: Double): Result<Int?> {
         return try {
             val url = "https://air-quality-api.open-meteo.com/v1/air-quality?" +
-                    "latitude=$latitude&longitude=$longitude&current=us_aqi"
+                "latitude=$latitude&longitude=$longitude&current=us_aqi"
 
             val request = Request.Builder().url(url).get().build()
             val bodyString = executeCancellableRequest(request)

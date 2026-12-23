@@ -2,10 +2,6 @@
 package com.weatherapp.libre.settings
 
 import android.app.Dialog
-import android.view.View
-import android.widget.LinearLayout
-import com.weatherapp.libre.InlineSubTab
-import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import android.content.Intent
 import android.widget.TextView
@@ -15,7 +11,6 @@ import com.weatherapp.libre.withDescendants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith

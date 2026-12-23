@@ -83,8 +83,6 @@ object AlertNotificationHelper {
         }
     }
 
-
-
     fun postUnifiedAlertNotification(
         context: Context,
         alert: UnifiedAlert,

@@ -13,7 +13,6 @@ import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.EclipseType
-import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.LunarPhaseCategory
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
@@ -132,11 +131,11 @@ class LunarDayAdapter(
             val today = LocalDate.now(zoneId)
             val isToday = day.date.year == today.year && day.date.monthValue == today.monthValue && day.date.dayOfMonth == today.dayOfMonth
             val isSpecialEvent = (day.isBloodMoon == true) ||
-                    (day.isSupermoon == true) ||
-                    (day.isBlueMoon == true) ||
-                    (day.isHarvestMoon == true) ||
-                    (day.isMicromoon == true) ||
-                    (day.eclipseInfo != null)
+                (day.isSupermoon == true) ||
+                (day.isBlueMoon == true) ||
+                (day.isHarvestMoon == true) ||
+                (day.isMicromoon == true) ||
+                (day.eclipseInfo != null)
 
             // Background & Stroke Color (Opaque solid colors only, matching forecast/hourly cards)
             if (isToday) {

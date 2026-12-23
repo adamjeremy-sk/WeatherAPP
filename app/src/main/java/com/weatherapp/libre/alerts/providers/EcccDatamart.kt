@@ -107,7 +107,7 @@ object EcccDatamart {
         if ("/$LAND/" !in fileUrl || region.province == null) return true
         val code = LAND_FILE_NAME.find(fileUrl.substringAfterLast("/"))?.groupValues?.get(1)
         return code == null || code == region.province || code !in PROVINCE_CODES ||
-                code in NEIGHBOURS[region.province].orEmpty()
+            code in NEIGHBOURS[region.province].orEmpty()
     }
 
     private fun normalize(name: String): String =

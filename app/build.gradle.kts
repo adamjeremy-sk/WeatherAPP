@@ -204,4 +204,3 @@ tasks.withType<Test>().configureEach {
         rootProject.file("docs/sources/r2-reference/leap-seconds.list")
     ).withPropertyName("leapSeconds")
 }
-

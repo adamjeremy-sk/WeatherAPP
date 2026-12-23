@@ -3,14 +3,11 @@ package com.weatherapp.libre.settings
 
 import android.app.Dialog
 import android.view.View
-import android.widget.LinearLayout
-import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import android.widget.Button
 import android.widget.EditText
 import android.widget.ListView
-import android.widget.TextView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.android.material.card.MaterialCardView
@@ -19,7 +16,6 @@ import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.withDescendants
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test

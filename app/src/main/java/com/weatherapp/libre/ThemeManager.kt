@@ -7,11 +7,9 @@ import android.content.res.Resources
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.RadioButton
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.card.MaterialCardView
@@ -149,10 +147,6 @@ class ThemeManager(
         binding.root.findViewById<android.widget.TextView>(R.id.tvInlineSelectedDate)?.setTextColor(palette.brandPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlinePrevDay)?.setColorFilter(palette.textPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineNextDay)?.setColorFilter(palette.textPrimary)
-        
-        
-        
-        
 
         binding.root.findViewById<android.view.View>(R.id.layoutMetricWind)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
         binding.root.findViewById<android.view.View>(R.id.layoutMetricAqi)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
