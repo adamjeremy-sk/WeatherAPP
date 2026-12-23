@@ -106,7 +106,7 @@ object AlertConsentDialog {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * density).toInt())
         }
 
-        val btnNoThanks = MaterialButton(activity, null, com.google.android.material.R.attr.borderlessButtonStyle).apply {
+        val btnNoThanks = MaterialButton(activity, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             text = activity.getString(R.string.alert_consent_btn_no_thanks)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(palette.textSecondary)

@@ -22,8 +22,7 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
-# WorkManager internals
--keep class androidx.work.impl.** { *; }
+# WorkManager workers
 -keep class * extends androidx.work.Worker
 -keep class * extends androidx.work.ListenableWorker {
     public <init>(android.content.Context, androidx.work.WorkerParameters);

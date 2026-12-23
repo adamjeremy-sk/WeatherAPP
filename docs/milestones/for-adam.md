@@ -10,6 +10,8 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | 2 | Mobile data for European alerts. A full list of Germany was 23 pages of 210 kB on 2026-12-22 (about 5 MB), read again every 3 hours, so up to 40 MB a day there in a wintry week; most countries need under 1 MB a day. The service does not compress | (a) keep 3 hours; (b) 6 hours, half the data, but a withdrawn warning can stay on screen up to 6 hours; (c) a "large lists on Wi-Fi only" setting | (a): a warning on time matters more than data, and the check of 2026-12-22 found no error with it | (b) 1 line and its tests; (c) about 150 lines |
 | 3 | Back on the last settings screen: the code wanted to open the side menu again, but that never worked, so the app goes to the main screen | (a) make it work: Back opens the side menu; (b) keep what users know, and remove the dead code | (b): nobody missed it, and the arrow at the top goes to the main screen too | 5 lines |
 | 4 | Default start location: the choice left the settings at some point, but its code is still there | (a) bring the choice back as a setting; (b) remove the leftovers; the app starts with the last place, as now | (b), in R4.12: the last place is what most people want | (a) about 60 lines, any time |
+| 5 | Material library: 1.14.0 is out, but there a slider whose drag is interrupted jumps back to its old value | (a) 1.14.0 with that change; (b) 1.13.0, sliders as now | (b): nothing in 1.14.0 is needed | 1 line, plus one test |
+| 6 | OkHttp 5 (the network library), a new main version | (a) take it now; (b) stay on 4.12.0 | (b): no gain for users, and every network path would need testing again | about 50 lines, any time |
 
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |
@@ -47,4 +49,5 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |
 | R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |
 | R4.15 | Settings, Data cache, Alert log: Back (key or gesture) goes back to Data cache, a second Back closes it. Alerts screen: change the minutes before a sun alarm, leave, come back: the number is kept |
+| R4.8 | The libraries are new (Material, WorkManager, Retrofit). On the release build: look over all screens, buttons and sliders; the alert consent dialog; the widgets still update after two hours |
 | R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |
