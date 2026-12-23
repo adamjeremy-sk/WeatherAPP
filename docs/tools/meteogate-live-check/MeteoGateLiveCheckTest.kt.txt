@@ -1,0 +1,41 @@
+// Workspace-only: runs the real MeteoAlarm provider on the live service. Never committed: it uses the network.
+package com.weatherapp.libre.alerts
+
+import com.google.gson.Gson
+import com.google.gson.JsonParser
+import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.providers.MeteoAlarmProvider
+import com.weatherapp.libre.alerts.providers.meteoalarm.*
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.io.File
+
+class MeteoGateLiveCheckTest {
+    @Test
+    fun compare() = runBlocking {
+        val run = System.getenv("LIVE_RUN") ?: return@runBlocking
+        val dir = File("/home/claude/live")
+        val log = File(dir, "$run.requests.txt").apply { writeText("") }
+        val client = MeteoGateClient.newOkHttpClient("").newBuilder().addNetworkInterceptor { chain ->
+            val r = chain.proceed(chain.request())
+            log.appendText("${chain.request().url.toString().replace(Regex("AWSAccess.*"), "")}\t${r.code}\t${r.body?.contentLength()}\t${r.header("X-RateLimit-Remaining")}\n"); r
+        }.build()
+        val api = Retrofit.Builder().baseUrl(MeteoGateClient.BASE_URL).client(client).addConverterFactory(GsonConverterFactory.create()).build().create(MeteoGateApi::class.java)
+        val memo = MeteoGateDetailMemo(); val links = MeteoGateLiveLinks(); val attempts = MeteoGateAttempts()
+        val cache = File(dir, System.getenv("LIVE_CACHE") ?: "cache").apply { mkdirs() }
+        val places = JsonParser.parseString(File(dir, System.getenv("LIVE_PLACES")).readText()).asJsonObject.getAsJsonArray("places")
+        val out = places.map { p ->
+            val o = p.asJsonObject
+            val t = System.currentTimeMillis()
+            val r = MeteoAlarmProvider(api = api, detailMemo = memo, cacheDirectory = cache, liveLinks = links, phoneLanguage = { "en" }, attempts = attempts)
+                .fetchAlertsForLocation(LocationItem(name = o["name"].asString, countryCode = o["cc"].asString, latitude = o["lat"].asDouble, longitude = o["lon"].asDouble))
+            mapOf("name" to o["name"].asString, "ms" to System.currentTimeMillis() - t,
+                "failure" to (r as? AlertFetchResult.Failure)?.cause?.toString(),
+                "alerts" to (r as? AlertFetchResult.Success)?.alerts?.map { mapOf("id" to it.id, "sev" to it.severity.name, "type" to it.msgType, "event" to it.eventNative, "expires" to it.expires, "refs" to it.references) })
+        }
+        File(dir, "$run.app.json").writeText(Gson().toJson(out))
+    }
+}
