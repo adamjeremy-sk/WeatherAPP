@@ -7,11 +7,17 @@ object SolarPosition {
     data class SolarCoordinates(
         val apparentLongitudeDeg: Double,
         val latitudeDeg: Double,
-        val distanceAu: Double
+        val distanceAu: Double,
+        val horizontalParallaxDeg: Double,
+        val raDeg: Double,
+        val decDeg: Double
     )
 
+    /** The Sun's horizontal parallax at 1 au, about 8.794 arcseconds. */
+    private const val PARALLAX_AT_ONE_AU_DEG = 0.0024428
+
     /**
-     * Computes the geocentric apparent ecliptic longitude and distance of the Sun.
+     * Computes the geocentric apparent coordinates and the distance of the Sun.
      * Meeus Ch. 25
      */
     fun compute(jdeTT: Double): SolarCoordinates {
@@ -31,12 +37,17 @@ object SolarPosition {
         val R = (1.000001018 * (1.0 - e * e)) / (1.0 + e * cos(v))
 
         val nut = AstronomyMath.nutationAndObliquity(jdeTT)
-        val lambdaApparent = sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569
+        val lambdaApparent = AstronomyMath.normalizeDegrees(sunTrueLongitude + nut.nutationInLongitudeDeg - 0.00569)
+        val beta = 0.0 // Sun's ecliptic latitude is negligible (< 0.0002°)
+        val eq = AstronomyMath.eclipticToEquatorial(lambdaApparent, beta, nut.trueObliquityDeg)
 
         return SolarCoordinates(
-            apparentLongitudeDeg = AstronomyMath.normalizeDegrees(lambdaApparent),
-            latitudeDeg = 0.0,
-            distanceAu = R
+            apparentLongitudeDeg = lambdaApparent,
+            latitudeDeg = beta,
+            distanceAu = R,
+            horizontalParallaxDeg = PARALLAX_AT_ONE_AU_DEG / R,
+            raDeg = eq.raDeg,
+            decDeg = eq.decDeg
         )
     }
 }

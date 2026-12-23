@@ -2,7 +2,7 @@ package com.weatherapp.libre
 
 import android.util.Log
 import com.google.gson.Gson
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import com.weatherapp.libre.solar.SolarRiseSetSolver
 import kotlin.math.round

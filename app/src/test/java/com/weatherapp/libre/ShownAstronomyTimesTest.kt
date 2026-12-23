@@ -25,7 +25,7 @@ import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.LunarEclipseInfo
 import com.weatherapp.libre.lunar.MoonEventType
 import com.weatherapp.libre.lunar.MoonPhaseCalculator
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -52,7 +52,6 @@ import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.TimeZone
-import com.weatherapp.libre.lunar.Observer as LunarObserver
 
 /**
  * The expected minute is always the nearest one. Where a time comes from the app's own astronomy, the test takes the
@@ -103,7 +102,7 @@ class ShownAstronomyTimesTest {
             .sunsetAfterNoon!!.instantUtc
 
     private fun moonrise(date: LocalDate): Instant? =
-        LunarCalculator.moonEventsForLocalDate(date, toronto, LunarObserver(ottawa.latitude, ottawa.longitude))
+        LunarCalculator.moonEventsForLocalDate(date, toronto, Observer(ottawa.latitude, ottawa.longitude))
             .firstOrNull { it.type == MoonEventType.MOONRISE }?.instantUtc
 
     /** The first date from 1 March 2026 on which all the [times] are 40 seconds or more into their minute. */

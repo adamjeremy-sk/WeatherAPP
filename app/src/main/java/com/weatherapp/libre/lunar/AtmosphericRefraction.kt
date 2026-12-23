@@ -6,7 +6,7 @@ object AtmosphericRefraction {
 
     /**
      * Calculates atmospheric refraction in degrees for a given true (geometric) altitude.
-     * Uses Bennett / Meeus standard refraction formula with temperature & pressure correction (Meeus Ch. 16 Eq. 16.4).
+     * Uses Saemundsson's formula (Meeus Ch. 16), which starts from the true altitude, with temperature & pressure correction.
      *
      * - Objects with true altitude below -1.0 degree are physically invisible; refraction returns 0.0,
      *   which also bypasses the formula's division asymptote at -5.11 degrees.

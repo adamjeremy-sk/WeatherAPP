@@ -3,7 +3,7 @@
 // Tolerance: 90 s = 30 s of rounding in the published times + the app's claim of 1 minute.
 package com.weatherapp.libre.golden
 
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarRiseSetSolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull

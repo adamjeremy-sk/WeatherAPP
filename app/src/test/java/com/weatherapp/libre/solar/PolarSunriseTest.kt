@@ -1,6 +1,7 @@
 // Tests that sunrise and sunset exist exactly on the days the Sun crosses the horizon, polar days and nights included.
 package com.weatherapp.libre.solar
 
+import com.weatherapp.libre.lunar.Observer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull

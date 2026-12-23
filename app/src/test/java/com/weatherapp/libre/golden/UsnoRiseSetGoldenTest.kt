@@ -15,7 +15,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import com.weatherapp.libre.lunar.Observer as LunarObserver
-import com.weatherapp.libre.solar.Observer as SolarObserver
+import com.weatherapp.libre.lunar.Observer as SolarObserver
 
 class UsnoRiseSetGoldenTest {
 

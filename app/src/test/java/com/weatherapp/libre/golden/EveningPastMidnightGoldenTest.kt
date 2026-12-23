@@ -9,7 +9,7 @@ import com.weatherapp.libre.NightVisibilityManager
 import com.weatherapp.libre.SolarPhaseDetail
 import com.weatherapp.libre.SolarPhaseKind
 import com.weatherapp.libre.WeatherRepository
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals

@@ -2,8 +2,7 @@ package com.weatherapp.libre
 
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.MoonEventType
-import com.weatherapp.libre.lunar.Observer as LunarObserver
-import com.weatherapp.libre.solar.Observer as SolarObserver
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -21,34 +20,28 @@ class SolunarManager {
         zoneId: ZoneId,
         location: LocationItem
     ): List<SolunarDaySummary> = withContext(Dispatchers.Default) {
-        val solarObserver = SolarObserver(
-            latitudeDegrees = location.latitude,
-            longitudeDegrees = location.longitude,
-            elevationMeters = location.elevationMeters
-        )
-        val lunarObserver = LunarObserver(
+        val observer = Observer(
             latitudeDegrees = location.latitude,
             longitudeDegrees = location.longitude,
             elevationMeters = location.elevationMeters
         )
 
         dates.map { date ->
-            calculateDaySolunar(date, zoneId, solarObserver, lunarObserver)
+            calculateDaySolunar(date, zoneId, observer)
         }
     }
 
     private fun calculateDaySolunar(
         date: LocalDate,
         zoneId: ZoneId,
-        solarObserver: SolarObserver,
-        lunarObserver: LunarObserver
+        observer: Observer
     ): SolunarDaySummary {
         val noonInstant = date.atTime(12, 0).atZone(zoneId).toInstant()
         val phaseInfo = LunarCalculator.phaseAt(noonInstant)
         val formattedPhase = LunarCalculator.formatPhaseDisplay(phaseInfo)
 
         // Moonrise / Moonset for date
-        val moonEvents = LunarCalculator.moonEventsForLocalDate(date, zoneId, lunarObserver)
+        val moonEvents = LunarCalculator.moonEventsForLocalDate(date, zoneId, observer)
         val moonrise = moonEvents.find { it.type == MoonEventType.MOONRISE }?.instantUtc
         val moonset = moonEvents.find { it.type == MoonEventType.MOONSET }?.instantUtc
 
@@ -56,7 +49,7 @@ class SolunarManager {
         val dayStart = date.atStartOfDay(zoneId).toInstant()
         val dayEnd = date.plusDays(1).atStartOfDay(zoneId).toInstant()
 
-        val (transit, nadir) = findTransitAndNadir(dayStart, dayEnd, lunarObserver)
+        val (transit, nadir) = findTransitAndNadir(dayStart, dayEnd, observer)
 
         val majorPeriods = mutableListOf<SolunarPeriod>()
         transit?.let {
@@ -107,7 +100,7 @@ class SolunarManager {
         val distFromPrimary = min(elongation % 180.0, 180.0 - (elongation % 180.0))
         val phaseScore = 100.0 - (30.0 * distFromPrimary / 90.0)
 
-        val solarLighting = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, solarObserver)
+        val solarLighting = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
         val sunrise = solarLighting.sunrise?.instantUtc
         val sunset = solarLighting.sunset?.instantUtc
 
@@ -154,7 +147,7 @@ class SolunarManager {
     private fun findTransitAndNadir(
         startInstant: Instant,
         endInstant: Instant,
-        lunarObserver: LunarObserver
+        observer: Observer
     ): Pair<Instant?, Instant?> {
         val totalSecs = Duration.between(startInstant, endInstant).seconds
         if (totalSecs <= 0) return Pair(null, null)
@@ -169,7 +162,7 @@ class SolunarManager {
         var curSec = 0L
         while (curSec <= totalSecs) {
             val inst = startInstant.plusSeconds(curSec)
-            val state = LunarCalculator.topocentricHorizontalState(inst, lunarObserver)
+            val state = LunarCalculator.topocentricHorizontalState(inst, observer)
             val alt = state.altitudeDegrees
 
             if (alt > maxAlt) {
@@ -188,7 +181,7 @@ class SolunarManager {
         val transitInstant = refineExtremum(
             startInstant.plusSeconds((bestTransitSec - 300).coerceAtLeast(0)),
             startInstant.plusSeconds((bestTransitSec + 300).coerceAtMost(totalSecs)),
-            lunarObserver,
+            observer,
             isMax = true
         )
 
@@ -196,7 +189,7 @@ class SolunarManager {
         val nadirInstant = refineExtremum(
             startInstant.plusSeconds((bestNadirSec - 300).coerceAtLeast(0)),
             startInstant.plusSeconds((bestNadirSec + 300).coerceAtMost(totalSecs)),
-            lunarObserver,
+            observer,
             isMax = false
         )
 
@@ -206,7 +199,7 @@ class SolunarManager {
     private fun refineExtremum(
         t1: Instant,
         t2: Instant,
-        lunarObserver: LunarObserver,
+        observer: Observer,
         isMax: Boolean
     ): Instant {
         var a = t1.epochSecond.toDouble()
@@ -219,7 +212,7 @@ class SolunarManager {
 
         fun getAlt(sec: Double): Double {
             val inst = Instant.ofEpochSecond(sec.toLong())
-            return LunarCalculator.topocentricHorizontalState(inst, lunarObserver).altitudeDegrees
+            return LunarCalculator.topocentricHorizontalState(inst, observer).altitudeDegrees
         }
 
         var fc = getAlt(c)

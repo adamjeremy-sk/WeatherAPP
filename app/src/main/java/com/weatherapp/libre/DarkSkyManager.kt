@@ -1,8 +1,7 @@
 package com.weatherapp.libre
 
 import com.weatherapp.libre.lunar.LunarCalculator
-import com.weatherapp.libre.lunar.Observer as LunarObserver
-import com.weatherapp.libre.solar.Observer as SolarObserver
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import com.weatherapp.libre.solar.SolarPositionEngine
 import kotlinx.coroutines.Dispatchers
@@ -20,31 +19,25 @@ class DarkSkyManager {
         zoneId: ZoneId,
         location: LocationItem
     ): List<DarkSkyDaySummary> = withContext(Dispatchers.Default) {
-        val solarObserver = SolarObserver(
-            latitudeDegrees = location.latitude,
-            longitudeDegrees = location.longitude,
-            elevationMeters = location.elevationMeters
-        )
-        val lunarObserver = LunarObserver(
+        val observer = Observer(
             latitudeDegrees = location.latitude,
             longitudeDegrees = location.longitude,
             elevationMeters = location.elevationMeters
         )
 
         dates.map { date ->
-            calculateDayDarkSky(date, zoneId, solarObserver, lunarObserver)
+            calculateDayDarkSky(date, zoneId, observer)
         }
     }
 
     private fun calculateDayDarkSky(
         date: LocalDate,
         zoneId: ZoneId,
-        solarObserver: SolarObserver,
-        lunarObserver: LunarObserver
+        observer: Observer
     ): DarkSkyDaySummary {
-        val lightingToday = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, solarObserver)
+        val lightingToday = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
         val nextDate = date.plusDays(1)
-        val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, solarObserver)
+        val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, observer)
 
         // Night interval: Sunset today to Sunrise tomorrow
         val nightStart = lightingToday.sunsetAfterNoon?.instantUtc
@@ -73,8 +66,8 @@ class DarkSkyManager {
         }
 
         // Find moonrise / moonset events during astronomical darkness
-        val moonEventsToday = LunarCalculator.moonEventsForLocalDate(date, zoneId, lunarObserver)
-        val moonEventsTomorrow = LunarCalculator.moonEventsForLocalDate(nextDate, zoneId, lunarObserver)
+        val moonEventsToday = LunarCalculator.moonEventsForLocalDate(date, zoneId, observer)
+        val moonEventsTomorrow = LunarCalculator.moonEventsForLocalDate(nextDate, zoneId, observer)
         val allMoonEvents = (moonEventsToday + moonEventsTomorrow).distinctBy { it.instantUtc }
 
         val internalEvents = allMoonEvents.filter {
@@ -103,7 +96,7 @@ class DarkSkyManager {
 
             for (s in 0..steps) {
                 val sampleInstant = wStart.plusSeconds((s * stepSecs).toLong())
-                val lunarState = LunarCalculator.topocentricHorizontalState(sampleInstant, lunarObserver)
+                val lunarState = LunarCalculator.topocentricHorizontalState(sampleInstant, observer)
                 val moonAlt = lunarState.altitudeDegrees
                 val illum = LunarCalculator.phaseAt(sampleInstant).illuminationFraction
 
@@ -118,7 +111,7 @@ class DarkSkyManager {
             val avgInterference = if (allMoonBelow) 0 else (sumInterference / (steps + 1)).roundToInt().coerceIn(0, 100)
 
             val midInstant = wStart.plusSeconds(Duration.between(wStart, wEnd).seconds / 2)
-            val midLunarState = LunarCalculator.topocentricHorizontalState(midInstant, lunarObserver)
+            val midLunarState = LunarCalculator.topocentricHorizontalState(midInstant, observer)
             val midIllum = LunarCalculator.phaseAt(midInstant).illuminationFraction
             val illumPct = (midIllum * 100).roundToInt()
 

@@ -19,7 +19,7 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.databinding.ActivityMainBinding
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch

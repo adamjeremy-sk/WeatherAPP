@@ -24,7 +24,7 @@ def point(g):
     for _ in range(400):
         x,y=random.uniform(min(xs),max(xs)),random.uniform(min(ys),max(ys))
         if inside(x,y,g): return y,x
-CAP={'DE':(52.52,13.405),'BE':(50.85,4.35),'NL':(52.37,4.9),'IE':(53.35,-6.26),'IT':(41.9,12.5),'ES':(40.4168,-3.7038),'FR':(48.8566,2.3522),'GR':(37.98,23.73),'NO':(59.91,10.75),'PL':(52.23,21.01),'RO':(44.43,26.1),'CZ':(50.08,14.43),'AT':(48.2,16.37),'PT':(38.72,-9.14),'HR':(45.81,15.98),'SE':(59.33,18.07)}
+CAP={'UK':(51.51,-0.13),'DE':(52.52,13.405),'BE':(50.85,4.35),'NL':(52.37,4.9),'IE':(53.35,-6.26),'IT':(41.9,12.5),'ES':(40.4168,-3.7038),'FR':(48.8566,2.3522),'GR':(37.98,23.73),'NO':(59.91,10.75),'PL':(52.23,21.01),'RO':(44.43,26.1),'CZ':(50.08,14.43),'AT':(48.2,16.37),'PT':(38.72,-9.14),'HR':(45.81,15.98),'SE':(59.33,18.07)}
 out=[]
 for cc in sys.argv[2:]:
     n=0; feats=[]; W=d.timedelta(minutes=1439); to=now+d.timedelta(minutes=2); act=f'{F(now)}/{F(now+d.timedelta(hours=23))}'
@@ -34,9 +34,12 @@ for cc in sys.argv[2:]:
         base=f'https://api.meteogate.eu/warnings/collections/warnings/locations/{cc}?datetime={F(to-W)}/{F(to)}&active={act}{lang}&page='
         j=get(base+'1'); to-=W
         if not j: continue
-        feats+=j['features']; P=j['metadata']['total_pages']
+        mark=len(feats); feats+=j['features']; P=j['metadata']['total_pages']
         with cf.ThreadPoolExecutor(6) as ex:
             for q in ex.map(lambda p:get(base+str(p)),range(2,P+1)): feats+=(q or {'features':[]})['features']
+        key=lambda f:tuple(f['properties'].get(k) for k in('alertId','indexInfo','indexArea','indexFeature','hubLanguage'))
+        W_=len({key(f) for f in feats[mark:]})
+        if W_!=j['metadata']['total_count']: print(cc,'window',i,'INCOMPLETE',W_,'of',j['metadata']['total_count'],'(pages moved while they were read): run again',flush=True)
         print(cc,'window',i,'pages',P,'total',j['metadata']['total_count'],flush=True)
     live=[f for f in feats if not f['properties'].get('supersededAt')]
     shape,msg={},{}

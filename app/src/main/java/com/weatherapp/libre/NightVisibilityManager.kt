@@ -1,8 +1,7 @@
 package com.weatherapp.libre
 
 import com.weatherapp.libre.lunar.LunarCalculator
-import com.weatherapp.libre.lunar.Observer as LunarObserver
-import com.weatherapp.libre.solar.Observer as SolarObserver
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import com.weatherapp.libre.solar.SolarPositionEngine
 import kotlinx.coroutines.Dispatchers
@@ -22,19 +21,14 @@ class NightVisibilityManager {
         location: LocationItem,
         hourlyCloudCoverMap: Map<Instant, Double>? = null
     ): List<NightVisibilityDaySummary> = withContext(Dispatchers.Default) {
-        val solarObserver = SolarObserver(
-            latitudeDegrees = location.latitude,
-            longitudeDegrees = location.longitude,
-            elevationMeters = location.elevationMeters
-        )
-        val lunarObserver = LunarObserver(
+        val observer = Observer(
             latitudeDegrees = location.latitude,
             longitudeDegrees = location.longitude,
             elevationMeters = location.elevationMeters
         )
 
         dates.map { date ->
-            calculateDayVisibility(date, zoneId, location, solarObserver, lunarObserver, hourlyCloudCoverMap)
+            calculateDayVisibility(date, zoneId, location, observer, hourlyCloudCoverMap)
         }
     }
 
@@ -42,13 +36,12 @@ class NightVisibilityManager {
         date: LocalDate,
         zoneId: ZoneId,
         location: LocationItem,
-        solarObserver: SolarObserver,
-        lunarObserver: LunarObserver,
+        observer: Observer,
         hourlyCloudCoverMap: Map<Instant, Double>?
     ): NightVisibilityDaySummary {
-        val lightingToday = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, solarObserver)
+        val lightingToday = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
         val nextDate = date.plusDays(1)
-        val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, solarObserver)
+        val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, observer)
 
         val nightStart = lightingToday.sunsetAfterNoon?.instantUtc ?: date.atStartOfDay(zoneId).toInstant()
         val nightEnd = lightingTomorrow.sunriseBeforeNoon?.instantUtc ?: nextDate.atStartOfDay(zoneId).toInstant()
@@ -76,8 +69,8 @@ class NightVisibilityManager {
         lightingTomorrow.morningNauticalTwilight?.startInstantUtc?.let { if (it.isAfter(nightStart) && it.isBefore(nightEnd)) events.add(it) }
         lightingTomorrow.morningCivilTwilight?.startInstantUtc?.let { if (it.isAfter(nightStart) && it.isBefore(nightEnd)) events.add(it) }
 
-        val moonEventsToday = LunarCalculator.moonEventsForLocalDate(date, zoneId, lunarObserver)
-        val moonEventsTomorrow = LunarCalculator.moonEventsForLocalDate(nextDate, zoneId, lunarObserver)
+        val moonEventsToday = LunarCalculator.moonEventsForLocalDate(date, zoneId, observer)
+        val moonEventsTomorrow = LunarCalculator.moonEventsForLocalDate(nextDate, zoneId, observer)
         (moonEventsToday + moonEventsTomorrow).forEach { ev ->
             if (ev.instantUtc.isAfter(nightStart) && ev.instantUtc.isBefore(nightEnd)) {
                 events.add(ev.instantUtc)
@@ -102,10 +95,10 @@ class NightVisibilityManager {
 
             val midInstant = pStart.plusSeconds(Duration.between(pStart, pEnd).seconds / 2)
 
-            val solarPos = SolarPositionEngine.computeTopocentric(midInstant, solarObserver)
+            val solarPos = SolarPositionEngine.computeTopocentric(midInstant, observer)
             val sunAlt = solarPos.apparentAltitudeDegrees
 
-            val lunarState = LunarCalculator.topocentricHorizontalState(midInstant, lunarObserver)
+            val lunarState = LunarCalculator.topocentricHorizontalState(midInstant, observer)
             val moonAlt = lunarState.altitudeDegrees
             val moonIllum = LunarCalculator.phaseAt(midInstant).illuminationFraction
 

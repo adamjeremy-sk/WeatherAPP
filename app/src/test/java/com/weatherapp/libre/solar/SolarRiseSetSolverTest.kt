@@ -1,5 +1,6 @@
 package com.weatherapp.libre.solar
 
+import com.weatherapp.libre.lunar.Observer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue

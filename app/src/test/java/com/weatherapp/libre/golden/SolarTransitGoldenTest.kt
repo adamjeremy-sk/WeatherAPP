@@ -4,7 +4,7 @@
 package com.weatherapp.libre.golden
 
 import com.weatherapp.libre.SolarPhaseKind
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import com.weatherapp.libre.solar.SolarPositionEngine
 import com.weatherapp.libre.solar.SolarRiseSetSolver

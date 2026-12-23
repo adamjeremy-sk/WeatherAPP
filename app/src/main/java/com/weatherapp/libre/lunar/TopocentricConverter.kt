@@ -31,19 +31,30 @@ object TopocentricConverter {
         )
     }
 
-    /**
-     * Converts geocentric lunar coordinates (RA, Dec, Parallax, Distance)
-     * to topocentric coordinates for an observer on the WGS84 ellipsoid.
-     * Meeus Ch. 40 (Topocentric Coordinates) & Ch. 13 (Horizontal Coordinates).
-     */
+    /** The Moon's topocentric coordinates; only its RA, Dec and parallax are used. */
     fun computeTopocentric(
         lunar: LunarPosition.LunarCoordinates,
         observer: Observer,
         jdUtc: Double,
         jdeTT: Double
+    ): TopocentricPosition =
+        computeTopocentric(lunar.raDeg, lunar.decDeg, lunar.horizontalParallaxDeg, observer, jdUtc, jdeTT)
+
+    /**
+     * Converts the geocentric coordinates (RA, Dec, Parallax) of the Sun or the Moon
+     * to topocentric coordinates for an observer on the WGS84 ellipsoid.
+     * Meeus Ch. 40 (Topocentric Coordinates) & Ch. 13 (Horizontal Coordinates).
+     */
+    fun computeTopocentric(
+        raDeg: Double,
+        decDeg: Double,
+        horizontalParallaxDeg: Double,
+        observer: Observer,
+        jdUtc: Double,
+        jdeTT: Double
     ): TopocentricPosition {
         val latRad = AstronomyMath.degToRad(observer.latitudeDegrees)
-        val elevKm = observer.effectiveElevationMeters / 1000.0
+        val elevKm = observer.elevationMeters / 1000.0
 
         val a = 6378.137 // Earth equatorial radius km
         val f = 1.0 / 298.257223563
@@ -60,9 +71,9 @@ object TopocentricConverter {
         val gastDeg = AstronomyMath.gastDegrees(jdUtc, jdeTT)
         val lastDeg = AstronomyMath.normalizeDegrees(gastDeg + observer.longitudeDegrees)
 
-        val HRad = AstronomyMath.degToRad(AstronomyMath.normalizeDegrees(lastDeg - lunar.raDeg))
-        val decRad = AstronomyMath.degToRad(lunar.decDeg)
-        val piRad = AstronomyMath.degToRad(lunar.horizontalParallaxDeg)
+        val HRad = AstronomyMath.degToRad(AstronomyMath.normalizeDegrees(lastDeg - raDeg))
+        val decRad = AstronomyMath.degToRad(decDeg)
+        val piRad = AstronomyMath.degToRad(horizontalParallaxDeg)
 
         val sinPi = sin(piRad)
 
@@ -71,7 +82,7 @@ object TopocentricConverter {
             cos(decRad) - rhoCosPhiDash * sinPi * cos(HRad)
         )
 
-        val topocentricRaDeg = AstronomyMath.normalizeDegrees(lunar.raDeg + AstronomyMath.radToDeg(deltaRaRad))
+        val topocentricRaDeg = AstronomyMath.normalizeDegrees(raDeg +AstronomyMath.radToDeg(deltaRaRad))
         val topocentricHRad = HRad - deltaRaRad
 
         val decNumerator = (sin(decRad) - rhoSinPhiDash * sinPi) * cos(deltaRaRad)
@@ -90,8 +101,8 @@ object TopocentricConverter {
 
         val refractionDeg = AtmosphericRefraction.calculateRefractionDegrees(
             trueAltitudeDeg = trueAltDeg,
-            pressureHpa = observer.effectivePressureHpa,
-            temperatureCelsius = observer.effectiveTemperatureCelsius
+            pressureHpa = observer.pressureHpa,
+            temperatureCelsius = observer.temperatureCelsius
         )
 
         val apparentAltDeg = trueAltDeg + refractionDeg

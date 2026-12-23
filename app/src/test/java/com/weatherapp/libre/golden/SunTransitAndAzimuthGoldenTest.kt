@@ -9,7 +9,7 @@ import com.weatherapp.libre.lunar.AstronomyMath
 import com.weatherapp.libre.lunar.LunarPosition
 import com.weatherapp.libre.lunar.SolarPosition
 import com.weatherapp.libre.lunar.TopocentricConverter
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarPositionEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -80,7 +80,10 @@ class SunTransitAndAzimuthGoldenTest {
         assertEquals("Azimuths compared", AZIMUTH_COUNT, azimuths)
     }
 
-    /** 13:00 UTC is morning in Ottawa, when the altitude follows the Sun's longitude closely. */
+    /**
+     * Checks the wiring only: both sides now run the same Sun position and topocentric conversion.
+     * 13:00 UTC is morning in Ottawa, when the altitude follows the Sun's longitude closely.
+     */
     @Test
     fun bothSunImplementations_giveTheSameAltitude() {
         val ottawa = UsnoRiseSet.loadAll().first { it.city.name == "ottawa" }.city

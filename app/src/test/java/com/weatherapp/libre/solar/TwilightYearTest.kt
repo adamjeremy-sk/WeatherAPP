@@ -1,6 +1,7 @@
 // Tests that for a year every twilight and golden hour limit at sea level lies at its defined true altitude, and prints the day's times.
 package com.weatherapp.libre.solar
 
+import com.weatherapp.libre.lunar.Observer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test

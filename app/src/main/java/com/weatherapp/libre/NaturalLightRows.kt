@@ -1,7 +1,7 @@
 // Chooses the rows of the Natural Light list of a date, so that today's list also shows an evening still running after midnight.
 package com.weatherapp.libre
 
-import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import java.time.Instant
 import java.time.LocalDate

@@ -1,5 +1,6 @@
 package com.weatherapp.libre.solar
 
+import com.weatherapp.libre.lunar.Observer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -39,7 +40,7 @@ class SolarPositionEngineTest {
 
         val topo = SolarPositionEngine.computeTopocentric(bestInstant, observer)
         val refraction = topo.apparentAltitudeDegrees - topo.trueAltitudeDegrees
-        // At true altitude ~ 0.0°, Bennett formula gives ~0.48°
+        // At true altitude ~ 0.0°, Saemundsson's formula gives ~0.48°
         assertEquals(0.48, refraction, 0.05)
     }
 
