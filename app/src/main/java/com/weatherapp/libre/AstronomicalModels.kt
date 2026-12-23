@@ -118,7 +118,8 @@ fun SolunarDaySummary.getLocalizedRatingLabel(context: android.content.Context):
     return when (ratingLabel) {
         "Excellent" -> context.getString(R.string.rating_excellent)
         "Good" -> context.getString(R.string.rating_good)
-        "Fair", "Moderate" -> context.getString(R.string.rating_moderate)
+        "Fair" -> context.getString(R.string.rating_fair)
+        "Moderate" -> context.getString(R.string.rating_moderate)
         "Poor" -> context.getString(R.string.rating_poor)
         else -> ratingLabel
     }

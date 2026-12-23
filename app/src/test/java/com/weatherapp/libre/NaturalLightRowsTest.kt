@@ -77,7 +77,7 @@ class NaturalLightRowsTest {
 
     /** The engine's own list of [date], as the rows it would be shown in. */
     private fun ownRows(place: Place, date: String, localNow: String): List<Row> =
-        SolarLightingEngine.calculateChronologicalSolarPhases(
+        SolarLightingEngine.solarPhasesOfDate(
             LocalDate.parse(date), place.zone, Observer(place.latitude, place.longitude), nowInstant = place.at(localNow)
         ).map { SolarPhaseText.withShownMinutes(it, place.zone) }
             .map { Row(it.getDisplayName(context), SolarPhaseText.timeRange(context, it), it.isCurrentActivePhase) }
@@ -134,6 +134,14 @@ class NaturalLightRowsTest {
             assertEquals(now, ownRows(ottawa, "2026-06-21", now), rows)
             assertEquals(now, listOf(current), rows.filter { it.isHighlighted }.map { it.name })
         }
+    }
+
+    /** London in a zone about 12 hours off its own: yesterday's list has the same noon as today's. It is 13:10 there, so the Sun is up. */
+    @Test
+    fun placeInAZoneTwelveHoursAway_showsNoRowTwice() {
+        val rows = shown(Place("London", 51.5074, -0.1278, "Pacific/Auckland"), "2026-06-11", "2026-06-11T00:10")
+        assertEquals(rows.distinct(), rows)
+        assertEquals(listOf("Daytime"), rows.filter { it.isHighlighted }.map { it.name })
     }
 
     @Test

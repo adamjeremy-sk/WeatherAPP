@@ -101,6 +101,29 @@ class AstronomyWordsInFrenchTest {
         assertEquals(listOf("N", "NE", "E", "SE", "S", "SW", "W", "NW"), eightDirections.map { windAndSun(it).first })
     }
 
+    // Solunar page
+
+    private fun solunarRatings(): List<String> = listOf("Poor", "Fair", "Good", "Excellent").map { word ->
+        val adapter = SolunarDayAdapter()
+        val day = SolunarDaySummary(
+            date = LocalDate.of(2026, 6, 21), phaseName = "", illumination = 0.5, moonrise = null, moonset = null,
+            transit = null, nadir = null, majorPeriods = emptyList(), minorPeriods = emptyList(), rating = 50, ratingLabel = word
+        )
+        adapter.submitList(listOf(day), regina)
+        adapter.row().textOf(R.id.tvSolunarRatingLabel)
+    }
+
+    @Test
+    fun solunarRatingsAreInFrench() {
+        assertEquals(listOf("50 • Mauvaise", "50 • Passable", "50 • Bonne", "50 • Excellente"), solunarRatings())
+    }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun solunarRatingsInEnglish() {
+        assertEquals(listOf("50 • Poor", "50 • Fair", "50 • Good", "50 • Excellent"), solunarRatings())
+    }
+
     // Lunar calendar
 
     /** The expanded row of 20 December 2026 at Regina; the full moon is on the 23rd there (USNO: 2026-12-24 01:28 UT). */

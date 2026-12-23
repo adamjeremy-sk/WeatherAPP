@@ -4,18 +4,18 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-22 23:55. **Running** (Adam, 20:20: this project has his whole usage window; reminders at 23:00 and 04:00 check for stopped agents). |
-| App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Nothing of R3 or R2 is released yet. |
-| Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds and tests each push. The branches `wip/r2.12`, `wip/r4.1`, `wip/r4.2` are merged as gates and `wip/r3.16` is outdated: all four can be deleted. `wip/r3.16-fix4` is older than the work in progress. ACTION_PLAN, ARCHITECTURE and AI_ONBOARDING are not yet copied to the claude.ai Project (HANDOFF is). |
-| Tests | 936 on `main`, 0 failures (718 at the start of this session). |
-| Done this session | 2026-12-22: R4.2, R2.12, R4.14, R4.1, R2.11, R2.13, R4.4a, R4.4b, R2.6 (with R2.9). Before: R3.1, R3.3, R3.6a, R3.6c, R3.7, R3.10, R3.12, R3.13, R3.15, R3.18; R2.1 to R2.5; R4.6, R4.9. |
-| In work | **R3.16** (European alerts, HIGH): live check passed on 2026-12-22 (92 places in ten countries, second sync 74 of 74; `docs/tools/meteogate-live-check/`). Second reader rounds 3, 4 and 5 found ways to hide a warning, fixed in fixes 5 and 6; fix 7 (one more in `GlobalAlertCache`, and a random simulation as a permanent test) is being written; then a last reading. **R4.4c** (last part of the settings split): coder at work. |
-| Awaiting Adam | Nothing blocking. Decisions taken for him: `docs/milestones/for-adam.md` (first table). Phone checks: same file. Website wording: `website-pending.md`. |
-| Next action | Finish these, and R2.7 (HIGH), started 00:12; then R3.4, R3.6b, the review texts of R3 and R2; note the commit where R3 and R2 are complete as the release proposal. **No stop there** (Adam, 2026-12-22): go on with R4.5, R4.3, R4.15, R4.8, R4.10, R4.12, R4.11, R4.13. Gates that share files run one after another. HIGH gates get a second reader. |
-| Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar from `maven-central.storage-download.googleapis.com` into `~/.m2`; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). |
-| Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/sources/meteogate-2026-12-21/` (answers without a key). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
+| Updated | 2026-12-23 12:10. |
+| App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Everything since then is unreleased. |
+| Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
+| Tests | 1,485 on `main`, 0 failures (718 when this session began). |
+| Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
+| In work | Nothing. All agents have finished. |
+| Awaiting Adam | **The release.** Proposal: 0.10.0 (VC32) from the newest commit on `main`; draft of the changelog and the steps in `docs/milestones/release-0.10.0-draft.md`. Before it: the phone checks in `for-adam.md` on a signed release build (first R3.16, R5.1, R5.2), the decisions in its first table, the website wording in `website-pending.md`. |
+| Next action | After Adam's checks: fix what they show, then version number, changelog and website pages in one commit; he builds, signs and uploads. Afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-59, OkHttp 5, Material 1.14). |
+| Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. |
+| Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
-**Open decisions**: none needed before R2. Older: F-Droid eligibility vs play-app-update-ktx.
+**Open decisions**: none that block. Older: F-Droid eligibility vs play-app-update-ktx.
 
 ## 2. Decisions  *(standing decisions in one line; append new dated ones at the end)*
 **Standing (older ones summarized; full text in the archive)**
@@ -52,6 +52,10 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 **2026-12-22 (Adam)**
 - 20:23: he leaves the milestone reviews and the choices in them to the Orchestrator; no stop at R3, R2 or before R4. Every such choice goes into `docs/milestones/for-adam.md`: the options, the choice, why, and the cost of changing it. Exception: a choice that would take about 1,000 changed lines or more to undo waits for him.
 
+**2026-12-23 (Adam)**
+- 10:15: "Yes fix everything you found": all findings of the final audit are fixed before the next release; `solar/SolarLightingEngine.kt` may change for M8 and L3 (UNLOCK, gate R5.4), and the solunar scale is spread (L4).
+- 10:16: the MeteoGate key is free for anyone and nothing special: an old copy of it in the public git history is no concern. It still stays out of new commits and logs.
+
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
 **Workspace facts.** Full suite about 20 s after the first build; first build about 3 minutes plus downloads. Maven Central answers 429 at times: wait a minute, retry. Robolectric's own download of `android-all-instrumented` failed with 429 every time on 2026-12-15; the jar (SHA-1 checked) came from Google's mirror `maven-central.storage-download.googleapis.com/maven2` into `~/.m2/repository`. The SDK platform zip has no `package.xml`; one is written from Google's repository entry, or Gradle asks for the licence again. Builds go through a `flock` wrapper, one at a time (2 CPU cores). On 2026-12-15 the second readers again found what the Coder and the Orchestrator missed: R3.2 two untested paths and a timeout that the next sync did not move; R3.14 an alert id built from coordinates and a test that failed without an API key. Coders that keep their context make the fix continuations cheap. Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
@@ -60,14 +64,15 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-21 to 23 — R3, R2, R4 and the final audit
+- 21st evening to 23rd: about forty gates, several at a time. Usage limits stopped nobody; the server process restarted a few times and every agent went on by itself.
+- European alerts (R3.16) took eight fixes and six readings; a random simulation found what readers did not, and it is a permanent test. Lesson: for code with many states, write the simulation first.
+- The final audit by a fresh reader (R4.13) found 2 serious and 12 medium faults, most of them older than the programme: the hourly forecast was read as UTC, a tab could show another place's warning. Lesson: test data for an outside service comes from a recorded answer, never from what the author believes; and before a release a fresh reader follows the main paths from start to end.
+- Coders that keep their context made fix rounds cheap; second readers with their own simulation found the most.
 ### 2026-12-15 evening — R1 closed; R3 started
-- Adam's phone check of 0.9.0 passed; R1 review agreed; optional privacy wording declined. Adam away; decisions for unattended work recorded in `R1-review.md`.
-- Committed R3.8, R3.9, R3.2, R3.14 (416 tests). R3.7 done but unreviewed (WIP branch). Prompts saved for every remaining R3 gate.
-- Live checks: Open-Meteo (GEM and ECMWF give no UV or visibility; CMA-GFS stops after 5 days; GEFS works but has no precipitation probability) saved in `docs/sources/open-meteo-2026-12-16/`; R2 reference data (USNO phases, IERS Bulletin A, astronomia's Meeus examples, MIT) in `docs/sources/r2-reference/`. Ch. 49 now has an openly licensed source.
+- Adam's phone check of 0.9.0 passed; R1 review agreed. Committed R3.8, R3.9, R3.2, R3.14. Live checks of Open-Meteo and the R2 reference data saved in `docs/sources/`.
 ### 2026-12-14/15 — Milestone R1 with Claude subagents
 - Adam dropped Gemini; new setup, twelve questions answered (decisions above). Built the app in the cloud for the first time.
 - Looking at the live Environment Canada server showed defects that the November audit had missed: tornado and thunderstorm warnings never read, no alerts for Alberta, alerts lost over midnight UTC, ended alerts shown as active (R1.6, R1.7).
 - The second readers earned their place: one measured a backup leftover with Android's own backup code; the other failed R1.6, because the Orchestrator's office table was wrong for Gatineau and Îles-de-la-Madeleine (its survey had read only 7-digit location codes). Lesson: state how a survey counts, and let the second reader repeat it with his own parser.
 - Statcounter is off the live website since 2026-12-15 00:03.
-### 2026-11-12 — R1.1 prompt and Steps 0-2; R0 closed
-- R0.1 to R0.3 done (secrets guard, protected-path hashes, size ratchet, review). R1.1 written and taken to Step 2 with Gemini. Full entries: `docs/archive/HANDOFF_2026-12-14.md`.

@@ -91,10 +91,10 @@ class SolunarManager {
             )
         }
 
-        // Solunar Rating Model
+        // Solunar Rating Model: 80 at new and full moon, 35 at the quarters, a straight line between them
         val elongation = phaseInfo.phaseAngleDegrees
         val distFromPrimary = min(elongation % 180.0, 180.0 - (elongation % 180.0))
-        val phaseScore = 100.0 - (30.0 * distFromPrimary / 90.0)
+        val phaseScore = 80.0 - (45.0 * distFromPrimary / 90.0)
 
         val solarLighting = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
         val sunrise = solarLighting.sunrise?.instantUtc

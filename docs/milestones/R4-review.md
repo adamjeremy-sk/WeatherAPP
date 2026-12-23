@@ -6,7 +6,7 @@ Adam left the milestone reviews to the Orchestrator on 2026-12-22 (HANDOFF §2).
 |---|---|
 | Forecasts out of the settings file | one file per forecast, at most 50 (R4.1) |
 | Big files split | the settings file of 2,300 lines is 14 screens (R4.4); four main files are still over 500 lines and may only shrink |
-| First tests for the screens | R4.2; 1,266 tests in all, 243 at the start of the programme |
+| First tests for the screens | R4.2; 1,485 tests in all after R5, 243 at the start of the programme |
 | No made-up alert in a release | the code and the examples are only in the debug build (R4.5) |
 | Every push is built and tested | GitHub Actions, with the release build and the formatter check (R4.6, R4.11) |
 | Libraries up to date | R4.8; Material and OkHttp held back on purpose |
@@ -21,5 +21,5 @@ Adam left the milestone reviews to the Orchestrator on 2026-12-22 (HANDOFF §2).
 - A coder's side finding is worth reading: the search that could wait for ever (N-55) was found that way.
 
 ## What is left, on purpose
-- R5: what the audit found. The release waits for it.
+- R5, what the audit found, is done too (2026-12-23): all findings but one that is no concern (an old copy of a free key in the git history, Adam). Each of its serious gates had a second reader with his own model.
 - `AstronomyDisplayManager`, `LocationPreferences`, `WeatherDisplayManager` and `MainActivity` are still long.

@@ -16,7 +16,7 @@ f918c7e9790aa10106f9d4ec62323d7850979a16393494a38457dddf05ecc0c1  app/src/main/j
 b1e492cd38c172e1f29e8c3fe1ec361e1213641ee8310514c3e0da41df4b0c94  app/src/main/java/com/weatherapp/libre/lunar/SolarPosition.kt
 d13f8ae917d296ec1cb000e8766ba7ae149dbcb32d2d144dbde6d2b095950e7c  app/src/main/java/com/weatherapp/libre/lunar/TopocentricConverter.kt
 af15dfe323c233a3774146886952a62db9c8fb1df6a6ef6072f4748808a383bf  app/src/main/java/com/weatherapp/libre/solar/SolarDataTypes.kt
-dc7c3730028de2c656286447ec2056f715757251aa6cbf5c78e1a8a9310cd431  app/src/main/java/com/weatherapp/libre/solar/SolarLightingEngine.kt
+0f28c02d904e784ab047cf6f88d5480e9ccc703a306c206a41c4cf27f2147f9d  app/src/main/java/com/weatherapp/libre/solar/SolarLightingEngine.kt
 7029f8d33d0f16f2f0426fcb9cba2857418edc29c5fdaf6822420b150f57a6f2  app/src/main/java/com/weatherapp/libre/solar/SolarPositionEngine.kt
 862aa417b064002fd7a630dab68953c301b60c23a303219972eb88e9ced03b9f  app/src/main/java/com/weatherapp/libre/solar/SolarRiseSetSolver.kt
 26c7a209eb99b3f745e2816d3340fada6c79e04b1d3b1781bed99d48dafbfd3a  app/src/test/java/com/weatherapp/libre/golden/CivilTwilightGoldenTest.kt

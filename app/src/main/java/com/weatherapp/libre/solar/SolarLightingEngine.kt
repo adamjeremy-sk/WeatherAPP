@@ -30,6 +30,9 @@ object SolarLightingEngine {
      * list whole, also where they end after the second midnight or begin before the first one. Only the night is cut, at
      * midnight, or where the twilight of the neighbouring date still runs then or already began. So the lists of
      * successive dates join without a gap, and no phase is on two of them.
+     *
+     * Here "Night" is all the time between a last evening event and a first morning event, however bright it is. To show
+     * the phases of a date use [solarPhasesOfDate], which names a bright night after its twilight.
      */
     fun calculateChronologicalSolarPhases(
         date: LocalDate,
@@ -372,12 +375,64 @@ object SolarLightingEngine {
         }
     }
 
-    /** The phase at [nowInstant]. Around midnight it can belong to the noon of the day before or after. */
+    /**
+     * The phases of a date as they are shown: [calculateChronologicalSolarPhases], but "Night" only where the Sun sinks
+     * below -18°. A night without that is the twilight in which the Sun stays, from the last evening event on or until
+     * the first morning event. The morning and the evening of the date are decided each for itself. A list never gets
+     * two rows of one twilight in a row: the night takes the name of a twilight that has no row of its own.
+     */
+    fun solarPhasesOfDate(date: LocalDate, zoneId: ZoneId, observer: Observer, nowInstant: Instant): List<SolarPhaseDetail> {
+        val phases = calculateChronologicalSolarPhases(date, zoneId, observer, nowInstant = nowInstant)
+        val kinds = phases.map { it.kind }.toSet()
+        return phases.map { phase ->
+            when (phase.kind) {
+                SolarPhaseKind.NIGHT_MORNING -> when {
+                    SolarPhaseKind.ASTRONOMICAL_TWILIGHT_MORNING in kinds -> phase
+                    SolarPhaseKind.NAUTICAL_TWILIGHT_MORNING in kinds ->
+                        phase.copy(name = "Astronomical Twilight", kind = SolarPhaseKind.ASTRONOMICAL_TWILIGHT_MORNING, iconEmoji = "🌌")
+                    SolarPhaseKind.CIVIL_TWILIGHT_MORNING in kinds ->
+                        phase.copy(name = "Nautical Twilight", kind = SolarPhaseKind.NAUTICAL_TWILIGHT_MORNING, iconEmoji = "⛵")
+                    else -> phase.copy(name = "Civil Twilight", kind = SolarPhaseKind.CIVIL_TWILIGHT_MORNING, iconEmoji = "🌅")
+                }
+                SolarPhaseKind.NIGHT_EVENING -> when {
+                    SolarPhaseKind.ASTRONOMICAL_TWILIGHT_EVENING in kinds -> phase
+                    SolarPhaseKind.NAUTICAL_TWILIGHT_EVENING in kinds ->
+                        phase.copy(name = "Astronomical Twilight", kind = SolarPhaseKind.ASTRONOMICAL_TWILIGHT_EVENING, iconEmoji = "🌌")
+                    SolarPhaseKind.CIVIL_TWILIGHT_EVENING in kinds ->
+                        phase.copy(name = "Nautical Twilight", kind = SolarPhaseKind.NAUTICAL_TWILIGHT_EVENING, iconEmoji = "⛵")
+                    else -> phase.copy(name = "Civil Twilight", kind = SolarPhaseKind.CIVIL_TWILIGHT_EVENING, iconEmoji = "🌆")
+                }
+                else -> phase
+            }
+        }
+    }
+
+    /**
+     * The phase at [nowInstant]: where phases overlap the narrowest one, in the morning as in the evening. Sunrise and
+     * sunset count from their moment on, not in the minutes before it. Around midnight the phase can belong to the noon
+     * of the day before or after, also when the date itself has a phase then.
+     */
     fun currentSolarPhase(zoneId: ZoneId, observer: Observer, nowInstant: Instant): SolarPhaseDetail? {
         val today = nowInstant.atZone(zoneId).toLocalDate()
-        return sequenceOf(today, today.minusDays(1), today.plusDays(1)).firstNotNullOfOrNull { date ->
-            calculateChronologicalSolarPhases(date, zoneId, observer, nowInstant = nowInstant).find { it.isCurrentActivePhase }
-        }
+        return listOf(today, today.minusDays(1), today.plusDays(1))
+            .flatMap { solarPhasesOfDate(it, zoneId, observer, nowInstant) }
+            .filter { it.isCurrentActivePhase && !nowInstant.isBefore(it.startInstant) }
+            .minByOrNull { widthRank(it.kind) }
+    }
+
+    /**
+     * The order of the phases by the degrees of altitude they span in [LightingDefinitions], the narrowest first. Not by
+     * their minutes: those change with the date and the latitude, and the night is cut at midnight.
+     */
+    private fun widthRank(kind: SolarPhaseKind): Int = when (kind) {
+        SolarPhaseKind.SUNRISE, SolarPhaseKind.SUNSET -> 0
+        SolarPhaseKind.BLUE_HOUR_MORNING, SolarPhaseKind.BLUE_HOUR_EVENING -> 1
+        SolarPhaseKind.CIVIL_TWILIGHT_MORNING, SolarPhaseKind.CIVIL_TWILIGHT_EVENING -> 2
+        SolarPhaseKind.NAUTICAL_TWILIGHT_MORNING, SolarPhaseKind.NAUTICAL_TWILIGHT_EVENING,
+        SolarPhaseKind.ASTRONOMICAL_TWILIGHT_MORNING, SolarPhaseKind.ASTRONOMICAL_TWILIGHT_EVENING -> 3
+        SolarPhaseKind.GOLDEN_HOUR_MORNING, SolarPhaseKind.GOLDEN_HOUR_EVENING -> 4
+        SolarPhaseKind.DAYTIME, SolarPhaseKind.NIGHT_MORNING, SolarPhaseKind.NIGHT_EVENING,
+        SolarPhaseKind.MIDNIGHT_SUN, SolarPhaseKind.POLAR_NIGHT -> 5
     }
 
     private fun SolarLightingResult.firstMorningEvent(): Instant? =
