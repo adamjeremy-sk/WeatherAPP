@@ -75,8 +75,19 @@ class AstronomicalManagersTest {
         assertEquals(1, results.size)
         val summary = results.first()
         assertTrue(summary.windows.isEmpty())
-        val note = summary.note ?: ""
-        assertTrue(note.contains("no night sky darkness", ignoreCase = true) || note.contains("Continuous daylight", ignoreCase = true) || note.contains("Sun remains above", ignoreCase = true))
+        assertEquals(SkyNote.DARK_MIDNIGHT_SUN.name, summary.note)
+    }
+
+    @Test
+    fun testPolarNight_theManagersNameTheKindOfNight() = runBlocking {
+        // Tromso is north of the Arctic Circle: in late December the Sun does not rise, in late June it does not set.
+        val december = listOf(LocalDate.of(2025, 12, 21))
+        val june = listOf(LocalDate.of(2025, 6, 21))
+
+        assertEquals(SkyNote.DARK_POLAR_NIGHT.name, DarkSkyManager().calculateDarkSkyWindows(december, tromsoZone, tromsoLocation).single().note)
+        val night = NightVisibilityManager()
+        assertEquals(SkyNote.NIGHT_POLAR_NIGHT.name, night.calculateVisibilityPeriods(december, tromsoZone, tromsoLocation).single().note)
+        assertEquals(SkyNote.NIGHT_MIDNIGHT_SUN.name, night.calculateVisibilityPeriods(june, tromsoZone, tromsoLocation).single().note)
     }
 
     @Test

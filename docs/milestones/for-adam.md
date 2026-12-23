@@ -52,5 +52,6 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |
 | R4.15 | Settings, Data cache, Alert log: Back (key or gesture) goes back to Data cache, a second Back closes it. Alerts screen: change the minutes before a sun alarm, leave, come back: the number is kept |
 | R3.16 | European alerts did not work at all in 0.9.0. Add a tab for a place in Europe with a warning today (map: https://meteoalarm.org), wait up to 15 minutes: the banner and the notification come, and the text is in your phone's language where the country offers it. **On the release build**, because the old fault showed there too |
+| R3.6b | Phone in French: a (debug) test alert, the banner, the widgets, the alert log and the names of the two notification channels in Android's settings are French; the high/low line fits the small widget |
 | R4.8 | The libraries are new (Material, WorkManager, Retrofit). On the release build: look over all screens, buttons and sliders; the alert consent dialog; the widgets still update after two hours |
 | R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |

@@ -90,7 +90,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
                         val e = shown(p.endUtc)
                         "$s – $e (${p.getLocalizedCenterEvent(context)})"
                     }
-                } else "None"
+                } else context.getString(R.string.solunar_no_period)
                 binding.tvSolunarMajorPeriods.text = context.getString(R.string.solunar_major_periods, majorListStr)
 
                 // Format Minor Periods
@@ -100,7 +100,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
                         val e = shown(p.endUtc)
                         "$s – $e (${p.getLocalizedCenterEvent(context)})"
                     }
-                } else "None"
+                } else context.getString(R.string.solunar_no_period)
                 binding.tvSolunarMinorPeriods.text = context.getString(R.string.solunar_minor_periods, minorListStr)
             } else {
                 binding.layoutExpandedDetails.visibility = View.GONE

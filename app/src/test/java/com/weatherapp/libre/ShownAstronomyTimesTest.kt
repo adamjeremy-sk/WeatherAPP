@@ -211,6 +211,29 @@ class ShownAstronomyTimesTest {
     }
 
     @Test
+    @Config(qualifiers = "fr")
+    fun darkSkyList_namesTheInterferenceIndexInFrench() {
+        val adapter = DarkSkyWindowAdapter()
+        val window = DarkSkyWindow(local("2026-06-20T23:00"), local("2026-06-21T02:00"), 180, "Good", 10, "")
+        adapter.submitList(listOf(window), isMultiNight = false, zoneId = toronto)
+        assertEquals("3h 0m • Indice 10/100", adapter.row().textOf(R.id.tvWindowDuration))
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun solunarList_namesAnEmptyPeriodListInFrench() {
+        val adapter = SolunarDayAdapter()
+        val day = SolunarDaySummary(
+            date = LocalDate.of(2026, 6, 21), phaseName = "", illumination = 0.5, moonrise = null, moonset = null,
+            transit = null, nadir = null, majorPeriods = emptyList(), minorPeriods = emptyList(), rating = 1, ratingLabel = ""
+        )
+        adapter.submitList(listOf(day), zoneId = toronto)
+        val row = adapter.row(expand = View.NO_ID)
+        assertEquals("Majeure : Aucune", row.textOf(R.id.tvSolunarMajorPeriods))
+        assertEquals("Mineure : Aucune", row.textOf(R.id.tvSolunarMinorPeriods))
+    }
+
+    @Test
     fun nightVisibilityList_showsTheNearestMinute() {
         val adapter = NightVisibilityPeriodAdapter()
         val period = VisibilityPeriod(local("2026-06-20T23:59:40"), local("2026-06-21T03:02:40"), "Low Light", 0.1, 1.0, "", null)

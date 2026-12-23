@@ -63,7 +63,8 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
             val hours = item.durationMinutes / 60
             val mins = item.durationMinutes % 60
             val durationText = if (hours > 0) "${hours}h ${mins}m" else "${mins}m"
-            binding.tvWindowDuration.text = "$durationText • Index ${item.interferenceIndex}/100"
+            val indexText = context.getString(R.string.dark_sky_interference_index, item.interferenceIndex)
+            binding.tvWindowDuration.text = "$durationText • $indexText"
 
             if (isMultiNight) {
                 val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())

@@ -20,16 +20,13 @@ import com.weatherapp.libre.alerts.models.UnifiedAlert
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object AlertNotificationHelper {
 
     const val CHANNEL_SEVERE_ID = "eccc_severe_alerts_channel"
-    const val CHANNEL_SEVERE_NAME = "Severe Weather Alerts (ECCC)"
 
     const val CHANNEL_DEFAULT_ID = "eccc_watches_channel"
-    const val CHANNEL_DEFAULT_NAME = "Weather Watches and Statements (ECCC)"
 
     fun notificationIdFor(chainKey: String, location: LocationItem): Int =
         notificationIdFor(chainKey, GlobalAlertCache.cacheKey(location))
@@ -66,19 +63,19 @@ object AlertNotificationHelper {
 
             val severeChannel = NotificationChannel(
                 CHANNEL_SEVERE_ID,
-                CHANNEL_SEVERE_NAME,
+                context.getString(R.string.alert_channel_severe_name),
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Severe weather warnings and emergency CAP-CP alerts from Environment and Climate Change Canada"
+                description = context.getString(R.string.alert_channel_severe_desc)
                 enableVibration(true)
             }
 
             val defaultChannel = NotificationChannel(
                 CHANNEL_DEFAULT_ID,
-                CHANNEL_DEFAULT_NAME,
+                context.getString(R.string.alert_channel_default_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Weather watches, advisories, and special weather statements from Environment and Climate Change Canada"
+                description = context.getString(R.string.alert_channel_default_desc)
             }
 
             notificationManager.createNotificationChannel(severeChannel)
@@ -126,17 +123,20 @@ object AlertNotificationHelper {
             ZoneId.systemDefault()
         }
 
-        val dateFormatter = DateTimeFormatter.ofPattern(AlertTime.EXPIRY_PATTERN, Locale.getDefault())
+        val dateFormatter = AlertTime.formatter(context, withZone = true)
         val expiresStr = alert.expires?.let {
             try {
                 expiresAt?.atZone(zoneId)?.format(dateFormatter) ?: it
             } catch (e: Exception) {
                 it
             }
-        } ?: "Until further notice"
+        } ?: context.getString(R.string.alert_until_further_notice)
 
-        val titlePrefix = if (isTestFixture) "TEST — " else "🚨 "
-        val eventTitle = "$titlePrefix${alert.eventNative}"
+        val eventTitle = if (isTestFixture) {
+            context.getString(R.string.alert_test_prefix, alert.eventNative)
+        } else {
+            "🚨 ${alert.eventNative}"
+        }
 
         val areaDesc = alert.areaDesc ?: location.displayName
 
@@ -147,17 +147,17 @@ object AlertNotificationHelper {
         }
 
         val bigText = StringBuilder()
-            .append(alert.headline ?: "${alert.eventNative} in effect for $areaDesc").append("\n\n")
+            .append(alert.headline ?: context.getString(R.string.alert_in_effect_for, alert.eventNative, areaDesc)).append("\n\n")
             .apply {
                 if (!alert.instruction.isNull_or_blank_compat()) {
-                    append("Instructions:\n").append(alert.instruction).append("\n\n")
+                    append(context.getString(R.string.alert_label_instructions)).append("\n").append(alert.instruction).append("\n\n")
                 } else if (!alert.description.isNull_or_blank_compat()) {
-                    append("Description:\n").append(alert.description).append("\n\n")
+                    append(context.getString(R.string.alert_label_description)).append("\n").append(alert.description).append("\n\n")
                 }
             }
-            .append("Area: ").append(areaDesc).append("\n")
-            .append("Expires: ").append(expiresStr).append("\n")
-            .append("Source: ").append(sourceStr)
+            .append(context.getString(R.string.alert_label_area, areaDesc)).append("\n")
+            .append(context.getString(R.string.alert_label_expires, expiresStr)).append("\n")
+            .append(sourceStr)
             .toString()
 
         val locationKey = GlobalAlertCache.cacheKey(location)
@@ -178,7 +178,7 @@ object AlertNotificationHelper {
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_map_pin)
             .setContentTitle(eventTitle)
-            .setContentText(alert.headline ?: "${alert.eventNative} in effect")
+            .setContentText(alert.headline ?: context.getString(R.string.alert_in_effect, alert.eventNative))
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setPriority(if (isSevere) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setGroup(String.format(Locale.US, "WEATHER_ALERTS_%.4f_%.4f", location.latitude, location.longitude))

@@ -172,6 +172,24 @@ class MissingForecastValuesTest {
     }
 
     @Test
+    @Config(qualifiers = "fr")
+    fun testHourlyRow_namesNowAndTheChanceOfPrecipitationInFrench() {
+        val context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_WeatherAPP)
+        val adapter = HourlyForecastAdapter()
+        // The hour that is running is the first one of the list, whenever the test runs.
+        val hour = Instant.now().truncatedTo(java.time.temporal.ChronoUnit.HOURS)
+        adapter.submitForecastData(listOf(HourlyForecast(time = hour, precipitationProbability = 40)), "UTC")
+        val position = (0 until adapter.itemCount).first { adapter.getItemViewType(it) == 0 } // 0: an hour's row
+        val holder = adapter.createViewHolder(FrameLayout(context), 0)
+        adapter.bindViewHolder(holder, position)
+        val row = (holder as HourlyForecastAdapter.RowViewHolder).binding
+
+        assertEquals("Maintenant", row.tvHourlyTime.text.toString())
+        val description = row.cardHourlyRow.contentDescription.toString()
+        assertTrue(description, ", probabilité de précipitations 40 pour cent" in description)
+    }
+
+    @Test
     fun testAqi_missingIndexIsNotShownAsGood() {
         assertEquals("——", UnitUtils.formatAqi(null))
         assertEquals("42 • Good", UnitUtils.formatAqi(42))

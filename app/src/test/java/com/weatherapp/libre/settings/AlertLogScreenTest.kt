@@ -182,4 +182,24 @@ class AlertLogScreenTest : CacheScreensTestBase() {
         assertEquals("Effacer toutes les entrées du journal des alertes ?", askToClear(dialog, DialogInterface.BUTTON_POSITIVE, "Effacer le journal"))
         assertEquals("Journal des alertes effacé", ShadowToast.getTextOfLatestToast())
     }
+
+    @Test
+    @Config(qualifiers = "+fr")
+    fun theRowsHaveFrenchDatesAndSeverities() {
+        seed()
+        // The words that the app stores today; the seeded entries have those of the alert messages.
+        runBlocking {
+            for ((index, stored) in listOf("UNKNOWN", "INFO", "YELLOW", "ORANGE", "RED").withIndex()) {
+                AlertLogRepository.saveEntry(activity, AlertLogEntry(10L + index,1_000L * (index + 1), "Dax", "Orage", stored, false))
+            }
+        }
+
+        val rows = openLog().rows()
+
+        assertEquals(listOf("Caen", "Rain", "sam. 3 janv. • 12:00", "Mineure"), rows.first())
+        assertEquals(
+            listOf("Mineure", "Extrême", "Modérée", "Rouge", "Orange", "Jaune", "Information", "Inconnue"),
+            rows.map { it.last() }
+        )
+    }
 }

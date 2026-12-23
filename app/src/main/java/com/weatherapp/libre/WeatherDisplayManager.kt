@@ -289,8 +289,8 @@ class WeatherDisplayManager(
         val srTimeStr = astronomyManager.formatInstant(solar?.sunrise, zoneId, is24Hour)
         val ssTimeStr = astronomyManager.formatInstant(solar?.sunset, zoneId, is24Hour)
 
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunrise)?.text = if (solar?.sunrise != null) srTimeStr else "No Sunrise"
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunset)?.text = if (solar?.sunset != null) ssTimeStr else "No Sunset"
+        binding.root.findViewById<android.widget.TextView>(R.id.tvSunrise)?.text = if (solar?.sunrise != null) srTimeStr else activity.getString(R.string.label_no_sunrise)
+        binding.root.findViewById<android.widget.TextView>(R.id.tvSunset)?.text = if (solar?.sunset != null) ssTimeStr else activity.getString(R.string.label_no_sunset)
 
         val srAz = solar?.sunriseAzimuthDegrees
         val ssAz = solar?.sunsetAzimuthDegrees
@@ -475,7 +475,7 @@ class WeatherDisplayManager(
                 val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.getDefault())
                 Instant.ofEpochMilli(fetchedAt).atZone(zoneId).format(formatter)
             } else {
-                "Unknown"
+                activity.getString(R.string.label_unknown)
             }
 
             val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())

@@ -49,9 +49,9 @@ class NightVisibilityManager {
         if (lightingToday.sunsetAfterNoon?.instantUtc == null && lightingTomorrow.sunriseBeforeNoon?.instantUtc == null) {
             val isMidnightSun = (lightingToday.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
             val note = if (isMidnightSun) {
-                "Continuous daylight (Sun does not set)"
+                SkyNote.NIGHT_MIDNIGHT_SUN.name
             } else {
-                "Polar night (Sun remains below horizon)"
+                SkyNote.NIGHT_POLAR_NIGHT.name
             }
             return NightVisibilityDaySummary(date, emptyList(), cloudCoverAvailable = (hourlyCloudCoverMap != null), note = note)
         }

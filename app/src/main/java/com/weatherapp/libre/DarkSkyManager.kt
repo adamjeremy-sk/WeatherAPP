@@ -1,5 +1,6 @@
 package com.weatherapp.libre
 
+import androidx.annotation.StringRes
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
@@ -11,6 +12,21 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlin.math.roundToInt
+
+/** Why a night has nothing to list. A day summary's note holds the name; the display makes the text. */
+enum class SkyNote(@StringRes private val textRes: Int) {
+    NIGHT_MIDNIGHT_SUN(R.string.note_night_midnight_sun),
+    NIGHT_POLAR_NIGHT(R.string.note_night_polar_night),
+    DARK_MIDNIGHT_SUN(R.string.note_dark_sky_midnight_sun),
+    DARK_POLAR_NIGHT(R.string.note_dark_sky_polar_night),
+    DARK_NO_ASTRO_DARKNESS(R.string.note_dark_sky_no_astro_darkness);
+
+    companion object {
+        /** The text of the kind that [note] names, or [otherwise] when there is no note. */
+        @StringRes
+        fun textResOf(note: String?, @StringRes otherwise: Int): Int = entries.find { it.name == note }?.textRes ?: otherwise
+    }
+}
 
 class DarkSkyManager {
 
@@ -46,9 +62,9 @@ class DarkSkyManager {
         if (nightStart == null && nightEnd == null) {
             val isMidnightSun = (lightingToday.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
             val note = if (isMidnightSun) {
-                "Continuous daylight (Sun does not set) • No night sky darkness"
+                SkyNote.DARK_MIDNIGHT_SUN.name
             } else {
-                "Polar night • Continuous winter darkness"
+                SkyNote.DARK_POLAR_NIGHT.name
             }
             return DarkSkyDaySummary(date, emptyList(), note)
         }
@@ -61,7 +77,7 @@ class DarkSkyManager {
             return DarkSkyDaySummary(
                 date,
                 emptyList(),
-                "No true astronomical darkness (Sun remains above -18° twilight boundary)"
+                SkyNote.DARK_NO_ASTRO_DARKNESS.name
             )
         }
 

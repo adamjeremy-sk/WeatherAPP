@@ -18,10 +18,10 @@ import com.weatherapp.libre.databinding.SectionAlertBannerBinding
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.time.DateTimeException
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 /**
@@ -46,8 +46,8 @@ class AlertBannerManager(
         val instruction: String?,
         val areaDesc: String?,
         val severityLevel: Int, // 4 = extreme/red, 3 = severe/orange, 2 = moderate/yellow, 1 = minor/info
-        val sentUtcMs: Long?,
-        val expiresUtcMs: Long?,
+        val sent: String?,
+        val expires: String?,
         val isTestFixture: Boolean = false
     )
 
@@ -69,6 +69,34 @@ class AlertBannerManager(
                 delay(minOf(Duration.between(moment, expiry).plusSeconds(1), Duration.ofDays(1)).toMillis())
                 updateAlertBanner(currentLocation)
             }
+        }
+    }
+
+    /**
+     * The area and, when the send time and the expiry can be shown, both times; "until further notice" is for an
+     * alert that has no expiry at all.
+     */
+    private fun detailsText(alert: DisplayAlert): String? {
+        val area = alert.areaDesc?.takeIf { it.isNotBlank() }?.let { activity.getString(R.string.alert_label_area, it) }
+        val issued = timeText(alert.sent, withZone = false)
+        val expires = if (alert.expires == null) {
+            activity.getString(R.string.alert_until_further_notice)
+        } else {
+            timeText(alert.expires, withZone = true)
+        }
+        if (issued == null || expires == null) return area
+        val times = activity.getString(R.string.alert_label_issued_expires, issued, expires)
+        return if (area == null) times else "$area\n$times"
+    }
+
+    /** [text]'s moment on the phone's clock, or null when it cannot be read or shown. */
+    private fun timeText(text: String?, withZone: Boolean): String? {
+        val moment = AlertTime.parseOrNull(text) ?: return null
+        return try {
+            AlertTime.formatter(activity, withZone).format(moment.atZone(ZoneId.systemDefault()))
+        } catch (e: DateTimeException) {
+            Log.w(TAG, "An alert time is out of range", e)
+            null
         }
     }
 
@@ -102,12 +130,13 @@ class AlertBannerManager(
                         id = alert.id,
                         sourceName = sourceLabel,
                         event = alert.eventNative,
-                        headline = alert.headline ?: "${alert.eventNative} in effect for ${currentLocation.displayName}",
+                        headline = alert.headline
+                            ?: activity.getString(R.string.alert_in_effect_for, alert.eventNative, currentLocation.displayName),
                         instruction = alert.instruction ?: alert.description,
                         areaDesc = alert.areaDesc ?: currentLocation.displayName,
                         severityLevel = level,
-                        sentUtcMs = null,
-                        expiresUtcMs = null,
+                        sent = alert.sent,
+                        expires = alert.expires,
                         isTestFixture = alert.isTest
                     )
                 )
@@ -130,8 +159,9 @@ class AlertBannerManager(
 
         if (activeDisplayAlerts.size == 1) {
             val alert = activeDisplayAlerts.first()
-            val prefix = if (alert.isTestFixture) "TEST — " else "🚨 "
-            bannerBinding.tvAlertHeaderTitle.text = "$prefix${alert.event.uppercase(Locale.getDefault())}"
+            val event = alert.event.uppercase(Locale.getDefault())
+            bannerBinding.tvAlertHeaderTitle.text =
+                if (alert.isTestFixture) activity.getString(R.string.alert_test_prefix, event) else "🚨 $event"
             bannerBinding.tvAlertHeadline.text = alert.headline
 
             if (!alert.instruction.isNullOrBlank()) {
@@ -141,17 +171,10 @@ class AlertBannerManager(
                 bannerBinding.tvAlertInstructions.visibility = View.GONE
             }
 
-            if (alert.sentUtcMs != null) {
-                val zoneId = ZoneId.systemDefault()
-                val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
-                val sentStr = java.time.Instant.ofEpochMilli(alert.sentUtcMs).atZone(zoneId).format(dateFormatter)
-                val expiryFormatter = DateTimeFormatter.ofPattern(AlertTime.EXPIRY_PATTERN, Locale.getDefault())
-                val expiresStr = alert.expiresUtcMs?.let { java.time.Instant.ofEpochMilli(it).atZone(zoneId).format(expiryFormatter) } ?: "Until further notice"
+            val details = detailsText(alert)
+            if (details != null) {
                 bannerBinding.tvAlertDetails.visibility = View.VISIBLE
-                bannerBinding.tvAlertDetails.text = "Area: ${alert.areaDesc}\nIssued: $sentStr • Expires: $expiresStr"
-            } else if (!alert.areaDesc.isNullOrBlank()) {
-                bannerBinding.tvAlertDetails.visibility = View.VISIBLE
-                bannerBinding.tvAlertDetails.text = "Area: ${alert.areaDesc}"
+                bannerBinding.tvAlertDetails.text = details
             } else {
                 bannerBinding.tvAlertDetails.visibility = View.GONE
             }
@@ -181,12 +204,12 @@ class AlertBannerManager(
         } else {
             // Multiple Active Alerts Summary View
             val alertCount = activeDisplayAlerts.size
-            bannerBinding.tvAlertHeaderTitle.text = "🚨 $alertCount ACTIVE WEATHER ALERTS"
-            bannerBinding.tvAlertHeadline.text = "Tap to view details"
+            bannerBinding.tvAlertHeaderTitle.text = activity.getString(R.string.alert_banner_count, alertCount)
+            bannerBinding.tvAlertHeadline.text = activity.getString(R.string.alert_banner_tap_details)
             bannerBinding.tvAlertInstructions.text = ""
             bannerBinding.tvAlertInstructions.visibility = View.GONE
             bannerBinding.tvAlertDetails.visibility = View.GONE
-            bannerBinding.tvAlertSource.text = "Multiple Alert Sources"
+            bannerBinding.tvAlertSource.text = activity.getString(R.string.alert_banner_multiple_sources)
 
             val maxSeverityLevel = activeDisplayAlerts.maxOf { it.severityLevel }
             val severityColor = when (maxSeverityLevel) {

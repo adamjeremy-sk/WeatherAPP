@@ -90,6 +90,7 @@ class CacheEntryDialog(
             setImageResource(R.drawable.ic_back)
             setBackgroundResource(android.R.color.transparent)
             setColorFilter(palette.textPrimary)
+            contentDescription = activity.getString(R.string.cd_back)
         }
         btnBack.setOnClickListener { detailDialog.dismiss() }
 

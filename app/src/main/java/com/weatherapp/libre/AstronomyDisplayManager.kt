@@ -343,9 +343,8 @@ class AstronomyDisplayManager(
             val rv = activity.findViewById<RecyclerView>(R.id.rvDarkSkyWindows)
 
             if (allWindows.isEmpty()) {
-                val noteText = summaries.firstOrNull { !it.note.isNullOrEmpty() }?.note
-                    ?: "No true astronomical darkness available for the selected night."
-                emptyTv?.text = noteText
+                val note = summaries.firstOrNull { !it.note.isNullOrEmpty() }?.note
+                emptyTv?.text = activity.getString(SkyNote.textResOf(note, R.string.note_dark_sky_unavailable))
                 emptyTv?.visibility = View.VISIBLE
                 rv?.visibility = View.GONE
             } else {
@@ -376,9 +375,8 @@ class AstronomyDisplayManager(
             val rv = activity.findViewById<RecyclerView>(R.id.rvNightVisPeriods)
 
             if (allPeriods.isEmpty()) {
-                val noteText = summaries.firstOrNull { !it.note.isNullOrEmpty() }?.note
-                    ?: "Night visibility data unavailable for the selected night."
-                emptyTv?.text = noteText
+                val note = summaries.firstOrNull { !it.note.isNullOrEmpty() }?.note
+                emptyTv?.text = activity.getString(SkyNote.textResOf(note, R.string.note_night_vis_unavailable))
                 emptyTv?.visibility = View.VISIBLE
                 rv?.visibility = View.GONE
             } else {
@@ -622,7 +620,7 @@ class AstronomyDisplayManager(
         inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, nowInstant))
     }
 
-    fun promptSetSolarAlarm(item: SolarPhaseDetail) {
+    fun promptSetSolarAlarm(item: SolarPhaseDetail, now: Instant = Instant.now()) {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val leadMins = locationPreferences.getSolarAlarmLeadMinutes()
@@ -646,6 +644,8 @@ class AstronomyDisplayManager(
         val phoneFormatted = phoneZdt.format(formatter)
         var message = activity.getString(R.string.msg_set_solar_alarm, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted)
         if (phoneFormatted != alarmFormatted) message += "\n" + activity.getString(R.string.msg_alarm_time_on_phone, phoneFormatted)
+        val notWithinADay = !alarmInstant.isAfter(now) || alarmInstant.isAfter(now.plusSeconds(86_400))
+        if (notWithinADay) message += "\n" + activity.getString(R.string.msg_alarm_no_date, phoneFormatted) // the intent has no date
 
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.title_set_solar_alarm))
@@ -660,7 +660,7 @@ class AstronomyDisplayManager(
                     }
                     activity.startActivity(intent)
                 } catch (e: Exception) {
-                    Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_alarm_set, alarmFormatted), Toast.LENGTH_SHORT).show()
+                    Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_alarm_app_not_opened), Toast.LENGTH_SHORT).show()
                 }
                 dialog.dismiss()
             }

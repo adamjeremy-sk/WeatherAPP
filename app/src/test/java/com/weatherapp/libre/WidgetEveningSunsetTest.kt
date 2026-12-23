@@ -65,6 +65,24 @@ class WidgetEveningSunsetTest {
         }
     }
 
+    @Test
+    @Config(qualifiers = "fr")
+    fun theWidgetLabelsAreInFrench() {
+        for ((provider, layout) in layouts) {
+            val widget = drawnWidget(provider, layout)
+            // The forecast below has no daily values.
+            assertEquals("Max —— / Min ——", widget.findViewById<TextView>(R.id.tv_widget_high_low).text.toString())
+            if (layout == R.layout.widget_layout_2x1) continue // It shows arrows for the Moon.
+            val rise = widget.findViewById<TextView>(R.id.tv_widget_moonrise).text.toString()
+            val set = widget.findViewById<TextView>(R.id.tv_widget_moonset).text.toString()
+            assertTrue(rise, rise.startsWith("Lever de lune : "))
+            assertTrue(set, set.startsWith("Coucher de lune : "))
+            if (layout != R.layout.widget_layout_4x2) continue
+            val timings = widget.findViewById<TextView>(R.id.tv_widget_lunar_timings).text.toString()
+            assertTrue(timings, timings.startsWith("Transit : ") && "  •  Nadir : " in timings)
+        }
+    }
+
     private fun drawnWidget(provider: Class<out BaseWeatherWidgetProvider>, layout: Int): View {
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         val id = manager.createWidget(provider, layout)

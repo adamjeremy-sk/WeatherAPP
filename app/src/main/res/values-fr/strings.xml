@@ -123,7 +123,6 @@
     <string name="msg_set_solar_alarm">Définir une alarme système %1$d minutes avant : %2$s (%3$s) ?\n\nHeure de l\'alarme : %4$s</string>
     <string name="msg_alarm_time_on_phone">Heure sur ce téléphone : %1$s</string>
     <string name="btn_set_alarm">Définir l\'alarme</string>
-    <string name="toast_alarm_set">Alarme définie pour %1$s</string>
     <string name="toast_snowfall_activated">❄️ Effet de chute de neige activé !</string>
     <string name="toast_heat_shimmer_activated">🔥 Effet de mirage de chaleur extrême activé !</string>
     <string name="toast_default_location_set">Lieu de démarrage par défaut défini sur %1$s</string>
@@ -283,7 +282,7 @@
     <string name="label_uv_index">Indice UV</string>
     <string name="badge_default_location">PAR DÉFAUT</string>
     <string name="source_eccc_protocol">Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)</string>
-    <string name="source_meteoalarm">MeteoAlarm (UE)</string>
+    <string name="source_meteoalarm">Source : MeteoAlarm (UE)</string>
     <string name="label_sunlight_duration">Durée d\'ensoleillement</string>
     <string name="label_moon_phase_cycle">Phase et cycle lunaires</string>
     <string name="label_daily_high">Maximum du jour</string>
@@ -595,4 +594,56 @@
     <string name="widget_opacity_desc">Ajustez la transparence de l\'arrière-plan du widget.</string>
     <string name="widget_opacity_format">%1$d&#160;%%</string>
     <string name="lunar_score_dual_format">Stellaire : %1$d | Sélénique : %2$d</string>
+
+    <!-- Alert notifications, their channels and the banner -->
+    <string name="alert_channel_severe_name">Alertes météo importantes</string>
+    <string name="alert_channel_severe_desc">Avertissements des services météorologiques officiels</string>
+    <string name="alert_channel_default_name">Veilles et bulletins météo</string>
+    <string name="alert_channel_default_desc">Veilles, avis et bulletins météorologiques spéciaux des services météorologiques officiels</string>
+    <string name="alert_until_further_notice">Jusqu\'à nouvel ordre</string>
+    <string name="alert_label_instructions">Consignes :</string>
+    <string name="alert_label_description">Description :</string>
+    <string name="alert_label_area">Région : %1$s</string>
+    <string name="alert_label_expires">Expire : %1$s</string>
+    <string name="alert_label_issued_expires">Émis : %1$s • Expire : %2$s</string>
+    <string name="alert_in_effect_for">%1$s en vigueur pour %2$s</string>
+    <string name="alert_in_effect">%1$s en vigueur</string>
+    <string name="alert_test_prefix">TEST — %1$s</string>
+    <string name="alert_banner_count">🚨 %1$d ALERTES MÉTÉO EN VIGUEUR</string>
+    <string name="alert_banner_tap_details">Touchez pour voir les détails</string>
+    <string name="alert_banner_multiple_sources">Plusieurs sources d\'alerte</string>
+    <!-- Date and time of an alert; the alert log and the "Issued" time leave out the last " z", the zone\'s short name -->
+    <string name="alert_time_pattern">EEE d MMM • HH:mm z</string>
+
+    <!-- Severity of an alert in the alert log -->
+    <string name="alert_severity_red">Rouge</string>
+    <string name="alert_severity_orange">Orange</string>
+    <string name="alert_severity_yellow">Jaune</string>
+    <string name="alert_severity_info">Information</string>
+    <string name="alert_severity_unknown">Inconnue</string>
+    <string name="alert_severity_extreme">Extrême</string>
+    <string name="alert_severity_severe">Grave</string>
+    <string name="alert_severity_minor">Mineure</string>
+
+    <!-- Astronomy lists, sun times and the solar alarm -->
+    <string name="dark_sky_interference_index">Indice %1$d/100</string>
+    <string name="label_now">Maintenant</string>
+    <string name="hourly_precip_chance_description">, probabilité de précipitations %1$d pour cent</string>
+    <string name="solunar_no_period">Aucune</string>
+    <string name="label_no_sunrise">Pas de lever</string>
+    <string name="label_no_sunset">Pas de coucher</string>
+    <string name="label_unknown">Inconnu</string>
+    <string name="note_night_midnight_sun">Jour continu (le soleil ne se couche pas)</string>
+    <string name="note_night_polar_night">Nuit polaire (le soleil reste sous l\'horizon)</string>
+    <string name="note_dark_sky_midnight_sun">Jour continu (le soleil ne se couche pas) • Aucune obscurité nocturne</string>
+    <string name="note_dark_sky_polar_night">Nuit polaire • Obscurité hivernale continue</string>
+    <string name="note_dark_sky_no_astro_darkness">Pas de vraie nuit astronomique (le soleil reste au-dessus de la limite crépusculaire de -18°)</string>
+    <string name="note_dark_sky_unavailable">Aucune vraie nuit astronomique pour la nuit choisie.</string>
+    <string name="note_night_vis_unavailable">Données de visibilité nocturne non disponibles pour la nuit choisie.</string>
+    <string name="msg_alarm_no_date">L\'application Horloge ne connaît que l\'heure, pas la date : l\'alarme sonnera au prochain %1$s.</string>
+    <string name="toast_alarm_app_not_opened">Impossible d\'ouvrir l\'application d\'alarme</string>
+
+    <!-- Widgets -->
+    <string name="widget_high_low">Max %1$s / Min %2$s</string>
+    <string name="widget_labeled_value">%1$s : %2$s</string>
 </resources>

@@ -35,6 +35,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowSettings
+import org.robolectric.shadows.ShadowToast
 import java.io.File
 import java.time.Duration
 import java.time.Instant
@@ -87,15 +88,64 @@ class PlaceInAnotherZoneTest {
 
     // The alarm of a sun phase: a sunset at 18:30:40 in Paris, shown as 18:31, 10 minutes ahead
 
-    private fun openAlarmQuestion(activity: AppCompatActivity): AlertDialog {
+    private fun openAlarmQuestion(activity: AppCompatActivity, ahead: Duration = Duration.ofHours(2)): AlertDialog {
         LocationPreferences(activity).saveSolarAlarmLeadMinutes(10)
         val manager = newManager(activity)
         manager.setLocation(ottawa, paris.id)
         val start = LocalDateTime.parse("2026-06-21T18:30:40").atZone(paris).toInstant()
         val sunset = SolarPhaseDetail(1, "Sunset", SolarPhaseKind.SUNSET, "", "", "", startInstant = start, endInstant = start)
-        manager.promptSetSolarAlarm(sunset)
+        // The alarm is 10 minutes before the shown sunset, 18:21 in Paris; [ahead] is how far off it is when asked.
+        val alarm = LocalDateTime.parse("2026-06-21T18:21").atZone(paris).toInstant()
+        manager.promptSetSolarAlarm(sunset, now = alarm.minus(ahead))
         shadowOf(Looper.getMainLooper()).idle()
         return ShadowDialog.getLatestDialog() as AlertDialog
+    }
+
+    private val noDateLine = "\nThe clock app knows only the time, not the date: it will ring at the next 10:21."
+
+    @Test
+    fun alarmQuestion_moreThanADayAheadSaysThatTheAlarmHasNoDate() {
+        phoneIn(regina)
+        val message = openAlarmQuestion(newActivity(), ahead = Duration.ofHours(24).plusMinutes(1)).message()
+        assertTrue(message, message.endsWith("Time on this phone: 10:21$noDateLine"))
+    }
+
+    @Test
+    fun alarmQuestion_forAPassedTimeSaysThatTheAlarmHasNoDate() {
+        phoneIn(regina)
+        val message = openAlarmQuestion(newActivity(), ahead = Duration.ofMinutes(-1)).message()
+        assertTrue(message, message.endsWith("Time on this phone: 10:21$noDateLine"))
+    }
+
+    @Test
+    fun alarmQuestion_exactlyADayAheadHasNoExtraLine() {
+        phoneIn(regina)
+        val message = openAlarmQuestion(newActivity(), ahead = Duration.ofHours(24)).message()
+        assertTrue(message, message.endsWith("Time on this phone: 10:21"))
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun alarmQuestion_theNoDateLineInFrench() {
+        phoneIn(regina)
+        val message = openAlarmQuestion(newActivity(), ahead = Duration.ofDays(3)).message()
+        assertTrue(
+            message,
+            message.endsWith("\nL'application Horloge ne connaît que l'heure, pas la date : l'alarme sonnera au prochain 10:21.")
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun alarm_withoutAnAlarmAppSaysThatItCouldNotBeOpened() {
+        phoneIn(regina)
+        val activity = newActivity()
+        val dialog = openAlarmQuestion(activity)
+        shadowOf(activity.application).checkActivities(true) // no app answers, so starting one fails
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+
+        assertEquals("Impossible d'ouvrir l'application d'alarme", ShadowToast.getTextOfLatestToast())
     }
 
     private fun AlertDialog.message(): String = findViewById<TextView>(android.R.id.message)!!.text.toString()

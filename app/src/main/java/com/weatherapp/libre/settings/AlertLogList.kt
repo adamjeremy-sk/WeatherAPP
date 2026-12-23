@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.weatherapp.libre.alerts.AlertLogEntry
+import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.theme.ColorPalette
 import kotlinx.coroutines.launch
 
@@ -28,7 +29,7 @@ class AlertLogList(
         layoutEntries.removeAllViews()
 
         val density = activity.resources.displayMetrics.density
-        val formatter = java.time.format.DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", java.util.Locale.getDefault())
+        val formatter = AlertTime.formatter(activity, withZone = false)
         val zoneId = java.time.ZoneId.systemDefault()
 
         for (entry in shownEntries()) {
@@ -153,7 +154,7 @@ class AlertLogList(
             layoutParams = lp
         }
         val sevTv = TextView(activity).apply {
-            text = entry.severity
+            text = severityText(entry.severity)
             setTextColor(palette.textSecondary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -161,6 +162,23 @@ class AlertLogList(
         row3.addView(timeTv)
         row3.addView(sevTv)
         return row3
+    }
+
+    /** The stored severity word in the phone's language; a word that is not known shows as it is stored. */
+    private fun severityText(stored: String): String {
+        val textRes = when (stored.lowercase(java.util.Locale.ROOT)) {
+            "red" -> com.weatherapp.libre.R.string.alert_severity_red
+            "orange" -> com.weatherapp.libre.R.string.alert_severity_orange
+            "yellow" -> com.weatherapp.libre.R.string.alert_severity_yellow
+            "info" -> com.weatherapp.libre.R.string.alert_severity_info
+            "unknown" -> com.weatherapp.libre.R.string.alert_severity_unknown
+            "extreme" -> com.weatherapp.libre.R.string.alert_severity_extreme
+            "severe" -> com.weatherapp.libre.R.string.alert_severity_severe
+            "moderate" -> com.weatherapp.libre.R.string.rating_moderate
+            "minor" -> com.weatherapp.libre.R.string.alert_severity_minor
+            else -> return stored
+        }
+        return activity.getString(textRes)
     }
 
     fun showSortMenu(view: View, btnSort: android.widget.Button) {

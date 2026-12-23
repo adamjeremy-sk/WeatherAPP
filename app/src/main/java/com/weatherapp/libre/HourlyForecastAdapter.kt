@@ -146,7 +146,7 @@ class HourlyForecastAdapter(
             }
 
             val timeText = if (item.isCurrentHour) {
-                "Now"
+                context.getString(R.string.label_now)
             } else {
                 val pattern = if (is24Hour) "HH:mm" else "h:mm a"
                 forecast.time.atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
@@ -212,7 +212,11 @@ class HourlyForecastAdapter(
                 binding.tvStatUvIndex.setTextColor(p.textPrimary)
             }
 
-            val precipSummary = if (precipProb != null && precipProb > 0) ", precipitation chance $precipProb percent" else ""
+            val precipSummary = if (precipProb != null && precipProb > 0) {
+                context.getString(R.string.hourly_precip_chance_description, precipProb)
+            } else {
+                ""
+            }
             ExpandCollapseHelper.setupExpandableAccessibility(
                 binding.cardHourlyRow,
                 "$timeText, $conditionText, $tempText$precipSummary",

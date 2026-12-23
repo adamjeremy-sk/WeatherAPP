@@ -150,7 +150,10 @@ class WidgetSyncWorker(
                 remoteViews.setTextViewText(R.id.tv_widget_condition, condText)
 
                 val (maxTemp, minTemp) = todayHighLow(response, clock)
-                remoteViews.setTextViewText(R.id.tv_widget_high_low, UnitUtils.formatHighLow(maxTemp, minTemp, unitSystem))
+                val highLow = context.getString(
+                    R.string.widget_high_low, UnitUtils.formatTemp(maxTemp, unitSystem), UnitUtils.formatTemp(minTemp, unitSystem)
+                )
+                remoteViews.setTextViewText(R.id.tv_widget_high_low, highLow)
 
                 // Moon Phase calculation
                 val moonInfo = LunarCalculator.phaseAt(now)
@@ -237,7 +240,7 @@ class WidgetSyncWorker(
                             "↑ $riseStr"
                         } else {
                             val riseLabel = context.getString(R.string.label_moonrise)
-                            "$riseLabel: $riseStr"
+                            context.getString(R.string.widget_labeled_value, riseLabel, riseStr)
                         }
                         remoteViews.setTextViewText(R.id.tv_widget_moonrise, moonriseText)
                         remoteViews.setViewVisibility(R.id.tv_widget_moonrise, View.VISIBLE)
@@ -250,7 +253,7 @@ class WidgetSyncWorker(
                             "↓ $setStr"
                         } else {
                             val setLabel = context.getString(R.string.label_moonset)
-                            "$setLabel: $setStr"
+                            context.getString(R.string.widget_labeled_value, setLabel, setStr)
                         }
                         remoteViews.setTextViewText(R.id.tv_widget_moonset, moonsetText)
                         remoteViews.setViewVisibility(R.id.tv_widget_moonset, View.VISIBLE)
@@ -265,7 +268,9 @@ class WidgetSyncWorker(
                         val transitLabel = context.getString(R.string.label_transit)
                         val nadirLabel = context.getString(R.string.label_nadir)
 
-                        val timingsStr = "$transitLabel: $transitStr  •  $nadirLabel: $nadirStr"
+                        val transitText = context.getString(R.string.widget_labeled_value, transitLabel, transitStr)
+                        val nadirText = context.getString(R.string.widget_labeled_value, nadirLabel, nadirStr)
+                        val timingsStr = "$transitText  •  $nadirText"
                         remoteViews.setTextViewText(R.id.tv_widget_lunar_timings, timingsStr)
 
                     // Bind True Dark Sky Period Row
@@ -290,7 +295,7 @@ class WidgetSyncWorker(
                     if (activeDarkSkyWindow != null) {
                         val startStr = formatInstantTime(activeDarkSkyWindow.startUtc, zoneId)
                         val endStr = formatInstantTime(activeDarkSkyWindow.endUtc, zoneId)
-                        val text = "$darkSkyLabel: $startStr - $endStr"
+                        val text = context.getString(R.string.widget_labeled_value, darkSkyLabel, "$startStr - $endStr")
                         remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, text)
                     } else {
                         remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, context.getString(R.string.widget_no_dark_sky))

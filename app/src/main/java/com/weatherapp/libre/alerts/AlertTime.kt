@@ -1,15 +1,25 @@
-// Reads the timestamps of alert messages and names the form in which an expiry is shown.
+// Reads the timestamps of alert messages and gives the form in which they are shown.
 package com.weatherapp.libre.alerts
 
+import android.content.Context
+import com.weatherapp.libre.R
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
+import java.util.Locale
 
 object AlertTime {
 
-    /** For an expiry shown to the user: the zone's short name says whose clock it is. */
-    const val EXPIRY_PATTERN = "EEE, MMM d • h:mm a z"
+    /**
+     * For a time shown to the user, in the phone's language. With [withZone] the zone's short name says whose clock
+     * it is, as for an expiry.
+     */
+    fun formatter(context: Context, withZone: Boolean): DateTimeFormatter {
+        val pattern = context.getString(R.string.alert_time_pattern)
+        return DateTimeFormatter.ofPattern(if (withZone) pattern else pattern.removeSuffix(" z"), Locale.getDefault())
+    }
 
     /** The moment [text] names, or null when it is missing or does not parse. */
     fun parseOrNull(text: String?): Instant? {

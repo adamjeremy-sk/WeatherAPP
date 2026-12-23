@@ -65,6 +65,21 @@ class CacheInspectorScreenTest : CacheScreensTestBase() {
         assertTrue(dialog.cards().none { it.isClickable })
     }
 
+    private fun Dialog.backButtonDescription(): String =
+        root().withDescendants().filterIsInstance<android.widget.ImageButton>().single().contentDescription.toString()
+
+    @Test
+    @Config(qualifiers = "+fr")
+    fun theBackButtonsAreNamedInFrench() {
+        seed()
+
+        val inspector = openInspector()
+        assertEquals("Retour", inspector.backButtonDescription())
+        inspector.cards().single { it.isClickable && "note.txt" in it.allTexts() }.performClick()
+        idle()
+        assertEquals("Retour", latest().backButtonDescription())
+    }
+
     private fun clearAll() {
         val dialog = openInspector()
         dialog.click("Clear All Cache")

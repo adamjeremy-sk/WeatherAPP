@@ -164,7 +164,7 @@ class SolarPhaseTextTest {
         val manager = newManager(activity)
         val start = LocalDateTime.of(2026, 6, 21, 18, 30).atZone(manager.resolveZoneId(null)).toInstant()
         val sunset = ottawa().single { it.kind == SolarPhaseKind.SUNSET }
-        manager.promptSetSolarAlarm(sunset.copy(startInstant = start, endInstant = start))
+        manager.promptSetSolarAlarm(sunset.copy(startInstant = start, endInstant = start), now = start.minusSeconds(3_600))
         shadowOf(Looper.getMainLooper()).idle()
         return ShadowDialog.getLatestDialog() as AlertDialog
     }
