@@ -6,7 +6,7 @@ package com.weatherapp.libre.lunar
  * Uses official polynomial expressions published by Fred Espenak and Jean Meeus
  * in the "Five Millennium Canon of Solar Eclipses" (NASA GSFC).
  *
- * Note: UT1 is approximated by UTC (|UT1 - UTC| < 0.9 s). The small correction "c"
+ * [AstroTime] uses it for times before 1972 only: since then TT - UTC is exact, from [LeapSeconds]. The small correction "c"
  * for the Moon's secular acceleration is deliberately omitted as it is required only
  * for matching historical eclipses prior to 1955.
  */

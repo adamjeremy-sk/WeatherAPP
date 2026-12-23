@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -38,6 +39,8 @@ class SolarEveningRegressionTest {
      * TOLERANCE RULES:
      * - Low/Mid latitudes (<= 60.0): 5 minutes max residual due to standard atmospheric refraction variations.
      * - High latitudes (> 60.0): 35 minutes max residual due to extreme shallow intersection angles with the horizon.
+     * MIRROR AXIS:
+     * - The Sun's highest point of the day, not solar noon (its transit): morning and evening are closer to symmetric around the former.
      * SKIP RULES:
      * - Polar night / midnight sun: Phases that do not occur (null) or span midnight are structurally skipped.
      */
@@ -63,7 +66,7 @@ class SolarEveningRegressionTest {
                 val noon = lighting.solarNoon?.instantUtc
 
                 if (noon != null) {
-                    val noonSec = noon.epochSecond
+                    val highestSec = highestSunEpochSecond(localStart.epochSecond, localEnd.epochSecond, observer)
 
                     fun inDay(phase: SolarPhase?): Boolean {
                         if (phase == null) return false
@@ -80,7 +83,7 @@ class SolarEveningRegressionTest {
                         !ss.isBefore(localStart) && ss.isBefore(localEnd)) {
                         val dayMins = ChronoUnit.MINUTES.between(sr, ss)
                         if (dayMins in 240..1200) {
-                            val expectedSsSec = 2 * noonSec - sr.epochSecond
+                            val expectedSsSec = 2 * highestSec - sr.epochSecond
                             val diffMins = Math.abs(ss.epochSecond - expectedSsSec) / 60
                             assertTrue("[$name $date] Sunset mirror residual $diffMins mins > $maxAllowedMins mins", diffMins <= maxAllowedMins)
                         }
@@ -90,8 +93,8 @@ class SolarEveningRegressionTest {
                     val mg = lighting.morningGoldenHour
                     val eg = lighting.eveningGoldenHour
                     if (inDay(mg) && inDay(eg)) {
-                        val expEgStart = 2 * noonSec - mg!!.endInstantUtc.epochSecond
-                        val expEgEnd = 2 * noonSec - mg.startInstantUtc.epochSecond
+                        val expEgStart = 2 * highestSec - mg!!.endInstantUtc.epochSecond
+                        val expEgEnd = 2 * highestSec - mg.startInstantUtc.epochSecond
                         val diffStart = Math.abs(eg!!.startInstantUtc.epochSecond - expEgStart) / 60
                         val diffEnd = Math.abs(eg.endInstantUtc.epochSecond - expEgEnd) / 60
                         assertTrue("[$name $date] Evening Golden start mirror residual $diffStart mins > $maxAllowedMins mins", diffStart <= maxAllowedMins)
@@ -108,8 +111,8 @@ class SolarEveningRegressionTest {
                     val mc = lighting.morningCivilTwilight
                     val ec = lighting.eveningCivilTwilight
                     if (inDay(mc) && inDay(ec)) {
-                        val expEcStart = 2 * noonSec - mc!!.endInstantUtc.epochSecond
-                        val expEcEnd = 2 * noonSec - mc.startInstantUtc.epochSecond
+                        val expEcStart = 2 * highestSec - mc!!.endInstantUtc.epochSecond
+                        val expEcEnd = 2 * highestSec - mc.startInstantUtc.epochSecond
                         val diffStart = Math.abs(ec!!.startInstantUtc.epochSecond - expEcStart) / 60
                         val diffEnd = Math.abs(ec.endInstantUtc.epochSecond - expEcEnd) / 60
                         assertTrue("[$name $date] Evening Civil start mirror residual $diffStart mins > $maxAllowedMins mins", diffStart <= maxAllowedMins)
@@ -125,8 +128,8 @@ class SolarEveningRegressionTest {
                     val mn = lighting.morningNauticalTwilight
                     val en = lighting.eveningNauticalTwilight
                     if (inDay(mn) && inDay(en)) {
-                        val expEnStart = 2 * noonSec - mn!!.endInstantUtc.epochSecond
-                        val expEnEnd = 2 * noonSec - mn.startInstantUtc.epochSecond
+                        val expEnStart = 2 * highestSec - mn!!.endInstantUtc.epochSecond
+                        val expEnEnd = 2 * highestSec - mn.startInstantUtc.epochSecond
                         val diffStart = Math.abs(en!!.startInstantUtc.epochSecond - expEnStart) / 60
                         val diffEnd = Math.abs(en.endInstantUtc.epochSecond - expEnEnd) / 60
                         assertTrue("[$name $date] Evening Nautical start mirror residual $diffStart mins > $maxAllowedMins mins", diffStart <= maxAllowedMins)
@@ -142,8 +145,8 @@ class SolarEveningRegressionTest {
                     val ma = lighting.morningAstronomicalTwilight
                     val ea = lighting.eveningAstronomicalTwilight
                     if (inDay(ma) && inDay(ea)) {
-                        val expEaStart = 2 * noonSec - ma!!.endInstantUtc.epochSecond
-                        val expEaEnd = 2 * noonSec - ma.startInstantUtc.epochSecond
+                        val expEaStart = 2 * highestSec - ma!!.endInstantUtc.epochSecond
+                        val expEaEnd = 2 * highestSec - ma.startInstantUtc.epochSecond
                         val diffStart = Math.abs(ea!!.startInstantUtc.epochSecond - expEaStart) / 60
                         val diffEnd = Math.abs(ea.endInstantUtc.epochSecond - expEaEnd) / 60
                         assertTrue("[$name $date] Evening Astronomical start mirror residual $diffStart mins > $maxAllowedMins mins", diffStart <= maxAllowedMins)
@@ -189,5 +192,20 @@ class SolarEveningRegressionTest {
                 date = date.plusDays(1)
             }
         }
+    }
+
+    /** The second of the Sun's highest true altitude in the day: the best of samples 10 minutes apart, then a ternary search around it. */
+    private fun highestSunEpochSecond(startSecond: Long, endSecond: Long, observer: Observer): Long {
+        fun altitude(second: Long) =
+            SolarPositionEngine.computeTopocentric(Instant.ofEpochSecond(second), observer).trueAltitudeDegrees
+
+        val best = (startSecond..endSecond step 600L).maxByOrNull { altitude(it) }!!
+        var low = best - 600L
+        var high = best + 600L
+        while (high - low > 2L) {
+            val third = (high - low) / 3L
+            if (altitude(low + third) < altitude(high - third)) low += third else high -= third
+        }
+        return (low + high) / 2L
     }
 }

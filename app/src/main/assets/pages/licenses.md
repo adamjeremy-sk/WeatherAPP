@@ -64,6 +64,7 @@ To ensure user privacy and offline capability, WeatherAPP Libre does not use ext
 
 - **Algorithms:** Based on the mathematical formulas published in *Astronomical Algorithms* by Jean Meeus.
 - **Delta T Polynomials:** Uses the official polynomial expressions for Delta T (ΔT) published by Fred Espenak and Jean Meeus (NASA GSFC) in the *Five Millennium Canon of Solar Eclipses*.
+- **Leap Seconds:** For dates since 1972, uses the official leap-second list of the International Earth Rotation and Reference Systems Service (IERS) instead of the Delta T polynomials (hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list).
 - **Implementation:** Custom native Kotlin/JVM implementation using iterative topocentric root-finding for precise rise/set times and azimuths.
 - **Time Scales:** Calculations account for Terrestrial Time (TT), Delta T (ΔT), and atmospheric refraction.
 

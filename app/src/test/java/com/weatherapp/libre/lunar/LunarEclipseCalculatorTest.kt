@@ -46,12 +46,12 @@ class LunarEclipseCalculatorTest {
 
         // NASA published contact times:
         // P1: 03:57:28 UTC, U1: 05:09:33 UTC, U2: 06:26:00 UTC, U3: 07:31:25 UTC, U4: 08:47:52 UTC, P4: 09:59:58 UTC
-        assertWithinMinutes("2025-03-14T03:57:28Z", eclipse.contacts.p1, maxDiffMinutes = 10)
-        assertWithinMinutes("2025-03-14T05:09:33Z", eclipse.contacts.u1, maxDiffMinutes = 10)
-        assertWithinMinutes("2025-03-14T06:26:00Z", eclipse.contacts.u2, maxDiffMinutes = 10)
-        assertWithinMinutes("2025-03-14T07:31:25Z", eclipse.contacts.u3, maxDiffMinutes = 10)
-        assertWithinMinutes("2025-03-14T08:47:52Z", eclipse.contacts.u4, maxDiffMinutes = 10)
-        assertWithinMinutes("2025-03-14T09:59:58Z", eclipse.contacts.p4, maxDiffMinutes = 10)
+        assertWithinMinutes("2025-03-14T03:57:28Z", eclipse.contacts.p1, maxDiffMinutes = 2)
+        assertWithinMinutes("2025-03-14T05:09:33Z", eclipse.contacts.u1, maxDiffMinutes = 2)
+        assertWithinMinutes("2025-03-14T06:26:00Z", eclipse.contacts.u2, maxDiffMinutes = 2)
+        assertWithinMinutes("2025-03-14T07:31:25Z", eclipse.contacts.u3, maxDiffMinutes = 2)
+        assertWithinMinutes("2025-03-14T08:47:52Z", eclipse.contacts.u4, maxDiffMinutes = 2)
+        assertWithinMinutes("2025-03-14T09:59:58Z", eclipse.contacts.p4, maxDiffMinutes = 2)
     }
 
     @Test
@@ -75,12 +75,12 @@ class LunarEclipseCalculatorTest {
 
         // NASA published contacts:
         // P1: 00:41:07 UTC, U1: 02:12:48 UTC, U4: 03:15:41 UTC, P4: 04:47:27 UTC
-        assertWithinMinutes("2024-09-18T00:41:07Z", eclipse.contacts.p1, maxDiffMinutes = 30)
-        assertWithinMinutes("2024-09-18T02:12:48Z", eclipse.contacts.u1, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-09-18T00:41:07Z", eclipse.contacts.p1, maxDiffMinutes = 2)
+        assertWithinMinutes("2024-09-18T02:12:48Z", eclipse.contacts.u1, maxDiffMinutes = 2)
         assertNull("U2 must be null for Partial Eclipse", eclipse.contacts.u2)
         assertNull("U3 must be null for Partial Eclipse", eclipse.contacts.u3)
-        assertWithinMinutes("2024-09-18T03:15:41Z", eclipse.contacts.u4, maxDiffMinutes = 30)
-        assertWithinMinutes("2024-09-18T04:47:27Z", eclipse.contacts.p4, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-09-18T03:15:41Z", eclipse.contacts.u4, maxDiffMinutes = 2)
+        assertWithinMinutes("2024-09-18T04:47:27Z", eclipse.contacts.p4, maxDiffMinutes = 2)
     }
 
     @Test
@@ -103,12 +103,32 @@ class LunarEclipseCalculatorTest {
 
         // NASA published contacts:
         // P1: 04:53:16 UTC, P4: 09:32:18 UTC
-        assertWithinMinutes("2024-03-25T04:53:16Z", eclipse.contacts.p1, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-03-25T04:53:16Z", eclipse.contacts.p1, maxDiffMinutes = 2)
         assertNull("U1 must be null for Penumbral Eclipse", eclipse.contacts.u1)
         assertNull("U2 must be null for Penumbral Eclipse", eclipse.contacts.u2)
         assertNull("U3 must be null for Penumbral Eclipse", eclipse.contacts.u3)
         assertNull("U4 must be null for Penumbral Eclipse", eclipse.contacts.u4)
-        assertWithinMinutes("2024-03-25T09:32:18Z", eclipse.contacts.p4, maxDiffMinutes = 30)
+        assertWithinMinutes("2024-03-25T09:32:18Z", eclipse.contacts.p4, maxDiffMinutes = 2)
+    }
+
+    /**
+     * Source: NASA, "Lunar Eclipses: 2021 to 2030", https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html, read 2026-12-22.
+     * Tolerance 0.003: leaving the Sun's parallax out of the umbra's radius moves the magnitude by about 0.005.
+     */
+    @Test
+    fun testUmbralMagnitude_matchesNasa() {
+        assertUmbralMagnitude("2025-03-14", 1.178)
+        assertUmbralMagnitude("2026-08-28", 0.930)
+        assertUmbralMagnitude("2028-01-12", 0.066)
+    }
+
+    private fun assertUmbralMagnitude(date: String, expected: Double) {
+        val noon = Instant.parse("${date}T12:00:00Z")
+        val events = MoonPhaseCalculator.phaseEventsBetween(noon.minusSeconds(86_400), noon.plusSeconds(86_400))
+        val eclipse = calculateEclipseInfo(events.first { it.type == MoonPhaseName.FULL_MOON }.instantUtc)!!
+        println("GOLDEN | umbral magnitude $date | $expected | ${eclipse.magnitude} | ${eclipse.magnitude - expected} | 0.003")
+        assertNotEquals("A penumbral eclipse has no umbral magnitude", EclipseType.PENUMBRAL, eclipse.type)
+        assertEquals("Umbral magnitude of $date", expected, eclipse.magnitude, 0.003)
     }
 
     @Test

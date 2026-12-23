@@ -11,7 +11,8 @@ object SolarPositionEngine {
         val instantUtc: Instant,
         val azimuthDegrees: Double,         // True North = 0.0°, Clockwise
         val trueAltitudeDegrees: Double,    // Geometric altitude
-        val apparentAltitudeDegrees: Double // Refracted altitude
+        val apparentAltitudeDegrees: Double, // Refracted altitude
+        val hourAngleDegrees: Double        // 0.0° at upper transit, negative before it, -180.0° to 180.0°
     )
 
     /**
@@ -100,6 +101,8 @@ object SolarPositionEngine {
         val azimuthFromSouthRad = atan2(y, x)
         val azimuthFromNorthDeg = AstronomyMath.normalizeDegrees(AstronomyMath.radToDeg(azimuthFromSouthRad) + 180.0)
 
+        val hourAngleDeg = AstronomyMath.radToDeg(topocentricHRad).IEEErem(360.0)
+
         // Refraction using Bennett's formula
         val refractionDeg = calculateRefraction(trueAltDeg, observer.pressureHpa, observer.temperatureCelsius)
         val apparentAltDeg = trueAltDeg + refractionDeg
@@ -108,7 +111,8 @@ object SolarPositionEngine {
             instantUtc = instant,
             azimuthDegrees = azimuthFromNorthDeg,
             trueAltitudeDegrees = trueAltDeg,
-            apparentAltitudeDegrees = apparentAltDeg
+            apparentAltitudeDegrees = apparentAltDeg,
+            hourAngleDegrees = hourAngleDeg
         )
     }
 

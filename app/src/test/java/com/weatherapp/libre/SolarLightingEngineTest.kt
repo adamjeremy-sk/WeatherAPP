@@ -10,11 +10,11 @@ import java.time.ZoneId
 class SolarLightingEngineTest {
     @Test
     fun testSolarLightingEngineCalculation() {
-        val today = LocalDate.now()
+        val date = LocalDate.of(2026, 3, 20)
         val zoneId = ZoneId.systemDefault()
         val observer = Observer(45.4215, -75.6972)
 
-        val lighting = SolarLightingEngine.calculateSolarLightingPhases(today, zoneId, observer)
+        val lighting = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
 
         assertNotNull(lighting.sunrise)
         assertNotNull(lighting.sunset)

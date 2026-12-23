@@ -50,32 +50,31 @@ sealed interface EclipseCalculationResult {
  *    via a numerically stable atan2 formulation:
  *    y = sqrt(sin(β)^2 + (cos(β) * sin(Δλ))^2), x = cos(β) * cos(Δλ), separation = atan2(y, x).
  * 2. Earth Shadow Enlargement Factor:
- *    Earth's atmosphere enlarges the umbral and penumbral shadows. This calculator applies Chauvenet's
- *    empirical factor of 1.02 (+2% enlargement) strictly to the parallax terms (Earth's effective
- *    shadow-casting radius):
- *    Effective Parallax = 1.02 * (piMoon + piSun).
- *    Penumbral Radius = Effective Parallax + sSun.
- *    Umbral Radius = Effective Parallax - sSun.
+ *    Earth's atmosphere enlarges both shadows. As in NASA's Five Millennium Canon of Lunar Eclipses (Danjon's method,
+ *    https://eclipse.gsfc.nasa.gov/LEcat5/shadow.html, equations 1-5 and 1-6), only the Moon's parallax is enlarged:
+ *    Penumbral Radius = 1.01 * piMoon + sSun + piSun.
+ *    Umbral Radius = 1.01 * piMoon - sSun + piSun.
+ *    Almanacs that use Chauvenet's 1.02 instead give magnitudes about 0.006 (umbral) and 0.026 (penumbral) larger, so
+ *    an eclipse at the limit can be of another type there.
  * 3. Numerical Precision vs Astronomical Accuracy:
- *    The stopping criterion `tolDays` (0.1 seconds = 1.15e-6 days) is a numerical convergence limit
- *    for 1D Golden Section Search and Bisection root-finding. The conversion from TT to UTC is exact
- *    conditional on the active leap-second table. The physical timing error budget arises from lunar
- *    series truncation (Meeus Ch. 47, ~10″ longitude / ~20s time), the angular-shadow approximation,
- *    and the empirical 1.02 enlargement factor, and must be measured against a reference ephemeris (~1 minute physical error budget).
+ *    The stopping criterion `tolDays` (0.1 seconds = 1.15e-6 days) is a numerical convergence limit for 1D Golden
+ *    Section Search and Bisection root-finding, not the accuracy. TT to UTC is exact since 1972 ([LeapSeconds]). Peak
+ *    and contacts are rounded to the minute. Measured against NASA's published times for 2024-03-25, 2024-09-18 and
+ *    2025-03-14, that rounding included: the 12 contacts within 72 s, the 3 peaks within 42 s (LunarEclipseCalculatorTest asserts 2 min).
  * 4. Earth Oblateness:
- *    The equatorial horizontal parallax is used directly without correcting for Earth's oblateness
- *    (the shadow-casting radius is slightly smaller). The modelled shadow is slightly too large, causing
- *    ingress contacts to be early and egress contacts late; the peak time is unaffected.
+ *    The factor 1.01 contains the mean effect of Earth's oblateness, for latitude 45° (1 + 1/85 - 1/594). The shadows
+ *    are taken as circles; how their outline changes with the Sun's declination is not modelled.
  * 5. Angular-Shadow Approximation:
  *    This is the classical shadow-cone geometry written in angles at the geocentre.
  * 6. Penumbral Convention:
- *    Applying the 1.02 enlargement factor to the penumbra has no observational basis; P1/P4 timings are strictly conventional.
+ *    The edge of the penumbra cannot be observed; P1 and P4 follow the same convention as NASA's.
  */
 object LunarEclipseCalculator {
 
     private const val STEP_DAYS = 10.0 / 1440.0 // 10 minutes per step
     private const val MAX_STEPS = 36 // Up to 6 hours search in each direction
     private const val TOL_DAYS = 0.1 / 86400.0 // 0.1 second numerical tolerance
+    private const val SHADOW_ENLARGEMENT = 1.01 // 1 + 1/85 for the atmosphere - 1/594 for Earth's oblateness
 
     /**
      * Exact angular distance in degrees between Moon center and Earth shadow center
@@ -112,12 +111,14 @@ object LunarEclipseCalculator {
         val piSun = (8.794 / 3600.0) / s.distanceAu
         val sSun = (959.63 / 3600.0) / s.distanceAu
 
-        val effectiveParallaxSum = 1.02 * (piMoon + piSun)
+        // Danjon's method: NASA's Five Millennium Canon of Lunar Eclipses, equations 1-5 and 1-6
+        val penumbraRadius = SHADOW_ENLARGEMENT * piMoon + sSun + piSun
+        val umbraRadius = SHADOW_ENLARGEMENT * piMoon - sSun + piSun
 
         return when (boundary) {
-            ShadowBoundary.PENUMBRA -> (effectiveParallaxSum + sSun) + sMoon
-            ShadowBoundary.UMBRA_OUTER -> (effectiveParallaxSum - sSun) + sMoon
-            ShadowBoundary.UMBRA_INNER -> (effectiveParallaxSum - sSun) - sMoon
+            ShadowBoundary.PENUMBRA -> penumbraRadius + sMoon
+            ShadowBoundary.UMBRA_OUTER -> umbraRadius + sMoon
+            ShadowBoundary.UMBRA_INNER -> umbraRadius - sMoon
         }
     }
 

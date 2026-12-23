@@ -13,8 +13,8 @@ import kotlin.math.roundToLong
  * - TT (Terrestrial Time): Used for celestial dynamics and ephemeris calculations per Meeus.
  *   Parameters and return values representing Julian Ephemeris Day in TT are denoted as `jdeTT`.
  *
- * DeltaT is defined as DeltaT = TT - UT1. UT1 is approximated by UTC (|UT1 - UTC| < 0.9 s),
- * so conversion accuracy between UTC and TT is bounded by [DeltaT.estimateSeconds].
+ * From 1972-01-01 on, TT - UTC is exact: 32.184 s plus TAI - UTC from the table in [LeapSeconds]. Before that UTC did not
+ * exist in its present form; its times are read as UT1, and TT - UT1 is DeltaT from [DeltaT.estimateSeconds].
  */
 object AstroTime {
 
@@ -49,27 +49,30 @@ object AstroTime {
     /**
      * Converts Julian Date in UTC (`jdUtc`) to Julian Ephemeris Day in TT (`jdeTT`).
      *
-     * Approximates UT1 with UTC (|UT1 - UTC| < 0.9 s), applying DeltaT = TT - UT1 via [DeltaT.estimateSeconds].
+     * Exact from 1972-01-01 on ([LeapSeconds]); before that it applies DeltaT = TT - UT1 via [DeltaT.estimateSeconds].
      *
      * @param jdUtc Julian Date in UTC.
      * @return Julian Ephemeris Day in TT (`jdeTT`).
      */
     fun jdUtcToJdeTT(jdUtc: Double): Double {
-        val year = 2000.0 + ((jdUtc - 2451545.0) / 365.25)
-        val deltaTSeconds = DeltaT.estimateSeconds(year)
-        return jdUtc + (deltaTSeconds / 86400.0)
+        val ttMinusUtcSeconds = LeapSeconds.ttMinusUtcSecondsAtUtc(jdUtc)
+            ?: DeltaT.estimateSeconds(2000.0 + ((jdUtc - 2451545.0) / 365.25))
+        return jdUtc + (ttMinusUtcSeconds / 86400.0)
     }
 
     /**
      * Converts Julian Ephemeris Day in TT (`jdeTT`) to Julian Date in UTC (`jdUtc`).
      *
-     * Iterates 3 times starting from `jdUtc = jdeTT` to converge on the correct UTC year and DeltaT,
-     * inverting [jdUtcToJdeTT]. Approximates UT1 with UTC (|UT1 - UTC| < 0.9 s), bounded by [DeltaT.estimateSeconds].
+     * Inverts [jdUtcToJdeTT]: with the table of [LeapSeconds] from 1972-01-01 on, except inside a leap second, which
+     * [Instant] cannot express. Before that it iterates 3 times from `jdUtc = jdeTT` to converge on the year and DeltaT.
+     * In the last 0.07 s before 1972 it is up to 0.07 s late, because DeltaT ends there 0.07 s above the table's first value.
      *
      * @param jdeTT Julian Ephemeris Day in TT.
      * @return Converted Julian Date in UTC (`jdUtc`).
      */
     fun jdeTTToJdUtc(jdeTT: Double): Double {
+        LeapSeconds.ttMinusUtcSecondsAtTT(jdeTT)?.let { return jdeTT - (it / 86400.0) }
+
         var jdUtc = jdeTT
         repeat(3) {
             val year = 2000.0 + ((jdUtc - 2451545.0) / 365.25)
@@ -94,7 +97,7 @@ object AstroTime {
     /**
      * Converts an [Instant] in UTC to Julian Ephemeris Day in TT (`jdeTT`).
      *
-     * Converts [Instant] to UTC JD via [instantToJdUtc] then applies DeltaT shift to TT via [jdUtcToJdeTT].
+     * Converts [Instant] to UTC JD via [instantToJdUtc] then shifts it to TT via [jdUtcToJdeTT].
      *
      * @param instant The timestamp in UTC.
      * @return Julian Ephemeris Day in TT (`jdeTT`).

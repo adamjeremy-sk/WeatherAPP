@@ -194,5 +194,8 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.fileTree("docs/sources/meeus-ch47")
     ).withPropertyName("moonTables")
+    inputs.files(
+        rootProject.file("docs/sources/r2-reference/leap-seconds.list")
+    ).withPropertyName("leapSeconds")
 }
 

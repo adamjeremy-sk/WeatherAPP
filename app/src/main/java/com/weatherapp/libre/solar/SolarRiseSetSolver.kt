@@ -11,6 +11,8 @@ object SolarRiseSetSolver {
 
     /** Noons are up to 30 s less or more than this apart; no rise or fall can lie that close to a noon it does not belong to. */
     private const val SECONDS_BETWEEN_NOONS = 24 * 3600L
+    private const val MILLIS_PER_MEAN_SOLAR_DAY = 86_400_000.0
+    private const val NOON_TOLERANCE_MILLIS = 100L
 
     data class CrossingEvent(
         val instantUtc: Instant,
@@ -99,56 +101,32 @@ object SolarRiseSetSolver {
         )
     }
 
+    /**
+     * The Sun's upper transit (hour angle 0) nearest to the middle of the local day, as almanacs define noon; near the
+     * poles the highest altitude can come minutes earlier or later. It is outside the day only when the day has none:
+     * in a zone about 12 hours off the place's own time, or on a date that a zone skipped. At the edge of the polar night
+     * a Sun that is up for only a minute or two can be down at this noon; the date then has a sunrise and a sunset, but
+     * no phases around its noon.
+     */
     private fun findSolarNoon(
         localStartInstant: Instant,
         localEndInstant: Instant,
         observer: Observer
     ): SolarEvent {
-        val totalSecs = localEndInstant.epochSecond - localStartInstant.epochSecond
-        var bestPos = SolarPositionEngine.computeTopocentric(localStartInstant, observer)
-
-        var curSec = 0L
-        while (curSec <= totalSecs) {
-            val inst = localStartInstant.plusSeconds(curSec)
-            val pos = SolarPositionEngine.computeTopocentric(inst, observer)
-            if (pos.apparentAltitudeDegrees > bestPos.apparentAltitudeDegrees) {
-                bestPos = pos
-            }
-            curSec += 300L
-        }
-
-        var a = bestPos.instantUtc.minusSeconds(600).epochSecond.toDouble()
-        var b = bestPos.instantUtc.plusSeconds(600).epochSecond.toDouble()
-
-        val gr = (kotlin.math.sqrt(5.0) - 1.0) / 2.0
-        var c = b - gr * (b - a)
-        var d = a + gr * (b - a)
+        val middleMillis = (localStartInstant.toEpochMilli() + localEndInstant.toEpochMilli()) / 2
+        var position = SolarPositionEngine.computeTopocentric(Instant.ofEpochMilli(middleMillis), observer)
 
         var iter = 0
-        while (abs(b - a) > 0.5 && iter < 30) {
+        do {
             iter++
-            val posC = SolarPositionEngine.computeTopocentric(Instant.ofEpochSecond(c.toLong()), observer)
-            val posD = SolarPositionEngine.computeTopocentric(Instant.ofEpochSecond(d.toLong()), observer)
-
-            if (posC.apparentAltitudeDegrees > posD.apparentAltitudeDegrees) {
-                b = d
-                d = c
-                c = b - gr * (b - a)
-            } else {
-                a = c
-                c = d
-                d = a + gr * (b - a)
-            }
-        }
-
-        val noonSec = (a + b) / 2.0
-        val noonInstant = Instant.ofEpochSecond(noonSec.toLong())
-        val noonPos = SolarPositionEngine.computeTopocentric(noonInstant, observer)
+            val millisPastTransit = (position.hourAngleDegrees / 360.0 * MILLIS_PER_MEAN_SOLAR_DAY).roundToLong()
+            position = SolarPositionEngine.computeTopocentric(position.instantUtc.minusMillis(millisPastTransit), observer)
+        } while (abs(millisPastTransit) > NOON_TOLERANCE_MILLIS && iter < 10)
 
         return SolarEvent(
-            instantUtc = noonInstant,
-            azimuthDegrees = noonPos.azimuthDegrees,
-            apparentAltitudeDegrees = noonPos.apparentAltitudeDegrees
+            instantUtc = position.instantUtc,
+            azimuthDegrees = position.azimuthDegrees,
+            apparentAltitudeDegrees = position.apparentAltitudeDegrees
         )
     }
 

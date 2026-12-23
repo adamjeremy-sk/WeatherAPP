@@ -54,6 +54,14 @@ class LunarCacheManagerTest {
         assertNull(LunarCacheManager.getCached3YearMap(context))
     }
 
+    /** Version 3 holds eclipse times from before gate R2.6, with a larger shadow. */
+    @Test
+    fun cacheWrittenWithVersion3_isNotReturned() {
+        writeCacheFile(version = 3)
+
+        assertNull(LunarCacheManager.getCached3YearMap(context))
+    }
+
     @Test
     fun cacheWrittenWithTheCurrentVersion_isReturned() {
         writeCacheFile(version = LunarCacheManager.CACHE_SCHEMA_VERSION)
