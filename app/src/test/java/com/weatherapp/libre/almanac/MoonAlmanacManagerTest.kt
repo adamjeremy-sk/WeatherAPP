@@ -34,6 +34,18 @@ class MoonAlmanacManagerTest {
         assertTrue(bloodMoonDay.isBloodMoon)
     }
 
+    /**
+     * docs/sources/r2-reference/usno_moon_phases_2026.json: the full moons of 1 May 17:23 UTC and 31 May 08:45 UTC are
+     * the only two of 2026 in one month of Ottawa.
+     */
+    @Test
+    fun testGetMoonAlmanac_BlueMoonIsTheSecondFullMoonOfTheMonth() {
+        val year = MoonAlmanacManager.getMoonAlmanac(LocalDate.of(2026, 1, 1), 365, testLocation, ZoneId.of("America/Toronto"))
+
+        assertNotNull("1 May has a full moon", year.single { it.date == LocalDate.of(2026, 5, 1) }.exactPhasePeakTime)
+        assertEquals(listOf(LocalDate.of(2026, 5, 31)), year.filter { it.isBlueMoon }.map { it.date })
+    }
+
     @Test
     fun testGetMoonAlmanac_NormalDays() {
         val startDate = LocalDate.of(2025, 2, 1)

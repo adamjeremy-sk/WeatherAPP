@@ -128,7 +128,7 @@ class DayForecastAdapter(
             fun formatInst(inst: java.time.Instant?): String {
                 if (inst == null) return "——"
                 val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-                return inst.atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+                return AstroDisplayTime.nearestMinute(inst).atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
             }
 
             val srStr = formatInst(solar?.sunrise)
@@ -178,7 +178,7 @@ class DayForecastAdapter(
                 val timeFormatter = DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
 
                 val riseLine = if (riseEvent != null) {
-                    val timeStr = riseEvent.instantUtc.atZone(zoneId).format(timeFormatter)
+                    val timeStr = AstroDisplayTime.nearestMinute(riseEvent.instantUtc).atZone(zoneId).format(timeFormatter)
                     val segment = "$timeStr (${riseEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(riseEvent.azimuthDegrees)})"
                     context.getString(R.string.position_rise_format, segment)
                 } else {
@@ -186,7 +186,7 @@ class DayForecastAdapter(
                 }
 
                 val setLine = if (setEvent != null) {
-                    val timeStr = setEvent.instantUtc.atZone(zoneId).format(timeFormatter)
+                    val timeStr = AstroDisplayTime.nearestMinute(setEvent.instantUtc).atZone(zoneId).format(timeFormatter)
                     val segment = "$timeStr (${setEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(setEvent.azimuthDegrees)})"
                     context.getString(R.string.position_set_format, segment)
                 } else {

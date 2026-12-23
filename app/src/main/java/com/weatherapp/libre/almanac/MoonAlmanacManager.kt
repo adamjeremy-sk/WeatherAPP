@@ -1,5 +1,6 @@
 package com.weatherapp.libre.almanac
 
+import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.lunar.EclipseCalculationResult
 import com.weatherapp.libre.lunar.EclipseType
@@ -106,7 +107,8 @@ object MoonAlmanacManager {
 
                 // Blue Moon check (2nd Full Moon in calendar month)
                 val monthStartUtc = date.withDayOfMonth(1).atStartOfDay(zoneId).toInstant()
-                val monthEvents = MoonPhaseCalculator.phaseEventsBetween(monthStartUtc, fullMoonEvent.instantUtc)
+                // The end of this day is past this full moon, so the count includes it (the end of a range is left out)
+                val monthEvents = MoonPhaseCalculator.phaseEventsBetween(MoonPhaseDisplayTime.firstShownFrom(monthStartUtc), phaseDayEndUtc)
                 val fullMoonCount = monthEvents.count { it.type == MoonPhaseName.FULL_MOON }
                 if (fullMoonCount > 1) {
                     isBlueMoon = true
@@ -160,7 +162,7 @@ object MoonAlmanacManager {
                 null -> "New Moon"
             }
             val daysUntil = if (nextEvent != null) {
-                val nextDate = MoonPhaseDisplayTime.nearestMinute(nextEvent.instantUtc).atZone(zoneId).toLocalDate()
+                val nextDate = AstroDisplayTime.nearestMinute(nextEvent.instantUtc).atZone(zoneId).toLocalDate()
                 ChronoUnit.DAYS.between(date, nextDate).toInt().coerceAtLeast(0)
             } else 0
 

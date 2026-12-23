@@ -417,15 +417,18 @@ class WeatherRepository(
             }
 
             val geocodingResponse = gson.fromJson(bodyString, GeocodingResponse::class.java)
-            val results = geocodingResponse.results?.map {
+            val results = geocodingResponse.results?.mapNotNull {
+                // Without usable coordinates a result is no place (NaN is in neither range)
+                val latitude = it.latitude?.takeIf { degrees -> degrees in -90.0..90.0 } ?: return@mapNotNull null
+                val longitude = it.longitude?.takeIf { degrees -> degrees in -180.0..180.0 } ?: return@mapNotNull null
                 LocationItem(
                     id = it.id,
                     name = it.name,
                     admin1 = it.admin1,
                     country = it.country,
                     countryCode = it.countryCode,
-                    latitude = it.latitude,
-                    longitude = it.longitude,
+                    latitude = latitude,
+                    longitude = longitude,
                     elevationMeters = it.elevation ?: 0.0
                 )
             } ?: emptyList()

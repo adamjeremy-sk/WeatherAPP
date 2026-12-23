@@ -3,6 +3,7 @@ package com.weatherapp.libre.almanac
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.EclipseType
@@ -12,7 +13,8 @@ import kotlin.math.roundToInt
 
 object CalendarIntentHelper {
 
-    fun launchCalendarEvent(context: Context, day: MoonAlmanacDay) {
+    /** [zoneId] is the place's zone: an event without an instant of its own begins at its noon. */
+    fun launchCalendarEvent(context: Context, day: MoonAlmanacDay, zoneId: ZoneId) {
         val prefs = LocationPreferences(context)
         val leadMins = prefs.getLunarReminderLeadTimeMinutes()
 
@@ -37,13 +39,10 @@ object CalendarIntentHelper {
         val pct = (day.primaryPhase.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
         val eventDesc = context.getString(R.string.calendar_event_desc_format, pct, leadStr)
 
-        val startMillis = if (day.eclipseInfo != null) {
-            day.eclipseInfo.peakInstant.toEpochMilli()
-        } else if (day.exactPhasePeakTime != null) {
-            day.exactPhasePeakTime.toEpochMilli()
-        } else {
-            day.date.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-        }
+        val start = day.eclipseInfo?.peakInstant
+            ?: day.exactPhasePeakTime
+            ?: day.date.atTime(12, 0).atZone(zoneId).toInstant()
+        val startMillis = AstroDisplayTime.nearestMinute(start).toEpochMilli()
 
         val intent = Intent(Intent.ACTION_INSERT).apply {
             data = CalendarContract.Events.CONTENT_URI

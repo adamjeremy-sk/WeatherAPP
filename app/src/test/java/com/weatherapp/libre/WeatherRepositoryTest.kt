@@ -297,6 +297,31 @@ class WeatherRepositoryTest {
     }
 
     @Test
+    fun testSearchLocationsLeavesOutResultsWithoutUsableCoordinates() {
+        fun result(name: String, coordinates: String) = """{"id": 1, "name": "$name"$coordinates}"""
+        val results = listOf(
+            result("no latitude", """, "longitude": 1.0"""),
+            result("no longitude", """, "latitude": 1.0"""),
+            result("null latitude", """, "latitude": null, "longitude": 1.0"""),
+            result("latitude too high", """, "latitude": 90.001, "longitude": 1.0"""),
+            result("latitude too low", """, "latitude": -91, "longitude": 1.0"""),
+            result("longitude too high", """, "latitude": 1.0, "longitude": 180.001"""),
+            result("longitude too low", """, "latitude": 1.0, "longitude": -181"""),
+            result("latitude not a number", """, "latitude": NaN, "longitude": 1.0"""),
+            result("infinite longitude", """, "latitude": 1.0, "longitude": 1e999"""),
+            result("north-east corner", """, "latitude": 90, "longitude": 180"""),
+            result("south-west corner", """, "latitude": -90, "longitude": -180""")
+        )
+        val interceptor = CountingInterceptor(body = """{"results": [${results.joinToString()}]}""")
+        val repo = WeatherRepository(OkHttpClient.Builder().addInterceptor(interceptor).build())
+
+        val items = runBlocking { repo.searchLocations("anywhere") }.getOrThrow()
+
+        assertEquals(listOf("north-east corner", "south-west corner"), items.map { it.name })
+        assertEquals("a missing elevation is as before", 0.0, items.first().elevationMeters, 0.0)
+    }
+
+    @Test
     fun testSearchLocationsBlankQueryReturnsEmpty() {
         val interceptor = CountingInterceptor()
         val repo = WeatherRepository(

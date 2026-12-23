@@ -52,8 +52,9 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
 
         fun bind(item: VisibilityPeriod) {
             val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-            val startLocal = item.startUtc.atZone(zoneId).format(formatter)
-            val endLocal = item.endUtc.atZone(zoneId).format(formatter)
+            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
+            val startLocal = shownStart.format(formatter)
+            val endLocal = AstroDisplayTime.nearestMinute(item.endUtc).atZone(zoneId).format(formatter)
             val context = binding.root.context
 
             binding.tvPeriodCategory.text = item.getLocalizedCategory(context)
@@ -70,7 +71,7 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
 
             if (isMultiNight) {
                 val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-                binding.tvPeriodDateHeader.text = item.startUtc.atZone(zoneId).format(dateFmt).uppercase(Locale.getDefault())
+                binding.tvPeriodDateHeader.text = shownStart.format(dateFmt).uppercase(Locale.getDefault())
                 binding.tvPeriodDateHeader.visibility = View.VISIBLE
             } else {
                 binding.tvPeriodDateHeader.visibility = View.GONE

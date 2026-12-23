@@ -101,7 +101,8 @@ class WidgetSyncWorker(
             }
         }
 
-        suspend fun rebuildAndUpdate(context: Context, appWidgetId: Int) {
+        suspend fun rebuildAndUpdate(context: Context, appWidgetId: Int, clock: java.time.Clock = java.time.Clock.systemUTC()) {
+            val now = clock.instant()
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val widgetInfo = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return
             val layoutId = widgetInfo.initialLayout
@@ -203,7 +204,6 @@ class WidgetSyncWorker(
             }
 
 
-
             if (weatherResponse != null) {
                 val response = weatherResponse
 
@@ -219,11 +219,11 @@ class WidgetSyncWorker(
                 remoteViews.setImageViewResource(R.id.iv_widget_condition_icon, condIconRes)
                 remoteViews.setTextViewText(R.id.tv_widget_condition, condText)
 
-                val (maxTemp, minTemp) = todayHighLow(response)
+                val (maxTemp, minTemp) = todayHighLow(response, clock)
                 remoteViews.setTextViewText(R.id.tv_widget_high_low, UnitUtils.formatHighLow(maxTemp, minTemp, unitSystem))
 
                 // Moon Phase calculation
-                val moonInfo = LunarCalculator.phaseAt(Instant.now())
+                val moonInfo = LunarCalculator.phaseAt(now)
                 val moonEmoji = moonInfo.phaseCategory.getEmoji()
                 val moonPct = (moonInfo.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
                 remoteViews.setTextViewText(R.id.tv_widget_moon_phase, "$moonEmoji $moonPct%")
@@ -247,8 +247,9 @@ class WidgetSyncWorker(
                     longitudeDegrees = location.longitude,
                     elevationMeters = location.elevationMeters
                 )
+                val today = now.atZone(zoneId).toLocalDate()
                 val solarLighting = SolarLightingEngine.calculateSolarLightingPhases(
-                    LocalDate.now(),
+                    today,
                     zoneId,
                     solarObserver
                 )
@@ -273,7 +274,7 @@ class WidgetSyncWorker(
 
                 // Compute Active Natural Light Period (2x1, 4x1, 4x2)
                 if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
-                    val activePhase = SolarLightingEngine.currentSolarPhase(zoneId, solarObserver, Instant.now())
+                    val activePhase = SolarLightingEngine.currentSolarPhase(zoneId, solarObserver, now)
 
                     val activePhaseLabel = when (activePhase?.name?.lowercase()) {
                         "civil twilight" -> context.getString(R.string.widget_phase_civil_twilight)
@@ -292,7 +293,7 @@ class WidgetSyncWorker(
                 // Solunar calculations for 2x1, 4x1 & 4x2 (Moonrise & Moonset)
                 if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
                     val solunarSummaries = SolunarManager().calculateSolunarForecast(
-                        dates = listOf(LocalDate.now()),
+                        dates = listOf(today),
                         zoneId = zoneId,
                         location = location
                     )
@@ -339,13 +340,12 @@ class WidgetSyncWorker(
 
                     // Bind True Dark Sky Period Row
                     val darkSkySummaries = DarkSkyManager().calculateDarkSkyWindows(
-                        dates = listOf(LocalDate.now()),
+                        dates = listOf(today),
                         zoneId = zoneId,
                         location = location
                     )
                     val todayDarkSky = darkSkySummaries.firstOrNull()
                     val darkSkyWindows = todayDarkSky?.windows ?: emptyList()
-                    val now = Instant.now()
 
                     val currentDarkSkyWindow = darkSkyWindows.find { w ->
                         !now.isBefore(w.startUtc) && now.isBefore(w.endUtc)
@@ -369,7 +369,7 @@ class WidgetSyncWorker(
 
                     if (showNightVis) {
                         val visSummaries = NightVisibilityManager().calculateVisibilityPeriods(
-                            dates = listOf(LocalDate.now()),
+                            dates = listOf(today),
                             zoneId = zoneId,
                             location = location
                         )
@@ -439,7 +439,7 @@ class WidgetSyncWorker(
 
         private fun formatInstantTime(instant: Instant?, zoneId: ZoneId): String {
             if (instant == null) return "——"
-            val zdt = ZonedDateTime.ofInstant(instant, zoneId)
+            val zdt = ZonedDateTime.ofInstant(AstroDisplayTime.nearestMinute(instant), zoneId)
             val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
             return zdt.format(formatter)
         }

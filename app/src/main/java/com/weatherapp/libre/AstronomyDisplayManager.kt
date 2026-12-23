@@ -154,7 +154,7 @@ class AstronomyDisplayManager(
 
     fun formatInstant(instant: Instant?, zoneId: ZoneId, is24Hour: Boolean = false): String {
         if (instant == null) return "——"
-        val zdt = instant.atZone(zoneId)
+        val zdt = AstroDisplayTime.nearestMinute(instant).atZone(zoneId)
         val pattern = if (is24Hour) "HH:mm" else "h:mm a"
         return zdt.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
     }
@@ -593,7 +593,7 @@ class AstronomyDisplayManager(
                         zoneId = zoneId
                     )
                 }
-                lunarCalendarAdapter.submitData(days, locationPreferences.getSavedThemeMode())
+                lunarCalendarAdapter.submitData(days, locationPreferences.getSavedThemeMode(), zoneId)
             }
         }
     }
@@ -635,9 +635,9 @@ class AstronomyDisplayManager(
         }
 
         val zoneId = resolveZoneId(locationTimezoneStr)
-        val alarmInstant = startInstant.minusSeconds(leadMins.toLong() * 60L)
+        val alarmInstant = AstroDisplayTime.nearestMinute(startInstant).minusSeconds(leadMins.toLong() * 60L)
         val alarmZdt = ZonedDateTime.ofInstant(alarmInstant, zoneId)
-        val phaseZdt = ZonedDateTime.ofInstant(startInstant, zoneId)
+        val phaseZdt = ZonedDateTime.ofInstant(AstroDisplayTime.nearestMinute(startInstant), zoneId)
 
         val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
         val alarmFormatted = alarmZdt.format(formatter)

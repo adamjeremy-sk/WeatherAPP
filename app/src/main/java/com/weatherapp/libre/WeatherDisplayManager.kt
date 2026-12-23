@@ -335,7 +335,7 @@ class WeatherDisplayManager(
 
         val formatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
         val upcomingLines = upcomingPhases.take(4).map { ev ->
-            val localTimeStr = com.weatherapp.libre.almanac.MoonPhaseDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
+            val localTimeStr = AstroDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
             val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"
             "• $phaseNameStr: $localTimeStr"
         }
@@ -346,12 +346,12 @@ class WeatherDisplayManager(
         val setEvent = moonEvents.find { it.type == MoonEventType.MOONSET }
 
         val riseStr = if (riseEvent != null) {
-            val t = riseEvent.instantUtc.atZone(zoneId).format(formatter)
+            val t = AstroDisplayTime.nearestMinute(riseEvent.instantUtc).atZone(zoneId).format(formatter)
             "$t (${riseEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(riseEvent.azimuthDegrees)})"
         } else activity.getString(R.string.moon_no_rise)
 
         val setStr = if (setEvent != null) {
-            val t = setEvent.instantUtc.atZone(zoneId).format(formatter)
+            val t = AstroDisplayTime.nearestMinute(setEvent.instantUtc).atZone(zoneId).format(formatter)
             "$t (${setEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(setEvent.azimuthDegrees)})"
         } else activity.getString(R.string.moon_no_set)
 

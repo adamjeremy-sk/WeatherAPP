@@ -1,0 +1,340 @@
+// Tests that sun and moon times are shown and handed over as the nearest minute, in the place's zone and on the place's date.
+package com.weatherapp.libre
+
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProviderInfo
+import android.content.ComponentName
+import android.content.Context
+import android.content.DialogInterface
+import android.os.Looper
+import android.provider.AlarmClock
+import android.provider.CalendarContract
+import android.view.ContextThemeWrapper
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.recyclerview.widget.RecyclerView
+import androidx.work.Configuration
+import androidx.work.testing.WorkManagerTestInitHelper
+import com.weatherapp.libre.almanac.LunarCacheManager
+import com.weatherapp.libre.almanac.MoonAlmanacDay
+import com.weatherapp.libre.databinding.ActivityMainBinding
+import com.weatherapp.libre.lunar.EclipseContacts
+import com.weatherapp.libre.lunar.EclipseType
+import com.weatherapp.libre.lunar.LunarCalculator
+import com.weatherapp.libre.lunar.LunarEclipseInfo
+import com.weatherapp.libre.lunar.MoonEventType
+import com.weatherapp.libre.lunar.MoonPhaseCalculator
+import com.weatherapp.libre.solar.Observer
+import com.weatherapp.libre.solar.SolarLightingEngine
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowDialog
+import org.robolectric.shadows.ShadowSettings
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneId
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+import java.util.Locale
+import java.util.TimeZone
+import com.weatherapp.libre.lunar.Observer as LunarObserver
+
+/**
+ * The expected minute is always the nearest one. Where a time comes from the app's own astronomy, the test takes the
+ * instant from the engine (measured by the golden tests) and rounds it itself; only the showing of it is under test.
+ */
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "en")
+class ShownAstronomyTimesTest {
+
+    private val context: Context = RuntimeEnvironment.getApplication()
+    private val themed: Context get() = ContextThemeWrapper(context, R.style.Theme_WeatherAPP)
+
+    private val toronto: ZoneId = ZoneId.of("America/Toronto")
+    private val tokyo: ZoneId = ZoneId.of("Asia/Tokyo")
+    private val ottawa = LocationItem(
+        id = 1L, name = "Ottawa", admin1 = "Ontario", country = "Canada", latitude = 45.4215, longitude = -75.6972
+    )
+
+    private lateinit var savedZone: TimeZone
+
+    @Before
+    fun setUp() {
+        savedZone = TimeZone.getDefault()
+        ShadowSettings.set24HourTimeFormat(true)
+    }
+
+    @After
+    fun tearDown() {
+        TimeZone.setDefault(savedZone)
+    }
+
+    private fun phoneIn(zone: ZoneId) = TimeZone.setDefault(TimeZone.getTimeZone(zone))
+
+    /** The minute an almanac prints: from 30 seconds on, the next one. */
+    private fun almanacMinute(instant: Instant, zone: ZoneId): String =
+        instant.plusSeconds(30).truncatedTo(ChronoUnit.MINUTES).atZone(zone).format(DateTimeFormatter.ofPattern("HH:mm", Locale.US))
+
+    private fun local(text: String, zone: ZoneId = toronto): Instant = LocalDateTime.parse(text).atZone(zone).toInstant()
+
+    private fun Instant.isLateInItsMinute() = epochSecond % 60 >= 40
+
+    private fun sunrise(date: LocalDate): Instant =
+        SolarLightingEngine.calculateSolarLightingPhases(date, toronto, Observer(ottawa.latitude, ottawa.longitude))
+            .sunriseBeforeNoon!!.instantUtc
+
+    private fun sunset(date: LocalDate): Instant =
+        SolarLightingEngine.calculateSolarLightingPhases(date, toronto, Observer(ottawa.latitude, ottawa.longitude))
+            .sunsetAfterNoon!!.instantUtc
+
+    private fun moonrise(date: LocalDate): Instant? =
+        LunarCalculator.moonEventsForLocalDate(date, toronto, LunarObserver(ottawa.latitude, ottawa.longitude))
+            .firstOrNull { it.type == MoonEventType.MOONRISE }?.instantUtc
+
+    /** The first date from 1 March 2026 on which all the [times] are 40 seconds or more into their minute. */
+    private fun dateWithLateSeconds(vararg times: (LocalDate) -> Instant?): LocalDate =
+        generateSequence(LocalDate.of(2026, 3, 1)) { it.plusDays(1) }.take(366)
+            .first { date -> times.all { it(date)?.isLateInItsMinute() == true } }
+
+    private fun <H : RecyclerView.ViewHolder> RecyclerView.Adapter<H>.row(expand: Int? = null): View {
+        val holder = createViewHolder(FrameLayout(themed), 0)
+        bindViewHolder(holder, 0)
+        if (expand != null) {
+            holder.itemView.let { it.findViewById<View>(expand) ?: it }.performClick()
+            bindViewHolder(holder, 0)
+        }
+        return holder.itemView
+    }
+
+    private fun View.textOf(id: Int): String = findViewById<TextView>(id).text.toString()
+
+    private fun assertShows(text: String, vararg parts: String) {
+        for (part in parts) assertTrue("'$part' is not in '$text'", part in text)
+    }
+
+    private fun newActivity(): AppCompatActivity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+
+    private fun newManager(activity: AppCompatActivity): AstronomyDisplayManager {
+        val binding = ActivityMainBinding.inflate(activity.layoutInflater)
+        activity.setContentView(binding.root)
+        return AstronomyDisplayManager(activity, binding, LocationPreferences(activity))
+    }
+
+    // Main card, alarm and lists
+
+    @Test
+    fun mainCard_showsTheNearestMinute() {
+        val manager = newManager(newActivity())
+        assertEquals("05:15", manager.formatInstant(local("2026-06-21T05:14:40"), toronto, true))
+        assertEquals("9:00 PM", manager.formatInstant(local("2026-06-21T20:59:40"), toronto, false))
+    }
+
+    @Test
+    fun alarmOfASunPhase_isSetFromTheShownMinute() {
+        val activity = newActivity()
+        LocationPreferences(activity).saveSolarAlarmLeadMinutes(10)
+        val manager = newManager(activity)
+        manager.setLocation(ottawa, toronto.id)
+        val start = local("2026-06-21T18:30:40")
+        val sunset = SolarPhaseDetail(1, "Sunset", SolarPhaseKind.SUNSET, "", "", "", startInstant = start, endInstant = start)
+        manager.promptSetSolarAlarm(sunset)
+        shadowOf(Looper.getMainLooper()).idle()
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertShows(dialog.findViewById<TextView>(android.R.id.message)!!.text.toString(), "(18:31)", "18:21")
+
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val intent = shadowOf(activity).nextStartedActivity
+        assertEquals(18, intent.getIntExtra(AlarmClock.EXTRA_HOUR, -1))
+        assertEquals(21, intent.getIntExtra(AlarmClock.EXTRA_MINUTES, -1))
+    }
+
+    @Test
+    fun naturalLightList_showsSunriseAndSunsetRoundedUp() {
+        val date = dateWithLateSeconds(::sunrise, ::sunset)
+        val rows = naturalLightRows(date, toronto, Observer(ottawa.latitude, ottawa.longitude), local("2026-01-01T12:00"))
+        fun shown(kind: SolarPhaseKind): String {
+            val adapter = SolarPhaseAdapter()
+            adapter.submitList(rows.filter { it.kind == kind })
+            return adapter.row().textOf(R.id.tvPhaseTimeRange)
+        }
+        val rise = almanacMinute(sunrise(date), toronto)
+        val set = almanacMinute(sunset(date), toronto)
+        assertEquals(rise, shown(SolarPhaseKind.SUNRISE))
+        assertEquals(set, shown(SolarPhaseKind.SUNSET))
+        assertEquals("$rise – $set", shown(SolarPhaseKind.DAYTIME))
+    }
+
+    @Test
+    fun sevenDayList_showsSunAndMoonTimesRoundedUp() {
+        val date = dateWithLateSeconds(::moonrise)
+        val adapter = DayForecastAdapter()
+        adapter.setLocation(ottawa, toronto.id)
+        adapter.submitList(
+            listOf(
+                DayForecast(
+                    dateString = date.toString(), dayOfWeek = "", formattedDate = "", weatherCode = 0, weatherDescription = "",
+                    iconEmoji = "", tempMax = 1.0, tempMin = 0.0, windSpeedMaxKmH = 0.0, uvIndexMax = 0.0, humidityPct = 0,
+                    visibilityMeters = 0.0, cloudCoverPct = 0, airQualityIndex = 0, isExpanded = true,
+                    solarSummary = SolarDaySummary(local("2026-06-21T05:14:40"), local("2026-06-21T20:54:40"))
+                )
+            )
+        )
+        val row = adapter.row()
+        assertEquals("05:15 / 20:55", row.textOf(R.id.tvExpandedSunriseSunset))
+        assertShows(row.textOf(R.id.tvExpandedMoonAzimuth), almanacMinute(moonrise(date)!!, toronto))
+    }
+
+    @Test
+    fun darkSkyList_showsTheNearestMinute() {
+        val adapter = DarkSkyWindowAdapter()
+        val window = DarkSkyWindow(local("2026-06-20T23:59:40"), local("2026-06-21T03:02:40"), 183, "Good", 10, "")
+        adapter.submitList(listOf(window), isMultiNight = true, zoneId = toronto)
+        val row = adapter.row()
+        assertEquals("00:00 – 03:03", row.textOf(R.id.tvWindowTimeRange))
+        assertEquals("the date of the shown start", "SUN, JUN 21", row.textOf(R.id.tvWindowDateHeader))
+    }
+
+    @Test
+    fun nightVisibilityList_showsTheNearestMinute() {
+        val adapter = NightVisibilityPeriodAdapter()
+        val period = VisibilityPeriod(local("2026-06-20T23:59:40"), local("2026-06-21T03:02:40"), "Low Light", 0.1, 1.0, "", null)
+        adapter.submitList(listOf(period), isMultiNight = true, zoneId = toronto)
+        val row = adapter.row()
+        assertEquals("00:00 – 03:03", row.textOf(R.id.tvPeriodTimeRange))
+        assertEquals("the date of the shown start", "SUN, JUN 21", row.textOf(R.id.tvPeriodDateHeader))
+    }
+
+    @Test
+    fun solunarList_showsTheNearestMinute() {
+        fun at(time: String) = local("2026-06-21T$time")
+        val adapter = SolunarDayAdapter()
+        val day = SolunarDaySummary(
+            date = LocalDate.of(2026, 6, 21), phaseName = "", illumination = 0.5,
+            moonrise = at("12:10:40"), moonset = at("23:11:40"), transit = at("17:12:40"), nadir = at("05:13:40"),
+            majorPeriods = listOf(SolunarPeriod(at("16:14:40"), at("18:15:40"), "Major", "Transit")),
+            minorPeriods = listOf(SolunarPeriod(at("11:16:40"), at("12:17:40"), "Minor", "Moonrise")),
+            rating = 1, ratingLabel = ""
+        )
+        adapter.submitList(listOf(day), zoneId = toronto)
+        val row = adapter.row(expand = View.NO_ID)
+        assertShows(row.textOf(R.id.tvSolunarMoonRiseSet), "12:11", "23:12")
+        assertShows(row.textOf(R.id.tvSolunarTransitNadir), "17:13", "05:14")
+        assertShows(row.textOf(R.id.tvSolunarMajorPeriods), "16:15 – 18:16")
+        assertShows(row.textOf(R.id.tvSolunarMinorPeriods), "11:17 – 12:18")
+    }
+
+    // Lunar calendar and phone calendar, with the phone in Tokyo and the place in Ottawa
+
+    private fun moonDay(peak: Instant?, eclipse: LunarEclipseInfo? = null) = MoonAlmanacDay(
+        date = LocalDate.of(2026, 5, 31),
+        primaryPhase = MoonPhaseCalculator.phaseAt(local("2026-05-31T12:00")),
+        distanceKm = 400000.0,
+        eclipseInfo = eclipse,
+        moonrise = local("2026-05-31T20:10:40"),
+        moonset = local("2026-05-31T05:02:40"),
+        exactPhasePeakTime = peak,
+    )
+
+    /** The expanded row of the calendar's special events for [day], as the tab shows it for Ottawa. */
+    private fun lunarRow(activity: AppCompatActivity, day: MoonAlmanacDay): View {
+        phoneIn(tokyo)
+        LunarCacheManager.save3YearMapCache(activity, listOf(day))
+        val manager = newManager(activity)
+        manager.isLunarFilterActive = true
+        manager.updateInlineLunarCalendarDisplay(ottawa.also { manager.setLocation(it, toronto.id) })
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        val adapter = activity.findViewById<RecyclerView>(R.id.rvInlineLunarWeek).adapter!!
+        @Suppress("UNCHECKED_CAST")
+        return (adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>).row(expand = R.id.cardLunarDay)
+    }
+
+    @Test
+    fun lunarCalendar_showsEveryTimeInThePlacesZone() {
+        fun at(time: String) = local("2026-05-31T$time")
+        val contacts = EclipseContacts(at("20:01:40"), at("21:02:40"), at("22:03:40"), at("22:04:40"), at("23:05:40"), at("23:06:40"))
+        val eclipse = LunarEclipseInfo(EclipseType.TOTAL, 1.1, contacts, at("22:00:40"))
+        val row = lunarRow(newActivity(), moonDay(at("23:30:10"), eclipse))
+        assertShows(row.textOf(R.id.tvIlluminationText), "Peak: 23:30")
+        assertShows(row.textOf(R.id.tvMoonriseSet), "20:11", "05:03")
+        assertShows(row.textOf(R.id.tvEclipseContacts), "20:02", "21:03", "22:04", "22:05", "23:06", "23:07")
+    }
+
+    /** The start of the calendar entry that a long press on the row of [day] makes. */
+    private fun calendarStart(day: MoonAlmanacDay): Instant {
+        val activity = newActivity()
+        lunarRow(activity, day).findViewById<View>(R.id.cardLunarDay).performLongClick()
+        val intent = shadowOf(activity).nextStartedActivity
+        return Instant.ofEpochMilli(intent.getLongExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0L))
+    }
+
+    @Test
+    fun calendarEntry_beginsAtTheShownMinute() {
+        val eclipse = LunarEclipseInfo(EclipseType.TOTAL, 1.1, EclipseContacts(), local("2026-05-31T22:00:40"))
+        assertEquals(local("2026-05-31T22:01"), calendarStart(moonDay(local("2026-05-31T23:30:10"), eclipse)))
+        assertEquals(local("2026-05-31T23:31"), calendarStart(moonDay(local("2026-05-31T23:30:40"))))
+        assertEquals("noon of the day at the place", local("2026-05-31T12:00"), calendarStart(moonDay(null)))
+    }
+
+    // Widgets
+
+    private fun widget(provider: Class<out BaseWeatherWidgetProvider>, layout: Int, now: Instant): View {
+        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor { }.build())
+        val prefs = LocationPreferences(context)
+        context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
+            .edit().putInt("app_location_tab_count", 1).apply()
+        prefs.saveTabLocation(0, ottawa)
+        val model = prefs.getActiveModelForLocation(ottawa).openMeteoKey
+        val key = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", ottawa.latitude, ottawa.longitude, model)
+        val json = """{"latitude": 45.4215, "longitude": -75.6972, "timezone": "America/Toronto", "current": {"weather_code": 2}}"""
+        prefs.savePersistentCache(key, json, System.currentTimeMillis())
+
+        val manager = shadowOf(AppWidgetManager.getInstance(context))
+        val id = manager.createWidget(provider, layout)
+        manager.addBoundWidget(id, AppWidgetProviderInfo().also {
+            it.provider = ComponentName(context, provider)
+            it.initialLayout = layout
+        })
+        runBlocking { WidgetSyncWorker.rebuildAndUpdate(context, id, Clock.fixed(now, ZoneOffset.UTC)) }
+        shadowOf(Looper.getMainLooper()).idle()
+        return manager.getViewFor(id)
+    }
+
+    /** At 16:00 in Ottawa on [date] it is already the next day in Tokyo. */
+    private fun assertWidgetShows(date: LocalDate) {
+        val now = local("${date}T16:00")
+        val view = widget(WeatherWidgetProvider4x2::class.java, R.layout.widget_layout_4x2, now)
+        assertEquals("↑ " + almanacMinute(sunrise(date), toronto), view.textOf(R.id.tv_widget_sunrise))
+        assertEquals("↓ " + almanacMinute(sunset(date), toronto), view.textOf(R.id.tv_widget_sunset))
+        assertShows(view.textOf(R.id.tv_widget_moonrise), almanacMinute(moonrise(date)!!, toronto))
+    }
+
+    @Test
+    fun widget_showsSunriseSunsetAndMoonriseRoundedUp() {
+        phoneIn(toronto)
+        assertWidgetShows(dateWithLateSeconds(::sunrise, ::sunset, ::moonrise))
+    }
+
+    @Test
+    fun widget_showsTheTimesOfThePlacesDate() {
+        phoneIn(tokyo)
+        assertWidgetShows(dateWithLateSeconds(::sunrise, ::sunset, ::moonrise))
+    }
+}

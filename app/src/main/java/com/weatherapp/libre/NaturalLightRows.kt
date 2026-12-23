@@ -14,6 +14,7 @@ import java.time.ZoneId
 fun naturalLightRows(date: LocalDate, zoneId: ZoneId, observer: Observer, nowInstant: Instant): List<SolarPhaseDetail> {
     fun phasesOf(day: LocalDate) =
         SolarLightingEngine.calculateChronologicalSolarPhases(day, zoneId, observer, nowInstant = nowInstant)
+            .map { SolarPhaseText.withShownMinutes(it, zoneId) }
 
     val phases = phasesOf(date)
     val isToday = date == nowInstant.atZone(zoneId).toLocalDate()

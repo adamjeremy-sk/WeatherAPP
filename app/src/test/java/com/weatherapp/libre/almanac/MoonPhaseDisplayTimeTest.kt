@@ -5,6 +5,7 @@ import android.content.Context
 import android.view.ContextThemeWrapper
 import android.widget.FrameLayout
 import android.widget.TextView
+import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.MoonPhaseCalculator
@@ -63,11 +64,12 @@ class MoonPhaseDisplayTimeTest {
         MoonPhaseCalculator.phaseEventsBetween(Instant.parse("2024-04-08T00:00:00Z"), Instant.parse("2024-04-09T00:00:00Z"))
             .single { it.type == MoonPhaseName.NEW_MOON }.instantUtc
 
-    /** The text of the calendar's row for [day], with the phone in [zone]. */
+    /** The text of the calendar's row for [day] of a place in [zone], with the phone in another zone. */
     private fun calendarText(day: MoonAlmanacDay, zone: ZoneId): String {
-        TimeZone.setDefault(TimeZone.getTimeZone(zone))
+        TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
         val context: Context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.Theme_WeatherAPP)
-        val adapter = LunarDayAdapter(days = listOf(day))
+        val adapter = LunarDayAdapter()
+        adapter.submitData(listOf(day), 1, zone)
         val holder = adapter.onCreateViewHolder(FrameLayout(context), 0)
         adapter.onBindViewHolder(holder, 0)
         return holder.itemView.findViewById<TextView>(R.id.tvIlluminationText).text.toString()
@@ -75,7 +77,7 @@ class MoonPhaseDisplayTimeTest {
 
     @Test
     fun nearestMinute_roundsLikeAnAlmanac() {
-        fun rounded(text: String) = MoonPhaseDisplayTime.nearestMinute(Instant.parse(text)).toString()
+        fun rounded(text: String) = AstroDisplayTime.nearestMinute(Instant.parse(text)).toString()
 
         assertEquals("2024-04-08T18:21:00Z", rounded("2024-04-08T18:20:48Z"))
         assertEquals("2024-04-08T18:20:00Z", rounded("2024-04-08T18:20:29.999Z"))
@@ -85,7 +87,7 @@ class MoonPhaseDisplayTimeTest {
 
     @Test
     fun newMoonOf8April2024_isShownAs1821() {
-        assertEquals(PUBLISHED_NEW_MOON, MoonPhaseDisplayTime.nearestMinute(computedNewMoon()))
+        assertEquals(PUBLISHED_NEW_MOON, AstroDisplayTime.nearestMinute(computedNewMoon()))
 
         val day = MoonAlmanacManager.getMoonAlmanac(LocalDate.of(2024, 4, 8), 1, ottawa, ZoneOffset.UTC).single()
         val text = calendarText(day, ZoneOffset.UTC)
@@ -99,7 +101,7 @@ class MoonPhaseDisplayTimeTest {
         assertEquals(LocalDate.of(2024, 4, 8), newMoon.atZone(zone).toLocalDate())
 
         // The list in the Moon dialog takes the date from the rounded time.
-        assertEquals("2024-04-09T00:00", MoonPhaseDisplayTime.nearestMinute(newMoon).atZone(zone).toLocalDateTime().toString())
+        assertEquals("2024-04-09T00:00", AstroDisplayTime.nearestMinute(newMoon).atZone(zone).toLocalDateTime().toString())
 
         val (april8, april9) = MoonAlmanacManager.getMoonAlmanac(LocalDate.of(2024, 4, 8), 2, ottawa, zone)
         assertNull(april8.exactPhasePeakTime)

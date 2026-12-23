@@ -79,16 +79,18 @@ class NaturalLightRowsTest {
     private fun ownRows(place: Place, date: String, localNow: String): List<Row> =
         SolarLightingEngine.calculateChronologicalSolarPhases(
             LocalDate.parse(date), place.zone, Observer(place.latitude, place.longitude), nowInstant = place.at(localNow)
-        ).map { Row(it.getDisplayName(context), SolarPhaseText.timeRange(context, it), it.isCurrentActivePhase) }
+        ).map { SolarPhaseText.withShownMinutes(it, place.zone) }
+            .map { Row(it.getDisplayName(context), SolarPhaseText.timeRange(context, it), it.isCurrentActivePhase) }
 
-    /** The shown start and end are cut to the minute, so each is a minute that lies within the tolerance of the expected time. */
+    /** The shown start and end are the nearest minutes, so each is a minute that lies within the tolerance of the expected time. */
     private fun assertAddedRow(name: String, start: String, end: String, row: Row) {
         assertEquals(name, row.name)
         assertTrue("$name is highlighted", row.isHighlighted)
         val times = row.times.split(" – ").map { LocalTime.parse(it) }
         for ((expected, actual) in listOf(start, end).map { LocalTime.parse(it) }.zip(times)) {
-            val earliest = expected.minusSeconds(TOLERANCE_SECONDS).truncatedTo(ChronoUnit.MINUTES)
-            val latest = expected.plusSeconds(TOLERANCE_SECONDS).truncatedTo(ChronoUnit.MINUTES)
+            fun nearestMinute(time: LocalTime) = time.plusSeconds(30).truncatedTo(ChronoUnit.MINUTES)
+            val earliest = nearestMinute(expected.minusSeconds(TOLERANCE_SECONDS))
+            val latest = nearestMinute(expected.plusSeconds(TOLERANCE_SECONDS))
             assertTrue("$name: ${row.times}, expected $start – $end", actual in earliest..latest)
         }
         assertEquals("$name: two times in ${row.times}", 2, times.size)

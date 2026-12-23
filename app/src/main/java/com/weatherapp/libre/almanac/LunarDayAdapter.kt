@@ -10,12 +10,14 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.theme.BoutiqueThemeEngine
+import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.EclipseType
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.LunarPhaseCategory
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -24,7 +26,6 @@ import kotlin.math.asin
 import kotlin.math.roundToInt
 
 class LunarDayAdapter(
-    private var days: List<MoonAlmanacDay> = emptyList(),
     private var themeMode: Int = 1,
     val showNextPhaseCountdown: Boolean = true,
     val highlightSpecialEvents: Boolean = true,
@@ -32,10 +33,15 @@ class LunarDayAdapter(
 ) : RecyclerView.Adapter<LunarDayAdapter.DayViewHolder>() {
 
     private val expandedPositions = mutableSetOf<Int>()
+    private var days: List<MoonAlmanacDay> = emptyList()
 
-    fun submitData(newDays: List<MoonAlmanacDay>, newThemeMode: Int) {
+    /** The place's zone, in which every time of a row is shown; it comes with the days. */
+    private lateinit var zoneId: ZoneId
+
+    fun submitData(newDays: List<MoonAlmanacDay>, newThemeMode: Int, newZoneId: ZoneId) {
         days = newDays
         themeMode = newThemeMode
+        zoneId = newZoneId
         expandedPositions.clear()
         notifyDataSetChanged()
     }
@@ -56,7 +62,7 @@ class LunarDayAdapter(
         val day = days[position]
         val isExpanded = expandedPositions.contains(position)
         val isSpecialEventsList = days.size > 7
-        holder.bind(day, position, isExpanded, themeMode, isSpecialEventsList, showNextPhaseCountdown, highlightSpecialEvents) { pos ->
+        holder.bind(day, position, isExpanded, themeMode, zoneId, isSpecialEventsList, showNextPhaseCountdown, highlightSpecialEvents) { pos ->
             if (expandedPositions.contains(pos)) {
                 expandedPositions.remove(pos)
             } else {
@@ -114,6 +120,7 @@ class LunarDayAdapter(
             position: Int,
             isExpanded: Boolean,
             themeMode: Int,
+            zoneId: ZoneId,
             isSpecialEventsList: Boolean = false,
             showNextPhaseCountdown: Boolean = true,
             highlightSpecialEvents: Boolean = true,
@@ -231,10 +238,11 @@ class LunarDayAdapter(
             tvMoonStageName.text = "$phaseNameStr ${day.primaryPhase.phaseCategory.getEmoji()}"
 
             // Illumination % and Peak Time
-            val localTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault())
+            val localTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(zoneId)
+            fun shown(instant: Instant): String = localTimeFormatter.format(AstroDisplayTime.nearestMinute(instant))
             val pct = (day.primaryPhase.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
             if (day.exactPhasePeakTime != null) {
-                val peakStr = localTimeFormatter.format(MoonPhaseDisplayTime.nearestMinute(day.exactPhasePeakTime))
+                val peakStr = shown(day.exactPhasePeakTime)
                 tvIlluminationText.text = "$pct% • ${itemView.context.getString(R.string.label_phase_peak_time, peakStr)}"
             } else {
                 tvIlluminationText.text = itemView.context.getString(R.string.illumination_percentage_format, pct)
@@ -257,8 +265,8 @@ class LunarDayAdapter(
                 val riseAzStr = day.moonriseAzimuthDeg?.let { " (${it.roundToInt()}°)" } ?: ""
                 val setAzStr = day.moonsetAzimuthDeg?.let { " (${it.roundToInt()}°)" } ?: ""
 
-                val riseStr = day.moonrise?.let { localTimeFormatter.format(it) + riseAzStr } ?: itemView.context.getString(R.string.moon_no_rise)
-                val setStr = day.moonset?.let { localTimeFormatter.format(it) + setAzStr } ?: itemView.context.getString(R.string.moon_no_set)
+                val riseStr = day.moonrise?.let { shown(it) + riseAzStr } ?: itemView.context.getString(R.string.moon_no_rise)
+                val setStr = day.moonset?.let { shown(it) + setAzStr } ?: itemView.context.getString(R.string.moon_no_set)
                 tvMoonriseSet.text = "${itemView.context.getString(R.string.moonrise_label, riseStr)} • ${itemView.context.getString(R.string.moonset_label, setStr)}"
 
                 tvTransitInfo.text = itemView.context.getString(R.string.transit_alt_format, day.transitAltitudeDeg) + " • " + itemView.context.getString(R.string.transit_az_format, day.transitAzimuthDeg)
@@ -284,12 +292,12 @@ class LunarDayAdapter(
 
                     val c = day.eclipseInfo.contacts
                     val contactsText = buildString {
-                        c.p1?.let { append("P1: ").append(localTimeFormatter.format(it)).append("  ") }
-                        c.u1?.let { append("U1: ").append(localTimeFormatter.format(it)).append("  ") }
-                        c.u2?.let { append("U2: ").append(localTimeFormatter.format(it)).append("\n") }
-                        c.u3?.let { append("U3: ").append(localTimeFormatter.format(it)).append("  ") }
-                        c.u4?.let { append("U4: ").append(localTimeFormatter.format(it)).append("  ") }
-                        c.p4?.let { append("P4: ").append(localTimeFormatter.format(it)) }
+                        c.p1?.let { append("P1: ").append(shown(it)).append("  ") }
+                        c.u1?.let { append("U1: ").append(shown(it)).append("  ") }
+                        c.u2?.let { append("U2: ").append(shown(it)).append("\n") }
+                        c.u3?.let { append("U3: ").append(shown(it)).append("  ") }
+                        c.u4?.let { append("U4: ").append(shown(it)).append("  ") }
+                        c.p4?.let { append("P4: ").append(shown(it)) }
                     }
                     tvEclipseContacts.text = contactsText
                 } else {
@@ -323,7 +331,7 @@ class LunarDayAdapter(
 
             // Long Press Launches Native Calendar Intent
             cardLunarDay.setOnLongClickListener {
-                CalendarIntentHelper.launchCalendarEvent(itemView.context, day)
+                CalendarIntentHelper.launchCalendarEvent(itemView.context, day, zoneId)
                 true
             }
         }

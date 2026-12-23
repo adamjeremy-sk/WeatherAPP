@@ -10,11 +10,6 @@ import android.view.View
 import android.widget.TextView
 import androidx.work.Configuration
 import androidx.work.testing.WorkManagerTestInitHelper
-import com.weatherapp.libre.solar.LightingDefinitions
-import com.weatherapp.libre.solar.Observer
-import com.weatherapp.libre.solar.SolarLightingEngine
-import com.weatherapp.libre.solar.SolarLightingResult
-import com.weatherapp.libre.solar.SolarRiseSetSolver
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,27 +20,14 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.annotation.Implementation
-import org.robolectric.annotation.Implements
-import java.time.LocalDate
-import java.time.ZoneId
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneOffset
 import java.util.Locale
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], shadows = [WidgetEveningSunsetTest.EngineOfOneDate::class])
+@Config(sdk = [34])
 class WidgetEveningSunsetTest {
-
-    /** The widget asks for the phone's date, which a test cannot set; this gives it the real sun times of [DATE] instead. */
-    @Implements(SolarLightingEngine::class, isInAndroidSdk = false)
-    class EngineOfOneDate {
-        @Implementation
-        fun calculateSolarLightingPhases(
-            @Suppress("UNUSED_PARAMETER") localDate: LocalDate,
-            zoneId: ZoneId,
-            observer: Observer,
-            lightingDefinitions: LightingDefinitions
-        ): SolarLightingResult = SolarRiseSetSolver.solve(DATE, zoneId, observer, lightingDefinitions)
-    }
 
     private lateinit var context: Context
 
@@ -93,20 +75,21 @@ class WidgetEveningSunsetTest {
             it.provider = ComponentName(context, provider)
             it.initialLayout = layout
         })
-        runBlocking { WidgetSyncWorker.rebuildAndUpdate(context, id) }
+        runBlocking { WidgetSyncWorker.rebuildAndUpdate(context, id, Clock.fixed(NOON, ZoneOffset.UTC)) }
         shadowOf(Looper.getMainLooper()).idle()
         return manager.getViewFor(id)
     }
 
     private companion object {
-        val DATE: LocalDate = LocalDate.of(2026, 8, 3)
+        /** 12:00 of 2026-08-03 in Utqiagvik. */
+        val NOON: Instant = Instant.parse("2026-08-03T20:00:00Z")
 
         /**
          * golden/evenings/evenings.txt: the evening of 2026-08-03 ends with the sunset of 2026-08-04T09:28:32Z, 01:28:32
-         * local time; within 60 s of it the shown minute is one of these. The calendar's sunset of that date is the
+         * local time; within 60 s of it the nearest minute is one of these. The calendar's sunset of that date is the
          * evening before's, 2026-08-03T09:42:15Z or 01:42:15.
          */
-        val EVENING_SUNSET = setOf("↓ 01:27", "↓ 01:28", "↓ 01:29")
+        val EVENING_SUNSET = setOf("↓ 01:28", "↓ 01:29", "↓ 01:30")
 
         val FORECAST_JSON = """
             {"latitude": 71.2906, "longitude": -156.7886, "elevation": 0.0, "timezone": "America/Anchorage",

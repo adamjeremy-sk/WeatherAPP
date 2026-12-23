@@ -51,8 +51,9 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
 
         fun bind(item: DarkSkyWindow) {
             val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-            val startLocal = item.startUtc.atZone(zoneId).format(formatter)
-            val endLocal = item.endUtc.atZone(zoneId).format(formatter)
+            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
+            val startLocal = shownStart.format(formatter)
+            val endLocal = AstroDisplayTime.nearestMinute(item.endUtc).atZone(zoneId).format(formatter)
 
             val context = binding.root.context
             binding.tvWindowTimeRange.text = "$startLocal – $endLocal"
@@ -66,7 +67,7 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
 
             if (isMultiNight) {
                 val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
-                binding.tvWindowDateHeader.text = item.startUtc.atZone(zoneId).format(dateFmt).uppercase(Locale.getDefault())
+                binding.tvWindowDateHeader.text = shownStart.format(dateFmt).uppercase(Locale.getDefault())
                 binding.tvWindowDateHeader.visibility = View.VISIBLE
             } else {
                 binding.tvWindowDateHeader.visibility = View.GONE

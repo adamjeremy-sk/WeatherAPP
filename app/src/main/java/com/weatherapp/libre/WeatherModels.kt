@@ -52,8 +52,8 @@ data class GeocodingResult(
     val admin1: String? = null,
     val country: String? = null,
     @SerializedName("country_code") val countryCode: String? = null,
-    val latitude: Double,
-    val longitude: Double,
+    val latitude: Double?,
+    val longitude: Double?,
     val elevation: Double? = 0.0
 )
 

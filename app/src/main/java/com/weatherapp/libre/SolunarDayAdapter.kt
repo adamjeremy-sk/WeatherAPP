@@ -9,6 +9,7 @@ import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import com.weatherapp.theme.ColorPalette
 import java.time.ZoneId
+import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -59,6 +60,8 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
 
             val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
 
+            fun shown(instant: Instant): String = AstroDisplayTime.nearestMinute(instant).atZone(zoneId).format(timeFmt)
+
             val context = binding.root.context
             val illumPct = (item.illumination * 100).toInt()
             val phaseNameLocalized = item.phaseCategory?.let { cat ->
@@ -72,19 +75,19 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
             if (isExpanded) {
                 binding.layoutExpandedDetails.visibility = View.VISIBLE
 
-                val riseStr = item.moonrise?.atZone(zoneId)?.format(timeFmt) ?: context.getString(R.string.position_no_rise)
-                val setStr = item.moonset?.atZone(zoneId)?.format(timeFmt) ?: context.getString(R.string.position_no_set)
+                val riseStr = item.moonrise?.let(::shown) ?: context.getString(R.string.position_no_rise)
+                val setStr = item.moonset?.let(::shown) ?: context.getString(R.string.position_no_set)
                 binding.tvSolunarMoonRiseSet.text = context.getString(R.string.solunar_moonrise_moonset, riseStr, setStr)
 
-                val transitStr = item.transit?.atZone(zoneId)?.format(timeFmt) ?: context.getString(R.string.position_unavailable)
-                val nadirStr = item.nadir?.atZone(zoneId)?.format(timeFmt) ?: context.getString(R.string.position_unavailable)
+                val transitStr = item.transit?.let(::shown) ?: context.getString(R.string.position_unavailable)
+                val nadirStr = item.nadir?.let(::shown) ?: context.getString(R.string.position_unavailable)
                 binding.tvSolunarTransitNadir.text = context.getString(R.string.solunar_transit_nadir, transitStr, nadirStr)
 
                 // Format Major Periods
                 val majorListStr = if (item.majorPeriods.isNotEmpty()) {
                     item.majorPeriods.joinToString(", ") { p ->
-                        val s = p.startUtc.atZone(zoneId).format(timeFmt)
-                        val e = p.endUtc.atZone(zoneId).format(timeFmt)
+                        val s = shown(p.startUtc)
+                        val e = shown(p.endUtc)
                         "$s – $e (${p.getLocalizedCenterEvent(context)})"
                     }
                 } else "None"
@@ -93,8 +96,8 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
                 // Format Minor Periods
                 val minorListStr = if (item.minorPeriods.isNotEmpty()) {
                     item.minorPeriods.joinToString(", ") { p ->
-                        val s = p.startUtc.atZone(zoneId).format(timeFmt)
-                        val e = p.endUtc.atZone(zoneId).format(timeFmt)
+                        val s = shown(p.startUtc)
+                        val e = shown(p.endUtc)
                         "$s – $e (${p.getLocalizedCenterEvent(context)})"
                     }
                 } else "None"
