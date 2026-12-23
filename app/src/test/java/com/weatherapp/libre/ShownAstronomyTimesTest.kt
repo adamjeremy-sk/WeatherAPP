@@ -16,8 +16,6 @@ import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.RecyclerView
-import androidx.work.Configuration
-import androidx.work.testing.WorkManagerTestInitHelper
 import com.weatherapp.libre.almanac.LunarCacheManager
 import com.weatherapp.libre.almanac.MoonAlmanacDay
 import com.weatherapp.libre.databinding.ActivityMainBinding
@@ -148,6 +146,7 @@ class ShownAstronomyTimesTest {
 
     @Test
     fun alarmOfASunPhase_isSetFromTheShownMinute() {
+        phoneIn(toronto)
         val activity = newActivity()
         LocationPreferences(activity).saveSolarAlarmLeadMinutes(10)
         val manager = newManager(activity)
@@ -256,7 +255,7 @@ class ShownAstronomyTimesTest {
     /** The expanded row of the calendar's special events for [day], as the tab shows it for Ottawa. */
     private fun lunarRow(activity: AppCompatActivity, day: MoonAlmanacDay): View {
         phoneIn(tokyo)
-        LunarCacheManager.save3YearMapCache(activity, listOf(day))
+        LunarCacheManager.save3YearMapCache(activity, listOf(day), ottawa, toronto)
         val manager = newManager(activity)
         manager.isLunarFilterActive = true
         manager.updateInlineLunarCalendarDisplay(ottawa.also { manager.setLocation(it, toronto.id) })
@@ -296,7 +295,7 @@ class ShownAstronomyTimesTest {
     // Widgets
 
     private fun widget(provider: Class<out BaseWeatherWidgetProvider>, layout: Int, now: Instant): View {
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor { }.build())
+        initializeWorkManagerWithoutWidgetSync(context)
         val prefs = LocationPreferences(context)
         context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
             .edit().putInt("app_location_tab_count", 1).apply()

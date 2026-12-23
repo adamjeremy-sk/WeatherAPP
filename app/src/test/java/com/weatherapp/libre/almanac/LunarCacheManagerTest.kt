@@ -35,7 +35,11 @@ class LunarCacheManagerTest {
     private val days = MoonAlmanacManager.getMoonAlmanac(LocalDate.of(2026, 1, 3), 1, ottawa, ZoneOffset.UTC)
 
     private fun writeCacheFile(version: Int) {
-        val json = LunarCacheManager.gson.toJson(Lunar3YearCacheWrapper(version = version, data = days))
+        val wrapper = Lunar3YearCacheWrapper(
+            version = version, data = days,
+            latitude = ottawa.latitude, longitude = ottawa.longitude, zoneId = ZoneOffset.UTC.id
+        )
+        val json = LunarCacheManager.gson.toJson(wrapper)
         File(tempFolder.root, "lunar_events_3yr_cache.json").writeText(json)
     }
 
@@ -43,7 +47,7 @@ class LunarCacheManagerTest {
     fun cacheWrittenWithVersion1_isNotReturned() {
         writeCacheFile(version = 1)
 
-        assertNull(LunarCacheManager.getCached3YearMap(context))
+        assertNull(LunarCacheManager.getCached3YearMap(context, ottawa, ZoneOffset.UTC))
     }
 
     /** Version 2 holds moonrise and moonset from before gate R2.4, with the wrong horizon. */
@@ -51,7 +55,7 @@ class LunarCacheManagerTest {
     fun cacheWrittenWithVersion2_isNotReturned() {
         writeCacheFile(version = 2)
 
-        assertNull(LunarCacheManager.getCached3YearMap(context))
+        assertNull(LunarCacheManager.getCached3YearMap(context, ottawa, ZoneOffset.UTC))
     }
 
     /** Version 3 holds eclipse times from before gate R2.6, with a larger shadow. */
@@ -59,13 +63,13 @@ class LunarCacheManagerTest {
     fun cacheWrittenWithVersion3_isNotReturned() {
         writeCacheFile(version = 3)
 
-        assertNull(LunarCacheManager.getCached3YearMap(context))
+        assertNull(LunarCacheManager.getCached3YearMap(context, ottawa, ZoneOffset.UTC))
     }
 
     @Test
     fun cacheWrittenWithTheCurrentVersion_isReturned() {
         writeCacheFile(version = LunarCacheManager.CACHE_SCHEMA_VERSION)
 
-        assertEquals(days.map { it.date }, LunarCacheManager.getCached3YearMap(context)?.map { it.date })
+        assertEquals(days.map { it.date }, LunarCacheManager.getCached3YearMap(context, ottawa, ZoneOffset.UTC)?.map { it.date })
     }
 }

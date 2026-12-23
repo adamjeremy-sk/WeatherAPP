@@ -51,7 +51,15 @@ class AstronomyDisplayManager(
 
     val savedSubTabIdx = locationPreferences.getSavedInlineSubTab()
     var activeInlineSubTab = InlineSubTab.entries.getOrElse(savedSubTabIdx) { InlineSubTab.CURRENT }
-    var inlineGoldenDate: LocalDate = LocalDate.now()
+    /** A date the user moved to; null stands for today at the place, so it follows a change of place. */
+    private var pickedGoldenDate: LocalDate? = null
+    private var pickedLunarDate: LocalDate? = null
+    var inlineGoldenDate: LocalDate
+        get() = pickedGoldenDate ?: todayAtPlace()
+        set(value) { pickedGoldenDate = value.takeIf { it != todayAtPlace() } }
+    var inlineLunarWeekDate: LocalDate
+        get() = pickedLunarDate ?: todayAtPlace()
+        set(value) { pickedLunarDate = value.takeIf { it != todayAtPlace() } }
     lateinit var inlineSolarPhaseAdapter: SolarPhaseAdapter
     var hourlyDisplayManager: HourlyDisplayManager? = null
 
@@ -63,7 +71,6 @@ class AstronomyDisplayManager(
     val nightVisAdapter = NightVisibilityPeriodAdapter()
     val solunarAdapter = SolunarDayAdapter()
 
-    var inlineLunarWeekDate: LocalDate = LocalDate.now()
     private var lunarDebounceJob: Job? = null
     lateinit var lunarCalendarAdapter: com.weatherapp.libre.almanac.LunarDayAdapter
 
@@ -94,18 +101,7 @@ class AstronomyDisplayManager(
                     updateInlineLunarCalendarDisplay(currentLocationItem)
                 }
 
-                val speedIdx = locationPreferences.getVolumeScrollSpeedIndex()
-                val delayMs = when (speedIdx) {
-                    1 -> 250L
-                    2 -> 200L
-                    3 -> 160L
-                    4 -> 120L
-                    5 -> 80L
-                    6 -> 50L
-                    7 -> 30L
-                    else -> 120L
-                }
-                handler.postDelayed(this, delayMs)
+                handler.postDelayed(this, volumeScrollDelayMs())
             }
         }
     }
@@ -150,6 +146,19 @@ class AstronomyDisplayManager(
         } catch (e: Exception) {
             ZoneId.systemDefault()
         }
+    }
+
+    private fun todayAtPlace(): LocalDate = LocalDate.now(resolveZoneId(locationTimezoneStr))
+
+    private fun volumeScrollDelayMs(): Long = when (locationPreferences.getVolumeScrollSpeedIndex()) {
+        1 -> 250L
+        2 -> 200L
+        3 -> 160L
+        4 -> 120L
+        5 -> 80L
+        6 -> 50L
+        7 -> 30L
+        else -> 120L
     }
 
     fun formatInstant(instant: Instant?, zoneId: ZoneId, is24Hour: Boolean = false): String {
@@ -414,8 +423,8 @@ class AstronomyDisplayManager(
 
         layoutProgress?.visibility = View.VISIBLE
 
+        val zoneId = resolveZoneId(locationTimezoneStr)
         activity.lifecycleScope.launch(kotlinx.coroutines.Dispatchers.Default) {
-            val zoneId = resolveZoneId(locationTimezoneStr)
             val events = com.weatherapp.libre.almanac.LunarCacheManager.generate3YearMap(location, zoneId) { percent ->
                 activity.runOnUiThread {
                     progressScore?.progress = percent
@@ -423,12 +432,12 @@ class AstronomyDisplayManager(
                 }
             }
 
-            com.weatherapp.libre.almanac.LunarCacheManager.save3YearMapCache(activity.applicationContext, events)
+            com.weatherapp.libre.almanac.LunarCacheManager.save3YearMapCache(activity.applicationContext, events, location, zoneId)
 
             activity.runOnUiThread {
                 layoutProgress?.visibility = View.GONE
                 isLunarFilterActive = true
-                updateInlineLunarCalendarDisplay(location)
+                updateInlineLunarCalendarDisplay() // the place shown now, which may no longer be the list's
             }
         }
     }
@@ -496,7 +505,7 @@ class AstronomyDisplayManager(
 
         // Special Events Filter Toggle Click
         btnFilter?.setOnClickListener {
-            val cachedMap = com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext)
+            val cachedMap = com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext, location, zoneId)
             if (cachedMap != null) {
                 isLunarFilterActive = !isLunarFilterActive
                 updateInlineLunarCalendarDisplay(location)
@@ -563,36 +572,26 @@ class AstronomyDisplayManager(
             }
             rvWeek.adapter = lunarCalendarAdapter
 
-            val volumeSpeedMs = when (locationPreferences.getVolumeScrollSpeedIndex()) {
-                1 -> 250L
-                2 -> 200L
-                3 -> 160L
-                4 -> 120L
-                5 -> 80L
-                6 -> 50L
-                7 -> 30L
-                else -> 120L
-            }
-            val totalDebounceDelayMs = volumeSpeedMs + 30L
+            val totalDebounceDelayMs = volumeScrollDelayMs() + 30L
 
             lunarDebounceJob?.cancel()
             lunarDebounceJob = activity.lifecycleScope.launch {
                 delay(totalDebounceDelayMs) // Volume scroll speed + 30ms debounce
                 val cached = if (isLunarFilterActive) {
-                    com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext)
+                    com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext, location, zoneId)
                 } else null
 
-                val days = if (isLunarFilterActive && cached != null) {
-                    cached
-                } else {
+                if (isLunarFilterActive && cached == null) { // no list for this place: draw its week, title and arrows
                     isLunarFilterActive = false
-                    com.weatherapp.libre.almanac.LunarCalendarManager.getWeeklyForecast(
-                        startDate = sundayDate,
-                        location = location,
-                        hourlyCloudCoverMap = currentHourlyCloudCoverMap,
-                        zoneId = zoneId
-                    )
+                    updateInlineLunarCalendarDisplay(location)
+                    return@launch
                 }
+                val days = cached ?: com.weatherapp.libre.almanac.LunarCalendarManager.getWeeklyForecast(
+                    startDate = sundayDate,
+                    location = location,
+                    hourlyCloudCoverMap = currentHourlyCloudCoverMap,
+                    zoneId = zoneId
+                )
                 lunarCalendarAdapter.submitData(days, locationPreferences.getSavedThemeMode(), zoneId)
             }
         }
@@ -642,15 +641,20 @@ class AstronomyDisplayManager(
         val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
         val alarmFormatted = alarmZdt.format(formatter)
         val phaseFormatted = phaseZdt.format(formatter)
+        // The clock app reads hour and minute in the phone's zone
+        val phoneZdt = ZonedDateTime.ofInstant(alarmInstant, ZoneId.systemDefault())
+        val phoneFormatted = phoneZdt.format(formatter)
+        var message = activity.getString(R.string.msg_set_solar_alarm, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted)
+        if (phoneFormatted != alarmFormatted) message += "\n" + activity.getString(R.string.msg_alarm_time_on_phone, phoneFormatted)
 
         val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(R.string.title_set_solar_alarm))
-            .setMessage(activity.getString(R.string.msg_set_solar_alarm, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted))
+            .setMessage(message)
             .setPositiveButton(activity.getString(R.string.btn_set_alarm)) { dialog, _ ->
                 try {
                     val intent = Intent(AlarmClock.ACTION_SET_ALARM).apply {
-                        putExtra(AlarmClock.EXTRA_HOUR, alarmZdt.hour)
-                        putExtra(AlarmClock.EXTRA_MINUTES, alarmZdt.minute)
+                        putExtra(AlarmClock.EXTRA_HOUR, phoneZdt.hour)
+                        putExtra(AlarmClock.EXTRA_MINUTES, phoneZdt.minute)
                         putExtra(AlarmClock.EXTRA_MESSAGE, "${item.getDisplayName(activity)} (${currentLocationItem.displayName})")
                         putExtra(AlarmClock.EXTRA_SKIP_UI, false)
                     }
@@ -688,18 +692,7 @@ class AstronomyDisplayManager(
                             updateInlineLunarCalendarDisplay()
                         }
 
-                        val speedIdx = locationPreferences.getVolumeScrollSpeedIndex()
-                        val delayMs = when (speedIdx) {
-                            1 -> 250L
-                            2 -> 200L
-                            3 -> 160L
-                            4 -> 120L
-                            5 -> 80L
-                            6 -> 50L
-                            7 -> 30L
-                            else -> 120L
-                        }
-                        handler.postDelayed(rapidCycleRunnable, delayMs)
+                        handler.postDelayed(rapidCycleRunnable, volumeScrollDelayMs())
                     }
                     return true
                 }
@@ -716,18 +709,7 @@ class AstronomyDisplayManager(
                             updateInlineLunarCalendarDisplay()
                         }
 
-                        val speedIdx = locationPreferences.getVolumeScrollSpeedIndex()
-                        val delayMs = when (speedIdx) {
-                            1 -> 250L
-                            2 -> 200L
-                            3 -> 160L
-                            4 -> 120L
-                            5 -> 80L
-                            6 -> 50L
-                            7 -> 30L
-                            else -> 120L
-                        }
-                        handler.postDelayed(rapidCycleRunnable, delayMs)
+                        handler.postDelayed(rapidCycleRunnable, volumeScrollDelayMs())
                     }
                     return true
                 }

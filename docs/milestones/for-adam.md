@@ -42,3 +42,4 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R4.14 | Theme settings: switch "system default" on and off, and pick a light theme from a dark one: the theme settings stay open or come back each time, and do not open by themselves at the next start |
 | R2.12 | (summer, or a tab in the far north) after midnight the Natural Light list starts with the highlighted rest of the evening |
 | R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |
+| R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |

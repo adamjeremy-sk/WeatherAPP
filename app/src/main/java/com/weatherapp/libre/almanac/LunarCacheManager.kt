@@ -53,7 +53,11 @@ class InstantAdapter : JsonSerializer<Instant>, JsonDeserializer<Instant> {
 @androidx.annotation.Keep
 data class Lunar3YearCacheWrapper(
     val version: Int = LunarCacheManager.CACHE_SCHEMA_VERSION,
-    val data: List<MoonAlmanacDay> = emptyList()
+    val data: List<MoonAlmanacDay> = emptyList(),
+    // The place and zone the list was made for; null in a file written without them, which is not used
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val zoneId: String? = null
 )
 
 object LunarCacheManager {
@@ -66,14 +70,17 @@ object LunarCacheManager {
         .registerTypeAdapter(Instant::class.java, InstantAdapter())
         .create()
 
-    fun getCached3YearMap(context: Context): List<MoonAlmanacDay>? {
+    /** The stored list, or null when there is none for this [location] in this [zoneId]; one place is kept. */
+    fun getCached3YearMap(context: Context, location: LocationItem, zoneId: ZoneId): List<MoonAlmanacDay>? {
         val file = File(context.cacheDir, CACHE_FILE_NAME)
         if (!file.exists() || !file.canRead()) return null
         return try {
             val json = file.readText()
             val type = object : TypeToken<Lunar3YearCacheWrapper>() {}.type
             val wrapper: Lunar3YearCacheWrapper? = gson.fromJson(json, type)
-            if (wrapper != null && wrapper.version == CACHE_SCHEMA_VERSION) {
+            if (wrapper != null && wrapper.version == CACHE_SCHEMA_VERSION && wrapper.zoneId == zoneId.id &&
+                wrapper.latitude == location.latitude && wrapper.longitude == location.longitude
+            ) {
                 wrapper.data
             } else {
                 null
@@ -83,10 +90,13 @@ object LunarCacheManager {
         }
     }
 
-    fun save3YearMapCache(context: Context, events: List<MoonAlmanacDay>) {
+    fun save3YearMapCache(context: Context, events: List<MoonAlmanacDay>, location: LocationItem, zoneId: ZoneId) {
         try {
             val file = File(context.cacheDir, CACHE_FILE_NAME)
-            val wrapper = Lunar3YearCacheWrapper(version = CACHE_SCHEMA_VERSION, data = events)
+            val wrapper = Lunar3YearCacheWrapper(
+                version = CACHE_SCHEMA_VERSION, data = events,
+                latitude = location.latitude, longitude = location.longitude, zoneId = zoneId.id
+            )
             val json = gson.toJson(wrapper)
             file.writeText(json)
         } catch (e: Exception) {

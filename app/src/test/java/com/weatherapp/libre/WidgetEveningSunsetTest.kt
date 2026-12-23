@@ -8,8 +8,6 @@ import android.content.Context
 import android.os.Looper
 import android.view.View
 import android.widget.TextView
-import androidx.work.Configuration
-import androidx.work.testing.WorkManagerTestInitHelper
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -44,8 +42,8 @@ class WidgetEveningSunsetTest {
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
-        // Creating a widget enqueues a sync; this executor never runs it, so no test touches the network.
-        WorkManagerTestInitHelper.initializeTestWorkManager(context, Configuration.Builder().setExecutor { }.build())
+        // Creating a widget enqueues a sync, which does nothing here, so no test touches the network.
+        initializeWorkManagerWithoutWidgetSync(context)
         for (name in listOf("weather_location_prefs", "widget_prefs")) {
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().apply()
         }

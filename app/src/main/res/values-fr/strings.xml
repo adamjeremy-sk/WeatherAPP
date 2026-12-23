@@ -121,6 +121,7 @@
     <string name="toast_continuous_event_alarm_error">Impossible de définir une alarme pour un événement continu</string>
     <string name="title_set_solar_alarm">Définir une alarme solaire</string>
     <string name="msg_set_solar_alarm">Définir une alarme système %1$d minutes avant : %2$s (%3$s) ?\n\nHeure de l\'alarme : %4$s</string>
+    <string name="msg_alarm_time_on_phone">Heure sur ce téléphone : %1$s</string>
     <string name="btn_set_alarm">Définir l\'alarme</string>
     <string name="toast_alarm_set">Alarme définie pour %1$s</string>
     <string name="toast_snowfall_activated">❄️ Effet de chute de neige activé !</string>

@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-21 23:20. **Paused for the night** (Adam: another project shares his 5-hour usage window, and he sleeps). Resume when he says so. |
+| Updated | 2026-12-22 23:55. **Running** (Adam, 20:20: this project has his whole usage window; reminders at 23:00 and 04:00 check for stopped agents). |
 | App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Nothing of R3 or R2 is released yet. |
-| Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI (`.github/workflows/ci.yml`) builds and tests each push. Work in progress: branches `wip/r3.16-fix4` (the older `wip/r3.16` can be deleted), `wip/r2.12`, `wip/r4.1`, `wip/r4.2` (never merge them as they are). ACTION_PLAN, ARCHITECTURE and AI_ONBOARDING are not yet copied to the claude.ai Project (HANDOFF is). |
-| Tests | 718, 0 failures (416 at the start of this session). |
-| Done this session | R3.1, R3.3, R3.6a, R3.6c, R3.7, R3.10, R3.12, R3.13a, R3.13b, R3.15, R3.18; R2.1 to R2.5; R4.6, R4.9. |
-| In work | **R3.16** (European alerts, HIGH): fix 4 (the second reader's round 2: four ways to hide a warning) is done, 814 tests pass on its branch, its report not yet written; then round 3 by the same or a new reader, then a live check of requests and results. **R2.12** (HIGH): coder done; needs a second reader; then remove `SolarYearRecordingTest`, lower `WidgetSyncWorker.kt` in the size baseline to 501. **R4.1** (HIGH, saved data): coder done; needs a second reader. **R4.2**: tests done; mutation file, final run and report open; the bugs found are R4.14. |
-| Awaiting Adam | Nothing blocking. Release: European alerts do not work in 0.9.0 (N-21, N-22, and very likely N-24), so a release soon after R3.16 is worth it. Phone checks and choices: `docs/milestones/for-adam.md`; website wording: `website-pending.md`. |
-| Next action | Resume the four above, then R3.4, R3.6b, R3.11 (review of R3); R2.11, R2.6, R2.7, R2.8 (review of R2). **Then stop and propose a release** (Adam was told: phone checks and a release before R4). R4 after it: R4.5, R4.3, R4.4a-c, R4.8, R4.10, R4.14, R4.12, R4.11 (formatter), R4.13. Every prompt is saved except R4.14 and the reviews. Gates that share files run one after another. HIGH gates get a second reader. |
+| Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds and tests each push. The branches `wip/r2.12`, `wip/r4.1`, `wip/r4.2` are merged as gates and `wip/r3.16` is outdated: all four can be deleted. `wip/r3.16-fix4` is older than the work in progress. ACTION_PLAN, ARCHITECTURE and AI_ONBOARDING are not yet copied to the claude.ai Project (HANDOFF is). |
+| Tests | 936 on `main`, 0 failures (718 at the start of this session). |
+| Done this session | 2026-12-22: R4.2, R2.12, R4.14, R4.1, R2.11, R2.13, R4.4a, R4.4b, R2.6 (with R2.9). Before: R3.1, R3.3, R3.6a, R3.6c, R3.7, R3.10, R3.12, R3.13, R3.15, R3.18; R2.1 to R2.5; R4.6, R4.9. |
+| In work | **R3.16** (European alerts, HIGH): live check passed on 2026-12-22 (92 places in ten countries, second sync 74 of 74; `docs/tools/meteogate-live-check/`). Second reader rounds 3, 4 and 5 found ways to hide a warning, fixed in fixes 5 and 6; fix 7 (one more in `GlobalAlertCache`, and a random simulation as a permanent test) is being written; then a last reading. **R4.4c** (last part of the settings split): coder at work. |
+| Awaiting Adam | Nothing blocking. Decisions taken for him: `docs/milestones/for-adam.md` (first table). Phone checks: same file. Website wording: `website-pending.md`. |
+| Next action | Finish these, and R2.7 (HIGH), started 00:12; then R3.4, R3.6b, the review texts of R3 and R2; note the commit where R3 and R2 are complete as the release proposal. **No stop there** (Adam, 2026-12-22): go on with R4.5, R4.3, R4.15, R4.8, R4.10, R4.12, R4.11, R4.13. Gates that share files run one after another. HIGH gates get a second reader. |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar from `maven-central.storage-download.googleapis.com` into `~/.m2`; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/sources/meteogate-2026-12-21/` (answers without a key). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
@@ -48,6 +48,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 
 **2026-12-21 (Adam)**
 - R3, R2 and R4 are all done now, in that order (his usage week allows it); no stop before R2. Replaces the decision of 2026-12-15 20:50.
+
+**2026-12-22 (Adam)**
+- 20:23: he leaves the milestone reviews and the choices in them to the Orchestrator; no stop at R3, R2 or before R4. Every such choice goes into `docs/milestones/for-adam.md`: the options, the choice, why, and the cost of changing it. Exception: a choice that would take about 1,000 changed lines or more to undo waits for him.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.

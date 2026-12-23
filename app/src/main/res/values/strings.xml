@@ -137,6 +137,7 @@
     <string name="toast_continuous_event_alarm_error">Cannot set alarm for continuous event</string>
     <string name="title_set_solar_alarm">Set Solar Alarm</string>
     <string name="msg_set_solar_alarm">Set a system alarm for %1$d minutes before %2$s (%3$s)?\n\nAlarm time: %4$s</string>
+    <string name="msg_alarm_time_on_phone">Time on this phone: %1$s</string>
     <string name="btn_set_alarm">Set Alarm</string>
     <string name="toast_alarm_set">Alarm set for %1$s</string>
 

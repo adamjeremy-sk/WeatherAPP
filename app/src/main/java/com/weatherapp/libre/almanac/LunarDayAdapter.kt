@@ -129,7 +129,7 @@ class LunarDayAdapter(
             val palette = BoutiqueThemeEngine.getThemePalette(themeMode)
             val density = itemView.context.resources.displayMetrics.density
 
-            val today = LocalDate.now()
+            val today = LocalDate.now(zoneId)
             val isToday = day.date.year == today.year && day.date.monthValue == today.monthValue && day.date.dayOfMonth == today.dayOfMonth
             val isSpecialEvent = (day.isBloodMoon == true) ||
                     (day.isSupermoon == true) ||
