@@ -9,6 +9,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | 1 | Release before R4, or go on? | (a) stop, phone checks and a release of R3 + R2, then R4; (b) go on and release everything together; (c) go on, and mark the commit where R3 + R2 are complete | (c): you can release from that commit at any time, and no evening is lost | none |
 | 2 | Mobile data for European alerts. A full list of Germany was 23 pages of 210 kB on 2026-12-22 (about 5 MB), read again every 3 hours, so up to 40 MB a day there in a wintry week; most countries need under 1 MB a day. The service does not compress | (a) keep 3 hours; (b) 6 hours, half the data, but a withdrawn warning can stay on screen up to 6 hours; (c) a "large lists on Wi-Fi only" setting | (a): a warning on time matters more than data, and the check of 2026-12-22 found no error with it | (b) 1 line and its tests; (c) about 150 lines |
 | 3 | Back on the last settings screen: the code wanted to open the side menu again, but that never worked, so the app goes to the main screen | (a) make it work: Back opens the side menu; (b) keep what users know, and remove the dead code | (b): nobody missed it, and the arrow at the top goes to the main screen too | 5 lines |
+| 4 | Default start location: the choice left the settings at some point, but its code is still there | (a) bring the choice back as a setting; (b) remove the leftovers; the app starts with the last place, as now | (b), in R4.12: the last place is what most people want | (a) about 60 lines, any time |
 
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |
@@ -44,3 +45,4 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R2.12 | (summer, or a tab in the far north) after midnight the Natural Light list starts with the highlighted rest of the evening |
 | R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |
 | R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |
+| R4.15 | Settings, Data cache, Alert log: Back (key or gesture) goes back to Data cache, a second Back closes it. Alerts screen: change the minutes before a sun alarm, leave, come back: the number is kept |

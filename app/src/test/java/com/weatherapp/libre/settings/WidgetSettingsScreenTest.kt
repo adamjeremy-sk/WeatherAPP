@@ -7,9 +7,13 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
+import android.os.Bundle
 import android.os.SystemClock
+import android.view.InputDevice
+import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ImageView
 import android.widget.RadioButton
 import android.widget.TextView
@@ -216,12 +220,84 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
 
         slider.touch(MotionEvent.ACTION_DOWN, 0f)
         slider.touch(MotionEvent.ACTION_MOVE, slider.width.toFloat())
+        assertEquals(emptySet<java.util.UUID>(), immediateSyncIds())
         assertEquals("100%", dialog.text(R.id.tvWidgetOpacityValue))
         assertEquals(translucent(Color.parseColor("#1E293B"), 100), dialog.previewColor())
         assertEquals(70, widgetPrefs.getWidgetOpacity())
 
         assertRedrawnAndSynced(Color.WHITE, 100) { slider.touch(MotionEvent.ACTION_UP, slider.width.toFloat()) }
         assertEquals(100, widgetPrefs.getWidgetOpacity())
+    }
+
+    private fun Slider.pressKey(keyCode: Int) {
+        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, keyCode))
+        dispatchKeyEvent(KeyEvent(KeyEvent.ACTION_UP, keyCode))
+        idle()
+    }
+
+    /** A mouse press, which the slider takes at once even inside a scrolling screen. */
+    private fun Slider.mouse(action: Int, x: Float) {
+        val now = SystemClock.uptimeMillis()
+        val pointer = MotionEvent.PointerProperties().also { it.toolType = MotionEvent.TOOL_TYPE_MOUSE }
+        val coords = MotionEvent.PointerCoords().also { it.x = x; it.y = height / 2f }
+        val event = MotionEvent.obtain(
+            now, now, action, 1, arrayOf(pointer), arrayOf(coords), 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_MOUSE, 0
+        )
+        dispatchTouchEvent(event)
+        event.recycle()
+        idle()
+    }
+
+    // One step of the slider is 1 % (stepSize 1 in the layout), from the default of 70 %.
+    @Test
+    fun anArrowKeySavesTheOpacityAndRedraws() {
+        val dialog = openScreen()
+
+        assertRedrawnAndSynced(Color.WHITE, 71) { dialog.slider().pressKey(KeyEvent.KEYCODE_DPAD_RIGHT) }
+
+        assertEquals(71, widgetPrefs.getWidgetOpacity())
+        assertEquals("71%", dialog.text(R.id.tvWidgetOpacityValue))
+    }
+
+    @Test
+    fun anAccessibilityServiceSavesTheOpacityAndRedraws() {
+        val dialog = openScreen()
+        val value = Bundle().apply { putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, 40f) }
+        val setProgress = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id
+
+        assertRedrawnAndSynced(Color.WHITE, 40) {
+            assertTrue(dialog.slider().accessibilityNodeProvider.performAction(0, setProgress, value))
+        }
+
+        assertEquals(40, widgetPrefs.getWidgetOpacity())
+    }
+
+    @Test
+    fun aPressThatMovesTheThumbAtOnceSavesOnlyWhenReleased() {
+        val dialog = openScreen()
+        val slider = dialog.slider()
+
+        slider.mouse(MotionEvent.ACTION_DOWN, slider.width.toFloat())
+        assertEquals("100%", dialog.text(R.id.tvWidgetOpacityValue))
+        slider.mouse(MotionEvent.ACTION_MOVE, 0f)
+        assertEquals("1%", dialog.text(R.id.tvWidgetOpacityValue))
+        assertEquals(70, widgetPrefs.getWidgetOpacity())
+        assertEquals(emptySet<java.util.UUID>(), immediateSyncIds())
+
+        assertRedrawnAndSynced(Color.WHITE, 1) { slider.mouse(MotionEvent.ACTION_UP, 0f) }
+        assertEquals(1, widgetPrefs.getWidgetOpacity())
+    }
+
+    @Test
+    fun anArrowKeyStillSavesAfterACancelledDrag() {
+        val dialog = openScreen()
+        val slider = dialog.slider()
+        slider.mouse(MotionEvent.ACTION_DOWN, slider.width.toFloat())
+        slider.mouse(MotionEvent.ACTION_CANCEL, slider.width.toFloat())
+
+        slider.pressKey(KeyEvent.KEYCODE_DPAD_LEFT)
+
+        assertEquals(99, widgetPrefs.getWidgetOpacity())
     }
 
     @Test

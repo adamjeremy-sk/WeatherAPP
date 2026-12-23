@@ -472,7 +472,7 @@ class MainActivity : AppCompatActivity() {
             themeManager.showThemeSettingsScreen()
         }
         binding.rowSettings.setOnClickListener {
-            settingsDialogManager.showSystemSettingsScreen(weatherDisplayManager, locationDialogManager)
+            settingsDialogManager.showSystemSettingsScreen(weatherDisplayManager)
         }
         binding.rowInfo.setOnClickListener {
             settingsDialogManager.showInfoSettingsScreen()

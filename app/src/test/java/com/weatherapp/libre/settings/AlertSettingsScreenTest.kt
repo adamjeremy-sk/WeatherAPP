@@ -132,6 +132,31 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         assertEquals(0, preferences.getLunarReminderLeadTimeMinutes())
     }
 
+    // The limits, 1 to 120 minutes, are those of LocationPreferences.saveSolarAlarmLeadMinutes.
+    @Test
+    fun theSunAlarmLeadTimeIsSavedAsTypedWithinItsLimits() {
+        val field = openScreen().field(R.id.etSolarLeadMins)
+
+        field.setText("45")
+        assertEquals(45, preferences.getSolarAlarmLeadMinutes())
+        field.setText("")
+        field.setText("-3")
+        assertEquals(45, preferences.getSolarAlarmLeadMinutes())
+        field.setText("500")
+        assertEquals(120, preferences.getSolarAlarmLeadMinutes())
+        field.setText("0")
+        assertEquals(1, preferences.getSolarAlarmLeadMinutes())
+    }
+
+    @Test
+    fun aTypedSunAlarmLeadTimeIsShownWhenTheScreenOpensAgain() {
+        val dialog = openScreen()
+        dialog.field(R.id.etSolarLeadMins).setText("500")
+        dialog.press(R.id.btnBack)
+
+        assertEquals("120", openScreen().field(R.id.etSolarLeadMins).text.toString())
+    }
+
     @Test
     fun theTestMenuListsTheFixtures() {
         val dialog = openScreen()

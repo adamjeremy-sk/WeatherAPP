@@ -145,7 +145,6 @@
     <string name="toast_test_alert_injected">Injectée et distribuée : %1$s</string>
     <string name="toast_test_alert_failed">Échec de l\'injection de %1$s</string>
     <string name="toast_cache_ttl_set">TTL du cache défini sur %1$s</string>
-    <string name="toast_default_location_updated">Lieu de démarrage par défaut mis à jour</string>
     <string name="label_cycling_speed">Vitesse de défilement : %1$s</string>
     <string name="toast_units_updated">Unités mises à jour</string>
     <string name="toast_reset_default_settings">Réinitialisé aux paramètres par défaut</string>

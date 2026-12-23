@@ -3,17 +3,13 @@ package com.weatherapp.libre.settings
 
 import android.app.Dialog
 import android.content.res.ColorStateList
-import android.util.TypedValue
-import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.RadioButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
-import com.google.android.material.card.MaterialCardView
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.databinding.DialogCacheSettingsBinding
@@ -155,7 +151,6 @@ class CacheSettingsScreen(
         val currentTtl = locationPreferences.getCacheTtlMinutes()
         dialogBinding.layoutTtlOptions.removeAllViews()
 
-        val density = activity.resources.displayMetrics.density
         val ttlOptions = listOf(
             30 to (activity.getString(R.string.ttl_30_min_title) to activity.getString(R.string.ttl_30_min_desc)),
             60 to (activity.getString(R.string.ttl_60_min_title) to activity.getString(R.string.ttl_60_min_desc)),
@@ -165,7 +160,7 @@ class CacheSettingsScreen(
         )
 
         for ((mins, info) in ttlOptions) {
-            val card = ttlOptionCard(info, currentTtl == mins, palette, density)
+            val card = optionCard(activity, info.first, info.second, currentTtl == mins, palette)
 
             card.setOnClickListener {
                 locationPreferences.saveCacheTtlMinutes(mins)
@@ -176,71 +171,5 @@ class CacheSettingsScreen(
 
             dialogBinding.layoutTtlOptions.addView(card)
         }
-    }
-
-    private fun ttlOptionCard(info: Pair<String, String>, isSelected: Boolean, palette: ColorPalette, density: Float): MaterialCardView {
-        val card = MaterialCardView(activity).apply {
-            radius = 12 * density
-            strokeWidth = (1 * density).toInt()
-            strokeColor = palette.dividerColor
-            setCardBackgroundColor(palette.surfaceCard)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, 0, 0, (10 * density).toInt())
-            layoutParams = lp
-        }
-
-        val row = LinearLayout(activity).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding((16 * density).toInt(), (14 * density).toInt(), (16 * density).toInt(), (14 * density).toInt())
-        }
-
-        val rb = RadioButton(activity).apply {
-            isChecked = isSelected
-            isClickable = false
-            isFocusable = false
-        }
-
-        val col = ttlOptionText(info, palette, density)
-
-        row.addView(rb)
-        row.addView(col)
-        card.addView(row)
-        return card
-    }
-
-    private fun ttlOptionText(info: Pair<String, String>, palette: ColorPalette, density: Float): LinearLayout {
-        val col = LinearLayout(activity).apply {
-            orientation = LinearLayout.VERTICAL
-            val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
-            lp.setMargins((12 * density).toInt(), 0, 0, 0)
-            layoutParams = lp
-        }
-
-        val titleTv = TextView(activity).apply {
-            text = info.first
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(palette.textPrimary)
-        }
-
-        val descTv = TextView(activity).apply {
-            text = info.second
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
-            setTextColor(palette.textSecondary)
-            val lp = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            lp.setMargins(0, (2 * density).toInt(), 0, 0)
-            layoutParams = lp
-        }
-
-        col.addView(titleTv)
-        col.addView(descTv)
-        return col
     }
 }

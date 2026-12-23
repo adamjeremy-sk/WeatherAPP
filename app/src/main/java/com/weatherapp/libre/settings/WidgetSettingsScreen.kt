@@ -226,24 +226,38 @@ class WidgetSettingsScreen(
         dialogBinding.tvWidgetOpacityValue.text = activity.getString(R.string.widget_opacity_format, currentOpacity)
         refreshOpacityPreview(dialogBinding, widgetPrefs, currentOpacity)
 
-        dialogBinding.sliderWidgetOpacity.addOnChangeListener { _, value, fromUser ->
+        var isDragging = false
+
+        dialogBinding.sliderWidgetOpacity.addOnChangeListener { slider, value, fromUser ->
             if (fromUser) {
                 val opacity = value.toInt().coerceIn(1, 100)
                 dialogBinding.tvWidgetOpacityValue.text = activity.getString(R.string.widget_opacity_format, opacity)
                 refreshOpacityPreview(dialogBinding, widgetPrefs, opacity)
+                // Keys and accessibility services change the value without a touch. A press can move the thumb
+                // before the slider reports the touch, so whether this is a drag is only known afterwards.
+                slider.post {
+                    if (!isDragging && opacity != widgetPrefs.getWidgetOpacity()) applyOpacity(widgetPrefs, opacity)
+                }
             }
         }
 
         dialogBinding.sliderWidgetOpacity.addOnSliderTouchListener(object : com.google.android.material.slider.Slider.OnSliderTouchListener {
-            override fun onStartTrackingTouch(slider: com.google.android.material.slider.Slider) {}
+            override fun onStartTrackingTouch(slider: com.google.android.material.slider.Slider) {
+                isDragging = true
+            }
 
             override fun onStopTrackingTouch(slider: com.google.android.material.slider.Slider) {
+                isDragging = false
                 val opacity = slider.value.toInt().coerceIn(1, 100)
                 refreshOpacityPreview(dialogBinding, widgetPrefs, opacity)
-                widgetPrefs.saveWidgetOpacity(opacity)
-                WidgetSyncWorker.notifyWidgetsThemeChanged(activity)
-                WidgetSyncWorker.enqueueImmediate(activity)
+                applyOpacity(widgetPrefs, opacity)
             }
         })
+    }
+
+    private fun applyOpacity(widgetPrefs: WidgetPreferences, opacity: Int) {
+        widgetPrefs.saveWidgetOpacity(opacity)
+        WidgetSyncWorker.notifyWidgetsThemeChanged(activity)
+        WidgetSyncWorker.enqueueImmediate(activity)
     }
 }

@@ -142,15 +142,27 @@ class CacheSettingsScreenTest : CacheScreensTestBase() {
     @Test
     fun theCachedDataCardShowsTheInspectorAndBackReturns() = checkSubScreen("Cached Data", "Cached Data Inspector")
 
-    @Test
-    fun theBackKeyOnASubScreenClosesTheWholeDialog() {
+    private fun checkBackKeyOnSubScreen(card: String) {
         val dialog = openSettings()
-        dialog.click("Alert Log")
+        dialog.click(card)
+
+        dialog.pressBackKey()
+
+        assertTrue(dialog.isShowing)
+        assertEquals(marked(titles[1]), dialog.durations())
+        assertEquals(1, manager.getMenuStackDepth())
 
         dialog.pressBackKey()
 
         assertFalse(dialog.isShowing)
+        assertEquals(0, manager.getMenuStackDepth())
     }
+
+    @Test
+    fun theBackKeyOnTheAlertLogReturnsToTheSettings() = checkBackKeyOnSubScreen("Alert Log")
+
+    @Test
+    fun theBackKeyOnTheCachedDataReturnsToTheSettings() = checkBackKeyOnSubScreen("Cached Data")
 
     @Test
     fun clearingTheCacheFromTheSubScreenClosesTheDialog() {

@@ -1,30 +1,27 @@
-// Tests the system screen: its cards, the screen each one opens, the default location choice and the texts.
+// Tests the system screen: its cards, the screen each one opens, Back and the texts.
 package com.weatherapp.libre.settings
 
 import android.app.Dialog
 import android.view.View
 import android.widget.LinearLayout
 import com.weatherapp.libre.InlineSubTab
-import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.google.android.material.card.MaterialCardView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
 class SystemScreenTest : MainScreenSettingsTestBase() {
 
-    private fun openScreen() = open { showSystemSettingsScreen(main.weatherDisplayManager, main.locationDialogManager) }
+    private fun openScreen() = open { showSystemSettingsScreen(main.weatherDisplayManager) }
 
     private val cards = listOf(
         R.id.cardBehaviour, R.id.cardDataCache, R.id.cardLocationTabs, R.id.cardOrganizeMenu,
@@ -66,23 +63,11 @@ class SystemScreenTest : MainScreenSettingsTestBase() {
     }
 
     @Test
-    fun backClosesIt() = checkClosing { manager.showSystemSettingsScreen(main.weatherDisplayManager, main.locationDialogManager) }
+    fun backClosesIt() = checkClosing { manager.showSystemSettingsScreen(main.weatherDisplayManager) }
 
     @Test
     fun aClosingActivityOpensNothing() = checkNothingOpensOnAClosingActivity {
-        manager.showSystemSettingsScreen(main.weatherDisplayManager, main.locationDialogManager)
-    }
-
-    @Test
-    fun theDefaultLocationChoiceSavesTheStartupPlace() {
-        preferences.saveRecentLocation(LocationPreferences.DEFAULT_OTTAWA)
-
-        val dialog = open { showDefaultLocationSettingsScreen(main.locationDialogManager) }
-        dialog.click("Ottawa, Ontario, Canada")
-
-        assertEquals(LocationPreferences.STARTUP_FIXED_DEFAULT, preferences.getStartupMode())
-        assertEquals("Ottawa", preferences.getFixedDefaultLocation().name)
-        assertEquals("Default startup location set to Ottawa", ShadowToast.getTextOfLatestToast())
+        manager.showSystemSettingsScreen(main.weatherDisplayManager)
     }
 
     @Test

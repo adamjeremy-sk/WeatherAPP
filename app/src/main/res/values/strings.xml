@@ -169,7 +169,6 @@
     <string name="toast_test_alert_injected">Injected &amp; Dispatched: %1$s</string>
     <string name="toast_test_alert_failed">Failed to inject %1$s</string>
     <string name="toast_cache_ttl_set">Cache TTL set to %1$s</string>
-    <string name="toast_default_location_updated">Default startup location updated</string>
     <string name="label_cycling_speed">Cycling Speed: %1$s</string>
     <string name="toast_units_updated">Units updated</string>
     <string name="toast_reset_default_settings">Reset to default settings</string>

@@ -44,12 +44,11 @@ class AlertSettingsScreen(
         dialogBinding.btnBack.setOnClickListener { dialog.dismiss() }
 
         styleCards(dialogBinding, palette)
+        setUpSolarLeadTime(dialogBinding)
         setUpLunarLeadTime(dialogBinding)
         setUpTestAlertCard(dialogBinding)
         styleAlertSwitch(dialogBinding, palette)
         setUpAlertSwitch(dialogBinding)
-
-        dialogBinding.etSolarLeadMins.setText(locationPreferences.getSolarAlarmLeadMinutes().toString())
 
         trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {
@@ -98,6 +97,21 @@ class AlertSettingsScreen(
 
         dialogBinding.etLunarLeadMins.setTextColor(palette.textPrimary)
         dialogBinding.etLunarLeadMins.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
+    }
+
+    private fun setUpSolarLeadTime(dialogBinding: DialogAlertsSettingsBinding) {
+        dialogBinding.etSolarLeadMins.setText(locationPreferences.getSolarAlarmLeadMinutes().toString())
+
+        dialogBinding.etSolarLeadMins.addTextChangedListener(object : android.text.TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: android.text.Editable?) {
+                val mins = s?.toString()?.toIntOrNull()
+                if (mins != null && mins >= 0) {
+                    locationPreferences.saveSolarAlarmLeadMinutes(mins)
+                }
+            }
+        })
     }
 
     private fun setUpLunarLeadTime(dialogBinding: DialogAlertsSettingsBinding) {

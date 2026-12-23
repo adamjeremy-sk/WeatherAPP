@@ -1,10 +1,9 @@
 package com.weatherapp.libre
 
 import android.app.Dialog
-import android.widget.Toast
+import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import android.view.KeyEvent
-import androidx.core.view.GravityCompat
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.settings.AlertLogScreen
 import com.weatherapp.libre.settings.AlertSettingsScreen
@@ -27,7 +26,6 @@ class SettingsDialogManager(
 ) {
 
     private val menuStack = mutableListOf<Dialog>()
-    private var wasPopped = false
 
     private val cacheInspectorScreen = CacheInspectorScreen(activity, locationPreferences, ::trackDialog)
     private val alertLogScreen = AlertLogScreen(activity, locationPreferences, ::trackDialog)
@@ -52,16 +50,12 @@ class SettingsDialogManager(
     fun trackDialog(dialog: Dialog) {
         SystemBarContrastHelper.applyDialogEdgeToEdge(dialog)
         menuStack.add(dialog)
-        dialog.setOnDismissListener {
-            menuStack.remove(dialog)
-            if (menuStack.isEmpty() && wasPopped) {
-                openDrawer()
-            }
-        }
+        dialog.setOnDismissListener { menuStack.remove(dialog) }
         dialog.setOnKeyListener { _, keyCode, event ->
             if (keyCode == KeyEvent.KEYCODE_BACK) {
                 if (event.action == KeyEvent.ACTION_UP) {
-                    popTopMenu()
+                    // A dialog with a dispatcher of its own decides what one step back is.
+                    if (dialog is ComponentDialog) dialog.onBackPressedDispatcher.onBackPressed() else popTopMenu()
                 }
                 true
             } else {
@@ -71,11 +65,7 @@ class SettingsDialogManager(
     }
 
     fun popTopMenu() {
-        if (menuStack.isNotEmpty()) {
-            wasPopped = true
-            menuStack.last().dismiss()
-            wasPopped = false
-        }
+        menuStack.lastOrNull()?.dismiss()
     }
 
     fun getMenuStackDepth() = menuStack.size
@@ -91,10 +81,6 @@ class SettingsDialogManager(
             }
         }
         menuStack.clear()
-    }
-
-    fun openDrawer() {
-        (activity as? MainActivity)?.binding?.drawerLayout?.openDrawer(GravityCompat.START)
     }
 
     fun showLocationTabsSettingsScreen() = locationTabsScreen.show()
@@ -131,14 +117,7 @@ class SettingsDialogManager(
 
     fun showLunarAlmanacSettingsScreen() = infoScreen.showLunarAlmanac()
 
-    fun showDefaultLocationSettingsScreen(locationDialogManager: LocationDialogManager) {
-        locationDialogManager.showRecentLocationsDialog(isSettingDefaultLocation = true) {
-            Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_default_location_updated), Toast.LENGTH_SHORT).show()
-        }
-    }
-
-    fun showSystemSettingsScreen(weatherDisplayManager: WeatherDisplayManager, locationDialogManager: LocationDialogManager) =
-        systemScreen.show(weatherDisplayManager)
+    fun showSystemSettingsScreen(weatherDisplayManager: WeatherDisplayManager) = systemScreen.show(weatherDisplayManager)
 
     fun showWidgetsSettingsScreen() = widgetSettingsScreen.show()
 
