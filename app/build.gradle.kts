@@ -188,7 +188,7 @@ tasks.withType<Test>().configureEach {
         rootProject.file("config/protected.sha256"),
         rootProject.file("app/proguard-rules.pro"),
         rootProject.file("config/size-baseline.txt"),
-        rootProject.file("config/hex-baseline.txt")
+        rootProject.file("config/hex-baseline.txt"), rootProject.file("config/catch-baseline.txt")
     ).withPropertyName("railsConfig")
     inputs.files(
         rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }

@@ -92,7 +92,7 @@ object DefaultEcccMemoStore : EcccMemoStore {
                     loadFromPrefs()
                     EcccFolderMemo.shared.useCacheDir(appCtx.cacheDir)
                 } catch (e: Exception) {
-                    // Ignore in test environments with unmocked Context
+                    Log.w("EcccProvider", "ECCC memos not set up on disk (${e.javaClass.simpleName})")
                 }
             }
         }
@@ -111,7 +111,7 @@ object DefaultEcccMemoStore : EcccMemoStore {
                         memoryStore.put(k, entry)
                     }
                 } catch (e: Exception) {
-                    // Ignore corrupted entry
+                    Log.w("EcccProvider", "Corrupted ECCC memo entry left out (${e.javaClass.simpleName})")
                 }
             }
         }

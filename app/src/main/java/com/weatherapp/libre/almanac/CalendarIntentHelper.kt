@@ -3,6 +3,7 @@ package com.weatherapp.libre.almanac
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
+import android.util.Log
 import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -56,7 +57,8 @@ object CalendarIntentHelper {
         try {
             context.startActivity(intent)
         } catch (e: Exception) {
-            // Handle if no calendar app is installed
+            // For one, no calendar app is installed.
+            Log.w("CalendarIntentHelper", "Calendar event not opened (${e.javaClass.simpleName})")
         }
     }
 }

@@ -354,12 +354,7 @@ class LocationPreferences(val context: Context) {
                 if (parts.size == 2) {
                     val tabName = parts[0].trim()
                     val enabled = parts[1].trim().toBoolean()
-                    try {
-                        val tab = InlineSubTab.valueOf(tabName)
-                        map[tab] = enabled
-                    } catch (e: Exception) {
-                        // Ignore
-                    }
+                    InlineSubTab.entries.firstOrNull { it.name == tabName }?.let { map[it] = enabled }
                 }
             }
             map

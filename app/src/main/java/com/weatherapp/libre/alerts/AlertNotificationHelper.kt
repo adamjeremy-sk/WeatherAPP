@@ -118,7 +118,7 @@ object AlertNotificationHelper {
         val channelId = if (isSevere) CHANNEL_SEVERE_ID else CHANNEL_DEFAULT_ID
 
         val zoneId = try {
-            if (!timezoneStr.isNull_or_blank_compat()) ZoneId.of(timezoneStr) else ZoneId.systemDefault()
+            if (!timezoneStr.isNullOrBlank()) ZoneId.of(timezoneStr) else ZoneId.systemDefault()
         } catch (e: Exception) {
             ZoneId.systemDefault()
         }
@@ -149,9 +149,9 @@ object AlertNotificationHelper {
         val bigText = StringBuilder()
             .append(alert.headline ?: context.getString(R.string.alert_in_effect_for, alert.eventNative, areaDesc)).append("\n\n")
             .apply {
-                if (!alert.instruction.isNull_or_blank_compat()) {
+                if (!alert.instruction.isNullOrBlank()) {
                     append(context.getString(R.string.alert_label_instructions)).append("\n").append(alert.instruction).append("\n\n")
-                } else if (!alert.description.isNull_or_blank_compat()) {
+                } else if (!alert.description.isNullOrBlank()) {
                     append(context.getString(R.string.alert_label_description)).append("\n").append(alert.description).append("\n\n")
                 }
             }
@@ -205,6 +205,4 @@ object AlertNotificationHelper {
         val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.cancel(identifier.hashCode())
     }
-
-    private fun String?.isNull_or_blank_compat(): Boolean = this == null || this.trim().isEmpty()
 }

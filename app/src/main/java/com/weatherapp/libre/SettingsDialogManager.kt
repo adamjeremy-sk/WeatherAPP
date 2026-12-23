@@ -1,6 +1,7 @@
 package com.weatherapp.libre
 
 import android.app.Dialog
+import android.util.Log
 import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import android.view.KeyEvent
@@ -76,7 +77,8 @@ class SettingsDialogManager(
                 try {
                     dialog.dismiss()
                 } catch (e: Exception) {
-                    // Window may already be detached
+                    // The window may already be detached.
+                    Log.w("SettingsDialogManager", "Settings screen not dismissed (${e.javaClass.simpleName})")
                 }
             }
         }

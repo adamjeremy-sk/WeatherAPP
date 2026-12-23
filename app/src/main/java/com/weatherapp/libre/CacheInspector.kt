@@ -68,7 +68,7 @@ object CacheInspector {
                 )
             }
         } catch (e: Throwable) {
-            // Ignore
+            Log.w("CacheInspector", "Cached alerts not listed (${e.javaClass.simpleName})")
         }
 
         // b) Weather forecasts: a row for the JSON and one for its time, named as when they were kept in "weather_location_prefs"
@@ -93,7 +93,7 @@ object CacheInspector {
                 }
             }
         } catch (e: Throwable) {
-            // Ignore
+            Log.w("CacheInspector", "Cache file not read (${e.javaClass.simpleName})")
         }
 
         // 2. Try global_alert_cache_prefs
@@ -103,7 +103,7 @@ object CacheInspector {
                 return alertPrefs.all[entry.key]?.toString() ?: ""
             }
         } catch (e: Throwable) {
-            // Ignore
+            Log.w("CacheInspector", "Cached alert entry not read (${e.javaClass.simpleName})")
         }
 
         // 3. Try the stored forecasts; the row of a time shows it whole already
@@ -122,7 +122,7 @@ object CacheInspector {
         try {
             context.cacheDir?.deleteRecursively()
         } catch (e: Throwable) {
-            // Ignore failure
+            Log.w("CacheInspector", "Cache folder not cleared (${e.javaClass.simpleName})")
         }
         // Its file went with cacheDir; what it holds in memory would be used, and written, again
         EcccFolderMemo.shared.clear()
@@ -138,7 +138,7 @@ object CacheInspector {
                 cancelNotifications(context, key, alerts)
             }
         } catch (e: Throwable) {
-            // Ignore failure
+            Log.w("CacheInspector", "Cached alerts not cleared (${e.javaClass.simpleName})")
         }
 
         // 3. Clear the stored forecasts, and those that an older version left in weather_location_prefs

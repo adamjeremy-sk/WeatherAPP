@@ -1,0 +1,3 @@
+# Number of `catch (e: Exception)` clauses (any parameter name) in main code, app and theme-engine. It may only fall.
+# Format: <count> <what is counted>
+86 catch (e: Exception)

@@ -213,11 +213,10 @@ object GlobalAlertCache {
             if (json != null) {
                 val cacheEntry = gson.fromJson(json, CacheEntry::class.java)
                 val alerts = cacheEntry?.alerts ?: emptyList()
-                // Gson can leave these null for legacy JSON written before the fields existed.
                 alerts.map { alert ->
                     alert.copy(
-                        msgType = (alert.msgType as String?) ?: "Alert",
-                        references = (alert.references as List<String>?) ?: emptyList()
+                        msgType = (alert.msgType as String?) ?: "Alert", // Gson: null in JSON written before the field
+                        references = (alert.references as List<String>?) ?: emptyList() // Gson: the same
                     )
                 }
             } else emptyList()

@@ -185,17 +185,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         val subTabName = intent.getStringExtra(WeatherWidgetProvider.EXTRA_WIDGET_SUBTAB)
-        if (!subTabName.isNullOrEmpty()) {
-            try {
-                val subTab = InlineSubTab.valueOf(subTabName)
-                astronomyManager.switchInlineSubTab(
-                    subTab,
-                    weatherDisplayManager.currentLocation,
-                    weatherDisplayManager.locationTimezone
-                )
-            } catch (e: Exception) {
-                // Ignore unknown subtab
-            }
+        InlineSubTab.entries.firstOrNull { it.name == subTabName }?.let { subTab ->
+            astronomyManager.switchInlineSubTab(
+                subTab,
+                weatherDisplayManager.currentLocation,
+                weatherDisplayManager.locationTimezone
+            )
         }
 
         intent.removeExtra(WeatherWidgetProvider.EXTRA_WIDGET_TAB_INDEX)

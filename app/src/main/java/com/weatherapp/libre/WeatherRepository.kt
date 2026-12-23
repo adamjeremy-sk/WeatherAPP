@@ -86,7 +86,7 @@ class WeatherRepository(
                             return true
                         }
                     } catch (e: Exception) {
-                        // Disk JSON parse error fallback
+                        Log.w("WeatherRepository", "A stored forecast could not be parsed (${e.javaClass.simpleName})")
                     }
                 }
             }
@@ -164,7 +164,7 @@ class WeatherRepository(
                     return response
                 }
             } catch (e: Exception) {
-                // Disk JSON parse error fallback
+                Log.w("WeatherRepository", "A stored forecast could not be parsed (${e.javaClass.simpleName})")
             }
         }
 
