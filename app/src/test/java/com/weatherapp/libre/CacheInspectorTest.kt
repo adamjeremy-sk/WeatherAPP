@@ -265,7 +265,7 @@ class CacheInspectorTest {
         val key = storeAlert(context)
         val stored = context.getSharedPreferences("global_alert_cache_prefs", 0).getString(key, null)
 
-        val entry = CacheEntry(source = "Prefs", key = key, snippet = "snippet only", sizeBytes = 0L)
+        val entry = InspectedCacheEntry(source = "Prefs", key = key, snippet = "snippet only", sizeBytes = 0L)
 
         assertEquals(stored, CacheInspector.readFullContent(context, entry))
     }
@@ -305,9 +305,9 @@ class CacheInspectorTest {
         // Two rows per forecast, as when it was two entries of the settings file; no row for the folder of the files.
         assertEquals(
             listOf(
-                CacheEntry("File Cache", "disk_cache_json_key", json.take(60), json.length.toLong()),
-                CacheEntry("File Cache", "disk_cache_time_key", "1766000000000", 13L),
-                CacheEntry("File Cache", "disk_cache_json_untimed", "{}", 2L)
+                InspectedCacheEntry("File Cache", "disk_cache_json_key", json.take(60), json.length.toLong()),
+                InspectedCacheEntry("File Cache", "disk_cache_time_key", "1766000000000", 13L),
+                InspectedCacheEntry("File Cache", "disk_cache_json_untimed", "{}", 2L)
             ),
             entries
         )
@@ -322,7 +322,7 @@ class CacheInspectorTest {
 
         CacheInspector.clearWeatherCache(context, LocationPreferences(context), syncAlerts = { _, _ -> })
 
-        assertEquals(emptyList<CacheEntry>(), CacheInspector.inspectAll(context))
+        assertEquals(emptyList<InspectedCacheEntry>(), CacheInspector.inspectAll(context))
         ForecastCacheStore(context).save("key", "later", 2L)
         assertEquals("The next forecast is stored again", "later", ForecastCacheStore(context).json("key"))
     }

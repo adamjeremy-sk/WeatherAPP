@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -38,7 +39,7 @@
                     android:importantForAccessibility="no"
                     android:layout_width="32dp"
                     android:layout_height="32dp"
-                    android:src="@drawable/ic_condition_partly_cloudy" />
+                    tools:src="@drawable/ic_condition_partly_cloudy" />
 
                 <!-- Abbreviated Arrow Sun Times Row -->
                 <LinearLayout
@@ -53,7 +54,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="↑ 07:57"
+                        tools:text="↑ 07:57"
                         android:textColor="@android:color/black"
                         android:textSize="9sp"
                         android:layout_marginEnd="6dp" />
@@ -64,7 +65,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="↓ 18:40"
+                        tools:text="↓ 18:40"
                         android:textColor="@android:color/black"
                         android:textSize="9sp" />
                 </LinearLayout>
@@ -75,7 +76,8 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="Partly Cloudy"
+                    android:text="@string/widget_loading"
+                    tools:text="Partly Cloudy"
                     android:textColor="@android:color/black"
                     android:textSize="9sp" />
 
@@ -85,7 +87,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="H: 22° / L: 12°"
+                    tools:text="H: 22° / L: 12°"
                     android:textColor="@android:color/black"
                     android:textSize="9sp" />
             </LinearLayout>
@@ -105,7 +107,7 @@
                     android:gravity="center"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:text="18°C"
+                    tools:text="18°C"
                     android:textColor="@android:color/black"
                     android:textSize="24sp"
                     android:textStyle="bold"
@@ -174,7 +176,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:text="🌔 78%"
+                        tools:text="🌔 78%"
                         android:textColor="@android:color/black"
                         android:textSize="9sp"
                         android:textStyle="bold" />

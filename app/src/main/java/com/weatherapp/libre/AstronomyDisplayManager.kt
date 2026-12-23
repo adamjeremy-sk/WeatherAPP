@@ -606,7 +606,7 @@ class AstronomyDisplayManager(
 
     fun updateInlineGoldenHourDisplay(location: LocationItem = currentLocationItem, nowInstant: Instant = Instant.now()) {
         currentLocationItem = location
-        val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d, yyyy", Locale.getDefault())
+        val dateFormatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_year), Locale.getDefault())
         val isToday = inlineGoldenDate.isEqual(LocalDate.now(resolveZoneId(locationTimezoneStr)))
         activity.findViewById<android.widget.TextView>(R.id.tvInlineSelectedDate)?.text = if (isToday) {
             "${activity.getString(R.string.label_today).uppercase(Locale.getDefault())} • ${inlineGoldenDate.format(dateFormatter).uppercase(Locale.getDefault())}"

@@ -125,7 +125,6 @@
     <string name="btn_set_alarm">Définir l\'alarme</string>
     <string name="toast_snowfall_activated">❄️ Effet de chute de neige activé !</string>
     <string name="toast_heat_shimmer_activated">🔥 Effet de mirage de chaleur extrême activé !</string>
-    <string name="toast_default_location_set">Lieu de démarrage par défaut défini sur %1$s</string>
     <string name="error_searching_location">Erreur lors de la recherche du lieu.</string>
     <string name="toast_could_not_open_link">Impossible d\'ouvrir le lien</string>
     <string name="toast_sticky_tabs_pinned">Onglets de lieu épinglés comme fixes</string>
@@ -249,8 +248,6 @@
     <string name="desc_system_behaviour">Mesures du système d\'unités et navigation par touches de volume matérielles.</string>
     <string name="title_data_cache">Cache de données</string>
     <string name="desc_data_cache">Configurer la mise en cache des prévisions en mémoire et l\'optimisation des requêtes API.</string>
-    <string name="title_default_location">Lieu par défaut</string>
-    <string name="desc_default_location">Sélectionner la ville par défaut chargée au démarrage de l\'application.</string>
     <string name="title_location_tabs">Onglets de lieu</string>
     <string name="desc_location_tabs">Gérer le nombre d\'onglets, l\'ordre des lieux et le comportement de l\'en-tête fixe.</string>
     <string name="desc_notifications_card">Gérer les alertes d\'avertissement de météo violente et les préférences de notification.</string>
@@ -280,7 +277,6 @@
     <string name="label_cloud_cover">Couverture nuageuse</string>
     <string name="label_visibility">Visibilité</string>
     <string name="label_uv_index">Indice UV</string>
-    <string name="badge_default_location">PAR DÉFAUT</string>
     <string name="source_eccc_protocol">Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)</string>
     <string name="source_meteoalarm">Source : MeteoAlarm (UE)</string>
     <string name="label_sunlight_duration">Durée d\'ensoleillement</string>
@@ -646,4 +642,14 @@
     <!-- Widgets -->
     <string name="widget_high_low">Max %1$s / Min %2$s</string>
     <string name="widget_labeled_value">%1$s : %2$s</string>
+    <string name="date_pattern_short">EEE d MMM</string>
+    <string name="date_pattern_short_year">EEE d MMM yyyy</string>
+    <string name="date_pattern_short_time">EEE d MMM • HH:mm</string>
+    <string name="aqi_good">Bon</string>
+    <string name="aqi_moderate">Modéré</string>
+    <string name="aqi_sensitive">Groupes sensibles</string>
+    <string name="aqi_unhealthy">Mauvais</string>
+    <string name="aqi_very_unhealthy">Très mauvais</string>
+    <string name="aqi_hazardous">Dangereux</string>
+    <string name="toast_no_calendar_app">Aucune application de calendrier trouvée</string>
 </resources>

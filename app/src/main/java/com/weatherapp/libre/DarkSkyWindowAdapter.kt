@@ -67,7 +67,7 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
             binding.tvWindowDuration.text = "$durationText • $indexText"
 
             if (isMultiNight) {
-                val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+                val dateFmt = DateTimeFormatter.ofPattern(binding.root.context.getString(R.string.date_pattern_short), Locale.getDefault())
                 binding.tvWindowDateHeader.text = shownStart.format(dateFmt).uppercase(Locale.getDefault())
                 binding.tvWindowDateHeader.visibility = View.VISIBLE
             } else {

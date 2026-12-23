@@ -9,7 +9,6 @@ import android.widget.EditText
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -31,7 +30,6 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowToast
 import java.io.IOException
 import java.time.Duration
 import java.util.Collections
@@ -85,7 +83,7 @@ class LocationDialogManagerTest {
         activity = controller.get()
         preferences = LocationPreferences(activity)
         manager = LocationDialogManager(
-            activity, ActivityMainBinding.inflate(activity.layoutInflater), preferences,
+            activity, preferences,
             WeatherRepository(OkHttpClient.Builder().addInterceptor(geocoder).build()), activity.lifecycleScope
         )
     }
@@ -112,8 +110,8 @@ class LocationDialogManagerTest {
         fail("Timed out waiting for $what")
     }
 
-    private fun openSearch(forDefault: Boolean = false): Dialog {
-        manager.showSearchLocationDialog(isSettingDefaultLocation = forDefault) { selected.add(it) }
+    private fun openSearch(): Dialog {
+        manager.showSearchLocationDialog { selected.add(it) }
         idle()
         return ShadowDialog.getLatestDialog()
     }
@@ -310,22 +308,6 @@ class LocationDialogManagerTest {
     }
 
     @Test
-    fun choosingTheDefaultPlaceSavesItAndLeavesTheScreenAlone() {
-        preferences.saveLastUsedLocation(LocationPreferences.DEFAULT_HALIFAX)
-        val dialog = openSearch(forDefault = true)
-        dialog.search("Laval")
-
-        dialog.tapFirstResult()
-
-        assertEquals(LocationPreferences.STARTUP_FIXED_DEFAULT, preferences.getStartupMode())
-        assertEquals(45.50884012345678, preferences.getFixedDefaultLocation().latitude, 0.0)
-        assertEquals("Halifax", preferences.getLastUsedLocation().name)
-        assertEquals("The shown tab must not change", emptyList<LocationItem>(), selected)
-        assertEquals("Default startup location set to Laval City", ShadowToast.getTextOfLatestToast())
-        assertFalse(dialog.isShowing)
-    }
-
-    @Test
     fun closeLeavesEverythingAsItWas() {
         val dialog = openSearch()
 
@@ -369,10 +351,10 @@ class LocationDialogManagerTest {
         assertEquals(0, ShadowDialog.getShownDialogs().size)
     }
 
-    private fun openRecent(forDefault: Boolean = false): Dialog {
+    private fun openRecent(): Dialog {
         preferences.saveFixedDefaultLocation(LocationPreferences.DEFAULT_OTTAWA)
         preferences.saveLastUsedLocation(LocationPreferences.DEFAULT_HALIFAX)
-        manager.showRecentLocationsDialog(isSettingDefaultLocation = forDefault) { selected.add(it) }
+        manager.showRecentLocationsDialog { selected.add(it) }
         idle()
         return ShadowDialog.getLatestDialog()
     }
@@ -387,18 +369,6 @@ class LocationDialogManagerTest {
         assertEquals(listOf(LocationPreferences.DEFAULT_OTTAWA), selected)
         assertEquals("Ottawa", preferences.getLastUsedLocation().name)
         assertFalse(dialog.isShowing)
-    }
-
-    @Test
-    fun aRecentPlaceChosenAsDefaultDoesNotChangeTheScreen() {
-        val dialog = openRecent(forDefault = true)
-
-        dialog.window!!.decorView.viewShowing("Halifax, Nova Scotia, Canada").performClick()
-        idle()
-
-        assertEquals("Halifax", preferences.getFixedDefaultLocation().name)
-        assertEquals(LocationPreferences.STARTUP_FIXED_DEFAULT, preferences.getStartupMode())
-        assertEquals(emptyList<LocationItem>(), selected)
     }
 
     @Test

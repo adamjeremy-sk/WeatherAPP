@@ -16,7 +16,7 @@ import com.weatherapp.libre.lunar.MoonEventType
 import com.weatherapp.libre.lunar.MoonPhaseName
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
-import com.weatherapp.libre.lunar.Observer as LunarObserver
+import com.weatherapp.libre.lunar.Observer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -157,13 +157,13 @@ class WeatherDisplayManager(
                         val todayForecast = repository.processTodayForecast(
                             response = response,
                             latitude = currentLocation.latitude,
-                            longitude = currentLocation.longitude
+                            longitude = currentLocation.longitude, datePattern = activity.getString(R.string.date_pattern_short)
                         )
 
                         dailyForecasts = repository.processDailyForecast(
                             response = response,
                             latitude = currentLocation.latitude,
-                            longitude = currentLocation.longitude
+                            longitude = currentLocation.longitude, datePattern = activity.getString(R.string.date_pattern_short)
                         )
 
                         forecastAdapter?.setUnitSystem(unitSystem)
@@ -263,7 +263,7 @@ class WeatherDisplayManager(
         val gustText = if (gustVal != null) activity.getString(R.string.gusts_secondary_format, gustVal) else null
 
         val aqi = current?.airQualityIndex ?: day.airQualityIndex
-        val aqiStr = UnitUtils.formatAqi(aqi)
+        val aqiStr = UnitUtils.formatAqi(activity, aqi)
 
         val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
         val humidityStr = humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(null)
@@ -308,7 +308,7 @@ class WeatherDisplayManager(
 
         // Single reference Instant and single Observer for Lunar calculations
         val targetInstant = if (isToday) Instant.now() else day.date.atStartOfDay(zoneId).toInstant()
-        val lunarObserver = LunarObserver(currentLocation.latitude, currentLocation.longitude)
+        val lunarObserver = Observer(currentLocation.latitude, currentLocation.longitude)
 
         val moonInfo = LunarCalculator.phaseAt(targetInstant)
         val formattedPhase = LunarCalculator.formatPhaseDisplay(moonInfo, activity)
@@ -321,7 +321,7 @@ class WeatherDisplayManager(
         }
     }
 
-    private fun showMoonPhaseDetailDialog(targetInstant: Instant, observer: LunarObserver, zoneId: ZoneId) {
+    private fun showMoonPhaseDetailDialog(targetInstant: Instant, observer: Observer, zoneId: ZoneId) {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val palette = ColorPalette.forMode(locationPreferences.getThemeMode(), activity)
@@ -333,7 +333,7 @@ class WeatherDisplayManager(
         val endUtc = startUtc.plus(30, ChronoUnit.DAYS)
         val upcomingPhases = LunarCalculator.phaseEventsBetween(startUtc, endUtc)
 
-        val formatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
+        val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
         val upcomingLines = upcomingPhases.take(4).map { ev ->
             val localTimeStr = AstroDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
             val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"

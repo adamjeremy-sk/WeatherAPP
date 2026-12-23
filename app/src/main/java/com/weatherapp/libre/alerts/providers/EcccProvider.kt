@@ -13,14 +13,11 @@ import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.CapAlert
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.net.await
+import com.weatherapp.libre.net.sharedHttpClient
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.suspendCancellableCoroutine
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.Response
-import kotlin.coroutines.resumeWithException
 import java.io.IOException
 import java.net.URI
 import java.time.Clock
@@ -179,7 +176,7 @@ class EcccProvider(
         private val HOUR_FOLDER_LINK = Regex("""href=["'](\d{2}/?)["']""")
 
         private fun defaultHttpClient(): OkHttpClient {
-            return OkHttpClient.Builder()
+            return sharedHttpClient.newBuilder()
                 .connectTimeout(15, TimeUnit.SECONDS)
                 .readTimeout(15, TimeUnit.SECONDS)
                 .callTimeout(60, TimeUnit.SECONDS)
@@ -259,28 +256,9 @@ class EcccProvider(
     private class Answer(val code: Int, val body: String?, val serverTime: Instant?, val redirected: Boolean)
 
     /** Asks for [url]; throws when there is no complete answer. */
-    private suspend fun get(url: String): Answer = suspendCancellableCoroutine { continuation ->
-        val call = httpClient.newCall(Request.Builder().url(url).build())
-        continuation.invokeOnCancellation { call.cancel() }
-        call.enqueue(object : Callback {
-            override fun onResponse(call: Call, response: Response) {
-                response.use { resp ->
-                    if (continuation.isActive) {
-                        // A body that breaks off must resume the sync, not hang it.
-                        continuation.resumeWith(runCatching {
-                            val serverTime = resp.headers.getDate("Date")?.toInstant()
-                            Answer(resp.code, resp.body?.string(), serverTime, resp.priorResponse != null)
-                        })
-                    }
-                }
-            }
-
-            override fun onFailure(call: Call, e: IOException) {
-                if (continuation.isActive) {
-                    continuation.resumeWithException(e)
-                }
-            }
-        })
+    private suspend fun get(url: String): Answer = httpClient.newCall(Request.Builder().url(url).build()).await { response ->
+        val serverTime = response.headers.getDate("Date")?.toInstant()
+        Answer(response.code, response.body?.string(), serverTime, response.priorResponse != null)
     }
 
     /** The alert in the CAP file at [capUrl], shared between the tabs; null when the file cannot be read. */

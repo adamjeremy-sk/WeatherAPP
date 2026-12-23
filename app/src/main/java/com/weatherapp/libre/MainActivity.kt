@@ -86,8 +86,8 @@ class MainActivity : AppCompatActivity() {
 
         // Initialize Managers
         themeManager = ThemeManager(this, binding, locationPreferences)
-        settingsDialogManager = SettingsDialogManager(this, binding, locationPreferences)
-        locationDialogManager = LocationDialogManager(this, binding, locationPreferences, repository, lifecycleScope)
+        settingsDialogManager = SettingsDialogManager(this, locationPreferences)
+        locationDialogManager = LocationDialogManager(this, locationPreferences, repository, lifecycleScope)
         astronomyManager = AstronomyDisplayManager(this, binding, locationPreferences)
         weatherDisplayManager = WeatherDisplayManager(this, binding, locationPreferences, repository, astronomyManager, lifecycleScope)
         weatherDisplayManager.alertBannerManager = alertBannerManager

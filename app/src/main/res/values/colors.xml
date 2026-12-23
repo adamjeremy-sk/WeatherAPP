@@ -6,7 +6,6 @@
     <!-- Weather App Theme Colors -->
     <color name="brand_primary">#1E88E5</color>
     <color name="brand_primary_variant">#1565C0</color>
-    <color name="brand_secondary">#0288D1</color>
     <color name="background_light">#F8F9FA</color>
     <color name="surface_card">#FFFFFF</color>
     <color name="surface_card_secondary">#F1F5F9</color>

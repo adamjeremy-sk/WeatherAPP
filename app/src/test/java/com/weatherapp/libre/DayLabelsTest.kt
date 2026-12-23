@@ -59,7 +59,7 @@ class DayLabelsTest {
     }
 
     private fun days(vararg dates: String): List<DayForecast> =
-        repository.processDailyForecast(response(*dates), 43.6532, -79.3832, clock)
+        repository.processDailyForecast(response(*dates), 43.6532, -79.3832, "EEE, MMM d", clock)
 
     // The inputs for today, tomorrow and "Day N" carry the English words the mapping used to write,
     // so a label that copies them fails in French.
@@ -108,7 +108,7 @@ class DayLabelsTest {
         assertEquals(2, days[2].dayOffset)
 
         val today = repository.processTodayForecast(
-            response("2026-12-21", "2026-12-22"), 43.6532, -79.3832, clock
+            response("2026-12-21", "2026-12-22"), 43.6532, -79.3832, "EEE, MMM d", clock
         )!!
         assertTrue(today.isToday)
         assertFalse(today.dayOfWeek == "Today")
@@ -125,7 +125,7 @@ class DayLabelsTest {
 
     @Test
     fun testMapping_todayCardWithoutTodayInTheListIsNotToday() {
-        val day = repository.processTodayForecast(response("2026-12-19"), 43.6532, -79.3832, clock)!!
+        val day = repository.processTodayForecast(response("2026-12-19"), 43.6532, -79.3832, "EEE, MMM d", clock)!!
 
         assertEquals(-2, day.dayOffset)
         assertFalse(day.isToday)
@@ -144,5 +144,16 @@ class DayLabelsTest {
         assertEquals("Aujourd'hui", holder.itemView.findViewById<TextView>(R.id.tvDayName).text.toString())
         val spoken = holder.itemView.findViewById<android.view.View>(R.id.cardDay).contentDescription.toString()
         assertTrue(spoken, spoken.startsWith("Aujourd'hui, "))
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun testMapping_shortDatesPutTheDayFirstInFrench() {
+        val pattern = RuntimeEnvironment.getApplication().getString(R.string.date_pattern_short)
+        val today = repository.processTodayForecast(response("2026-12-21"), 43.6532, -79.3832, pattern, clock)!!
+        val days = repository.processDailyForecast(response("2026-12-21", "2026-12-22"), 43.6532, -79.3832, pattern, clock)
+
+        assertEquals("lun. 21 déc.", today.formattedDate)
+        assertEquals(listOf("lun. 21 déc.", "mar. 22 déc."), days.map { it.formattedDate })
     }
 }

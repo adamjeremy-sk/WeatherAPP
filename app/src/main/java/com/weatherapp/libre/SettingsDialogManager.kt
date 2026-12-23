@@ -5,7 +5,6 @@ import android.util.Log
 import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import android.view.KeyEvent
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.settings.AlertLogScreen
 import com.weatherapp.libre.settings.AlertSettingsScreen
 import com.weatherapp.libre.settings.BehaviourScreen
@@ -22,7 +21,6 @@ import com.weatherapp.libre.settings.WidgetThemePickerScreen
 
 class SettingsDialogManager(
     private val activity: AppCompatActivity,
-    private val binding: ActivityMainBinding,
     private val locationPreferences: LocationPreferences
 ) {
 

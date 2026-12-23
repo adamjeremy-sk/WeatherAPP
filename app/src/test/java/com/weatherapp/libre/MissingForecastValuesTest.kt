@@ -42,10 +42,10 @@ class MissingForecastValuesTest {
         Clock.fixed(Instant.parse("2026-12-16T02:18:43Z"), ZoneId.of(response.timezone))
 
     private fun today(response: WeatherResponse): DayForecast =
-        repository.processTodayForecast(response, 43.6532, -79.3832, clockFor(response))!!
+        repository.processTodayForecast(response, 43.6532, -79.3832, "EEE, MMM d", clockFor(response))!!
 
     private fun days(response: WeatherResponse): List<DayForecast> =
-        repository.processDailyForecast(response, 43.6532, -79.3832, clockFor(response))
+        repository.processDailyForecast(response, 43.6532, -79.3832, "EEE, MMM d", clockFor(response))
 
     private fun firstMaxInFile(name: String): Double =
         JsonParser.parseString(fixture(name)).asJsonObject
@@ -191,8 +191,8 @@ class MissingForecastValuesTest {
 
     @Test
     fun testAqi_missingIndexIsNotShownAsGood() {
-        assertEquals("——", UnitUtils.formatAqi(null))
-        assertEquals("42 • Good", UnitUtils.formatAqi(42))
+        assertEquals("——", UnitUtils.formatAqi(RuntimeEnvironment.getApplication(), null))
+        assertEquals("42 • Good", UnitUtils.formatAqi(RuntimeEnvironment.getApplication(), 42))
     }
 
     private fun highLowAt(instant: String): Pair<Double?, Double?> =
@@ -225,7 +225,13 @@ class MissingForecastValuesTest {
 
         assertNull(high)
         assertNull(low)
-        assertEquals("H: —— / L: ——", UnitUtils.formatHighLow(high, low, UnitSystem.METRIC))
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals(
+            "H: —— / L: ——",
+            context.getString(
+                R.string.widget_high_low, UnitUtils.formatTemp(high, UnitSystem.METRIC), UnitUtils.formatTemp(low, UnitSystem.METRIC)
+            )
+        )
     }
 
     @Test
@@ -237,5 +243,29 @@ class MissingForecastValuesTest {
         val response = response("GEM")
         response.daily!!.weatherCode = response.daily!!.weatherCode!!.map { null }
         assertEquals("——", today(response).weatherDescription)
+    }
+
+    private fun aqiLevels(): List<String> = listOf(50, 100, 150, 200, 300, 301).map {
+        UnitUtils.formatAqi(RuntimeEnvironment.getApplication(), it)
+    }
+
+    @Test
+    fun testAqi_everyLevelInEnglish() {
+        assertEquals(
+            listOf("50 • Good", "100 • Moderate", "150 • Sensitive", "200 • Unhealthy", "300 • Very Unhealthy", "301 • Hazardous"),
+            aqiLevels()
+        )
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun testAqi_everyLevelInFrench() {
+        assertEquals(
+            listOf(
+                "50 • Bon", "100 • Modéré", "150 • Groupes sensibles", "200 • Mauvais", "300 • Très mauvais",
+                "301 • Dangereux"
+            ),
+            aqiLevels()
+        )
     }
 }

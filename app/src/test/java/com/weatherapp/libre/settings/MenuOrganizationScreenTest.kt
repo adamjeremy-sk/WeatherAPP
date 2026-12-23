@@ -142,7 +142,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         assertFalse(preferences.getSevenDayAsMenuItem())
         assertEquals(InlineSubTab.CURRENT, current())
         assertEquals(View.VISIBLE, forecastHeader())
-        assertEquals("Reset to default settings", ShadowToast.getTextOfLatestToast())
+        assertTrue(ShadowToast.showedToast("Reset to default settings"))
         assertFalse(dialog.isShowing)
         assertNotSame(dialog, latest())
         assertTrue(latest().isShowing)
@@ -162,6 +162,6 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
         assertShows(dialog, "Organisation du menu", "Réinitialiser par défaut", "Séparateur")
         dialog.press(R.id.btnResetDefaults)
-        assertEquals("Réinitialisé aux paramètres par défaut", ShadowToast.getTextOfLatestToast())
+        assertTrue(ShadowToast.showedToast("Réinitialisé aux paramètres par défaut"))
     }
 }

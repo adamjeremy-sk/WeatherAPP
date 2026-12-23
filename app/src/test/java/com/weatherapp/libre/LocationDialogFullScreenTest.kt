@@ -6,7 +6,6 @@ import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.weatherapp.libre.alerts.AlertBannerManagerTest.InMemorySharedPreferences
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -39,10 +38,9 @@ class LocationDialogFullScreenTest {
     fun setUp() {
         activity = Robolectric.buildActivity(TestActivity::class.java).setup().get()
         activity.setTheme(com.google.android.material.R.style.Theme_MaterialComponents_DayNight_NoActionBar)
-        val binding = ActivityMainBinding.inflate(activity.layoutInflater)
         locationPreferences = LocationPreferences(activity)
         manager = LocationDialogManager(
-            activity, binding, locationPreferences, WeatherRepository(),
+            activity, locationPreferences, WeatherRepository(),
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
         )
     }

@@ -9,12 +9,10 @@ import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.TextView
-import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
 import androidx.recyclerview.widget.LinearLayoutManager
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.databinding.DialogRecentLocationsBinding
 import com.weatherapp.libre.databinding.DialogSearchLocationBinding
 import kotlinx.coroutines.CoroutineScope
@@ -24,16 +22,12 @@ import kotlinx.coroutines.launch
 
 class LocationDialogManager(
     private val activity: AppCompatActivity,
-    private val binding: ActivityMainBinding,
     private val locationPreferences: LocationPreferences,
     private val repository: WeatherRepository,
     private val lifecycleScope: CoroutineScope
 ) {
 
-    fun showSearchLocationDialog(
-        isSettingDefaultLocation: Boolean = false,
-        onLocationSelected: (LocationItem) -> Unit
-    ) {
+    fun showSearchLocationDialog(onLocationSelected: (LocationItem) -> Unit) {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val dialog = Dialog(activity, android.R.style.Theme_DeviceDefault_NoActionBar)
@@ -63,14 +57,8 @@ class LocationDialogManager(
         dialogBinding.btnCloseDialog.setTextColor(palette.brandPrimary)
 
         val searchAdapter = LocationSearchAdapter(palette) { selected ->
-            if (isSettingDefaultLocation) {
-                locationPreferences.saveStartupMode(LocationPreferences.STARTUP_FIXED_DEFAULT)
-                locationPreferences.saveFixedDefaultLocation(selected)
-                Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_default_location_set, selected.name), Toast.LENGTH_SHORT).show()
-            } else {
-                locationPreferences.saveLastUsedLocation(selected)
-                onLocationSelected(selected)
-            }
+            locationPreferences.saveLastUsedLocation(selected)
+            onLocationSelected(selected)
             dialog.dismiss()
         }
 
@@ -141,15 +129,12 @@ class LocationDialogManager(
         }
     }
 
-    fun showRecentLocationsDialog(
-        isSettingDefaultLocation: Boolean = false,
-        onLocationSelected: (LocationItem) -> Unit
-    ) {
+    fun showRecentLocationsDialog(onLocationSelected: (LocationItem) -> Unit) {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val recentLocations = locationPreferences.getRecentLocations()
         if (recentLocations.isEmpty()) {
-            showSearchLocationDialog(isSettingDefaultLocation = isSettingDefaultLocation, onLocationSelected = onLocationSelected)
+            showSearchLocationDialog(onLocationSelected)
             return
         }
 
@@ -178,14 +163,8 @@ class LocationDialogManager(
                 background = ContextCompat.getDrawable(activity, typedValue.resourceId)
 
                 setOnClickListener {
-                    if (isSettingDefaultLocation) {
-                        locationPreferences.saveStartupMode(LocationPreferences.STARTUP_FIXED_DEFAULT)
-                        locationPreferences.saveFixedDefaultLocation(loc)
-                        Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_default_location_set, loc.name), Toast.LENGTH_SHORT).show()
-                    } else {
-                        locationPreferences.saveLastUsedLocation(loc)
-                        onLocationSelected(loc)
-                    }
+                    locationPreferences.saveLastUsedLocation(loc)
+                    onLocationSelected(loc)
                     dialog.dismiss()
                 }
             }
@@ -194,7 +173,7 @@ class LocationDialogManager(
 
         dialogBinding.btnSearchNewCity.setOnClickListener {
             dialog.dismiss()
-            showSearchLocationDialog(isSettingDefaultLocation = isSettingDefaultLocation, onLocationSelected = onLocationSelected)
+            showSearchLocationDialog(onLocationSelected)
         }
 
         if (!activity.isFinishing && !activity.isDestroyed) {

@@ -13,7 +13,6 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.SettingsDialogManager
 import com.weatherapp.libre.ThemedTestActivity
 import com.weatherapp.libre.allTexts
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.viewShowing
 import com.weatherapp.libre.withDescendants
 import com.weatherapp.theme.BoutiqueThemeEngine
@@ -40,7 +39,7 @@ abstract class CacheScreensTestBase {
         activity = Robolectric.buildActivity(ThemedTestActivity::class.java).setup().get()
         preferences = LocationPreferences(activity)
         preferences.saveThemeMode(LocationPreferences.THEME_CREMA)
-        manager = SettingsDialogManager(activity, ActivityMainBinding.inflate(activity.layoutInflater), preferences)
+        manager = SettingsDialogManager(activity, preferences)
         ShadowDialog.reset()
     }
 

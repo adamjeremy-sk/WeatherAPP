@@ -19,7 +19,7 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatTextView
 import com.google.android.material.card.MaterialCardView
-import com.weatherapp.libre.CacheEntry
+import com.weatherapp.libre.InspectedCacheEntry
 import com.weatherapp.libre.CacheInspector
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -32,7 +32,7 @@ class CacheEntryDialog(
     private val trackDialog: (Dialog) -> Unit
 ) {
 
-    fun show(entry: CacheEntry) {
+    fun show(entry: InspectedCacheEntry) {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
@@ -72,7 +72,7 @@ class CacheEntryDialog(
         }
     }
 
-    private fun createHeader(entry: CacheEntry, detailDialog: Dialog, palette: ColorPalette, density: Float): View {
+    private fun createHeader(entry: InspectedCacheEntry, detailDialog: Dialog, palette: ColorPalette, density: Float): View {
         // Header Card
         val cardHeader = MaterialCardView(activity).apply {
             radius = 0f

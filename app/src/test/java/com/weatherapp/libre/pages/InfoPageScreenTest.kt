@@ -35,7 +35,6 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.SettingsDialogManager
 import com.weatherapp.libre.WeatherRepository
-import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -65,7 +64,7 @@ class InfoPageScreenTest {
     fun setUp() {
         activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
         activity.setTheme(com.google.android.material.R.style.Theme_MaterialComponents_DayNight_NoActionBar)
-        manager = SettingsDialogManager(activity, ActivityMainBinding.inflate(activity.layoutInflater), LocationPreferences(activity))
+        manager = SettingsDialogManager(activity, LocationPreferences(activity))
     }
 
     private fun prefs(): SharedPreferences = activity.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)

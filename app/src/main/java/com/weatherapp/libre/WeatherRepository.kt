@@ -3,6 +3,8 @@ package com.weatherapp.libre
 import android.util.Log
 import com.google.gson.Gson
 import com.weatherapp.libre.lunar.Observer
+import com.weatherapp.libre.net.await
+import com.weatherapp.libre.net.sharedHttpClient
 import com.weatherapp.libre.solar.SolarLightingEngine
 import com.weatherapp.libre.solar.SolarRiseSetSolver
 import kotlin.math.round
@@ -14,13 +16,9 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import okhttp3.Call
-import okhttp3.Callback
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import okhttp3.Response
 import java.io.IOException
 import java.time.LocalDate
 import java.time.ZoneId
@@ -28,8 +26,6 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-import kotlin.coroutines.resume
-import kotlin.coroutines.resumeWithException
 
 data class CachedWeatherEntry(
     val response: WeatherResponse,
@@ -37,7 +33,7 @@ data class CachedWeatherEntry(
 )
 
 class WeatherRepository(
-    client: OkHttpClient = OkHttpClient.Builder()
+    client: OkHttpClient = sharedHttpClient.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
         .build()
@@ -99,31 +95,10 @@ class WeatherRepository(
         val deferred = inFlightRequests.computeIfAbsent(url) {
             repositoryScope.async {
                 try {
-                    suspendCancellableCoroutine { continuation ->
-                        val call = client.newCall(request)
-                        // No invokeOnCancellation hook: the shared call must finish even if a caller cancels.
-                        call.enqueue(object : Callback {
-                            override fun onResponse(call: Call, response: Response) {
-                                response.use { resp ->
-                                    if (!resp.isSuccessful) {
-                                        if (continuation.isActive) {
-                                            continuation.resumeWithException(IOException("HTTP Error: ${resp.code}"))
-                                        }
-                                    } else {
-                                        val bodyString = resp.body?.string() ?: ""
-                                        if (continuation.isActive) {
-                                            continuation.resume(bodyString)
-                                        }
-                                    }
-                                }
-                            }
-
-                            override fun onFailure(call: Call, e: IOException) {
-                                if (continuation.isActive) {
-                                    continuation.resumeWithException(e)
-                                }
-                            }
-                        })
+                    // This scope is never cancelled: the shared call finishes even if a caller cancels.
+                    client.newCall(request).await { response ->
+                        if (!response.isSuccessful) throw IOException("HTTP Error: ${response.code}")
+                        response.body?.string() ?: ""
                     }
                 } finally {
                     inFlightRequests.remove(url)

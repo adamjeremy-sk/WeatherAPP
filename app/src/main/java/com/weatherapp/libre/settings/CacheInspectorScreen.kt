@@ -14,7 +14,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
-import com.weatherapp.libre.CacheEntry
+import com.weatherapp.libre.InspectedCacheEntry
 import com.weatherapp.libre.CacheInspector
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -125,7 +125,7 @@ class CacheInspectorScreen(
         return cardHeader
     }
 
-    private fun createEntryCard(entry: CacheEntry, palette: ColorPalette, density: Float): View {
+    private fun createEntryCard(entry: InspectedCacheEntry, palette: ColorPalette, density: Float): View {
         val card = MaterialCardView(activity).apply {
             radius = 8 * density
             strokeWidth = (1 * density).toInt()
@@ -165,7 +165,7 @@ class CacheInspectorScreen(
         return card
     }
 
-    private fun createEntryHeader(entry: CacheEntry, palette: ColorPalette, density: Float): View {
+    private fun createEntryHeader(entry: InspectedCacheEntry, palette: ColorPalette, density: Float): View {
         val rowHeader = LinearLayout(activity).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL

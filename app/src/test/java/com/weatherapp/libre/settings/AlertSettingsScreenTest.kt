@@ -49,17 +49,20 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         return popup.contentView.withDescendants().filterIsInstance<ListView>().single()
     }
 
-    /** Picks a row of the test menu and waits for the toast that the injection ends with. */
-    private fun Dialog.pick(position: Int): String {
+    /**
+     * Picks a row of the test menu and waits for the toast [expected], which the injection ends with. The main screen's
+     * own "Failed to load weather data" may come at any moment, so the latest toast says nothing.
+     */
+    private fun Dialog.pickAndAwait(position: Int, expected: String) {
         val menu = testMenu()
         ShadowToast.reset()
         menu.performItemClick(menu, position, menu.adapter.getItemId(position))
         val deadline = System.currentTimeMillis() + 10_000
-        while (ShadowToast.getTextOfLatestToast() == null && System.currentTimeMillis() < deadline) {
+        while (!ShadowToast.showedToast(expected) && System.currentTimeMillis() < deadline) {
             Thread.sleep(20)
             idle()
         }
-        return ShadowToast.getTextOfLatestToast().toString()
+        assertTrue("'$expected' was not shown", ShadowToast.showedToast(expected))
     }
 
     @Test
@@ -173,9 +176,8 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
         preferences.savePersistentCache("old", "{}", System.currentTimeMillis())
 
-        val toast = openScreen().pick(0)
+        openScreen().pickAndAwait(0, "Injected & Dispatched: ${eccc[0].displayName}")
 
-        assertEquals("Injected & Dispatched: ${eccc[0].displayName}", toast)
         assertNull(preferences.getPersistentCacheJson("old"))
         assertEquals(View.VISIBLE, main.findViewById<View>(R.id.layoutAlertBanner).visibility)
     }
@@ -184,7 +186,7 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
     fun aTestAlertWithNoEligibleTabSaysItFailed() {
         val dialog = openScreen()
 
-        assertEquals("Failed to inject ${global[0].displayName}", dialog.pick(eccc.size))
+        dialog.pickAndAwait(eccc.size, "Failed to inject ${global[0].displayName}")
     }
 
     @Test
@@ -193,7 +195,7 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
             name = "Paris", country = "France", countryCode = "FR", latitude = 48.8566, longitude = 2.3522
         ))
 
-        assertEquals("Injected & Dispatched: ${global[0].displayName}", openScreen().pick(eccc.size))
+        openScreen().pickAndAwait(eccc.size, "Injected & Dispatched: ${global[0].displayName}")
     }
 
     @Test
@@ -208,6 +210,6 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         val dialog = openScreen()
 
         assertShows(dialog, "Notifications", "Notifications de météo violente", "Envoyer une alerte météo de test")
-        assertEquals("Échec de l'injection de ${global[0].displayName}", dialog.pick(eccc.size))
+        dialog.pickAndAwait(eccc.size, "Échec de l'injection de ${global[0].displayName}")
     }
 }

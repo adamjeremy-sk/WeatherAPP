@@ -25,4 +25,3 @@
 1 app/src/main/res/drawable/ic_visibility.xml
 1 app/src/main/res/drawable/ic_weather.xml
 1 app/src/main/res/drawable/ic_wind.xml
-1 app/src/main/res/drawable/shape_circle.xml

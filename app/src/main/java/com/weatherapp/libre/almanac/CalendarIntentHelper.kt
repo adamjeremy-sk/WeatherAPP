@@ -1,9 +1,11 @@
 package com.weatherapp.libre.almanac
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
 import android.util.Log
+import android.widget.Toast
 import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -56,8 +58,10 @@ object CalendarIntentHelper {
 
         try {
             context.startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            Log.w("CalendarIntentHelper", "No calendar app to open the event")
+            Toast.makeText(context, R.string.toast_no_calendar_app, Toast.LENGTH_SHORT).show()
         } catch (e: Exception) {
-            // For one, no calendar app is installed.
             Log.w("CalendarIntentHelper", "Calendar event not opened (${e.javaClass.simpleName})")
         }
     }

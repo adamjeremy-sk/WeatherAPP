@@ -55,7 +55,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
         fun bind(item: SolunarDaySummary, position: Int) {
             val isExpanded = position == expandedPosition
 
-            val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+            val dateFmt = DateTimeFormatter.ofPattern(binding.root.context.getString(R.string.date_pattern_short), Locale.getDefault())
             val dateStr = item.date.atStartOfDay(zoneId).format(dateFmt).uppercase(Locale.getDefault())
 
             val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())

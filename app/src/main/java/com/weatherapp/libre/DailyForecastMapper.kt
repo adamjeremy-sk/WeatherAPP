@@ -41,6 +41,7 @@ fun WeatherRepository.processTodayForecast(
     response: WeatherResponse,
     latitude: Double,
     longitude: Double,
+    datePattern: String,
     clock: Clock = Clock.systemUTC()
 ): DayForecast? {
     val daily = response.daily ?: return null
@@ -59,7 +60,7 @@ fun WeatherRepository.processTodayForecast(
     val parsedTodayDate = ownDate ?: nowLocal
 
     val formattedDate = try {
-        val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+        val formatter = DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
         parsedTodayDate.format(formatter)
     } catch (e: Exception) {
         dateStr
@@ -114,6 +115,7 @@ fun WeatherRepository.processDailyForecast(
     response: WeatherResponse,
     latitude: Double,
     longitude: Double,
+    datePattern: String,
     clock: Clock = Clock.systemUTC()
 ): List<DayForecast> {
     val daily = response.daily ?: return emptyList()
@@ -136,7 +138,7 @@ fun WeatherRepository.processDailyForecast(
         }
 
         val formattedDate = if (parsedDate != null) {
-            val formatter = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+            val formatter = DateTimeFormatter.ofPattern(datePattern, Locale.getDefault())
             parsedDate.format(formatter)
         } else {
             dateStr

@@ -45,8 +45,9 @@ class AlertLogList(
             
         displayList = when (sortMode) {
             "severity" -> {
-                val severityRank = mapOf("extreme" to 4, "severe" to 3, "moderate" to 2, "minor" to 1)
-                displayList.sortedByDescending { severityRank[it.severity.lowercase()] ?: 0 }
+                displayList.sortedWith(
+                    compareByDescending<AlertLogEntry> { severityRank(it.severity) }.thenByDescending { it.timestampUtc }
+                )
             }
             "oldest" -> {
                 displayList.sortedBy { it.timestampUtc }
@@ -56,6 +57,15 @@ class AlertLogList(
             }
         }
         return displayList
+    }
+
+    /** The place of a stored severity word in "By Severity", highest first; unknown words come last. */
+    private fun severityRank(stored: String): Int = when (stored.lowercase(java.util.Locale.ROOT)) {
+        "red", "extreme" -> 4
+        "orange", "severe" -> 3
+        "yellow", "moderate" -> 2
+        "info", "minor" -> 1
+        else -> 0
     }
 
     private fun createEntryCard(

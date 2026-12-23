@@ -190,6 +190,10 @@ tasks.withType<Test>().configureEach {
         rootProject.file("config/size-baseline.txt"),
         rootProject.file("config/hex-baseline.txt"), rootProject.file("config/catch-baseline.txt")
     ).withPropertyName("railsConfig")
+    // Rail tests read these; the release variant's sources are not compiled for a debug test run.
+    inputs.files(
+        fileTree("src/debug"), fileTree("src/release")
+    ).withPropertyName("variantSources")
     inputs.files(
         rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }
     ).withPropertyName("websitePages")

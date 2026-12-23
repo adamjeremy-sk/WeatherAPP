@@ -145,7 +145,6 @@
     <string name="toast_heat_shimmer_activated">🔥 Extreme Heat Mirage Shimmer Activated!</string>
 
     <!-- Location Dialog Strings -->
-    <string name="toast_default_location_set">Default startup location set to %1$s</string>
     <string name="error_searching_location">Error searching location.</string>
 
     <!-- Main Activity Strings -->
@@ -291,8 +290,6 @@
     <string name="desc_system_behaviour">Unit system measurements and hardware volume key navigation.</string>
     <string name="title_data_cache">Data Cache</string>
     <string name="desc_data_cache">Configure in-memory forecast caching and API query optimization.</string>
-    <string name="title_default_location">Default Location</string>
-    <string name="desc_default_location">Select default city loaded on application startup.</string>
     <string name="title_location_tabs">Location Tabs</string>
     <string name="desc_location_tabs">Manage tab count, location order, and sticky header behavior.</string>
     <string name="desc_notifications_card">Manage severe weather warning alerts and notification preferences.</string>
@@ -326,7 +323,6 @@
     <string name="label_cloud_cover">Cloud Cover</string>
     <string name="label_visibility">Visibility</string>
     <string name="label_uv_index">UV Index</string>
-    <string name="badge_default_location">DEFAULT</string>
 
     <string name="source_eccc_protocol">Source: Environment and Climate Change Canada (ECCC / CAP-CP Protocol)</string>
     <string name="source_meteoalarm">Source: MeteoAlarm (EU)</string>
@@ -703,4 +699,14 @@
     <!-- Widgets -->
     <string name="widget_high_low">H: %1$s / L: %2$s</string>
     <string name="widget_labeled_value">%1$s: %2$s</string>
+    <string name="date_pattern_short">EEE, MMM d</string>
+    <string name="date_pattern_short_year">EEE, MMM d, yyyy</string>
+    <string name="date_pattern_short_time">EEE, MMM d • h:mm a</string>
+    <string name="aqi_good">Good</string>
+    <string name="aqi_moderate">Moderate</string>
+    <string name="aqi_sensitive">Sensitive</string>
+    <string name="aqi_unhealthy">Unhealthy</string>
+    <string name="aqi_very_unhealthy">Very Unhealthy</string>
+    <string name="aqi_hazardous">Hazardous</string>
+    <string name="toast_no_calendar_app">No calendar app found</string>
 </resources>

@@ -356,4 +356,22 @@ class SavedPlaceStoreTest {
 
         assertEquals(reginaWithNulls, prefs.getFixedDefaultLocation())
     }
+
+    // No screen sets these any more, but what a phone has stored still says where the app starts.
+
+    @Test
+    fun aStoredDefaultStartPlaceIsStillWhereTheAppStarts() {
+        writeOldCalgaryAsDefault().putInt("app_startup_mode", 1).commit()
+        prefs.saveLastUsedLocation(ottawa)
+
+        assertEquals(calgaryFromFloat, prefs.getInitialLocation())
+    }
+
+    @Test
+    fun withoutAStoredStartModeTheAppStartsAtTheLastUsedPlace() {
+        writeOldCalgaryAsDefault().commit()
+        prefs.saveLastUsedLocation(ottawa)
+
+        assertEquals(ottawa, prefs.getInitialLocation())
+    }
 }

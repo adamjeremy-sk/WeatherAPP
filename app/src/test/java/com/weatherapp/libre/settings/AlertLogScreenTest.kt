@@ -202,4 +202,23 @@ class AlertLogScreenTest : CacheScreensTestBase() {
             rows.map { it.last() }
         )
     }
+
+    @Test
+    fun bySeverityRanksEveryStoredWordAndPutsTheNewestFirstInARank() {
+        // Saved oldest first, two words a rank, so that a rank kept in the stored order would show the older one first.
+        val stored = listOf("odd", "UNKNOWN", "info", "minor", "YELLOW", "Moderate", "ORANGE", "Severe", "RED", "Extreme")
+        runBlocking {
+            for ((index, word) in stored.withIndex()) {
+                AlertLogRepository.saveEntry(activity, AlertLogEntry(20L + index, 1_000L * (index + 1), word, "Wind", word, false))
+            }
+        }
+        val dialog = openLog()
+
+        pick(dialog, "Newest First", "By Severity")
+
+        assertEquals(
+            listOf("Extreme", "RED", "Severe", "ORANGE", "Moderate", "YELLOW", "minor", "info", "UNKNOWN", "odd"),
+            dialog.places()
+        )
+    }
 }

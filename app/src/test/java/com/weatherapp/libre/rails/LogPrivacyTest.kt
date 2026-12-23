@@ -1,4 +1,4 @@
-// Tests that no log call in main code prints a coordinate, a place name, or a URL or key that carries them.
+// Tests that no log call in the app's code, debug and release variants included, prints a coordinate, a place name, or a URL or key that carries them.
 package com.weatherapp.libre.rails
 
 import org.junit.Assert.assertEquals
@@ -10,11 +10,14 @@ import java.io.File
 class LogPrivacyTest {
 
     @Test
-    fun noLogCallInMainCodePrintsALocation() {
+    fun noLogCallInAppCodePrintsALocation() {
         val root = RepoRoot.find()
-        val sourceRoot = File(root, "app/src/main/java")
-        val files = sourceRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
-        assertTrue("No Kotlin file found under $sourceRoot", files.isNotEmpty())
+        val files = listOf("main", "debug", "release").flatMap { variant ->
+            val sourceRoot = File(root, "app/src/$variant/java")
+            val found = sourceRoot.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
+            assertTrue("No Kotlin file found under $sourceRoot", found.isNotEmpty())
+            found
+        }
         val violations = files.flatMap { file ->
             val path = file.relativeTo(root).invariantSeparatorsPath
             LogCallScanner.scan(file.readText()).map { "$path:$it" }

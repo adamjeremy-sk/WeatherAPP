@@ -1,4 +1,4 @@
-// Tests that main code has no empty or comment-only catch, and no more `catch (e: Exception)` than config/catch-baseline.txt says.
+// Tests that no app code, debug and release variants included, has an empty or comment-only catch, and that main code has no more `catch (e: Exception)` than config/catch-baseline.txt says.
 package com.weatherapp.libre.rails
 
 import org.junit.Assert.assertEquals
@@ -13,8 +13,10 @@ class EmptyCatchTest {
     private val countedName = "catch (e: Exception)"
 
     @Test
-    fun noCatchInMainCodeIsEmpty() {
-        val violations = mainSources().flatMap { (path, text) ->
+    fun noCatchInAppCodeIsEmpty() {
+        val variants = sourcesUnder("app/src/debug") + sourcesUnder("app/src/release")
+        assertTrue("Only ${variants.size} Kotlin files of the variants scanned", variants.size >= 3)
+        val violations = (mainSources() + variants).flatMap { (path, text) ->
             CatchScanner.scan(text).filter { it.isEmpty }.map { "$path:${it.line}" }
         }
         if (violations.isNotEmpty()) {
@@ -85,12 +87,15 @@ class EmptyCatchTest {
 
     /** Path from the repository root and text of every Kotlin file of the two modules' main code. */
     private fun mainSources(): List<Pair<String, String>> {
-        val root = RepoRoot.find()
-        val sources = listOf("app/src/main", "theme-engine/src/main").flatMap { dir ->
-            File(root, dir).walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
-        }
+        val sources = sourcesUnder("app/src/main") + sourcesUnder("theme-engine/src/main")
         assertTrue("Only ${sources.size} Kotlin files scanned", sources.size >= 50)
-        return sources.map { it.relativeTo(root).invariantSeparatorsPath to it.readText() }
+        return sources
+    }
+
+    private fun sourcesUnder(dir: String): List<Pair<String, String>> {
+        val root = RepoRoot.find()
+        return File(root, dir).walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }
+            .map { it.relativeTo(root).invariantSeparatorsPath to it.readText() }.toList()
     }
 }
 

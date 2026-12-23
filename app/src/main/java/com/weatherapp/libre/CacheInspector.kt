@@ -13,7 +13,7 @@ import com.weatherapp.libre.alerts.workers.KnownAlert
 import java.time.Instant
 
 @Keep
-data class CacheEntry(
+data class InspectedCacheEntry(
     val source: String,
     val key: String,
     val snippet: String,
@@ -22,8 +22,8 @@ data class CacheEntry(
 
 object CacheInspector {
 
-    fun inspectAll(context: Context): List<CacheEntry> {
-        val entries = mutableListOf<CacheEntry>()
+    fun inspectAll(context: Context): List<InspectedCacheEntry> {
+        val entries = mutableListOf<InspectedCacheEntry>()
         val fileSourceStr = try { context.resources?.getString(R.string.cache_source_file) ?: "File Cache" } catch (e: Throwable) { "File Cache" }
         val prefsSourceStr = try { context.resources?.getString(R.string.cache_source_prefs) ?: "SharedPreferences" } catch (e: Throwable) { "SharedPreferences" }
 
@@ -42,7 +42,7 @@ object CacheInspector {
                 try { context.resources?.getString(R.string.cache_binary_file_bytes, size) ?: "Binary file ($size bytes)" } catch (e: Throwable) { "Binary file ($size bytes)" }
             }
             entries.add(
-                CacheEntry(
+                InspectedCacheEntry(
                     source = fileSourceStr,
                     key = file.name,
                     snippet = snippet.take(60),
@@ -59,7 +59,7 @@ object CacheInspector {
                 if (!key.startsWith(GlobalAlertCache.ENTRY_PREFIX)) continue
                 val valStr = value?.toString() ?: ""
                 entries.add(
-                    CacheEntry(
+                    InspectedCacheEntry(
                         source = prefsSourceStr,
                         key = key,
                         snippet = valStr.take(60),
@@ -74,7 +74,7 @@ object CacheInspector {
         // b) Weather forecasts: a row for the JSON and one for its time, named as when they were kept in "weather_location_prefs"
         for (forecast in ForecastCacheStore(context).forecasts()) {
             fun add(key: String, value: String) =
-                entries.add(CacheEntry(source = fileSourceStr, key = key, snippet = value.take(60), sizeBytes = value.length.toLong()))
+                entries.add(InspectedCacheEntry(source = fileSourceStr, key = key, snippet = value.take(60), sizeBytes = value.length.toLong()))
             add(ForecastCacheStore.JSON_KEY_PREFIX + forecast.cacheKey, forecast.json)
             if (forecast.timeMillis != 0L) add(ForecastCacheStore.TIME_KEY_PREFIX + forecast.cacheKey, forecast.timeMillis.toString())
         }
@@ -82,7 +82,7 @@ object CacheInspector {
         return entries
     }
 
-    fun readFullContent(context: Context, entry: CacheEntry): String {
+    fun readFullContent(context: Context, entry: InspectedCacheEntry): String {
         // 1. Try file in cacheDir
         try {
             val cacheDir = context.cacheDir

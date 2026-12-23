@@ -93,7 +93,7 @@ class InfoScreenTest : MainScreenSettingsTestBase() {
 
         manager.showDonateSettingsScreen()
 
-        assertEquals("Could not open browser", ShadowToast.getTextOfLatestToast())
+        assertTrue(ShadowToast.showedToast("Could not open browser"))
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.weatherapp.libre
 
+import android.content.Context
 import java.time.ZonedDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -118,22 +119,18 @@ object UnitUtils {
         }
     }
 
-    fun formatAqi(aqi: Int?): String {
-        return if (aqi != null) "$aqi • ${getAqiDescription(aqi)}" else "——"
+    fun formatAqi(context: Context, aqi: Int?): String {
+        return if (aqi != null) "$aqi • ${context.getString(aqiDescriptionRes(aqi))}" else "——"
     }
 
-    fun formatHighLow(high: Double?, low: Double?, unitSystem: UnitSystem): String {
-        return "H: ${formatTemp(high, unitSystem)} / L: ${formatTemp(low, unitSystem)}"
-    }
-
-    fun getAqiDescription(aqi: Int): String {
+    private fun aqiDescriptionRes(aqi: Int): Int {
         return when (aqi) {
-            in 0..50 -> "Good"
-            in 51..100 -> "Moderate"
-            in 101..150 -> "Sensitive"
-            in 151..200 -> "Unhealthy"
-            in 201..300 -> "Very Unhealthy"
-            else -> "Hazardous"
+            in 0..50 -> R.string.aqi_good
+            in 51..100 -> R.string.aqi_moderate
+            in 101..150 -> R.string.aqi_sensitive
+            in 151..200 -> R.string.aqi_unhealthy
+            in 201..300 -> R.string.aqi_very_unhealthy
+            else -> R.string.aqi_hazardous
         }
     }
 

@@ -34,7 +34,7 @@ Backup: allowBackup=true. **[V]** `backup_rules.xml` and `data_extraction_rules.
 
 ## Layouts & resources (res/)
 layout/: activity_main.xml (composition root: <include> tags only) + 15 section_*.xml decomposed sections.
-layout/: 16 item_*.xml + view_day_cell.xml = RecyclerView cells matching the adapters above.
+layout/: 16 item_*.xml = RecyclerView cells matching the adapters above.
 layout/: 19 dialog_*.xml = every settings/info screen is a fullscreen Dialog (no extra Activities, no bottom sheets) + nav_header_settings.xml.
 layout/: widget_layout_2x1/4x1/4x2.xml (RemoteViews).
 xml/: widget_info_2x1/4x1/4x2; backup_rules.xml; data_extraction_rules.xml.
@@ -61,7 +61,7 @@ Astronomy: pure on-device compute from lat/lon/elev + ZoneId; UTC Instants throu
 ## Key decisions
 Locations manual; alerts strictly opt-in (ALERT_CONSENT_OPT_IN); zero synthetic alerts in release builds.
 No DI, no Compose, no ViewModel/StateFlow: ViewBinding + manager classes mutate views directly.
-Network calls use non-blocking enqueue() wrappers (no call.execute()).
+Network calls of the app's own clients go through `net/HttpCall.kt` (`Call.await`: cancelling cancels, a broken body is an error, the answer is always closed; R4.12, **[V]**); MeteoGate uses Retrofit. No call.execute().
 Secrets via local.properties → BuildConfig (METEOGATE_API_KEY); never committed. Missing key → a fetch for a European location returns Failure; every other location still syncs, and the unit tests pass without a key (R1.4, R3.14, **[V]**). The key is sent only over https to api.meteogate.eu, by a network interceptor, so never along a redirect (R3.14, **[V]**). MeteoAlarm warning details are kept in memory for 3 h (R3.8).
 GPLv3 + trademark reservation (NOTICE). Open decision: play-app-update-ktx blocks F-Droid eligibility.
 

@@ -70,7 +70,7 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
             }
 
             if (isMultiNight) {
-                val dateFmt = DateTimeFormatter.ofPattern("EEE, MMM d", Locale.getDefault())
+                val dateFmt = DateTimeFormatter.ofPattern(binding.root.context.getString(R.string.date_pattern_short), Locale.getDefault())
                 binding.tvPeriodDateHeader.text = shownStart.format(dateFmt).uppercase(Locale.getDefault())
                 binding.tvPeriodDateHeader.visibility = View.VISIBLE
             } else {

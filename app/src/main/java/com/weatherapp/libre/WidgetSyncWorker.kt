@@ -20,7 +20,7 @@ import androidx.work.WorkerParameters
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
-import com.weatherapp.libre.lunar.Observer as SolarObserver
+import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import java.time.Instant
 import java.time.LocalDate
@@ -175,7 +175,7 @@ class WidgetSyncWorker(
                 }
 
                 // Solar lighting calculations (Sunrise & Sunset)
-                val solarObserver = SolarObserver(
+                val solarObserver = Observer(
                     latitudeDegrees = location.latitude,
                     longitudeDegrees = location.longitude,
                     elevationMeters = location.elevationMeters

@@ -1,6 +1,7 @@
 // Tests that sun and moon times are shown and handed over as the nearest minute, in the place's zone and on the place's date.
 package com.weatherapp.libre
 
+import androidx.lifecycle.lifecycleScope
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
@@ -357,5 +358,89 @@ class ShownAstronomyTimesTest {
     fun widget_showsTheTimesOfThePlacesDate() {
         phoneIn(tokyo)
         assertWidgetShows(dateWithLateSeconds(::sunrise, ::sunset, ::moonrise))
+    }
+
+    // Short dates: in French the day comes before the month
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun theListsShowShortDatesInTheFrenchOrder() {
+        val start = local("2026-06-21T23:00")
+        val end = local("2026-06-22T02:00")
+        val darkSky = DarkSkyWindowAdapter()
+        darkSky.submitList(listOf(DarkSkyWindow(start, end, 180, "Good", 10, "")), isMultiNight = true, zoneId = toronto)
+        assertEquals("DIM. 21 JUIN", darkSky.row().textOf(R.id.tvWindowDateHeader))
+
+        val visibility = NightVisibilityPeriodAdapter()
+        visibility.submitList(
+            listOf(VisibilityPeriod(start, end, "Low Light", 0.1, 1.0, "", null)), isMultiNight = true, zoneId = toronto
+        )
+        assertEquals("DIM. 21 JUIN", visibility.row().textOf(R.id.tvPeriodDateHeader))
+
+        val solunar = SolunarDayAdapter()
+        val day = SolunarDaySummary(
+            date = LocalDate.of(2026, 6, 21), phaseName = "", illumination = 0.5, moonrise = null, moonset = null,
+            transit = null, nadir = null, majorPeriods = emptyList(), minorPeriods = emptyList(), rating = 1, ratingLabel = ""
+        )
+        solunar.submitList(listOf(day), zoneId = toronto)
+        assertShows(solunar.row().textOf(R.id.tvSolunarDate), "DIM. 21 JUIN")
+    }
+
+    private fun naturalLightHeader(): String {
+        val activity = newActivity()
+        val manager = newManager(activity)
+        manager.inlineSolarPhaseAdapter = SolarPhaseAdapter()
+        manager.setLocation(ottawa, toronto.id)
+        manager.inlineGoldenDate = LocalDate.of(2026, 6, 21)
+        manager.updateInlineGoldenHourDisplay(ottawa, local("2026-01-01T12:00"))
+        return activity.findViewById<TextView>(R.id.tvInlineSelectedDate).text.toString()
+    }
+
+    @Test
+    fun theNaturalLightHeaderKeepsTheEnglishOrderInEnglish() {
+        assertEquals("SUN, JUN 21, 2026", naturalLightHeader())
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun theNaturalLightHeaderPutsTheDayFirstInFrench() {
+        assertEquals("DIM. 21 JUIN 2026", naturalLightHeader())
+    }
+
+    /** The message of the dialog that a tap on the Moon opens; its dates depend on the day, only their shape is read. */
+    private fun moonDialogDates(): List<String> {
+        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        activity.setTheme(R.style.Theme_WeatherAPP)
+        val binding = ActivityMainBinding.inflate(activity.layoutInflater)
+        activity.setContentView(binding.root)
+        val preferences = LocationPreferences(activity)
+        val astronomy = AstronomyDisplayManager(activity, binding, preferences)
+        val weather = WeatherDisplayManager(activity, binding, preferences, WeatherRepository(), astronomy, activity.lifecycleScope)
+        weather.updateDetailCard(
+            DayForecast(
+                dateString = "2026-06-21", dayOfWeek = "", formattedDate = "", weatherCode = 0, weatherDescription = "",
+                iconEmoji = "", tempMax = 1.0, tempMin = 0.0, windSpeedMaxKmH = 0.0, uvIndexMax = 0.0, humidityPct = 0,
+                visibilityMeters = 0.0, cloudCoverPct = 0, airQualityIndex = 0, dayOffset = 5
+            )
+        )
+        binding.root.findViewById<View>(R.id.layoutMetricMoon).performClick()
+        shadowOf(Looper.getMainLooper()).idle()
+        val message = ShadowDialog.getLatestDialog().findViewById<TextView>(android.R.id.message).text.toString()
+        return message.lines().filter { it.startsWith("• ") }.map { it.substringAfter(": ").trim() }
+    }
+
+    @Test
+    fun theMoonDialogKeepsTheEnglishOrderInEnglish() {
+        val dates = moonDialogDates()
+        assertEquals(4, dates.size)
+        for (date in dates) assertTrue(date, Regex("""[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} • \d{1,2}:\d{2} [AP]M""").matches(date))
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun theMoonDialogPutsTheDayFirstInFrench() {
+        val dates = moonDialogDates()
+        assertEquals(4, dates.size)
+        for (date in dates) assertTrue(date, Regex("""\p{Ll}{3}\. \d{1,2} [\p{Ll}.]+ • \d{2}:\d{2}""").matches(date))
     }
 }

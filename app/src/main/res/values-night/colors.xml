@@ -6,7 +6,6 @@
     <!-- Weather App Theme Colors (Dark Mode Overrides) -->
     <color name="brand_primary">#60A5FA</color>
     <color name="brand_primary_variant">#3B82F6</color>
-    <color name="brand_secondary">#38BDF8</color>
     <color name="background_light">#0F172A</color>
     <color name="surface_card">#1E293B</color>
     <color name="surface_card_secondary">#334155</color>
