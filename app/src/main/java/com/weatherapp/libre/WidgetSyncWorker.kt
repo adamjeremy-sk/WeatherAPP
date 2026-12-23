@@ -4,13 +4,10 @@ import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
-import com.weatherapp.theme.BoutiqueThemeEngine
-import com.weatherapp.theme.ColorPalette
 import androidx.work.Constraints
 import androidx.work.CoroutineWorker
 import androidx.work.ExistingPeriodicWorkPolicy
@@ -133,75 +130,8 @@ class WidgetSyncWorker(
 
             val remoteViews = RemoteViews(context.packageName, layoutId)
 
-            val palette = when (widgetPrefs.getWidgetThemeSource()) {
-                WidgetPreferences.WIDGET_THEME_SOURCE_FOLLOW -> {
-                    val savedMode = locationPreferences.getSavedThemeMode()
-                    val effectiveMode = locationPreferences.resolveEffectiveTheme(savedMode, context)
-                    BoutiqueThemeEngine.getThemePalette(effectiveMode)
-                }
-                WidgetPreferences.WIDGET_THEME_SOURCE_CUSTOM -> {
-                    val customMode = widgetPrefs.getWidgetCustomThemeMode()
-                    val modeToUse = if (customMode == WidgetPreferences.WIDGET_THEME_UNSET) {
-                        locationPreferences.getSavedThemeMode()
-                    } else {
-                        customMode
-                    }
-                    val effectiveMode = locationPreferences.resolveEffectiveTheme(modeToUse, context)
-                    BoutiqueThemeEngine.getThemePalette(effectiveMode)
-                }
-                else -> {
-                    ColorPalette(
-                        primary = Color.parseColor("#0284C7"),
-                        surfaceCard = Color.parseColor("#1E293B"),
-                        surfaceCardSecondary = Color.parseColor("#334155"),
-                        backgroundLight = Color.parseColor("#1E293B"),
-                        textPrimary = Color.parseColor("#FFFFFF"),
-                        textSecondary = Color.parseColor("#94A3B8"),
-                        tempHigh = Color.parseColor("#DC2626"),
-                        tempHighBg = Color.parseColor("#FEE2E2"),
-                        tempLow = Color.parseColor("#0284C7"),
-                        tempLowBg = Color.parseColor("#E0F2FE"),
-                        goldenHourPrimary = Color.parseColor("#D97706"),
-                        blueHourPrimary = Color.parseColor("#4F46E5"),
-                        dividerColor = Color.parseColor("#CBD5E1")
-                    )
-                }
-            }
-
-            val opacityPercent = widgetPrefs.getWidgetOpacity().coerceIn(1, 100)
-            val alpha = ((opacityPercent * 255) / 100).coerceIn(0, 255)
-            val rootBgColor = (palette.surfaceCard and 0x00FFFFFF) or (0xFF shl 24)
-            remoteViews.setInt(R.id.iv_widget_bg, "setColorFilter", rootBgColor)
-            remoteViews.setInt(R.id.iv_widget_bg, "setImageAlpha", alpha)
-
-            if (layoutId == R.layout.widget_layout_4x2) {
-                val featureBgColor = (palette.textSecondary and 0x00FFFFFF) or (0xFF shl 24)
-                remoteViews.setInt(R.id.iv_feature_bg, "setColorFilter", featureBgColor)
-            }
-
-            remoteViews.setTextColor(R.id.tv_widget_temp, palette.textPrimary)
-            remoteViews.setTextColor(R.id.tv_widget_condition, palette.textSecondary)
-            remoteViews.setTextColor(R.id.tv_widget_high_low, palette.textSecondary)
-            remoteViews.setTextColor(R.id.tv_widget_sunrise, palette.textSecondary)
-            remoteViews.setTextColor(R.id.tv_widget_sunset, palette.textSecondary)
-            remoteViews.setTextColor(R.id.tv_widget_natural_light_period, palette.primary)
-            remoteViews.setTextColor(R.id.tv_widget_moon_phase, palette.primary)
-
-            if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
-                remoteViews.setTextColor(R.id.tv_widget_moonrise, palette.textSecondary)
-                remoteViews.setTextColor(R.id.tv_widget_moonset, palette.textSecondary)
-            }
-
-            if (layoutId == R.layout.widget_layout_2x1) {
-                remoteViews.setTextColor(R.id.tv_widget_moon_stage, palette.textSecondary)
-            }
-
-            if (layoutId == R.layout.widget_layout_4x2) {
-                remoteViews.setTextColor(R.id.tv_widget_lunar_timings, palette.textSecondary)
-                remoteViews.setTextColor(R.id.tv_widget_dark_sky_period, palette.textSecondary)
-                remoteViews.setTextColor(R.id.tv_widget_night_vis, palette.textSecondary)
-                remoteViews.setTextColor(R.id.tv_widget_solunar, palette.textSecondary)
-            }
+            val palettes = widgetPalettes(context, widgetPrefs, locationPreferences)
+            bindWidgetColors(remoteViews, layoutId, palettes, widgetPrefs.getWidgetOpacity())
 
 
             if (weatherResponse != null) {
@@ -416,7 +346,7 @@ class WidgetSyncWorker(
 
             // Configure Tab Pills (for 4x2 and 4x1)
             if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1) {
-                bindTabPills(context, remoteViews, locationPreferences, palette, appWidgetId, providerComponent, safeActiveTab)
+                bindTabPills(context, remoteViews, locationPreferences, palettes, appWidgetId, providerComponent, safeActiveTab)
             }
 
             // Attach Deep-Linking PendingIntent to main body

@@ -26,7 +26,10 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.WeatherWidgetProvider2x1
 import com.weatherapp.libre.WidgetPreferences
+import com.weatherapp.libre.WidgetSyncWorker
 import com.weatherapp.theme.BoutiqueThemeEngine
+import com.weatherapp.theme.ColorPalette
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -38,6 +41,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -45,6 +49,8 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
 
     private lateinit var widgetPrefs: WidgetPreferences
     private var widgetId = 0
+    private val light = BoutiqueThemeEngine.LIGHT_PALETTE
+    private val dark = BoutiqueThemeEngine.DARK_PALETTE
 
     @Before
     fun placeAWidget() {
@@ -134,11 +140,40 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         assertEquals(palette.textPrimary, dialog.textColor(R.id.tvWidgetThemeTitle))
         assertEquals(palette.textSecondary, dialog.textColor(R.id.tvWidgetThemeCustomDesc))
         assertEquals(palette.primary, dialog.findViewById<RadioButton>(R.id.radioWidgetThemeFollow).buttonTintList!!.defaultColor)
-        // The system widget theme has its own fixed colours, on a dark card under a light app theme.
-        assertEquals(Color.parseColor("#1E293B"), dialog.card(R.id.cardWidgetOpacity).cardBackgroundColor.defaultColor)
-        assertEquals(translucent(Color.parseColor("#1E293B"), 70), dialog.previewColor())
-        assertEquals(Color.WHITE, dialog.textColor(R.id.tvWidgetOpacityValue))
+        // By day the system widget theme is the light palette, on a dark card under a light app theme.
+        assertEquals(dark.surfaceCard, dialog.card(R.id.cardWidgetOpacity).cardBackgroundColor.defaultColor)
+        assertEquals(translucent(light.surfaceCard, 70), dialog.previewColor())
+        assertEquals(light.textPrimary, dialog.textColor(R.id.tvWidgetOpacityValue))
         assertEquals(1, manager.getMenuStackDepth())
+    }
+
+    @Test
+    fun byDayThePreviewShowsTheColoursOfTheWidget() = assertPreviewEqualsWidget(light)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun byNightThePreviewShowsTheColoursOfTheWidget() = assertPreviewEqualsWidget(dark)
+
+    @Test
+    fun theAppsOwnDarkThemeLeavesTheSystemPreviewOnThePhonesLook() {
+        preferences.saveThemeMode(LocationPreferences.THEME_DARK)
+
+        assertPreviewEqualsWidget(light)
+    }
+
+    private fun assertPreviewEqualsWidget(palette: ColorPalette) {
+        val dialog = openScreen()
+
+        runBlocking { WidgetSyncWorker.rebuildAndUpdate(app, widgetId) }
+        idle()
+
+        val temp = widgetView()!!.findViewById<TextView>(R.id.tv_widget_temp).currentTextColor
+        val background = widgetView()!!.findViewById<ImageView>(R.id.iv_widget_bg).colorFilter
+        val backgroundColor: Int = ReflectionHelpers.getField(background, "mColor")
+        assertEquals(palette.textPrimary, temp)
+        assertEquals(palette.surfaceCard, backgroundColor)
+        assertEquals(temp, dialog.textColor(R.id.tvWidgetOpacityValue))
+        assertEquals(translucent(backgroundColor, 70), dialog.previewColor())
     }
 
     @Test
@@ -170,6 +205,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
 
     @Test
     fun theFollowAndSystemRowsSaveRedrawAndSync() {
+        preferences.saveThemeMode(LocationPreferences.THEME_CREMA)
         val dialog = openScreen()
 
         assertRedrawnAndSynced(palette().textPrimary, 70) { dialog.clickCard(R.id.cardWidgetThemeFollow) }
@@ -177,7 +213,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         assertEquals(listOf(false, true, false), dialog.radios())
         assertEquals(translucent(palette().surfaceCard, 70), dialog.previewColor())
 
-        assertRedrawnAndSynced(Color.WHITE, 70) { dialog.clickCard(R.id.cardWidgetThemeSystem) }
+        assertRedrawnAndSynced(light.textPrimary, 70) { dialog.clickCard(R.id.cardWidgetThemeSystem) }
         assertEquals(WidgetPreferences.WIDGET_THEME_SOURCE_SYSTEM, widgetPrefs.getWidgetThemeSource())
         assertEquals(listOf(true, false, false), dialog.radios())
         assertEquals(1, manager.getMenuStackDepth())
@@ -194,7 +230,6 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         assertTrue(picker !== dialog && picker.isShowing)
         assertEquals(2, manager.getMenuStackDepth())
 
-        val dark = paletteOf(LocationPreferences.THEME_DARK)
         assertRedrawnAndSynced(dark.textPrimary, 70) { picker.click("Dark") }
         assertEquals(LocationPreferences.THEME_DARK, widgetPrefs.getWidgetCustomThemeMode())
         assertFalse(picker.isShowing)
@@ -222,10 +257,10 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         slider.touch(MotionEvent.ACTION_MOVE, slider.width.toFloat())
         assertEquals(emptySet<java.util.UUID>(), immediateSyncIds())
         assertEquals("100%", dialog.text(R.id.tvWidgetOpacityValue))
-        assertEquals(translucent(Color.parseColor("#1E293B"), 100), dialog.previewColor())
+        assertEquals(translucent(light.surfaceCard, 100), dialog.previewColor())
         assertEquals(70, widgetPrefs.getWidgetOpacity())
 
-        assertRedrawnAndSynced(Color.WHITE, 100) { slider.touch(MotionEvent.ACTION_UP, slider.width.toFloat()) }
+        assertRedrawnAndSynced(light.textPrimary, 100) { slider.touch(MotionEvent.ACTION_UP, slider.width.toFloat()) }
         assertEquals(100, widgetPrefs.getWidgetOpacity())
     }
 
@@ -253,7 +288,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
     fun anArrowKeySavesTheOpacityAndRedraws() {
         val dialog = openScreen()
 
-        assertRedrawnAndSynced(Color.WHITE, 71) { dialog.slider().pressKey(KeyEvent.KEYCODE_DPAD_RIGHT) }
+        assertRedrawnAndSynced(light.textPrimary, 71) { dialog.slider().pressKey(KeyEvent.KEYCODE_DPAD_RIGHT) }
 
         assertEquals(71, widgetPrefs.getWidgetOpacity())
         assertEquals("71%", dialog.text(R.id.tvWidgetOpacityValue))
@@ -265,7 +300,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         val value = Bundle().apply { putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, 40f) }
         val setProgress = AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id
 
-        assertRedrawnAndSynced(Color.WHITE, 40) {
+        assertRedrawnAndSynced(light.textPrimary, 40) {
             assertTrue(dialog.slider().accessibilityNodeProvider.performAction(0, setProgress, value))
         }
 
@@ -284,7 +319,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         assertEquals(70, widgetPrefs.getWidgetOpacity())
         assertEquals(emptySet<java.util.UUID>(), immediateSyncIds())
 
-        assertRedrawnAndSynced(Color.WHITE, 1) { slider.mouse(MotionEvent.ACTION_UP, 0f) }
+        assertRedrawnAndSynced(light.textPrimary, 1) { slider.mouse(MotionEvent.ACTION_UP, 0f) }
         assertEquals(1, widgetPrefs.getWidgetOpacity())
     }
 

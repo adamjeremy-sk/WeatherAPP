@@ -1,0 +1,28 @@
+# Hex colours left in resources that are not artwork (HexColorTest). Kotlin and layouts have none.
+# A number may only fall. When a file has no hex colour left, or is deleted, remove its line.
+# Format: <number of hex colours> <path from the repository root>
+1 app/src/main/res/drawable/bg_opacity_preview.xml
+1 app/src/main/res/drawable/bg_widget_container.xml
+1 app/src/main/res/drawable/bg_widget_feature_box.xml
+1 app/src/main/res/drawable/bg_widget_pill_selected.xml
+1 app/src/main/res/drawable/bg_widget_pill_unselected.xml
+1 app/src/main/res/drawable/ic_aqi.xml
+2 app/src/main/res/drawable/ic_calendar.xml
+3 app/src/main/res/drawable/ic_calendar_today.xml
+1 app/src/main/res/drawable/ic_chevron_down.xml
+1 app/src/main/res/drawable/ic_chevron_left.xml
+1 app/src/main/res/drawable/ic_chevron_right.xml
+1 app/src/main/res/drawable/ic_daylight.xml
+1 app/src/main/res/drawable/ic_humidity.xml
+2 app/src/main/res/drawable/ic_map_pin.xml
+4 app/src/main/res/drawable/ic_refresh_cw.xml
+1 app/src/main/res/drawable/ic_search.xml
+1 app/src/main/res/drawable/ic_sunrise.xml
+1 app/src/main/res/drawable/ic_sunset.xml
+2 app/src/main/res/drawable/ic_temp_high.xml
+2 app/src/main/res/drawable/ic_temp_low.xml
+1 app/src/main/res/drawable/ic_uv.xml
+1 app/src/main/res/drawable/ic_visibility.xml
+1 app/src/main/res/drawable/ic_weather.xml
+1 app/src/main/res/drawable/ic_wind.xml
+1 app/src/main/res/drawable/shape_circle.xml

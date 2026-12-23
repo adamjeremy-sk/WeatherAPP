@@ -51,7 +51,7 @@
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp"
                     android:text="Tab 1"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp"
                     android:textStyle="bold" />
             </FrameLayout>
@@ -81,7 +81,7 @@
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp"
                     android:text="Tab 2"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp" />
             </FrameLayout>
 
@@ -110,7 +110,7 @@
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp"
                     android:text="Tab 3"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp" />
             </FrameLayout>
 
@@ -138,7 +138,7 @@
                     android:paddingStart="2dp"
                     android:paddingEnd="2dp"
                     android:text="Tab 4"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp" />
             </FrameLayout>
         </LinearLayout>
@@ -189,7 +189,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="#000000"
+                            android:textColor="@android:color/black"
                             android:textSize="10sp"
                             android:layout_marginEnd="6dp" />
 
@@ -199,7 +199,7 @@
                             android:layout_height="wrap_content"
                             android:ellipsize="end"
                             android:maxLines="1"
-                            android:textColor="#000000"
+                            android:textColor="@android:color/black"
                             android:textSize="10sp" />
                     </LinearLayout>
 
@@ -210,7 +210,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="Partly Cloudy"
-                        android:textColor="#000000"
+                        android:textColor="@android:color/black"
                         android:textSize="10sp" />
 
                     <TextView
@@ -220,7 +220,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="H:22° L:12°"
-                        android:textColor="#000000"
+                        android:textColor="@android:color/black"
                         android:textSize="10sp" />
                 </LinearLayout>
             </LinearLayout>
@@ -235,7 +235,7 @@
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:text="18°C"
-                android:textColor="#000000"
+                android:textColor="@android:color/black"
                 android:textSize="32sp"
                 android:textStyle="bold"
                 android:autoSizeTextType="uniform"
@@ -259,7 +259,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp" />
 
                 <TextView
@@ -268,7 +268,7 @@
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
                     android:maxLines="1"
-                    android:textColor="#000000"
+                    android:textColor="@android:color/black"
                     android:textSize="9sp" />
 
                 <LinearLayout
@@ -284,7 +284,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textColor="#000000"
+                        android:textColor="@android:color/black"
                         android:textSize="9sp"
                         android:textStyle="bold"
                         android:layout_marginEnd="4dp" />
@@ -296,7 +296,7 @@
                         android:ellipsize="end"
                         android:maxLines="1"
                         android:text="🌔 78%"
-                        android:textColor="#000000"
+                        android:textColor="@android:color/black"
                         android:textSize="9sp"
                         android:textStyle="bold" />
                 </LinearLayout>

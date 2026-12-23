@@ -186,7 +186,8 @@ tasks.matching { it.name == "preBuild" }.configureEach {
 tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.file("config/protected.sha256"),
-        rootProject.file("config/size-baseline.txt")
+        rootProject.file("config/size-baseline.txt"),
+        rootProject.file("config/hex-baseline.txt")
     ).withPropertyName("railsConfig")
     inputs.files(
         rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }

@@ -28,6 +28,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R3.12 | The app's own pages: links are in the text colour and underlined (the theme colour was too pale on five themes); the privacy policy says that the info screens need no network, names the storage host of the European warnings, and is dated December 21, 2026 | Please read the privacy policy inside the app once before the release: its wording is yours. Change the date to the release date |
 | R2.12 | A summer evening whose dusk ends after midnight (London in late July, St. John's in June, Alaska and Inuvik for months) belongs to the day it began. After midnight the Natural Light list of today starts with the part of that evening that is still running, highlighted; when it ends, the row goes. Under the midnight sun the daylight now reads "24h 00m", in the polar night "0h 00m" (it was "——") | Without the extra row the list had no highlighted row, for up to 45 minutes in London and almost 3 hours in Nome |
 | R4.1 | Forecasts are files in the app's cache folder. If you (or Android, when storage is short) clear the cache, a widget without a network shows "--" until the next update; before, it still had the old forecast | The settings file shrinks from hundreds of kilobytes to a few, so the app starts and saves settings faster |
+| R4.3 | Widgets on the "system" theme are white by day now and dark at night (your decision D10). Their accent (moon phase, light period, chosen tab) is the darker blue of the alert colour by day, because the theme's own blue is too pale on white | Every text has a contrast of at least 4.5:1 |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
@@ -46,3 +47,4 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |
 | R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |
 | R4.15 | Settings, Data cache, Alert log: Back (key or gesture) goes back to Data cache, a second Back closes it. Alerts screen: change the minutes before a sun alarm, leave, come back: the number is kept |
+| R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |

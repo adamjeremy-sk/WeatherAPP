@@ -6,12 +6,9 @@ import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.graphics.Color
 import android.net.Uri
 import android.view.View
 import android.widget.RemoteViews
-import androidx.core.graphics.ColorUtils
-import com.weatherapp.theme.ColorPalette
 
 private val pillFrameIds = intArrayOf(R.id.btn_widget_tab_0, R.id.btn_widget_tab_1, R.id.btn_widget_tab_2, R.id.btn_widget_tab_3)
 private val pillBgIds = intArrayOf(R.id.iv_pill_bg_0, R.id.iv_pill_bg_1, R.id.iv_pill_bg_2, R.id.iv_pill_bg_3)
@@ -21,7 +18,7 @@ fun bindTabPills(
     context: Context,
     remoteViews: RemoteViews,
     locationPreferences: LocationPreferences,
-    palette: ColorPalette,
+    palettes: WidgetPalettes,
     appWidgetId: Int,
     providerComponent: ComponentName,
     activeTab: Int
@@ -38,15 +35,12 @@ fun bindTabPills(
             val description = if (isSelected) context.getString(R.string.cd_widget_tab_selected, tabLoc.name) else tabLoc.name
             remoteViews.setContentDescription(pillFrameIds[i], description)
 
-            val pillBgColor = if (isSelected) palette.primary else palette.surfaceCardSecondary
-            remoteViews.setInt(pillBgIds[i], "setColorFilter", pillBgColor)
-
-            val pillTextColor = if (isSelected) {
-                if (ColorUtils.calculateLuminance(palette.primary) > 0.5) Color.BLACK else Color.WHITE
-            } else {
-                palette.textSecondary
+            palettes.paint(remoteViews, pillBgIds[i], "setColorFilter") {
+                if (isSelected) palettes.accent(it) else it.surfaceCardSecondary
             }
-            remoteViews.setTextColor(pillTextIds[i], pillTextColor)
+            palettes.paintText(remoteViews, pillTextIds[i]) {
+                if (isSelected) palettes.selectedPillText(it) else it.textSecondary
+            }
 
             val switchIntent = Intent().apply {
                 component = providerComponent

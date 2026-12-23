@@ -11,6 +11,7 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.WidgetPreferences
 import com.weatherapp.libre.WidgetSyncWorker
+import com.weatherapp.libre.widgetPalettes
 import com.weatherapp.libre.databinding.DialogWidgetsSettingsBinding
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
@@ -97,50 +98,13 @@ class WidgetSettingsScreen(
         dialogBinding.ivWidgetThemeChevron.setColorFilter(palette.textSecondary)
     }
 
-    private fun resolveWidgetPalette(widgetPrefs: WidgetPreferences): ColorPalette {
-        return when (widgetPrefs.getWidgetThemeSource()) {
-            WidgetPreferences.WIDGET_THEME_SOURCE_FOLLOW -> {
-                val savedMode = locationPreferences.getSavedThemeMode()
-                val effectiveMode = locationPreferences.resolveEffectiveTheme(savedMode, activity)
-                BoutiqueThemeEngine.getThemePalette(effectiveMode)
-            }
-            WidgetPreferences.WIDGET_THEME_SOURCE_CUSTOM -> {
-                val customMode = widgetPrefs.getWidgetCustomThemeMode()
-                val modeToUse = if (customMode == WidgetPreferences.WIDGET_THEME_UNSET) {
-                    locationPreferences.getSavedThemeMode()
-                } else {
-                    customMode
-                }
-                val effectiveMode = locationPreferences.resolveEffectiveTheme(modeToUse, activity)
-                BoutiqueThemeEngine.getThemePalette(effectiveMode)
-            }
-            else -> {
-                ColorPalette(
-                    primary = Color.parseColor("#0284C7"),
-                    surfaceCard = Color.parseColor("#1E293B"),
-                    surfaceCardSecondary = Color.parseColor("#334155"),
-                    backgroundLight = Color.parseColor("#1E293B"),
-                    textPrimary = Color.parseColor("#FFFFFF"),
-                    textSecondary = Color.parseColor("#94A3B8"),
-                    tempHigh = Color.parseColor("#DC2626"),
-                    tempHighBg = Color.parseColor("#FEE2E2"),
-                    tempLow = Color.parseColor("#0284C7"),
-                    tempLowBg = Color.parseColor("#E0F2FE"),
-                    goldenHourPrimary = Color.parseColor("#D97706"),
-                    blueHourPrimary = Color.parseColor("#4F46E5"),
-                    dividerColor = Color.parseColor("#CBD5E1")
-                )
-            }
-        }
-    }
-
     private fun refreshOpacityPreview(
         dialogBinding: DialogWidgetsSettingsBinding,
         widgetPrefs: WidgetPreferences,
         opacityPercent: Int = dialogBinding.sliderWidgetOpacity.value.toInt()
     ) {
         val alpha = ((opacityPercent.coerceIn(1, 100) * 255) / 100).coerceIn(0, 255)
-        val palette = resolveWidgetPalette(widgetPrefs)
+        val palette = widgetPalettes(activity, widgetPrefs, locationPreferences).forPhone()
         val previewColor = (palette.surfaceCard and 0x00FFFFFF) or (alpha shl 24)
         dialogBinding.layoutOpacityPreview.backgroundTintMode = android.graphics.PorterDuff.Mode.SRC_IN
         dialogBinding.layoutOpacityPreview.backgroundTintList = ColorStateList.valueOf(previewColor)
@@ -216,7 +180,7 @@ class WidgetSettingsScreen(
             savedThemeMode in darkModesList
         }
 
-        val opacityCardBgColor = if (isDarkTheme) Color.WHITE else Color.parseColor("#1E293B")
+        val opacityCardBgColor = if (isDarkTheme) Color.WHITE else BoutiqueThemeEngine.DARK_PALETTE.surfaceCard
         dialogBinding.cardWidgetOpacity.setCardBackgroundColor(ColorStateList.valueOf(opacityCardBgColor))
     }
 

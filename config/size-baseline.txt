@@ -5,4 +5,3 @@
 795 app/src/main/java/com/weatherapp/libre/LocationPreferences.kt
 512 app/src/main/java/com/weatherapp/libre/MainActivity.kt
 514 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
-501 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt

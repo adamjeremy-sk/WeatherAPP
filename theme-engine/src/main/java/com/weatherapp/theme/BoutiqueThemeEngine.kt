@@ -4,6 +4,10 @@ import android.graphics.Color
 
 object BoutiqueThemeEngine {
 
+    // The hot day easter egg, the same under every theme.
+    const val HEAT_SHIMMER_GLOW = 0x44FFA500 // Warm amber heat glow
+    const val HEAT_SHIMMER_HAZE = 0x33FF7700 // Soft hot air haze
+
     val LIGHT_PALETTE = ColorPalette(
         primary = Color.parseColor("#0284C7"),
         surfaceCard = Color.parseColor("#FFFFFF"),

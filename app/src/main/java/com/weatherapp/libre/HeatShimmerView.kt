@@ -2,11 +2,11 @@ package com.weatherapp.libre
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
+import com.weatherapp.theme.BoutiqueThemeEngine
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -30,12 +30,12 @@ class HeatShimmerView @JvmOverloads constructor(
     private val wavePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = 4f
-        color = Color.parseColor("#44FFA500") // Warm amber heat glow
+        color = BoutiqueThemeEngine.HEAT_SHIMMER_GLOW
     }
 
     private val particlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.parseColor("#33FF7700") // Soft hot air haze
+        color = BoutiqueThemeEngine.HEAT_SHIMMER_HAZE
     }
 
     private var phase = 0f
