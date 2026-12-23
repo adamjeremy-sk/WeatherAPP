@@ -104,6 +104,8 @@ class LocationDialogManager(
                     onSuccess = { locations ->
                         searchAdapter.submitList(locations)
                         if (locations.isEmpty()) {
+                            // A failed search leaves its own text behind.
+                            dialogBinding.tvEmptySearch.text = activity.getString(R.string.empty_location_search)
                             dialogBinding.tvEmptySearch.visibility = View.VISIBLE
                         } else {
                             dialogBinding.tvEmptySearch.visibility = View.GONE

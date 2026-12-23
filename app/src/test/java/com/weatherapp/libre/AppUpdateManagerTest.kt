@@ -271,6 +271,15 @@ class AppUpdateManagerTest {
         assertEquals("Could not open browser", ShadowToast.getTextOfLatestToast())
     }
 
+    @Test
+    fun theStorePageWithoutAStoreOrABrowserSaysSoInsteadOfCrashing() {
+        shadowOf(app).checkActivities(true)
+
+        manager.openPlayStorePage()
+
+        assertEquals("Could not open browser", ShadowToast.getTextOfLatestToast())
+    }
+
     private fun registerBrowserFor(url: String) {
         val component = android.content.ComponentName("test.browser", "test.browser.View")
         val packages = shadowOf(app.packageManager)

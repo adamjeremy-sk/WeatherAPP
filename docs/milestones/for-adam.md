@@ -38,3 +38,5 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R3.12 | Airplane mode: About, Licenses, Privacy, Roadmap, Changelog, User Manual and Almanac all open; links open in the browser; in Cache Inspector the largest entry opens within a second |
 | R3.18 | With a warning in force: restart the phone; within about 15 minutes its notification is back, without sound |
 | R2.4 | Compare sunrise, sunset, moonrise and moonset of your place with https://aa.usno.navy.mil/data/RS_OneDay : at most one minute apart |
+| R4.14 | Theme settings: switch "system default" on and off, and pick a light theme from a dark one: the theme settings stay open or come back each time, and do not open by themselves at the next start |
+| R2.12 | (summer, or a tab in the far north) after midnight the Natural Light list starts with the highlighted rest of the evening |

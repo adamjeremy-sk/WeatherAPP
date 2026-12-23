@@ -2,6 +2,8 @@ package com.weatherapp.libre
 
 import com.weatherapp.theme.ColorPalette
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.content.res.Resources
 import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
@@ -28,6 +30,33 @@ class ThemeManager(
     var metricGridAdapter: MetricGridAdapter? = null
     var inlineSolarPhaseAdapter: SolarPhaseAdapter? = null
     var hourlyForecastAdapter: HourlyForecastAdapter? = null
+
+    companion object {
+        /** The AppCompat night mode that goes with a theme; the system theme and unknown values follow the phone. */
+        fun nightModeFor(themeMode: Int): Int = when (themeMode) {
+            LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_CREMA,
+            LocationPreferences.THEME_TERRACOTTA, LocationPreferences.THEME_FROST,
+            LocationPreferences.THEME_ORANGE_GROVE, LocationPreferences.THEME_FRUTIGER_AERO ->
+                AppCompatDelegate.MODE_NIGHT_NO
+            LocationPreferences.THEME_DARK, LocationPreferences.THEME_CHARCOAL,
+            LocationPreferences.THEME_COBALT, LocationPreferences.THEME_JADE,
+            LocationPreferences.THEME_AURORA, LocationPreferences.THEME_HARDY_HERON ->
+                AppCompatDelegate.MODE_NIGHT_YES
+            else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
+        }
+    }
+
+    /** Whether [nightMode] gives another light or dark look than the screen has now, so that AppCompat rebuilds it. */
+    private fun rebuildsScreen(nightMode: Int): Boolean {
+        fun Configuration.isNight() = uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val night = when (nightMode) {
+            AppCompatDelegate.MODE_NIGHT_NO -> false
+            AppCompatDelegate.MODE_NIGHT_YES -> true
+            // The system resources hold the phone's own setting, which no night mode of the app overrides.
+            else -> Resources.getSystem().configuration.isNight()
+        }
+        return night != activity.resources.configuration.isNight()
+    }
 
     fun applyTheme(themeMode: Int) {
         val palette = ColorPalette.forMode(themeMode, activity)
@@ -259,21 +288,27 @@ class ThemeManager(
             }
         }
 
-        setChoicesEnabled(!isSystemDefault)
+        // The flag is for the rebuild that a night mode change causes; without one it would wait for the next app start.
+        fun applyNightMode(nightMode: Int): Boolean {
+            val rebuilds = rebuildsScreen(nightMode)
+            locationPreferences.setPendingReopenThemeSettings(rebuilds)
+            AppCompatDelegate.setDefaultNightMode(nightMode)
+            return rebuilds
+        }
 
         dialogBinding.switchSystemDefault.setOnCheckedChangeListener { _, isChecked ->
             if (isChecked) {
                 setChoicesEnabled(false)
                 locationPreferences.saveThemeMode(LocationPreferences.THEME_SYSTEM)
-                locationPreferences.setPendingReopenThemeSettings(true)
                 WidgetSyncWorker.notifyWidgetsThemeChanged(activity)
-                AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+                applyNightMode(nightModeFor(LocationPreferences.THEME_SYSTEM))
                 applyTheme(LocationPreferences.THEME_SYSTEM)
             } else {
                 setChoicesEnabled(true)
                 val modeToSet = if (currentTheme == LocationPreferences.THEME_SYSTEM) LocationPreferences.THEME_DARK else currentTheme
                 locationPreferences.saveThemeMode(modeToSet)
                 WidgetSyncWorker.notifyWidgetsThemeChanged(activity)
+                applyNightMode(nightModeFor(modeToSet))
                 applyTheme(modeToSet)
             }
         }
@@ -367,25 +402,14 @@ class ThemeManager(
                 card.setOnClickListener {
                     if (dialogBinding.switchSystemDefault.isChecked) return@setOnClickListener
                     locationPreferences.saveThemeMode(mode)
-                    // Sync the AppCompat night mode with the theme's polarity (same mapping as
-                    // MainActivity.onCreate) so dialogs/widgets resolve the correct values-night
-                    // resources immediately instead of waiting for the next app launch.
-                    val nightMode = when (mode) {
-                        LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_CREMA,
-                        LocationPreferences.THEME_TERRACOTTA, LocationPreferences.THEME_FROST,
-                        LocationPreferences.THEME_ORANGE_GROVE, LocationPreferences.THEME_FRUTIGER_AERO ->
-                            AppCompatDelegate.MODE_NIGHT_NO
-                        LocationPreferences.THEME_DARK, LocationPreferences.THEME_CHARCOAL,
-                        LocationPreferences.THEME_COBALT, LocationPreferences.THEME_JADE,
-                        LocationPreferences.THEME_AURORA, LocationPreferences.THEME_HARDY_HERON ->
-                            AppCompatDelegate.MODE_NIGHT_YES
-                        else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
-                    }
-                    AppCompatDelegate.setDefaultNightMode(nightMode)
+                    // Sync the AppCompat night mode so that dialogs and widgets resolve the right values-night
+                    // resources at once instead of at the next app launch.
+                    val rebuilds = applyNightMode(nightModeFor(mode))
                     WidgetSyncWorker.notifyWidgetsThemeChanged(activity)
                     applyTheme(mode)
                     dialog.dismiss()
-                    showThemeSettingsScreen()
+                    // After a rebuild the new screen opens the settings itself, from the flag.
+                    if (!rebuilds) showThemeSettingsScreen()
                 }
 
                 container.addView(card)
@@ -394,6 +418,8 @@ class ThemeManager(
 
         populateThemeGroup(dialogBinding.layoutStandardThemes, lightModes)
         populateThemeGroup(dialogBinding.layoutBoutiqueThemes, darkModes)
+        // Only now do the cards exist.
+        setChoicesEnabled(!isSystemDefault)
 
         (activity as? MainActivity)?.settingsDialogManager?.trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {

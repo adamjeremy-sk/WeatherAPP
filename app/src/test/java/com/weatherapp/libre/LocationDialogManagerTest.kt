@@ -215,6 +215,31 @@ class LocationDialogManagerTest {
         assertEquals("Erreur lors de la recherche du lieu.", dialog.notice().text.toString())
     }
 
+    private fun failThenFindNothing(): Dialog {
+        geocoder.offline = true
+        val dialog = openSearch()
+        dialog.search("Laval")
+        geocoder.offline = false
+        dialog.search("Nowhere")
+        assertEquals(View.VISIBLE, dialog.notice().visibility)
+        return dialog
+    }
+
+    @Test
+    fun anEmptySearchAfterAFailedOneSaysNoLocationWasFound() {
+        val dialog = failThenFindNothing()
+
+        assertEquals("No locations found. Try another search term.", dialog.notice().text.toString())
+    }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun anEmptySearchAfterAFailedOneSaysSoInFrench() {
+        val dialog = failThenFindNothing()
+
+        assertEquals("Aucun lieu trouvé. Essayez un autre terme de recherche.", dialog.notice().text.toString())
+    }
+
     @Test
     fun clearingTheBoxClearsTheResults() {
         val dialog = openSearch()

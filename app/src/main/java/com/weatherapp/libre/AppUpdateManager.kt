@@ -1,11 +1,11 @@
 package com.weatherapp.libre
 
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import com.google.android.play.core.appupdate.AppUpdateInfo
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
 
@@ -29,7 +29,7 @@ class AppUpdateManager(
                 val isAvailable = appUpdateInfo.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
 
                 if (isAvailable && remoteCode > localCode) {
-                    showUpdateAvailablePrompt(appUpdateInfo)
+                    showUpdateAvailablePrompt()
                 } else {
                     if (!silent) {
                         showUpToDatePrompt()
@@ -47,30 +47,7 @@ class AppUpdateManager(
         }
     }
 
-    fun handleRemoteVersionCheck(remoteVersionTag: String?, silent: Boolean = true) {
-        val remoteCode = parseVersionCode(remoteVersionTag)
-        val localCode = BuildConfig.VERSION_CODE
-
-        if (remoteCode > localCode) {
-            showUpdateAvailablePrompt(null)
-        } else {
-            if (!silent) {
-                showUpToDatePrompt()
-            }
-        }
-    }
-
-    fun parseVersionCode(tag: String?): Int {
-        if (tag.isNullOrBlank()) return 0
-        val vcMatch = Regex("""VC(\d+)""", RegexOption.IGNORE_CASE).find(tag)
-        if (vcMatch != null) {
-            return vcMatch.groupValues[1].toIntOrNull() ?: 0
-        }
-        val digitsOnly = tag.replace(Regex("""[^\d]"""), "")
-        return digitsOnly.toIntOrNull() ?: 0
-    }
-
-    private fun showUpdateAvailablePrompt(appUpdateInfo: AppUpdateInfo?) {
+    private fun showUpdateAvailablePrompt() {
         if (activity.isFinishing || activity.isDestroyed) return
 
         val dialog = MaterialAlertDialogBuilder(activity)
@@ -151,7 +128,11 @@ class AppUpdateManager(
             val intent = Intent(Intent.ACTION_VIEW, Uri.parse("https://play.google.com/store/apps/details?id=$packageName")).apply {
                 addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             }
-            activity.startActivity(intent)
+            try {
+                activity.startActivity(intent)
+            } catch (noBrowser: ActivityNotFoundException) {
+                Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_could_not_open_browser), Toast.LENGTH_SHORT).show()
+            }
         }
     }
 
