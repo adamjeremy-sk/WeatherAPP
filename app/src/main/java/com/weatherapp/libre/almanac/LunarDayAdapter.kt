@@ -13,6 +13,7 @@ import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.EclipseType
+import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.LunarPhaseCategory
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
@@ -21,7 +22,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
-import kotlin.math.asin
 import kotlin.math.roundToInt
 
 class LunarDayAdapter(
@@ -179,7 +179,7 @@ class LunarDayAdapter(
             // Date & Day Name Column (e.g., "Sun", "Oct 11" vs "Oct 11, 2026" in Special Events view)
             val showYear = isSpecialEventsList || day.date.year != today.year
             val dayNameFmtPattern = "EEE"
-            val dayDateFmtPattern = if (showYear) "MMM d, yyyy" else "MMM d"
+            val dayDateFmtPattern = itemView.context.getString(if (showYear) R.string.date_pattern_day_year else R.string.date_pattern_day)
 
             val dayNameFmt = DateTimeFormatter.ofPattern(dayNameFmtPattern, Locale.getDefault())
             val dayDateFmt = DateTimeFormatter.ofPattern(dayDateFmtPattern, Locale.getDefault())
@@ -247,13 +247,10 @@ class LunarDayAdapter(
                 tvIlluminationText.text = itemView.context.getString(R.string.illumination_percentage_format, pct)
             }
 
-            // Apparent Diameter with Abbreviation (e.g. "AD: 32.4'")
-            val semidiameterArcmin = day.primaryPhase.geocentricDistanceKm.let {
-                val semiDeg = Math.toDegrees(asin(1737.4 / it))
-                semiDeg * 60.0
-            }
-            val semiStr = String.format(Locale.getDefault(), "%.1f'", semidiameterArcmin)
-            tvApparentDiameter.text = "${itemView.context.getString(R.string.label_ad_short)} $semiStr"
+            // Apparent Diameter with Abbreviation (e.g. "AD: 32.4'"): twice the semidiameter
+            val semidiameterDeg = LunarCalculator.geocentricState(day.primaryPhase.instantUtc).apparentSemidiameterDegrees
+            val diameterStr = String.format(Locale.getDefault(), "%.1f'", 2.0 * semidiameterDeg * 60.0)
+            tvApparentDiameter.text = "${itemView.context.getString(R.string.label_ad_short)} $diameterStr"
 
             // Inline Expansion State with Contrasting Background
             if (isExpanded) {
@@ -268,13 +265,17 @@ class LunarDayAdapter(
                 val setStr = day.moonset?.let { shown(it) + setAzStr } ?: itemView.context.getString(R.string.moon_no_set)
                 tvMoonriseSet.text = "${itemView.context.getString(R.string.moonrise_label, riseStr)} • ${itemView.context.getString(R.string.moonset_label, setStr)}"
 
-                tvTransitInfo.text = itemView.context.getString(R.string.transit_alt_format, day.transitAltitudeDeg) + " • " + itemView.context.getString(R.string.transit_az_format, day.transitAzimuthDeg)
+                tvTransitInfo.text = if (day.transitAltitudeDeg == NO_TRANSIT_ALTITUDE_DEG) {
+                    itemView.context.getString(R.string.widget_labeled_value, itemView.context.getString(R.string.label_transit), itemView.context.getString(R.string.position_unavailable))
+                } else {
+                    itemView.context.getString(R.string.transit_alt_format, day.transitAltitudeDeg) + " • " + itemView.context.getString(R.string.transit_az_format, day.transitAzimuthDeg)
+                }
 
                 // Bind Expanded Geometry
                 val distKm = day.distanceKm.roundToInt()
                 tvMoonDistance.text = itemView.context.getString(R.string.label_moon_distance_km, distKm)
                 if (showNextPhaseCountdown) {
-                    tvMoonAgeNextPhase.text = itemView.context.getString(R.string.moon_age_format, day.moonAgeDays) + " • " + itemView.context.getString(R.string.next_phase_countdown_format, day.nextMajorPhaseName, day.daysUntilNextPhase)
+                    tvMoonAgeNextPhase.text = itemView.context.getString(R.string.moon_age_format, day.moonAgeDays) + " • " + itemView.context.getString(R.string.next_phase_countdown_format, itemView.context.getString(day.nextPhaseNameRes()), day.daysUntilNextPhase)
                 } else {
                     tvMoonAgeNextPhase.text = itemView.context.getString(R.string.moon_age_format, day.moonAgeDays)
                 }

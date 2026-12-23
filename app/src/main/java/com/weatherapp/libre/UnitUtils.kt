@@ -42,9 +42,17 @@ object UnitUtils {
         }
     }
 
-    fun formatWindSpeed(kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String {
+    /** The wind with the compass letters of the phone's language. */
+    fun formatWindSpeed(context: Context, kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String =
+        windText(kmh, unitSystem, directionDeg?.let { getDegreesToCompass(context, it) })
+
+    /** The wind with English compass letters. */
+    fun formatWindSpeed(kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String =
+        windText(kmh, unitSystem, directionDeg?.let { getDegreesToCompass(it) })
+
+    private fun windText(kmh: Double?, unitSystem: UnitSystem, letters: String?): String {
         if (kmh == null) return "——"
-        val dirText = if (directionDeg != null) " ${getDegreesToCompass(directionDeg)}" else ""
+        val dirText = if (letters != null) " $letters" else ""
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val mph = kotlin.math.round(kmh * 0.621371).toInt()
             "$mph mph$dirText"
@@ -70,6 +78,13 @@ object UnitUtils {
 
     fun formatCloudCover(percent: Int?): String = formatProbability(percent)
 
+    /** The UV index with its level in the phone's language. */
+    fun formatUvIndex(context: Context, uv: Double?): String {
+        if (uv == null) return "——"
+        return String.format(Locale.getDefault(), "%.1f • %s", uv, context.getString(uvDescriptionRes(uv)))
+    }
+
+    /** The UV index with its level in English. */
     fun formatUvIndex(uv: Double?): String {
         if (uv == null) return "——"
         return String.format(Locale.getDefault(), "%.1f • %s", uv, getUvDescription(uv))
@@ -134,6 +149,16 @@ object UnitUtils {
         }
     }
 
+    private fun uvDescriptionRes(uv: Double): Int {
+        return when {
+            uv < 3.0 -> R.string.uv_low
+            uv < 6.0 -> R.string.uv_moderate
+            uv < 8.0 -> R.string.uv_high
+            uv < 11.0 -> R.string.uv_very_high
+            else -> R.string.uv_extreme
+        }
+    }
+
     fun getUvDescription(uv: Double): String {
         return when {
             uv < 3.0 -> "Low"
@@ -144,11 +169,17 @@ object UnitUtils {
         }
     }
 
+    /** The compass letters in the phone's language: west is W in English and O in French. */
+    fun getDegreesToCompass(context: Context, degrees: Double): String =
+        context.resources.getStringArray(R.array.compass_letters)[compassIndex(degrees)]
+
+    /** The compass letters in English. */
     fun getDegreesToCompass(degrees: Double): String {
         val directions = arrayOf("N", "NE", "E", "SE", "S", "SW", "W", "NW")
-        val index = (kotlin.math.round((degrees % 360) / 45.0)).toInt() % 8
-        return directions[index]
+        return directions[compassIndex(degrees)]
     }
+
+    private fun compassIndex(degrees: Double): Int = (kotlin.math.round((degrees % 360) / 45.0)).toInt() % 8
 
     fun formatLocationTime(timezoneStr: String?, is24Hour: Boolean = false, nowInstant: java.time.Instant = java.time.Instant.now()): String {
         val zoneId = try {

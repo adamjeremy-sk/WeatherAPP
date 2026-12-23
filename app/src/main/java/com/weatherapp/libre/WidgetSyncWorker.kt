@@ -272,13 +272,7 @@ class WidgetSyncWorker(
                         remoteViews.setTextViewText(R.id.tv_widget_lunar_timings, timingsStr)
 
                         // Bind True Dark Sky Period Row
-                        val darkSkySummaries = DarkSkyManager().calculateDarkSkyWindows(
-                            dates = listOf(today),
-                            zoneId = zoneId,
-                            location = location
-                        )
-                        val todayDarkSky = darkSkySummaries.firstOrNull()
-                        val darkSkyWindows = todayDarkSky?.windows ?: emptyList()
+                        val darkSkyWindows = DarkSkyManager().nightsFrom(now, 1, zoneId, location).flatMap { it.windows }
 
                         val currentDarkSkyWindow = darkSkyWindows.find { w ->
                             !now.isBefore(w.startUtc) && now.isBefore(w.endUtc)
@@ -301,11 +295,7 @@ class WidgetSyncWorker(
                         remoteViews.setViewVisibility(R.id.tv_widget_dark_sky_period, View.VISIBLE)
 
                         if (showNightVis) {
-                            val visSummaries = NightVisibilityManager().calculateVisibilityPeriods(
-                                dates = listOf(today),
-                                zoneId = zoneId,
-                                location = location
-                            )
+                            val visSummaries = NightVisibilityManager().nightsFrom(now, 1, zoneId, location)
                             val category = visSummaries.firstOrNull()?.periods?.firstOrNull()?.getLocalizedCategory(context)
                                 ?: context.getString(R.string.rating_moderate)
                             remoteViews.setTextViewText(

@@ -12,12 +12,14 @@ import com.weatherapp.libre.lunar.MoonPhaseCalculator
 import com.weatherapp.libre.lunar.MoonPhaseInfo
 import com.weatherapp.libre.lunar.MoonPhaseName
 import com.weatherapp.libre.lunar.Observer
+import com.weatherapp.libre.lunar.getNameRes
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 import androidx.annotation.Keep
+import androidx.annotation.StringRes
 
 @Keep
 data class MoonAlmanacDay(
@@ -52,6 +54,21 @@ data class MoonAlmanacDay(
     val moonsetAzimuthDeg: Double? = null,
     val exactPhasePeakTime: Instant? = null,
 )
+
+/**
+ * The transit altitude of a day without a transit; the Moon never culminates straight below. The field is part of the
+ * stored 3-year list, so it stays a number.
+ */
+const val NO_TRANSIT_ALTITUDE_DEG = -90.0
+
+/** The name of the next phase for the screen; [MoonAlmanacDay.nextMajorPhaseName] is a key of the stored list. */
+@StringRes
+fun MoonAlmanacDay.nextPhaseNameRes(): Int = when (nextMajorPhaseName) {
+    "First Quarter" -> MoonPhaseName.FIRST_QUARTER
+    "Full Moon" -> MoonPhaseName.FULL_MOON
+    "Last Quarter" -> MoonPhaseName.LAST_QUARTER
+    else -> MoonPhaseName.NEW_MOON
+}.getNameRes()
 
 object MoonAlmanacManager {
 
@@ -138,18 +155,9 @@ object MoonAlmanacManager {
             val moonriseAz = moonriseEvent?.azimuthDegrees
             val moonsetAz = moonsetEvent?.azimuthDegrees
 
-            // Transit peak altitude & azimuth calculation
-            var maxAlt = -90.0
-            var maxAz = 0.0
-            var sampleInst = dayStartUtc
-            while (sampleInst.isBefore(dayEndUtc)) {
-                val topo = LunarCalculator.topocentricHorizontalState(sampleInst, observer)
-                if (topo.altitudeDegrees > maxAlt) {
-                    maxAlt = topo.altitudeDegrees
-                    maxAz = topo.azimuthDegrees
-                }
-                sampleInst = sampleInst.plusSeconds(900) // 15 mins
-            }
+            // Altitude & azimuth at the transit of the date, if it has one
+            val atTransit = MoonTransits.ofDate(date, zoneId, observer).transit
+                ?.let { LunarCalculator.topocentricHorizontalState(it, observer) }
 
             // Next major phase event calculation
             val futureEvents = MoonPhaseCalculator.phaseEventsBetween(phaseDayStartUtc, dayStartUtc.plusSeconds(35 * 86400L))
@@ -191,8 +199,8 @@ object MoonAlmanacManager {
                     coronaProbability = coronaProb,
                     parseleneProbability = parseleneProb,
                     moonAgeDays = phaseInfo.ageDays,
-                    transitAltitudeDeg = maxAlt,
-                    transitAzimuthDeg = maxAz,
+                    transitAltitudeDeg = atTransit?.altitudeDegrees ?: NO_TRANSIT_ALTITUDE_DEG,
+                    transitAzimuthDeg = atTransit?.azimuthDegrees ?: 0.0,
                     nextMajorPhaseName = nextPhaseName,
                     daysUntilNextPhase = daysUntil,
                     moonriseAzimuthDeg = moonriseAz,

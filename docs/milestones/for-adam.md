@@ -55,5 +55,6 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R3.6b | Phone in French: a (debug) test alert, the banner, the widgets, the alert log and the names of the two notification channels in Android's settings are French; the high/low line fits the small widget |
 | R4.5 | Release build: Settings, Alerts shows no test alert card. Debug build: the card and its menu work as before |
 | R4.12 | Place each widget new: until its first update it shows only "Loading weather...", no made-up "18°C" or tab names. Alert log, sorted by severity: red before orange before yellow |
+| R5.3 | After midnight (before dawn): Dark Sky, Night Visibility and the large widget start with the night that is still running. Solunar: about once a month the Moon's transit shows "——", which is right |
 | R4.8 | The libraries are new (Material, WorkManager, Retrofit). On the release build: look over all screens, buttons and sliders; the alert consent dialog; the widgets still update after two hours |
 | R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |

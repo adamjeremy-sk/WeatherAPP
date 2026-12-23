@@ -20,9 +20,11 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.lunar.Observer
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -73,6 +75,7 @@ class AstronomyDisplayManager(
 
     private var lunarDebounceJob: Job? = null
     lateinit var lunarCalendarAdapter: com.weatherapp.libre.almanac.LunarDayAdapter
+    private var lunarDaysPlace: Pair<LocationItem, ZoneId>? = null
 
     var currentHourlyCloudCoverMap: Map<Instant, Double>? = null
     private var calculationJob: Job? = null
@@ -325,16 +328,13 @@ class AstronomyDisplayManager(
         activity.findViewById<RecyclerView>(R.id.rvForecast)?.visibility = vis
     }
 
-    fun updateDarkSkyDisplay(location: LocationItem = currentLocationItem) {
+    fun updateDarkSkyDisplay(location: LocationItem = currentLocationItem, nowInstant: Instant = Instant.now()) {
         currentLocationItem = location
         val zoneId = resolveZoneId(locationTimezoneStr)
-        val currentDate = LocalDate.now(zoneId)
-
-        val dates = (0..6).map { currentDate.plusDays(it.toLong()) }
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = darkSkyManager.calculateDarkSkyWindows(dates, zoneId, location)
+            val summaries = darkSkyManager.nightsFrom(nowInstant, 7, zoneId, location)
             val allWindows = summaries.flatMap { it.windows }
 
             darkSkyAdapter.submitList(allWindows, isMultiNight = true, zoneId = zoneId)
@@ -354,22 +354,19 @@ class AstronomyDisplayManager(
         }
     }
 
-    fun updateNightVisDisplay(location: LocationItem = currentLocationItem, hourlyCloudCoverMap: Map<Instant, Double>? = currentHourlyCloudCoverMap) {
+    fun updateNightVisDisplay(location: LocationItem = currentLocationItem, hourlyCloudCoverMap: Map<Instant, Double>? = currentHourlyCloudCoverMap, nowInstant: Instant = Instant.now()) {
         currentLocationItem = location
         if (hourlyCloudCoverMap != null) {
             currentHourlyCloudCoverMap = hourlyCloudCoverMap
         }
         val zoneId = resolveZoneId(locationTimezoneStr)
-        val currentDate = LocalDate.now(zoneId)
-
-        val dates = listOf(currentDate)
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = nightVisibilityManager.calculateVisibilityPeriods(dates, zoneId, location, currentHourlyCloudCoverMap)
+            val summaries = nightVisibilityManager.nightsFrom(nowInstant, 1, zoneId, location, currentHourlyCloudCoverMap)
             val allPeriods = summaries.flatMap { it.periods }
 
-            nightVisAdapter.submitList(allPeriods, isMultiNight = false, zoneId = zoneId)
+            nightVisAdapter.submitList(allPeriods, isMultiNight = false, zoneId = zoneId, today = nowInstant.atZone(zoneId).toLocalDate())
 
             val emptyTv = activity.findViewById<android.widget.TextView>(R.id.tvNightVisEmptyState)
             val rv = activity.findViewById<RecyclerView>(R.id.rvNightVisPeriods)
@@ -530,12 +527,10 @@ class AstronomyDisplayManager(
             btnToday?.visibility = View.VISIBLE
             btnFilter?.setColorFilter(palette.brandPrimary)
         } else {
-            val dateFmt = DateTimeFormatter.ofPattern("MMM d", Locale.getDefault())
-            val yearFmt = DateTimeFormatter.ofPattern("yyyy", Locale.getDefault())
+            val dateFmt = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_day), Locale.getDefault())
             val sunStr = sundayDate.format(dateFmt).uppercase(Locale.getDefault())
             val satStr = saturdayDate.format(dateFmt).uppercase(Locale.getDefault())
-            val yrStr = saturdayDate.format(yearFmt)
-            tvWeekTitle?.text = activity.getString(R.string.week_of_format, sunStr, satStr, yrStr)
+            tvWeekTitle?.text = activity.getString(R.string.week_of_format, sunStr, satStr, saturdayDate.year.toString())
 
             btnPrev?.visibility = View.VISIBLE
             btnNext?.visibility = View.VISIBLE
@@ -569,27 +564,30 @@ class AstronomyDisplayManager(
                 )
             }
             rvWeek.adapter = lunarCalendarAdapter
+            if (lunarDaysPlace != location to zoneId) { // never the days of another place under this one's name
+                lunarDaysPlace = location to zoneId
+                lunarCalendarAdapter.submitData(emptyList(), locationPreferences.getSavedThemeMode(), zoneId)
+            }
 
             val totalDebounceDelayMs = volumeScrollDelayMs() + 30L
+            val showsEvents = isLunarFilterActive
+            val clouds = currentHourlyCloudCoverMap
 
             lunarDebounceJob?.cancel()
             lunarDebounceJob = activity.lifecycleScope.launch {
                 delay(totalDebounceDelayMs) // Volume scroll speed + 30ms debounce
-                val cached = if (isLunarFilterActive) {
-                    com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext, location, zoneId)
-                } else null
-
-                if (isLunarFilterActive && cached == null) { // no list for this place: draw its week, title and arrows
+                val days = withContext(Dispatchers.Default) {
+                    if (showsEvents) {
+                        com.weatherapp.libre.almanac.LunarCacheManager.getCached3YearMap(activity.applicationContext, location, zoneId)
+                    } else {
+                        com.weatherapp.libre.almanac.LunarCalendarManager.getWeeklyForecast(sundayDate, location, clouds, zoneId)
+                    }
+                }
+                if (days == null) { // no list for this place: draw its week, title and arrows
                     isLunarFilterActive = false
                     updateInlineLunarCalendarDisplay(location)
                     return@launch
                 }
-                val days = cached ?: com.weatherapp.libre.almanac.LunarCalendarManager.getWeeklyForecast(
-                    startDate = sundayDate,
-                    location = location,
-                    hourlyCloudCoverMap = currentHourlyCloudCoverMap,
-                    zoneId = zoneId
-                )
                 lunarCalendarAdapter.submitData(days, locationPreferences.getSavedThemeMode(), zoneId)
             }
         }

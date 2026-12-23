@@ -12,6 +12,7 @@ import java.time.ZoneId
 import java.time.Instant
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
 
@@ -63,7 +64,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
             fun shown(instant: Instant): String = AstroDisplayTime.nearestMinute(instant).atZone(zoneId).format(timeFmt)
 
             val context = binding.root.context
-            val illumPct = (item.illumination * 100).toInt()
+            val illumPct = (item.illumination * 100).roundToInt()
             val phaseNameLocalized = item.phaseCategory?.let { cat ->
                 "${context.getString(cat.getNameRes())} ${cat.getEmoji()}"
             } ?: item.phaseName

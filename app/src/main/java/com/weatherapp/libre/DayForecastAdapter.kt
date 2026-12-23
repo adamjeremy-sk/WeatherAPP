@@ -1,19 +1,19 @@
 package com.weatherapp.libre
 
 import com.weatherapp.theme.ColorPalette
+import android.content.Context
 import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemDayForecastBinding
-import com.weatherapp.libre.lunar.LunarCalculator
-import com.weatherapp.libre.lunar.MoonEventType
-import com.weatherapp.libre.lunar.Observer
+import com.weatherapp.libre.lunar.MoonEvent
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import kotlin.math.roundToInt
 
 class DayForecastAdapter(
     private var unitSystem: UnitSystem = UnitSystem.METRIC
@@ -24,16 +24,32 @@ class DayForecastAdapter(
     private var currentLocation: LocationItem? = null
     private var locationTimezone: String? = null
 
+    /** With a payload, so that a row that is already shown keeps its place and only its Moon lines change. */
+    private val moons = DayMoons { notifyItemRangeChanged(0, itemCount, MOON_IS_THERE) }
+
     fun submitList(newList: List<DayForecast>) {
         items.clear()
         items.addAll(newList)
+        loadMoons()
         notifyDataSetChanged()
     }
 
     fun setLocation(location: LocationItem, timezone: String? = null) {
         currentLocation = location
         locationTimezone = timezone
+        loadMoons()
         notifyDataSetChanged()
+    }
+
+    private fun loadMoons() {
+        val location = currentLocation ?: return
+        moons.load(items.map { it.date }, location, placeZone())
+    }
+
+    private fun placeZone(): ZoneId = try {
+        if (!locationTimezone.isNullOrEmpty()) ZoneId.of(locationTimezone) else ZoneId.systemDefault()
+    } catch (e: Exception) {
+        ZoneId.systemDefault()
     }
 
     fun setUnitSystem(newUnitSystem: UnitSystem) {
@@ -59,6 +75,10 @@ class DayForecastAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(items[position])
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
+        if (payloads.isEmpty()) onBindViewHolder(holder, position) else holder.bindMoon(items[position])
     }
 
     override fun getItemCount(): Int = items.size
@@ -102,12 +122,7 @@ class DayForecastAdapter(
                 binding.tvExpandedMoonAzimuth.setTextColor(p.textPrimary)
             }
 
-            val zoneId = try {
-                if (!locationTimezone.isNullOrEmpty()) ZoneId.of(locationTimezone) else ZoneId.systemDefault()
-            } catch (e: Exception) {
-                ZoneId.systemDefault()
-            }
-
+            val zoneId = placeZone()
             val context = binding.root.context
             val is24Hour = DateFormat.is24HourFormat(context)
 
@@ -133,7 +148,7 @@ class DayForecastAdapter(
             val ssStr = formatInst(solar?.sunset)
             binding.tvExpandedSunriseSunset.text = "$srStr / $ssStr"
 
-            val windVal = UnitUtils.formatWindSpeed(item.windSpeedMaxKmH, unitSystem, item.windDirectionDominant)
+            val windVal = UnitUtils.formatWindSpeed(context, item.windSpeedMaxKmH, unitSystem, item.windDirectionDominant)
             val windLine = context.getString(R.string.wind_line_format, windVal)
             val gustVal = UnitUtils.formatWindGusts(item.windSpeedMaxKmH, item.windGustsMaxKmH, unitSystem)
             if (gustVal != null) {
@@ -148,54 +163,13 @@ class DayForecastAdapter(
 
             val srAz = solar?.sunriseAzimuthDegrees
             val ssAz = solar?.sunsetAzimuthDegrees
-            val srAzText = if (srAz != null) "$srAz° (${UnitUtils.getDegreesToCompass(srAz.toDouble())})" else context.getString(R.string.azimuth_unavailable)
-            val ssAzText = if (ssAz != null) "$ssAz° (${UnitUtils.getDegreesToCompass(ssAz.toDouble())})" else context.getString(R.string.azimuth_unavailable)
+            val srAzText = if (srAz != null) "$srAz° (${UnitUtils.getDegreesToCompass(context, srAz.toDouble())})" else context.getString(R.string.azimuth_unavailable)
+            val ssAzText = if (ssAz != null) "$ssAz° (${UnitUtils.getDegreesToCompass(context, ssAz.toDouble())})" else context.getString(R.string.azimuth_unavailable)
             val sunRiseLine = context.getString(R.string.position_rise_format, srAzText)
             val sunSetLine = context.getString(R.string.position_set_format, ssAzText)
             binding.tvExpandedSunAzimuth.text = joinTwoLines(sunRiseLine, sunSetLine)
 
-            // Calculate Lunar Phase & Moonrise/Set via LunarCalculator
-            val loc = currentLocation
-            if (loc != null) {
-                val observer = Observer(
-                    latitudeDegrees = loc.latitude,
-                    longitudeDegrees = loc.longitude,
-                    elevationMeters = loc.elevationMeters
-                )
-                val targetInstant = item.date.atStartOfDay(zoneId).toInstant()
-                val phaseInfo = LunarCalculator.phaseAt(targetInstant)
-
-                val phaseNameText = "${binding.root.context.getString(phaseInfo.phaseCategory.getNameRes())} ${phaseInfo.phaseCategory.getEmoji()}"
-
-                binding.tvExpandedMoonPhase.text = "$phaseNameText (${(phaseInfo.illuminationFraction * 100).toInt()}%)"
-
-                val moonEvents = LunarCalculator.moonEventsForLocalDate(item.date, zoneId, observer)
-                val riseEvent = moonEvents.find { it.type == MoonEventType.MOONRISE }
-                val setEvent = moonEvents.find { it.type == MoonEventType.MOONSET }
-
-                val timeFormatter = DateTimeFormatter.ofPattern(if (is24Hour) "HH:mm" else "h:mm a", Locale.getDefault())
-
-                val riseLine = if (riseEvent != null) {
-                    val timeStr = AstroDisplayTime.nearestMinute(riseEvent.instantUtc).atZone(zoneId).format(timeFormatter)
-                    val segment = "$timeStr (${riseEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(riseEvent.azimuthDegrees)})"
-                    context.getString(R.string.position_rise_format, segment)
-                } else {
-                    context.getString(R.string.position_no_rise)
-                }
-
-                val setLine = if (setEvent != null) {
-                    val timeStr = AstroDisplayTime.nearestMinute(setEvent.instantUtc).atZone(zoneId).format(timeFormatter)
-                    val segment = "$timeStr (${setEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(setEvent.azimuthDegrees)})"
-                    context.getString(R.string.position_set_format, segment)
-                } else {
-                    context.getString(R.string.position_no_set)
-                }
-
-                binding.tvExpandedMoonAzimuth.text = joinTwoLines(riseLine, setLine)
-            } else {
-                binding.tvExpandedMoonPhase.text = "——"
-                binding.tvExpandedMoonAzimuth.text = context.getString(R.string.position_unavailable)
-            }
+            bindMoon(item)
 
             ExpandCollapseHelper.togglePanel(binding.layoutExpandedDetails, item.isExpanded, binding.cardDay)
             ExpandCollapseHelper.setupExpandableAccessibility(
@@ -218,9 +192,37 @@ class DayForecastAdapter(
                 }
             }
         }
+
+        /** Phase, moonrise and moonset of the day; dashes until they are calculated. */
+        fun bindMoon(item: DayForecast) {
+            val context = binding.root.context
+            val moon = moons[item.date]
+            if (moon == null) {
+                binding.tvExpandedMoonPhase.text = context.getString(R.string.position_unavailable)
+                binding.tvExpandedMoonAzimuth.text = context.getString(R.string.position_unavailable)
+                return
+            }
+            val category = moon.phase.phaseCategory
+            val percent = (moon.phase.illuminationFraction * 100).roundToInt()
+            binding.tvExpandedMoonPhase.text = "${context.getString(category.getNameRes())} ${category.getEmoji()} ($percent%)"
+
+            val riseLine = moon.rise?.let { context.getString(R.string.position_rise_format, timeAndDirection(context, it)) }
+                ?: context.getString(R.string.position_no_rise)
+            val setLine = moon.set?.let { context.getString(R.string.position_set_format, timeAndDirection(context, it)) }
+                ?: context.getString(R.string.position_no_set)
+            binding.tvExpandedMoonAzimuth.text = joinTwoLines(riseLine, setLine)
+        }
+
+        private fun timeAndDirection(context: Context, event: MoonEvent): String {
+            val formatter = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.getDefault())
+            val time = AstroDisplayTime.nearestMinute(event.instantUtc).atZone(placeZone()).format(formatter)
+            return "$time (${event.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(context, event.azimuthDegrees)})"
+        }
     }
 
     companion object {
+        private const val MOON_IS_THERE = "moon"
+
         fun joinTwoLines(line1: String, line2: String): String {
             return "$line1\n$line2"
         }

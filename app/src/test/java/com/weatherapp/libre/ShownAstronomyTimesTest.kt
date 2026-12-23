@@ -43,7 +43,6 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowSettings
 import java.time.Clock
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -196,6 +195,7 @@ class ShownAstronomyTimesTest {
                 )
             )
         )
+        idleMainLooperUntil { adapter.row().textOf(R.id.tvExpandedMoonAzimuth) != "——" }
         val row = adapter.row()
         assertEquals("05:15 / 20:55", row.textOf(R.id.tvExpandedSunriseSunset))
         assertShows(row.textOf(R.id.tvExpandedMoonAzimuth), almanacMinute(moonrise(date)!!, toronto))
@@ -282,7 +282,7 @@ class ShownAstronomyTimesTest {
         val manager = newManager(activity)
         manager.isLunarFilterActive = true
         manager.updateInlineLunarCalendarDisplay(ottawa.also { manager.setLocation(it, toronto.id) })
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        idleMainLooperUntil { manager.lunarCalendarAdapter.itemCount > 0 }
         val adapter = activity.findViewById<RecyclerView>(R.id.rvInlineLunarWeek).adapter!!
         @Suppress("UNCHECKED_CAST")
         return (adapter as RecyclerView.Adapter<RecyclerView.ViewHolder>).row(expand = R.id.cardLunarDay)

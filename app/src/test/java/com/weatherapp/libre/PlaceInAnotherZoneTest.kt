@@ -293,7 +293,7 @@ class PlaceInAnotherZoneTest {
         manager.setLocation(place, zone.id)
         manager.isLunarFilterActive = true
         manager.updateInlineLunarCalendarDisplay(place)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+        idleMainLooperUntil { manager.lunarCalendarAdapter.itemCount > 0 }
         return Shown(
             activity.findViewById<RecyclerView>(R.id.rvInlineLunarWeek).adapter!!.itemCount,
             activity.findViewById<TextView>(R.id.tvInlineLunarWeekTitle).text.toString(),

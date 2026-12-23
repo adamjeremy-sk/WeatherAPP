@@ -454,10 +454,6 @@
     <string name="title_lunar_reminder_lead">Lunar Event Reminder Lead Time</string>
     <string name="desc_lunar_reminder_lead">Suggested time before a major moon event to set your calendar reminder.</string>
     <string name="calendar_event_desc_format">Illumination: %1$d%%. Suggested Reminder: %2$s before event.</string>
-    <string name="lead_time_1_hour">1 Hour</string>
-    <string name="lead_time_12_hours">12 Hours</string>
-    <string name="lead_time_24_hours">24 Hours</string>
-    <string name="lead_time_48_hours">48 Hours</string>
     <string name="week_of_format">WEEK OF %1$s - %2$s, %3$s</string>
     <string name="badge_today">TODAY</string>
     <string name="badge_blue_moon">Blue Moon</string>
@@ -709,4 +705,32 @@
     <string name="aqi_very_unhealthy">Very Unhealthy</string>
     <string name="aqi_hazardous">Hazardous</string>
     <string name="toast_no_calendar_app">No calendar app found</string>
+
+    <!-- Lunar calendar dates, calendar entry, UV level and compass -->
+    <string name="date_pattern_day">MMM d</string>
+    <string name="date_pattern_day_year">MMM d, yyyy</string>
+    <plurals name="lead_time_minutes">
+        <item quantity="one">%1$d Minute</item>
+        <item quantity="other">%1$d Minutes</item>
+    </plurals>
+    <plurals name="lead_time_hours">
+        <item quantity="one">%1$d Hour</item>
+        <item quantity="other">%1$d Hours</item>
+    </plurals>
+    <string name="uv_low">Low</string>
+    <string name="uv_moderate">Moderate</string>
+    <string name="uv_high">High</string>
+    <string name="uv_very_high">Very High</string>
+    <string name="uv_extreme">Extreme</string>
+    <!-- Every 45 degrees, clockwise from north -->
+    <string-array name="compass_letters">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SW</item>
+        <item>W</item>
+        <item>NW</item>
+    </string-array>
 </resources>

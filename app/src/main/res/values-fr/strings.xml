@@ -397,11 +397,7 @@
     <string name="title_lunar_reminder_lead">Délai de rappel d\'événement lunaire</string>
     <string name="desc_lunar_reminder_lead">Temps suggéré avant un événement lunaire majeur pour votre rappel.</string>
     <string name="calendar_event_desc_format">Illumination : %1$d %%. Rappel suggéré : %2$s avant l\'événement.</string>
-    <string name="lead_time_1_hour">1 heure</string>
-    <string name="lead_time_12_hours">12 heures</string>
-    <string name="lead_time_24_hours">24 heures</string>
-    <string name="lead_time_48_hours">48 heures</string>
-    <string name="week_of_format">SEMAINE DU %1$s AU %2$s, %3$s</string>
+    <string name="week_of_format">SEMAINE DU %1$s AU %2$s %3$s</string>
     <string name="badge_today">AUJOURD\'HUI</string>
     <string name="badge_blue_moon">Lune bleue</string>
     <string name="badge_harvest_moon">Lune des moissons</string>
@@ -652,4 +648,34 @@
     <string name="aqi_very_unhealthy">Très mauvais</string>
     <string name="aqi_hazardous">Dangereux</string>
     <string name="toast_no_calendar_app">Aucune application de calendrier trouvée</string>
+
+    <!-- Lunar calendar dates, calendar entry, UV level and compass -->
+    <string name="date_pattern_day">d MMM</string>
+    <string name="date_pattern_day_year">d MMM yyyy</string>
+    <plurals name="lead_time_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="many">%1$d de minutes</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="lead_time_hours">
+        <item quantity="one">%1$d heure</item>
+        <item quantity="many">%1$d d\'heures</item>
+        <item quantity="other">%1$d heures</item>
+    </plurals>
+    <string name="uv_low">Faible</string>
+    <string name="uv_moderate">Modéré</string>
+    <string name="uv_high">Élevé</string>
+    <string name="uv_very_high">Très élevé</string>
+    <string name="uv_extreme">Extrême</string>
+    <!-- Every 45 degrees, clockwise from north -->
+    <string-array name="compass_letters">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SO</item>
+        <item>O</item>
+        <item>NO</item>
+    </string-array>
 </resources>

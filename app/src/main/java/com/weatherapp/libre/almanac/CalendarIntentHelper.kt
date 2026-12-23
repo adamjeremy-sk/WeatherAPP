@@ -21,11 +21,11 @@ object CalendarIntentHelper {
         val prefs = LocationPreferences(context)
         val leadMins = prefs.getLunarReminderLeadTimeMinutes()
 
-        val leadStr = when (leadMins) {
-            60 -> context.getString(R.string.lead_time_1_hour)
-            720 -> context.getString(R.string.lead_time_12_hours)
-            2880 -> context.getString(R.string.lead_time_48_hours)
-            else -> context.getString(R.string.lead_time_24_hours)
+        val leadHours = leadMins / 60
+        val leadStr = if (leadHours > 0 && leadMins % 60 == 0) {
+            context.resources.getQuantityString(R.plurals.lead_time_hours, leadHours, leadHours)
+        } else {
+            context.resources.getQuantityString(R.plurals.lead_time_minutes, leadMins, leadMins)
         }
 
         val eventTitle = if (day.eclipseInfo != null) {
@@ -35,7 +35,7 @@ object CalendarIntentHelper {
                 EclipseType.PENUMBRAL -> context.getString(R.string.eclipse_penumbral)
             }
         } else {
-            val formattedPhase = LunarCalculator.formatPhaseDisplay(day.primaryPhase)
+            val formattedPhase = LunarCalculator.formatPhaseDisplay(day.primaryPhase, context)
             formattedPhase.phaseNameWithEmoji
         }
 

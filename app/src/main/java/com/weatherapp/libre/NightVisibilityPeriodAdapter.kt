@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemNightVisibilityPeriodBinding
+import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -17,12 +18,15 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
     private var isMultiNight: Boolean = false
     private var zoneId: ZoneId = ZoneId.systemDefault()
     private var palette: ColorPalette? = null
+    private var today: LocalDate? = null
 
-    fun submitList(newItems: List<VisibilityPeriod>, isMultiNight: Boolean, zoneId: ZoneId) {
+    /** In a list of one night, only a period that began before [today], the date at the place, says its day. */
+    fun submitList(newItems: List<VisibilityPeriod>, isMultiNight: Boolean, zoneId: ZoneId, today: LocalDate? = null) {
         items.clear()
         items.addAll(newItems)
         this.isMultiNight = isMultiNight
         this.zoneId = zoneId
+        this.today = today
         notifyDataSetChanged()
     }
 
@@ -69,7 +73,7 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
                 binding.tvPeriodCloudCover.visibility = View.GONE
             }
 
-            if (isMultiNight) {
+            if (isMultiNight || shownStart.toLocalDate() < (today ?: LocalDate.MIN)) {
                 val dateFmt = DateTimeFormatter.ofPattern(binding.root.context.getString(R.string.date_pattern_short), Locale.getDefault())
                 binding.tvPeriodDateHeader.text = shownStart.format(dateFmt).uppercase(Locale.getDefault())
                 binding.tvPeriodDateHeader.visibility = View.VISIBLE
