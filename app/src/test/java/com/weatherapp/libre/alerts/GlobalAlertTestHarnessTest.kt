@@ -1,6 +1,7 @@
 package com.weatherapp.libre.alerts
 
 import android.content.Context
+import com.google.gson.JsonParser
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertFetchResult
@@ -16,7 +17,9 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateGeometry
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLink
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateShapeFile
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -25,6 +28,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import retrofit2.Response
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -39,6 +43,10 @@ class GlobalAlertTestHarnessTest {
                     properties = MeteoGateBasicProperties(countryCode = "FR"),
                     links = listOf(
                         MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/1")
+                    ),
+                    geometry = MeteoGateGeometry(
+                        type = "Polygon",
+                        coordinates = JsonParser.parseString("[[[2.0,48.0],[2.0,49.0],[3.0,49.0],[3.0,48.0],[2.0,48.0]]]")
                     )
                 )
             )
@@ -64,8 +72,16 @@ class GlobalAlertTestHarnessTest {
         )
 
         val mockApi = object : MeteoGateApi {
-            override suspend fun getWarningsForCountry(countryCode: String, datetime: String) = mockCollection
+            override suspend fun getWarningsForCountry(
+                countryCode: String,
+                datetime: String,
+                active: String,
+                language: String?,
+                awarenessLevel: String?,
+                page: Int
+            ) = Response.success(mockCollection)
             override suspend fun getDetailedCapJson(url: String) = mockDetail
+            override suspend fun getShape(url: String) = MeteoGateShapeFile()
         }
 
         val provider = MeteoAlarmProvider(api = mockApi, detailMemo = MeteoGateDetailMemo())

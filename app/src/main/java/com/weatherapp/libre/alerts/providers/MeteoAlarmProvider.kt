@@ -1,39 +1,50 @@
 package com.weatherapp.libre.alerts.providers
 
-import android.util.Log
 import com.weatherapp.libre.LocationItem
-import com.weatherapp.libre.alerts.AlertMatcher
 import com.weatherapp.libre.alerts.models.AlertFetchResult
-import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
-import com.weatherapp.libre.alerts.models.CapArea
-import com.weatherapp.libre.alerts.models.CapAlert
-import com.weatherapp.libre.alerts.models.CapInfo
-import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateAlertReader
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateApi
-import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCapParameter
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateAttempts
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateClient
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateCountryListings
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateEndings
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateListing
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateListingClient
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateListingMerge
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateListingStore
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLiveLinks
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLocationCheck
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateReplacements
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import com.weatherapp.libre.alerts.utils.CountryCodeMapper
 import kotlinx.coroutines.CancellationException
-import java.time.Instant
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.io.File
 import java.util.Locale
 
 /**
- * [defaultApi] is called during a fetch, never at construction: it throws when the MeteoGate
- * key is missing, and that must fail one location, not the whole sync.
+ * Official warnings of European countries, from MeteoGate: lists the warnings of the location's country, then
+ * keeps those whose exact area holds the location.
+ *
+ * [defaultApi] is called during a fetch, never at construction: if it throws, that must fail
+ * one location, not the whole sync.
  * [detailMemo] keeps fetched warning details for a few hours; the default is shared by every
- * tab and sync of the process. [nowMillis] is the memo's clock.
+ * tab and sync of the process. [nowMillis] is the only clock. The listing of each country is kept in
+ * [cacheDirectory]; a caller that passes its own [api] has none unless it passes one, so that made-up
+ * warnings never reach the app's cache. [liveLinks] and [attempts] are shared by the tabs of a sync, like the memo.
  */
 class MeteoAlarmProvider(
     private val api: MeteoGateApi? = null,
     private val defaultApi: () -> MeteoGateApi = { MeteoGateClient.api },
     private val detailMemo: MeteoGateDetailMemo = MeteoGateDetailMemo.shared,
-    private val nowMillis: () -> Long = System::currentTimeMillis
+    private val nowMillis: () -> Long = System::currentTimeMillis,
+    private val cacheDirectory: File? = if (api == null) MeteoGateListingStore.appCacheDirectory() else null,
+    private val liveLinks: MeteoGateLiveLinks = MeteoGateLiveLinks.shared,
+    private val phoneLanguage: () -> String = { Locale.getDefault().language },
+    private val attempts: MeteoGateAttempts = if (api == null) MeteoGateAttempts.shared else MeteoGateAttempts()
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.METEOALARM
@@ -50,116 +61,61 @@ class MeteoAlarmProvider(
                 return AlertFetchResult.Success(emptyList())
             }
 
-            val now = Instant.now()
-            val end = now.plus(23, ChronoUnit.HOURS)
-            val formatter = DateTimeFormatter.ISO_INSTANT
-            val datetimeParam = "${formatter.format(now)}/${formatter.format(end)}"
-
             val meteoGateApi = api ?: defaultApi()
-            val response = meteoGateApi.getWarningsForCountry(targetCountryCode, datetimeParam)
-            val features = response.features ?: emptyList()
-
-            val matchedAlerts = mutableListOf<UnifiedAlert>()
-
-            for (feature in features) {
-                val links = feature.links ?: emptyList()
-                val jsonLink = links.firstOrNull { it.type == "application/json" }?.href
-                    ?: continue
-
-                val memoizedCap = detailMemo.get(jsonLink, nowMillis())
-                val detailedCap = memoizedCap ?: try {
-                    meteoGateApi.getDetailedCapJson(jsonLink)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (e: Exception) {
-                    Log.w("MeteoAlarmProvider", "Failed to fetch/parse CAP detail for $jsonLink", e)
-                    continue
-                }
-                if (memoizedCap == null) {
-                    detailMemo.put(jsonLink, detailedCap, nowMillis())
-                }
-
-                val info = detailedCap.info?.firstOrNull() ?: continue
-                val severity = parseSeverity(info.parameter, info.severity) ?: continue
-
-                val capAreas = info.area?.map { area ->
-                    val polygons = area.polygon?.mapNotNull { polyStr ->
-                        parsePolygonString(polyStr)
-                    } ?: emptyList()
-                    CapArea(
-                        areaDesc = area.areaDesc ?: "",
-                        polygons = polygons
-                    )
-                } ?: emptyList()
-
-                val referencesList = detailedCap.references?.trim()?.split("\\s+".toRegex())?.mapNotNull { token ->
-                    val parts = token.split(",")
-                    if (parts.size >= 2 && parts[1].isNotBlank()) parts[1].trim()
-                    else if (token.isNotBlank()) token.trim()
-                    else null
-                }?.distinct() ?: emptyList()
-
-                val capAlert = CapAlert(
-                    identifier = detailedCap.identifier ?: feature.id ?: "",
-                    sender = detailedCap.sender ?: "MeteoAlarm",
-                    sent = parseInstant(detailedCap.sent),
-                    status = "Actual",
-                    msgType = detailedCap.msgType ?: "Alert",
-                    references = detailedCap.references,
-                    infoList = listOf(
-                        CapInfo(
-                            language = info.language ?: "en",
-                            event = info.event ?: info.headline ?: "Weather Alert",
-                            severity = info.severity ?: "Unknown",
-                            headline = info.headline,
-                            description = info.description,
-                            instruction = info.instruction,
-                            onset = parseInstant(info.onset),
-                            expires = parseInstant(info.expires),
-                            areaList = capAreas
-                        )
-                    )
-                )
-
-                val matchResult = AlertMatcher.matchesLocation(capAlert, location)
-                if (matchResult.isMatched) {
-                    val eventName = info.event ?: info.headline ?: "Weather Alert"
-                    val areaName = matchResult.matchedAreaDesc
-                        ?: info.area?.firstOrNull()?.areaDesc
-                        ?: location.displayName
-                    val alertId = detailedCap.identifier
-                        ?: feature.id
-                        ?: "meteoalarm_${location.latitude}_${location.longitude}_${eventName}"
-
-                    matchedAlerts.add(
-                        UnifiedAlert(
-                            id = alertId,
-                            source = AlertSource.METEOALARM,
-                            locationLat = location.latitude,
-                            locationLon = location.longitude,
-                            severity = severity,
-                            eventNative = eventName,
-                            headline = info.headline ?: "$eventName in effect for $areaName",
-                            description = info.description,
-                            instruction = info.instruction,
-                            onset = info.onset,
-                            expires = info.expires,
-                            areaDesc = areaName,
-                            msgType = detailedCap.msgType ?: "Alert",
-                            references = referencesList,
-                            sent = detailedCap.sent,
-                            isTest = false
-                        )
-                    )
-                }
-            }
-
-            AlertFetchResult.Success(matchedAlerts.distinctBy { it.id })
+            syncLock.withLock { alertsAt(location, targetCountryCode, meteoGateApi) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             AlertFetchResult.Failure(e)
         }
+    }
+
+    /** Success with the alerts found; Failure when none was found and something could not be fetched or read. */
+    private suspend fun alertsAt(location: LocationItem, country: String, meteoGateApi: MeteoGateApi): AlertFetchResult {
+        val now = nowMillis()
+        val listings = MeteoGateCountryListings(
+            MeteoGateListingClient(meteoGateApi), MeteoGateListingStore(cacheDirectory),
+            MeteoGateListingMerge(liveLinks, detailMemo), attempts, nowMillis
+        )
+        suspend fun check(listing: MeteoGateListing) = MeteoGateLocationCheck(
+            meteoGateApi, detailMemo, liveLinks, location.latitude, location.longitude, now
+        ).check(listing)
+
+        var current = listings.current(country, now)
+        var checked = check(current.listing)
+        if (checked.needsFreshLinks && !current.isFull) {
+            current = listings.listInFull(country, now, checked.listing)
+            checked = check(current.listing)
+        } else if (!current.isFull) {
+            suspend fun recheck() {
+                val sent = checked.hits.mapNotNull { hit -> MeteoGateReplacements.sentAt(hit.message)?.toEpochMilli() }
+                listings.recheck(country, checked.listing, sent, now)?.let { checked = check(it) }
+            }
+            recheck()
+            if (current.failure == null) listings.seekSuccessors(country, checked, now)?.let {
+                current = it
+                checked = check(it.listing)
+                recheck()
+            }
+        }
+        if (checked.listing != current.listing) listings.keep(country, checked.listing)
+
+        fun read(hits: List<MeteoGateLocationCheck.Hit>, areEnded: Boolean) = hits.mapNotNull { hit ->
+            MeteoGateAlertReader.read(hit.message, hit.areas, location, phoneLanguage(), now, areEnded)
+                ?.let {
+                    MeteoGateEndings.Entry(
+                        hit.alertId, it, hit.message,
+                        listedMillis = hit.areas.mapNotNull { area -> area.listedMillis }.minOrNull(),
+                        endedMillis = hit.areas.mapNotNull { area -> area.endedMillis }.minOrNull()
+                    )
+                }
+        }.distinctBy { it.alert.id }
+        val failure = current.failure ?: checked.failure
+        val alerts = MeteoGateEndings.combine(
+            read(checked.hits, areEnded = false), read(checked.ended, areEnded = true), checked.successors,
+            isIncomplete = failure != null, hasEarlier = current.hasEarlier
+        )
+        return if (alerts.isEmpty() && failure != null) AlertFetchResult.Failure(failure) else AlertFetchResult.Success(alerts)
     }
 
     private fun resolveCountryCode(location: LocationItem): String? {
@@ -182,64 +138,8 @@ class MeteoAlarmProvider(
         return null
     }
 
-    private fun parsePolygonString(polyStr: String): List<Pair<Double, Double>>? {
-        val tokens = polyStr.trim().split("\\s+".toRegex())
-        if (tokens.size < 3) return null
-        val points = mutableListOf<Pair<Double, Double>>()
-        for (token in tokens) {
-            val parts = token.split(",")
-            if (parts.size == 2) {
-                val lat = parts[0].toDoubleOrNull()
-                val lon = parts[1].toDoubleOrNull()
-                if (lat != null && lon != null) {
-                    points.add(Pair(lat, lon))
-                }
-            }
-        }
-        return if (points.size >= 3) points else null
-    }
-
-    private fun parseInstant(isoStr: String?): Instant {
-        if (isoStr.isNullOrBlank()) return Instant.now()
-        return try {
-            ZonedDateTime.parse(isoStr).toInstant()
-        } catch (e: Exception) {
-            Instant.now()
-        }
-    }
-
-    private fun parseSeverity(
-        parameters: List<MeteoGateCapParameter>?,
-        fallbackSeverityStr: String?
-    ): AlertSeverity? {
-        val levelParam = parameters?.firstOrNull {
-            it.valueName.equals("awareness_level", ignoreCase = true)
-        }?.value?.trim()
-
-        if (!levelParam.isNullOrBlank()) {
-            val lowerParam = levelParam.lowercase(Locale.US)
-            when {
-                lowerParam.startsWith("4") || lowerParam.contains("level 4") || lowerParam.contains("red") || lowerParam.contains("extreme") -> {
-                    return AlertSeverity.RED
-                }
-                lowerParam.startsWith("3") || lowerParam.contains("level 3") || lowerParam.contains("orange") || lowerParam.contains("severe") -> {
-                    return AlertSeverity.ORANGE
-                }
-                lowerParam.startsWith("2") || lowerParam.contains("level 2") || lowerParam.contains("yellow") || lowerParam.contains("moderate") -> {
-                    return AlertSeverity.YELLOW
-                }
-                lowerParam.startsWith("1") || lowerParam.contains("level 1") || lowerParam.contains("green") || lowerParam.contains("minor") -> {
-                    return null
-                }
-            }
-        }
-
-        val sev = fallbackSeverityStr?.trim()?.lowercase(Locale.US) ?: return null
-        return when {
-            sev.contains("extreme") || sev.contains("red") -> AlertSeverity.RED
-            sev.contains("severe") || sev.contains("orange") -> AlertSeverity.ORANGE
-            sev.contains("moderate") || sev.contains("yellow") -> AlertSeverity.YELLOW
-            else -> null
-        }
+    private companion object {
+        /** One location at a time, so that two syncs at once share one listing instead of each making its own. */
+        val syncLock = Mutex()
     }
 }

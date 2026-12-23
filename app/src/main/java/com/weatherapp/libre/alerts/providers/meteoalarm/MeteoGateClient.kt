@@ -1,10 +1,9 @@
 package com.weatherapp.libre.alerts.providers.meteoalarm
 
-import android.util.Log
 import com.weatherapp.libre.BuildConfig
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
-import okhttp3.Response
+import retrofit2.Response
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
@@ -13,39 +12,44 @@ import retrofit2.http.Query
 import retrofit2.http.Url
 import java.util.concurrent.TimeUnit
 
+/** Adds the key to a request that [MeteoGateQuotaInterceptor] marked for it, on hops to MeteoGate only. */
 class MeteoGateHeaderInterceptor(
     private val apiKey: String = BuildConfig.METEOGATE_API_KEY
 ) : Interceptor {
-    init {
-        if (apiKey.isBlank()) {
-            Log.w("MeteoGateClient", "EU alerts are disabled due to the missing key")
-            throw IllegalStateException("MeteoGate API key is missing from BuildConfig")
-        }
-    }
-
-    override fun intercept(chain: Interceptor.Chain): Response {
-        val url = chain.request().url
-        val builder = chain.request().newBuilder()
+    override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
+        val request = chain.request()
+        val builder = request.newBuilder()
         // The key goes to MeteoGate only, never to another host that a link in a server response names.
-        if (url.scheme == "https" && url.host == "api.meteogate.eu") {
+        val mayCarryKey = request.tag(MeteoGateUseKey::class.java) != null && MeteoGateQuotaInterceptor.isMeteoGate(request.url)
+        if (mayCarryKey && apiKey.isNotBlank()) {
             builder.addHeader("apikey", apiKey)
         }
-        val request = builder
-            .addHeader("Accept", "application/json")
-            .build()
-        return chain.proceed(request)
+        return chain.proceed(builder.addHeader("Accept", "application/json").build())
     }
 }
 
 interface MeteoGateApi {
+    /**
+     * One page of the warnings of a country. [datetime] is the interval in which they were sent: less than
+     * 24 hours, and none of it in the future. [active] is the interval in which they are in force. Both are
+     * "start/end" in UTC, sent as they are. [awarenessLevel] is a list of exact spellings, separated by "|". No result is HTTP 204, whose body is null.
+     */
     @GET("collections/warnings/locations/{countryCode}")
     suspend fun getWarningsForCountry(
         @Path("countryCode") countryCode: String,
-        @Query("datetime") datetime: String
-    ): MeteoGateFeatureCollection
+        @Query("datetime", encoded = true) datetime: String,
+        @Query("active", encoded = true) active: String,
+        @Query("language") language: String?,
+        @Query("awareness_level") awarenessLevel: String?,
+        @Query("page") page: Int
+    ): Response<MeteoGateFeatureCollection>
 
     @GET
     suspend fun getDetailedCapJson(@Url url: String): MeteoGateDetailedCap
+
+    /** The exact shape behind a feature's "geometry" link. */
+    @GET
+    suspend fun getShape(@Url url: String): MeteoGateShapeFile
 }
 
 object MeteoGateClient {
@@ -55,9 +59,13 @@ object MeteoGateClient {
         newOkHttpClient(BuildConfig.METEOGATE_API_KEY)
     }
 
-    /** Builds the MeteoGate client for [apiKey]; tests pass their own key, so they never depend on the build's. */
-    internal fun newOkHttpClient(apiKey: String): OkHttpClient =
+    /**
+     * Builds the MeteoGate client for [apiKey]; without one (blank) it only has the free allowance. Tests pass their
+     * own key, so they never depend on the build's. [nowMillis] is the clock of the allowance.
+     */
+    internal fun newOkHttpClient(apiKey: String, nowMillis: () -> Long = System::currentTimeMillis): OkHttpClient =
         OkHttpClient.Builder()
+            .addInterceptor(MeteoGateQuotaInterceptor(MeteoGateAllowance(apiKey.isNotBlank(), nowMillis)))
             // Network, not application, interceptor: it runs on every redirect hop, and its key header is never copied into the next one.
             .addNetworkInterceptor(MeteoGateHeaderInterceptor(apiKey))
             .connectTimeout(15, TimeUnit.SECONDS)

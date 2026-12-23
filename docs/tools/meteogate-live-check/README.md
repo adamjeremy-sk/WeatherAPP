@@ -17,3 +17,11 @@ The paths `/home/claude/live/` are the workspace folder of that day. The free al
 | Second sync, 22 to 33 minutes later | GR, NO, FR, IT, ES, PL | 74 of 74 | 65 | 6, one a country |
 
 All warnings that evening were yellow. Do this again on a day with orange or red ones.
+
+## Results of 2026-12-23, 10:50 to 11:12 UTC (code: R3.16 fix 8, as merged)
+| Run | Countries | Places equal | Warnings | Remark |
+|---|---|---|---|---|
+| First sync | GR, NO, FR, ES, PL | 46 of 47 | 40 | the one difference is a real French flood warning that `expect.py` missed: pages move while they are read, it says "INCOMPLETE" then |
+| First sync | DE | 15 of 15 | 29 | 45 requests in all |
+
+At 09:00:26 UTC that day France replaced all its warnings, and listed the new ones only some minutes later. A check in such minutes finds nothing in France; that is the service.

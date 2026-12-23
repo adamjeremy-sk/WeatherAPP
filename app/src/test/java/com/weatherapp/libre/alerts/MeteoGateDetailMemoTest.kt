@@ -1,5 +1,6 @@
 package com.weatherapp.libre.alerts
 
+import com.google.gson.JsonParser
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
@@ -13,7 +14,9 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateGeometry
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLink
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateShapeFile
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -21,6 +24,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.Response
 import java.io.IOException
 
 /**
@@ -54,10 +58,15 @@ class MeteoGateDetailMemoTest {
     private val hamburgUrl = "mock://memo/hamburg"
 
     // Three warnings in one country list, each with its own detail link; only the first covers Berlin and Potsdam.
-    private val features = listOf(berlinUrl, munichUrl, hamburgUrl).map { url ->
+    private val features = listOf(
+        berlinUrl to "[[[13.0,52.0],[13.0,53.0],[14.0,53.0],[14.0,52.0],[13.0,52.0]]]",
+        munichUrl to "[[[11.0,48.0],[11.0,49.0],[12.0,49.0],[12.0,48.0],[11.0,48.0]]]",
+        hamburgUrl to "[[[9.7,53.4],[9.7,53.7],[10.2,53.7],[10.2,53.4],[9.7,53.4]]]"
+    ).map { (url, ring) ->
         MeteoGateFeature(
             id = "feature_$url",
-            links = listOf(MeteoGateLink(rel = "json", type = "application/json", href = url))
+            links = listOf(MeteoGateLink(rel = "json", type = "application/json", href = url)),
+            geometry = MeteoGateGeometry(type = "Polygon", coordinates = JsonParser.parseString(ring))
         )
     }
 
@@ -77,8 +86,15 @@ class MeteoGateDetailMemoTest {
     ) : MeteoGateApi {
         val detailCalls = mutableListOf<String>()
 
-        override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
-            return MeteoGateFeatureCollection(features = features)
+        override suspend fun getWarningsForCountry(
+            countryCode: String,
+            datetime: String,
+            active: String,
+            language: String?,
+            awarenessLevel: String?,
+            page: Int
+        ): Response<MeteoGateFeatureCollection> {
+            return Response.success(MeteoGateFeatureCollection(features = features))
         }
 
         override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
@@ -90,6 +106,8 @@ class MeteoGateDetailMemoTest {
             }
             return details[url] ?: throw IOException("No detail for $url")
         }
+
+        override suspend fun getShape(url: String): MeteoGateShapeFile = throw IOException("No shape for $url")
     }
 
     private fun provider(api: MeteoGateApi, memo: MeteoGateDetailMemo) =
@@ -115,7 +133,8 @@ class MeteoGateDetailMemoTest {
         val berlinAlerts = alertsOf(provider(api, memo).fetchAlertsForLocation(berlin))
         val potsdamAlerts = alertsOf(provider(api, memo).fetchAlertsForLocation(potsdam))
 
-        assertEquals(3, api.detailCalls.size)
+        // Only the warning whose area holds the tabs is fetched at all.
+        assertEquals(listOf(berlinUrl), api.detailCalls)
         assertOnlyBerlinWarning(berlinAlerts)
         assertOnlyBerlinWarning(potsdamAlerts)
     }
@@ -126,15 +145,15 @@ class MeteoGateDetailMemoTest {
         val memo = MeteoGateDetailMemo()
 
         assertOnlyBerlinWarning(alertsOf(provider(api, memo).fetchAlertsForLocation(berlin)))
-        assertEquals(3, api.detailCalls.size)
+        assertEquals(listOf(berlinUrl), api.detailCalls)
 
         clockMillis = T0 + minutes(10)
         assertOnlyBerlinWarning(alertsOf(provider(api, memo).fetchAlertsForLocation(berlin)))
-        assertEquals(3, api.detailCalls.size)
+        assertEquals(listOf(berlinUrl), api.detailCalls)
 
         clockMillis = T0 + minutes(3 * 60 + 1)
         assertOnlyBerlinWarning(alertsOf(provider(api, memo).fetchAlertsForLocation(berlin)))
-        assertEquals(6, api.detailCalls.size)
+        assertEquals(listOf(berlinUrl, berlinUrl), api.detailCalls)
     }
 
     @Test
@@ -142,8 +161,8 @@ class MeteoGateDetailMemoTest {
         val api = CountingMeteoGateApi(features, details, failuresLeft = mutableMapOf(berlinUrl to 1))
         val memo = MeteoGateDetailMemo()
 
-        val firstSync = alertsOf(provider(api, memo).fetchAlertsForLocation(berlin))
-        assertTrue(firstSync.isEmpty())
+        val firstSync = provider(api, memo).fetchAlertsForLocation(berlin)
+        assertTrue("Expected Failure, got $firstSync", firstSync is AlertFetchResult.Failure)
         assertEquals(1, api.detailCalls.count { it == berlinUrl })
 
         clockMillis = T0 + minutes(10)
@@ -183,6 +202,37 @@ class MeteoGateDetailMemoTest {
         memo.put(berlinUrl, details.getValue(berlinUrl), T0)
 
         assertNull(memo.get(berlinUrl, T0))
+    }
+
+    @Test
+    fun memoHitsWhenOnlyTheQueryOfTheLinkDiffers() {
+        val memo = MeteoGateDetailMemo()
+        val detail = details.getValue(berlinUrl)
+
+        memo.put("$berlinUrl?Signature=first&Expires=1", detail, T0)
+
+        assertSame(detail, memo.get("$berlinUrl?Signature=second&Expires=2", T0 + minutes(1)))
+        assertSame(detail, memo.get(berlinUrl, T0 + minutes(1)))
+        assertNull(memo.get("$munichUrl?Signature=first&Expires=1", T0 + minutes(1)))
+    }
+
+    @Test
+    fun memoHoldsShapesUnderTheSameRules() {
+        val memo = MeteoGateDetailMemo()
+        val shape = features[0].geometry!!
+
+        memo.putShape("mock://shape/1?Signature=first", shape, T0)
+
+        assertSame(shape, memo.getShape("mock://shape/1?Signature=second", T0 + minutes(2 * 60 + 59)))
+        assertNull(memo.getShape("mock://shape/1", T0 + minutes(3 * 60 + 1)))
+
+        for (i in 1..501) memo.putShape("mock://shape/size/$i", shape, T0)
+        assertNull(memo.getShape("mock://shape/size/1", T0))
+        assertNotNull(memo.getShape("mock://shape/size/501", T0))
+
+        val disabled = MeteoGateDetailMemo(enabled = false)
+        disabled.putShape("mock://shape/1", shape, T0)
+        assertNull(disabled.getShape("mock://shape/1", T0))
     }
 
     private fun detail(identifier: String, awarenessLevel: String, polygon: String) = MeteoGateDetailedCap(

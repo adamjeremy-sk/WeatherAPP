@@ -4,6 +4,7 @@ Recorded by the Orchestrator from `https://api.meteogate.eu/warnings/collections
 - `expected.py` (shares nothing with the app) writes `expected.json`: the warnings that cover Mytilene, Thessaloniki, Honningsvag, Oslo, Annecy and Paris.
 The service (its OpenAPI file, `https://api.meteoalarm.org/edr/v1/docs/openapi.yaml`, and tests of 2026-12-21):
 - `datetime` is required and means "sent within", less than 24 hours; `active` means "in force within"; `language` filters by exact tag; 100 features a page (`metadata.total_pages`); no result is HTTP 204 without a body; no compression.
+- Measured the same day: a window that ends in the future is answered as any other; only a window longer than 24 hours, or with nothing in it, gives 204. `datetime` filters on the CAP `sent` time, not on `hubTime`, which can be 41 minutes later. Page order is stable, pages do not overlap, and the distinct (alertId, indexInfo, indexArea, indexFeature, hubLanguage) are `total_count`. A superseded feature has `supersededAt`, `supersedeType` ("update") and `supersededByAlertId`.
 - One feature per area AND language of a warning. `geometry` is a bounding box when `geometryType` is `bbox`; the link with rel `geometry` has the exact shape. A warning replaced by a later one has `supersededAt`.
 - Country ids are those of `/locations`: the United Kingdom is `UK`, Albania is not served.
 - Links are signed: the query changes at every request, the path does not.

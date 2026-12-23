@@ -12,6 +12,7 @@ import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import java.time.Instant
 import java.time.OffsetDateTime
@@ -102,9 +103,13 @@ object GlobalAlertCache {
             val rootB = find(b)
             if (rootA != rootB) parent[rootA] = rootB
         }
+        val newIds = newAlerts.map { it.id }.toSet()
         for (alert in pool) {
             parent.putIfAbsent(alert.id, alert.id)
-            for (refId in alert.references) union(alert.id, refId)
+            // MeteoGate's new alerts name what they follow, each id once. A cached copy that also names one of a message
+            // that is not here would join two warnings that are both in force; ECCC's chains need those names.
+            val isOldCopy = alert.source == AlertSource.METEOALARM && alert.id !in newIds
+            for (refId in alert.references) if (!isOldCopy || refId in newIds) union(alert.id, refId)
         }
 
         val chains = HashMap<String, MutableList<UnifiedAlert>>()

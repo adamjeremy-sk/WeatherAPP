@@ -22,6 +22,12 @@
 -dontwarn org.bouncycastle.**
 -dontwarn org.openjsse.**
 
+# Retrofit reads what a suspend function returns from the type argument of its Continuation parameter, and what
+# a Response holds from Response's own. R8 removes the type arguments of classes that no rule keeps, and then every
+# MeteoGate request fails, in release builds only. Retrofit ships such rules since 2.10; these make sure of it.
+-keep,allowoptimization,allowshrinking,allowobfuscation class kotlin.coroutines.Continuation
+-keep,allowoptimization,allowshrinking,allowobfuscation class retrofit2.Response
+
 # WorkManager workers
 -keep class * extends androidx.work.Worker
 -keep class * extends androidx.work.ListenableWorker {

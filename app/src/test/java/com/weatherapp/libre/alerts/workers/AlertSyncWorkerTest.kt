@@ -579,6 +579,41 @@ class AlertSyncWorkerTest {
         )
     }
 
+    /**
+     * "x-1" of [source] was cached with severity [before] and has expired; this sync brings the same id with severity [now], in
+     * force. "sound" or "silent" for its notification, and the number of log entries.
+     */
+    private fun syncAfterExpiry(before: AlertSeverity, now: AlertSeverity, source: AlertSource = AlertSource.METEOALARM): String {
+        shadowOf(context.applicationContext as android.app.Application)
+            .grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        seedOptedInSingleTab()
+        runBlocking { AlertLogRepository.clearAll(context) }
+        val expired = alert("x-1", "Wind").copy(source = source, severity = before, expires = "2020-01-01T00:00:00Z")
+        val gson = GsonBuilder().registerTypeAdapter(AlertSeverity::class.java, AlertSeverityTypeAdapter()).create()
+        context.getSharedPreferences(GlobalAlertCache.PREFS_NAME, Context.MODE_PRIVATE).edit()
+            .putString(GlobalAlertCache.cacheKey(toronto), gson.toJson(GlobalAlertCache.CacheEntry(listOf(expired))))
+            .commit()
+
+        val (entries, cached) = runSync(listOf(expired.copy(severity = now, expires = "2099-01-01T00:00:00Z")))
+        assertEquals(listOf("x-1"), cached)
+        val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val isSilent = nm.activeNotifications.single().notification.groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY
+        return "${if (isSilent) "silent" else "sound"}, ${entries.size} log entries"
+    }
+
+    // One message with an orange block and a yellow one that lasts longer; an ECCC alert whose expiry was moved.
+    @Test
+    fun testAlertThatExpiredInThisSyncComesBackSilently() {
+        assertEquals("silent, 0 log entries", syncAfterExpiry(AlertSeverity.ORANGE, AlertSeverity.YELLOW))
+        assertEquals("silent, 0 log entries", syncAfterExpiry(AlertSeverity.ORANGE, AlertSeverity.ORANGE, AlertSource.ECCC))
+    }
+
+    @Test
+    fun testAlertThatExpiredInThisSyncAndIsMoreSevereNowSounds() {
+        assertEquals("sound, 1 log entries", syncAfterExpiry(AlertSeverity.YELLOW, AlertSeverity.ORANGE))
+        assertEquals("sound, 1 log entries", syncAfterExpiry(AlertSeverity.ORANGE, AlertSeverity.RED, AlertSource.ECCC))
+    }
+
     // ---------------------------------------------------------------------
     // Two syncs at once (R3.13a, N-7): the periodic and the immediate sync
     // have different unique names, so WorkManager can run them together.

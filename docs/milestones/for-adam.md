@@ -12,6 +12,8 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | 4 | Default start location: the choice left the settings at some point, but its code is still there | (a) bring the choice back as a setting; (b) remove the leftovers; the app starts with the last place, as now | (b), in R4.12: the last place is what most people want | (a) about 60 lines, any time |
 | 5 | Material library: 1.14.0 is out, but there a slider whose drag is interrupted jumps back to its old value | (a) 1.14.0 with that change; (b) 1.13.0, sliders as now | (b): nothing in 1.14.0 is needed | 1 line, plus one test |
 | 6 | OkHttp 5 (the network library), a new main version | (a) take it now; (b) stay on 4.12.0 | (b): no gain for users, and every network path would need testing again | about 50 lines, any time |
+| 7 | European alerts: checking every part of a long list for unusual warning levels costs up to 8 more pages (about 1.3 MB) every 3 hours, only in a country with very many warnings | (a) check always; (b) check once a day and save the data, with a rare case where a warning could stay hidden for hours | (a), for the same reason as number 2; it also made the code shorter | about 40 lines |
+| 8 | European alerts: a few rare combinations can still show a warning late or keep an ended one a little longer (each with a time limit, listed in `MeteoGateSimulationTest`) | (a) go on until none is left; (b) stop at the limits: a warning in force is not lost, an ended one goes within 3 hours or at its expiry | (b): six readings, and what is left needs several failures at once | open |
 
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |
@@ -49,5 +51,6 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |
 | R2.13 | With a tab in Europe: set an alarm for a sun phase there; the question names the time on your phone, and the clock app gets that time |
 | R4.15 | Settings, Data cache, Alert log: Back (key or gesture) goes back to Data cache, a second Back closes it. Alerts screen: change the minutes before a sun alarm, leave, come back: the number is kept |
+| R3.16 | European alerts did not work at all in 0.9.0. Add a tab for a place in Europe with a warning today (map: https://meteoalarm.org), wait up to 15 minutes: the banner and the notification come, and the text is in your phone's language where the country offers it. **On the release build**, because the old fault showed there too |
 | R4.8 | The libraries are new (Material, WorkManager, Retrofit). On the release build: look over all screens, buttons and sliders; the alert consent dialog; the widgets still update after two hours |
 | R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |

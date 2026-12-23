@@ -1,5 +1,6 @@
 package com.weatherapp.libre.alerts
 
+import com.google.gson.JsonParser
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
@@ -14,15 +15,21 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateGeometry
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLink
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateShapeFile
+import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import retrofit2.Response
 import java.io.IOException
+import java.time.Instant
 
 class MeteoAlarmProviderTest {
 
@@ -48,27 +55,51 @@ class MeteoAlarmProviderTest {
 
     private val berlinPolygon = "52.0,13.0 53.0,13.0 53.0,14.0 52.0,14.0 52.0,13.0"
 
+    // The same square as the listing gives it: GeoJSON, longitude first.
+    private val berlinArea = MeteoGateGeometry(
+        type = "Polygon",
+        coordinates = JsonParser.parseString("[[[13.0,52.0],[13.0,53.0],[14.0,53.0],[14.0,52.0],[13.0,52.0]]]")
+    )
+
     class FakeMeteoGateApi(
         private val indexResponse: MeteoGateFeatureCollection,
         private val detailsMap: Map<String, MeteoGateDetailedCap> = emptyMap()
     ) : MeteoGateApi {
-        override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
-            return indexResponse
+        override suspend fun getWarningsForCountry(
+            countryCode: String,
+            datetime: String,
+            active: String,
+            language: String?,
+            awarenessLevel: String?,
+            page: Int
+        ): Response<MeteoGateFeatureCollection> {
+            return Response.success(indexResponse)
         }
 
         override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
             return detailsMap[url] ?: throw IOException("Detail failed for $url")
         }
+
+        override suspend fun getShape(url: String): MeteoGateShapeFile = throw IOException("No shape for $url")
     }
 
     class FailingMeteoGateApi(private val exception: Exception) : MeteoGateApi {
-        override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
+        override suspend fun getWarningsForCountry(
+            countryCode: String,
+            datetime: String,
+            active: String,
+            language: String?,
+            awarenessLevel: String?,
+            page: Int
+        ): Response<MeteoGateFeatureCollection> {
             throw exception
         }
 
         override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
             throw exception
         }
+
+        override suspend fun getShape(url: String): MeteoGateShapeFile = throw exception
     }
 
     @Test
@@ -87,6 +118,7 @@ class MeteoAlarmProviderTest {
         val feature = MeteoGateFeature(
             id = "f1",
             properties = MeteoGateBasicProperties(countryCode = "DE"),
+            geometry = berlinArea,
             links = listOf(
                 MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/1")
             )
@@ -117,7 +149,12 @@ class MeteoAlarmProviderTest {
             indexResponse = MeteoGateFeatureCollection(features = listOf(feature)),
             detailsMap = mapOf("mock://detail/1" to detail)
         )
-        val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
+        // One hour before the warning expires.
+        val provider = MeteoAlarmProvider(
+            api = fakeApi,
+            detailMemo = MeteoGateDetailMemo(),
+            nowMillis = { Instant.parse("2026-10-27T17:00:00Z").toEpochMilli() }
+        )
 
         val result = provider.fetchAlertsForLocation(berlinLocation)
         assertTrue(result is AlertFetchResult.Success)
@@ -138,6 +175,7 @@ class MeteoAlarmProviderTest {
         val feature = MeteoGateFeature(
             id = "f_green",
             properties = MeteoGateBasicProperties(countryCode = "DE"),
+            geometry = berlinArea,
             links = listOf(
                 MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/green")
             )
@@ -176,10 +214,12 @@ class MeteoAlarmProviderTest {
     fun testTier2FailureSkipsFeatureButSucceedsOverall() = runBlocking {
         val f1 = MeteoGateFeature(
             id = "f_failing",
+            geometry = berlinArea,
             links = listOf(MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/fail"))
         )
         val f2 = MeteoGateFeature(
             id = "f_working",
+            geometry = berlinArea,
             links = listOf(MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/ok"))
         )
         val detail2 = MeteoGateDetailedCap(
@@ -245,14 +285,23 @@ class MeteoAlarmProviderTest {
     fun testGbToUkRemapping() = runBlocking {
         var queriedCountryCode: String? = null
         val fakeApi = object : MeteoGateApi {
-            override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
+            override suspend fun getWarningsForCountry(
+                countryCode: String,
+                datetime: String,
+                active: String,
+                language: String?,
+                awarenessLevel: String?,
+                page: Int
+            ): Response<MeteoGateFeatureCollection> {
                 queriedCountryCode = countryCode
-                return MeteoGateFeatureCollection(features = emptyList())
+                return Response.success(MeteoGateFeatureCollection(features = emptyList()))
             }
 
             override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
                 throw IOException("Not needed")
             }
+
+            override suspend fun getShape(url: String): MeteoGateShapeFile = throw IOException("Not needed")
         }
         val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
         val gbLocation = LocationItem(
@@ -275,6 +324,7 @@ class MeteoAlarmProviderTest {
         val feature = MeteoGateFeature(
             id = "f_yellow",
             properties = MeteoGateBasicProperties(countryCode = "DE"),
+            geometry = berlinArea,
             links = listOf(
                 MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/yellow")
             )
@@ -318,6 +368,7 @@ class MeteoAlarmProviderTest {
         val feature = MeteoGateFeature(
             id = "f_unknown",
             properties = MeteoGateBasicProperties(countryCode = "DE"),
+            geometry = berlinArea,
             links = listOf(
                 MeteoGateLink(rel = "json", type = "application/json", href = "mock://detail/unknown")
             )
@@ -355,14 +406,23 @@ class MeteoAlarmProviderTest {
     fun testCountryNameResolution() = runBlocking {
         var queriedCountryCode: String? = null
         val fakeApi = object : MeteoGateApi {
-            override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
+            override suspend fun getWarningsForCountry(
+                countryCode: String,
+                datetime: String,
+                active: String,
+                language: String?,
+                awarenessLevel: String?,
+                page: Int
+            ): Response<MeteoGateFeatureCollection> {
                 queriedCountryCode = countryCode
-                return MeteoGateFeatureCollection(features = emptyList())
+                return Response.success(MeteoGateFeatureCollection(features = emptyList()))
             }
 
             override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
                 throw IOException("Not needed")
             }
+
+            override suspend fun getShape(url: String): MeteoGateShapeFile = throw IOException("Not needed")
         }
         val provider = MeteoAlarmProvider(api = fakeApi, detailMemo = MeteoGateDetailMemo())
 
@@ -429,5 +489,12 @@ class MeteoAlarmProviderTest {
         }
 
         assertEquals("Worker stopped", thrown.message)
+    }
+
+    @Test
+    fun testAlbaniaIsNotServedAndBothBritishCodesAre() {
+        assertNull(AlertProviderRouter.getProviderForCountryCode("AL"))
+        assertEquals(AlertSource.METEOALARM, AlertProviderRouter.getProviderForCountryCode("GB")?.source)
+        assertEquals(AlertSource.METEOALARM, AlertProviderRouter.getProviderForCountryCode("UK")?.source)
     }
 }

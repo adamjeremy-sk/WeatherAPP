@@ -3,6 +3,7 @@ package com.weatherapp.libre.alerts
 import android.content.Context
 import android.util.Log
 import com.google.gson.Gson
+import com.google.gson.JsonParser
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertSeverity
@@ -13,10 +14,13 @@ import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateApi
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailedCap
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeature
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateFeatureCollection
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateGeometry
 import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateLink
+import com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateShapeFile
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
 import java.time.Instant
 import java.time.temporal.ChronoUnit
 import java.util.Locale
@@ -175,9 +179,17 @@ object GlobalAlertTestHarness {
         }
 
         var currentDetailedCap = MeteoGateDetailedCap()
+        var currentArea = MeteoGateGeometry()
 
         val mockApi = object : MeteoGateApi {
-            override suspend fun getWarningsForCountry(countryCode: String, datetime: String): MeteoGateFeatureCollection {
+            override suspend fun getWarningsForCountry(
+                countryCode: String,
+                datetime: String,
+                active: String,
+                language: String?,
+                awarenessLevel: String?,
+                page: Int
+            ): Response<MeteoGateFeatureCollection> {
                 val syntheticFeature = MeteoGateFeature(
                     id = "test_feature_1",
                     links = listOf(
@@ -186,9 +198,10 @@ object GlobalAlertTestHarness {
                             type = "application/json",
                             href = "mock://tier2/fixture"
                         )
-                    )
+                    ),
+                    geometry = currentArea
                 )
-                return MeteoGateFeatureCollection(features = listOf(syntheticFeature))
+                return Response.success(MeteoGateFeatureCollection(features = listOf(syntheticFeature)))
             }
 
             override suspend fun getDetailedCapJson(url: String): MeteoGateDetailedCap {
@@ -197,6 +210,9 @@ object GlobalAlertTestHarness {
                 }
                 return MeteoGateDetailedCap()
             }
+
+            // The synthetic feature carries its exact area itself, so no shape is ever asked for.
+            override suspend fun getShape(url: String): MeteoGateShapeFile = MeteoGateShapeFile()
         }
 
         val provider = MeteoAlarmProvider(api = mockApi, detailMemo = com.weatherapp.libre.alerts.providers.meteoalarm.MeteoGateDetailMemo.NONE)
@@ -204,8 +220,12 @@ object GlobalAlertTestHarness {
 
         for (location in eligibleLocations) {
             val restampedJson = restampFixtureJson(jsonString, location)
+            currentArea = areaAround(location)
+            val futureExpiryStr = Instant.now().plus(7, ChronoUnit.DAYS).toString()
             currentDetailedCap = try {
+                // The fixture's own expiry has passed, and the provider returns no expired alert.
                 gson.fromJson(restampedJson, MeteoGateDetailedCap::class.java)
+                    ?.let { cap -> cap.copy(info = cap.info?.map { it.copy(expires = futureExpiryStr) }) }
                     ?: MeteoGateDetailedCap()
             } catch (e: Exception) {
                 Log.e(TAG, "Failed to parse restamped global fixture", e)
@@ -216,7 +236,6 @@ object GlobalAlertTestHarness {
                 is com.weatherapp.libre.alerts.models.AlertFetchResult.Success -> result.alerts
                 is com.weatherapp.libre.alerts.models.AlertFetchResult.Failure -> emptyList()
             }
-            val futureExpiryStr = Instant.now().plus(7, ChronoUnit.DAYS).toString()
             val restampedAlerts = fetchedAlerts.map { alert ->
                 val uniqueId = "${alert.id}_${System.currentTimeMillis()}"
                 alert.copy(
@@ -274,6 +293,16 @@ object GlobalAlertTestHarness {
         updated = areaDescRegex.replace(updated, newAreaDesc)
 
         return updated
+    }
+
+    /** A GeoJSON square of one degree around [location]; GeoJSON positions are longitude, latitude. */
+    private fun areaAround(location: LocationItem): MeteoGateGeometry {
+        val west = location.longitude - 0.5
+        val east = location.longitude + 0.5
+        val south = location.latitude - 0.5
+        val north = location.latitude + 0.5
+        val ring = "[[[$west,$south],[$east,$south],[$east,$north],[$west,$north],[$west,$south]]]"
+        return MeteoGateGeometry(type = "Polygon", coordinates = JsonParser.parseString(ring))
     }
 
     private fun restampFixtureJson(rawJson: String, location: LocationItem): String {

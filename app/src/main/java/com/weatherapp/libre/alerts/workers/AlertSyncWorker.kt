@@ -115,6 +115,7 @@ class AlertSyncWorker(
         val fetchedPlaces = mutableSetOf<String>()
         val syncedAlerts = mutableMapOf<String, List<UnifiedAlert>>()
         val failedPlaces = mutableSetOf<String>()
+        val expiredHere = mutableMapOf<String, Map<String, AlertSeverity>>()
         var totalAttempts = 0
         var failedAttempts = 0
 
@@ -122,7 +123,9 @@ class AlertSyncWorker(
         for (i in 0 until tabCount) {
             val loc = prefs.getTabLocation(i)
             // Expired alerts leave the cache and the notification shade whatever the fetch below returns (N-12).
+            val place = GlobalAlertCache.cacheKey(loc)
             for (expired in GlobalAlertCache.removeExpiredForLocation(appContext, loc)) {
+                expiredHere[place] = expiredHere[place].orEmpty() + (expired.id to expired.severity)
                 com.weatherapp.libre.alerts.AlertNotificationHelper.cancelChainNotification(
                     appContext,
                     GlobalAlertCache.chainKeyOf(expired),
@@ -134,7 +137,6 @@ class AlertSyncWorker(
 
             val provider = providerOverride ?: AlertProviderRouter.getProviderForCountryCode(countryCode)
             // A place shown on several tabs is handled once; when its fetch fails, its next tab tries again.
-            val place = GlobalAlertCache.cacheKey(loc)
             if (provider != null && fetchedPlaces.add(place)) {
                 totalAttempts++
                 // Like a cached alert, a known one that expired before the fetch no longer counts.
@@ -150,6 +152,7 @@ class AlertSyncWorker(
                         syncedAlerts[place] = currentAlerts
                         val previousIds = previousAlerts.map { it.id }.toSet()
                         val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
+                        val previousById = previousAlerts.associateBy { it.id }
                         val currentChainKeys = currentAlerts.map { GlobalAlertCache.chainKeyOf(it) }.toSet()
 
                         // The highest severity the user was told for the alert's chain at this place before the cache
@@ -159,17 +162,30 @@ class AlertSyncWorker(
 
                         // A known alert is posted even when a sync after the clear has cached it already: the clear
                         // cancelled its notification.
-                        val alertsToPost = currentAlerts.filter { !previousIds.contains(it.id) || knownSeverityOf(it) != null }
+                        // So is one that took over the chain of another, with whose notification it would else be left.
+                        fun takesOver(alert: UnifiedAlert): Boolean =
+                            previousByKey[GlobalAlertCache.chainKeyOf(alert)]?.let { it.id != alert.id } ?: false
+                        // And one that is more severe now than it was cached under the same id.
+                        fun hasRisen(alert: UnifiedAlert): Boolean =
+                            previousById[alert.id]?.let { alert.severity.ordinal > it.severity.ordinal } ?: false
+                        val alertsToPost = currentAlerts.filter {
+                            !previousIds.contains(it.id) || takesOver(it) || hasRisen(it) || knownSeverityOf(it) != null
+                        }
                         for (c in alertsToPost) {
                             val chainKey = GlobalAlertCache.chainKeyOf(c)
                             val prev = previousByKey[chainKey]
                             val knownSeverity = knownSeverityOf(c)
 
-                            val isEscalation = (prev != null && c.severity.ordinal > prev.severity.ordinal) ||
+                            // An alert that was cached itself has been announced at its own severity too.
+                            val told = listOfNotNull(prev, previousById[c.id]).maxOfOrNull { it.severity.ordinal }
+                            val isEscalation = (prev != null && told != null && c.severity.ordinal > told) ||
                                 (knownSeverity != null && c.severity.ordinal > knownSeverity.ordinal)
                             val isNewChain = prev == null && knownSeverity == null
+                            // Removed above in this sync: the same alert goes on, such as with a block of the message that lasts longer.
+                            // In this sync only: when its fetch fails, or the clean-up at its end removes the alert, the next one posts with sound.
+                            val wasToldBeforeExpiry = expiredHere[place]?.get(c.id)?.let { it.ordinal >= c.severity.ordinal } ?: false
 
-                            if (isNewChain || isEscalation) {
+                            if ((isNewChain || isEscalation) && !wasToldBeforeExpiry) {
                                 com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
                                     context = appContext,
                                     alert = c,
@@ -208,11 +224,10 @@ class AlertSyncWorker(
                         }
 
                         // The same message with another expiry: re-post it silently, so that its timeout follows the new expiry.
-                        val previousById = previousAlerts.associateBy { it.id }
                         for (c in currentAlerts) {
                             val prev = previousById[c.id] ?: continue
                             // A known alert was posted above, perhaps with sound: a silent post would replace that one.
-                            if (c.expires != prev.expires && knownSeverityOf(c) == null) {
+                            if (c.expires != prev.expires && !takesOver(c) && !hasRisen(c) && knownSeverityOf(c) == null) {
                                 com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
                                     context = appContext,
                                     alert = c,

@@ -9,7 +9,7 @@ import java.util.Locale
 object AlertProviderRouter {
 
     val METEOALARM_COUNTRY_CODES: Set<String> = setOf(
-        "AL", "AT", "BA", "BE", "BG", "CH", "CY", "CZ", "DE", "DK",
+        "AT", "BA", "BE", "BG", "CH", "CY", "CZ", "DE", "DK",
         "EE", "ES", "FI", "FR", "GB", "GR", "HR", "HU", "IE", "IS",
         "IT", "LT", "LU", "LV", "ME", "MK", "MT", "NL", "NO", "PL",
         "PT", "RO", "RS", "SE", "SI", "SK", "UK"
