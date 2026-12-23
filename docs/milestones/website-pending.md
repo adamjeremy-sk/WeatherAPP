@@ -9,3 +9,4 @@ Format: gate, page, then the proposed text (or the change in one line).
 - **Rule from now on (D9)**: when a root page changes, its page in `app/src/main/assets/pages/` changes in the same commit; `InfoPageSyncTest` checks headings and links only, not the body text.
 - **R2 and R3.6, roadmap.html**: the lines "Astronomical Accuracy 10/10" and "all strings externalized" are true only once these gates are done. Leave them until the next release, then reword them to what the tests show (wording follows with R2.8).
 - **R2.6, licenses.html** (~line 405): add the IERS leap-second list beside the ΔT polynomials, with the text of `app/src/main/assets/pages/licenses.md`.
+- **R5.5, usermanual.html** ("Interacting with Forecasts"): the 7-day list has no hourly values. Take over the sentence of `app/src/main/assets/pages/usermanual.md`: "Tap any day in the 7-Day Forecast list to expand it and view detailed daily metrics for that date. The Hourly page shows the next 36 hours."

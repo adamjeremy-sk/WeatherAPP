@@ -66,7 +66,7 @@ When you switch models manually, the app will automatically refresh the data for
 
 ### Interacting with Forecasts
 
-Tap any day in the **7-Day Forecast** list to expand it and view detailed daily metrics and hourly breakdowns for that specific date.
+Tap any day in the **7-Day Forecast** list to expand it and view detailed daily metrics for that date. The **Hourly** page shows the next 36 hours.
 
 ### Force Refreshing Data
 

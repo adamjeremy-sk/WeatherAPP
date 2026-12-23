@@ -127,7 +127,7 @@ IDs H, M and L: `docs/audits/AUDIT_2026-12-23.md`. All of them are older than De
 | R5.2 | **H1, M1, M2, M5, M6, M11, L7 (part), L8, L9, L11, L12, L17** The hourly forecast in the right hours; nothing of another place or of yesterday on screen; widgets keep their forecast; air quality appears | CODE / HIGH | Second reader | ▶ 2026-12-23 |
 | R5.3 | **M7, M9, M10, M12, L5, L6, L7 (part), L10** The running night after midnight, the Moon's transit and diameter, French words | CODE / ORD | Transits against a published source | ☑ 2026-12-23 (Opus Coder): 27 USNO transits within 29 s; days without a transit show "——". What the main page still needs for M12 and L5 goes with R5.2 |
 | R5.4 | **M8, L3** "Night" in bright summer nights and the widget's evening golden hour: in `solar/`, PROTECTED | CODE / HIGH | UNLOCK by Adam; second reader | ☐ waits for Adam |
-| R5.5 | Documents: the wrong statements of the audit (section 8), **L18** in the bundled manual (website text to `website-pending.md`), the two silent catches | DOCS + CODE / ORD | | ☐ |
+| R5.5 | Documents: the wrong statements of the audit (section 8), **L18** in the bundled manual (website text to `website-pending.md`), the two silent catches | DOCS + CODE / ORD | | ☑ 2026-12-23: ARCHITECTURE, README, bundled manual; the silent catches go with R5.1 |
 | R5.6 | **L4** The solunar rating never shows "Fair" or "Poor" | DECISION | Adam | ☐ |
 
 ## Standing rules while this plan runs

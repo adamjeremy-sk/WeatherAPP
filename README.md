@@ -34,7 +34,7 @@ Requires Android Studio with the JDK and Android SDK levels declared in
 
     ./gradlew assembleDebug
 
-Note: European alerts require a MeteoGate API key. Add METEOGATE_API_KEY=your_key_here to your local.properties file. Without it, EU alerts will fail silently, but the rest of the app will function normally.
+Note: European alerts work without a key within MeteoGate's free allowance (50 requests an hour for each address). For more, add METEOGATE_API_KEY=your_key_here to your local.properties file.
 
 ## Data Attribution
 
