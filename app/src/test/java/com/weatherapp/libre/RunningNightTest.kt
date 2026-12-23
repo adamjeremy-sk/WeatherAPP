@@ -136,7 +136,8 @@ class RunningNightTest {
 
     @Test
     fun nightVisibility_afterTheSunriseAndAtNoonStartsWithTheComingNight() {
-        for (time in listOf("08:00", "12:00")) {
+        // 09:00 is after the sunrise with Alberta's winter time (UTC-7) and without it (UTC-6, time zone data from 2026c on).
+        for (time in listOf("09:00", "12:00")) {
             val rows = nightVisibilityAt(time)
             assertNear(time, published(UsnoRiseSet.SET), rows.first().start)
             assertEquals("$time: no dates", emptyList<Row>(), rows.filter { it.date != null })

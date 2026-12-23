@@ -4,15 +4,15 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-23 12:10. |
+| Updated | 2026-12-23 12:40. |
 | App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Everything since then is unreleased. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
 | Tests | 1,485 on `main`, 0 failures (718 when this session began). |
 | Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
 | In work | Nothing. All agents have finished. |
-| Awaiting Adam | **The release.** Proposal: 0.10.0 (VC32) from the newest commit on `main`; draft of the changelog and the steps in `docs/milestones/release-0.10.0-draft.md`. Before it: the phone checks in `for-adam.md` on a signed release build (first R3.16, R5.1, R5.2), the decisions in its first table, the website wording in `website-pending.md`. |
-| Next action | After Adam's checks: fix what they show, then version number, changelog and website pages in one commit; he builds, signs and uploads. Afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-59, OkHttp 5, Material 1.14). |
-| Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. |
+| Awaiting Adam | **The release.** Proposal: 0.10.0 (VC32) from the newest commit on `main`; draft of the changelog and the steps in `docs/milestones/release-0.10.0-draft.md`. Before it: the phone checks in `for-adam.md` on a signed release build (first R3.16, R5.1, R5.2), the decisions in its first table (13: Alberta's clocks, N-60), the website wording in `website-pending.md`. |
+| Next action | After Adam's checks: fix what they show, then version number, changelog and website pages in one commit; he builds, signs and uploads. Afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-60, OkHttp 5, Material 1.14). |
+| Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. The time zone data of the workspace's JDK can be older than CI's (R5.7: Alberta), so after each push look at CI (`gh run list`), not only at the local suite. Never copy `.gradle/` into a gate copy: its configuration cache builds the original folder. |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
 **Open decisions**: none that block. Older: F-Droid eligibility vs play-app-update-ktx.

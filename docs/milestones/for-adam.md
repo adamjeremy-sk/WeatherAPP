@@ -18,10 +18,12 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | 10 | Warnings found while notifications were off: announce them once they are on? | (a) yes, once, with sound; (b) silently | (a): the user has never heard of them. The price: someone who switches notifications off and on may hear a known warning once more | 5 lines |
 | 11 | An old forecast without a network | (a) show it and say how old it is; (b) show "——" | (a): the card's header then reads "Forecast from Wed, Dec 23 • 4:38 AM" | 10 lines |
 | 12 | The solunar rating never fell below 70 of 100, so "Fair" and "Poor" never appeared (audit L4) | (a) leave it; (b) spread the scale: 80 at new and full moon, 35 at the quarters, plus the bonuses as before | (b), after your "fix everything you found". It is a scale for a tradition, not a measurement: say so if you want other numbers | 1 line and its test |
+| 13 | Alberta no longer changes its clocks. A phone whose Android has older time zone data shows every time of an Alberta place one hour early (N-60) | (a) leave it to Android's own updates; (b) where Open-Meteo's offset for the place disagrees with the phone, follow Open-Meteo | (a) for now: the phone's own world clock is wrong in the same way, and Android updates the data through Google Play. Check your phone first (list below); if it is wrong there, (b) is worth doing before the release | (b): about 10 lines and tests, second reader |
 
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |
 |---|---|---|
+| N-60 | Add Edmonton or Calgary to the phone's world clock: it must show the same time as Regina. Then the app: the sunset of a Calgary tab must agree with https://aa.usno.navy.mil/data/RS_OneDay for UTC-6. If either is one hour early, tell the Orchestrator (decision 13) |
 | R3.2 | A corrupt alert-cache entry still reads as "no alerts", so a warning may alert a second time after it | The alternative (treat the next alerts as already known) could make a new warning silent |
 | R3.2 | An alert notification is removed by Android at the alert's expiry, without network; an already expired alert is not posted | The app's sync needs a network, so it could not clear them offline |
 | R3.2 | When a message keeps its id but its expiry changes, its notification is re-posted silently, even if you had swiped it away | Same as the existing rule for updates; the timeout must follow the new expiry |

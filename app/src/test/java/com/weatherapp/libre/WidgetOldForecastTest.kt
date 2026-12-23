@@ -85,7 +85,10 @@ class WidgetOldForecastTest {
     private companion object {
         const val HOURS = 8 * 24
 
-        /** 12:30 of 2026-12-23 in Edmonton. */
-        val NOW: Instant = Instant.parse("2026-12-23T19:30:00Z")
+        /**
+         * 12:30 of 2026-01-14 in Edmonton. In the past on purpose: every version of the time zone data has UTC-7 on that date,
+         * but from 2026c on Alberta stays at UTC-6 in the winters after it, older versions go back to UTC-7.
+         */
+        val NOW: Instant = Instant.parse("2026-01-14T19:30:00Z")
     }
 }
