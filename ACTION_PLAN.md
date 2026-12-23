@@ -119,7 +119,7 @@ Order inside the milestone is by user impact.
 | R4.13 | Milestone review R4, and a final audit (repeat the code and astronomy audits against the new HEAD) | DOCS | `R4-review.md` and a dated audit file | ☑ 2026-12-23: audit `docs/audits/AUDIT_2026-12-23.md` (2 HIGH, 12 MEDIUM, 18 LOW; November's findings all fixed); `R4-review.md`. The findings are milestone R5 |
 
 ## R5 — What the final audit found (before the next release)
-IDs H, M and L: `docs/audits/AUDIT_2026-12-23.md`. All of them are older than December; none was reported by a user.
+IDs H, M and L: `docs/audits/AUDIT_2026-12-23.md`. Most of them are older than December; none was reported by a user. Not fixed, on purpose: L14, an old copy of the free MeteoGate key in the git history (Adam, 2026-12-23: no concern).
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|

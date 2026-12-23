@@ -96,7 +96,8 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
 *   **Drift (Coder)**: Changing a test's tolerance or expected value to make it pass (AGENTS.md rule 24).
 *   **Drift (Coder)**: Fixing a "wrong looking" astronomy number by editing a formula or a UI conversion near it (AGENTS.md rule 23).
 *Technical traps for this stack:*
-*   **Trap (Coordinates)**: `Double` end-to-end. `Float` truncation causes 5-min solar errors. `LocationPreferences` still stores the fixed-default and last-used coordinates as Float (CODE_AUDIT L1).
+*   **Trap (Coordinates)**: `Double` end-to-end. `Float` truncation causes 5-min solar errors. Saved places are Doubles since R3.7; the old Float keys are still written for older versions only.
+*   **Trap (Outside services)**: Test data comes from a recorded answer, never from what the author believes the service sends. The hourly forecast was hours off for months, because the tests fed times ending in "Z" and Open-Meteo sends local times (R5.2).
 *   **Trap (Empty Wipes)**: Providers returning `emptyList()` on error wipes the cache. Must use typed `AlertFetchResult.Failure`.
 *   **Trap (Datamart Truth)** (checked live 2026-12-15): CAP files are under `https://dd.weather.gc.ca/<YYYYMMDD>/WXO-DD/alerts/cap/<YYYYMMDD>/<folder>/<HH>/`. `/today/` holds only the current UTC day. `<folder>` is the RESPONSIBLE office, except tornado, severe thunderstorm and tsunami messages, which are in `LAND`. Alberta is under `CWWG`, not `CWEG`; Gatineau is under `CWTO` and Îles-de-la-Madeleine under `CWHX`. CAP-CP location codes have 2 to 7 digits: never match a fixed length. One file can hold an "in effect" block and an "ended" block (`responseType` AllClear, `urgency` Past) for different areas.
 *   **Trap (Expiry Parsing)**: `expires` fields may have offsets (`+02:00`). Use `OffsetDateTime.parse`, not `Instant`.
