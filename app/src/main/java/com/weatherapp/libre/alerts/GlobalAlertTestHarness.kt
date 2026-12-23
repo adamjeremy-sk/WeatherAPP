@@ -131,11 +131,7 @@ object GlobalAlertTestHarness {
                 )
                 injectedAlerts.add(unifiedAlert)
 
-                val alertTimestamp = try {
-                    java.time.Instant.parse(unifiedAlert.sent ?: "").toEpochMilli()
-                } catch (e: Exception) {
-                    System.currentTimeMillis()
-                }
+                val alertTimestamp = AlertTime.parseOrNull(unifiedAlert.sent)?.toEpochMilli() ?: System.currentTimeMillis()
 
                 AlertLogRepository.saveEntry(
                     context,
@@ -260,11 +256,7 @@ object GlobalAlertTestHarness {
                     isTestFixture = true
                 )
 
-                val alertTimestamp = try {
-                    java.time.Instant.parse(alert.sent ?: "").toEpochMilli()
-                } catch (e: Exception) {
-                    System.currentTimeMillis()
-                }
+                val alertTimestamp = AlertTime.parseOrNull(alert.sent)?.toEpochMilli() ?: System.currentTimeMillis()
 
                 AlertLogRepository.saveEntry(
                     context,

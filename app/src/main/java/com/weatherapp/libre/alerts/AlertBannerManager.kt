@@ -145,7 +145,8 @@ class AlertBannerManager(
                 val zoneId = ZoneId.systemDefault()
                 val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
                 val sentStr = java.time.Instant.ofEpochMilli(alert.sentUtcMs).atZone(zoneId).format(dateFormatter)
-                val expiresStr = alert.expiresUtcMs?.let { java.time.Instant.ofEpochMilli(it).atZone(zoneId).format(dateFormatter) } ?: "Until further notice"
+                val expiryFormatter = DateTimeFormatter.ofPattern(AlertTime.EXPIRY_PATTERN, Locale.getDefault())
+                val expiresStr = alert.expiresUtcMs?.let { java.time.Instant.ofEpochMilli(it).atZone(zoneId).format(expiryFormatter) } ?: "Until further notice"
                 bannerBinding.tvAlertDetails.visibility = View.VISIBLE
                 bannerBinding.tvAlertDetails.text = "Area: ${alert.areaDesc}\nIssued: $sentStr • Expires: $expiresStr"
             } else if (!alert.areaDesc.isNullOrBlank()) {

@@ -11,11 +11,11 @@ import com.google.gson.stream.JsonReader
 import com.google.gson.stream.JsonToken
 import com.google.gson.stream.JsonWriter
 import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import java.time.Instant
-import java.time.OffsetDateTime
 import java.util.Locale
 
 class AlertSeverityTypeAdapter : TypeAdapter<AlertSeverity>() {
@@ -130,17 +130,10 @@ object GlobalAlertCache {
         return kept
     }
 
-    private fun sentEpochMillis(alert: UnifiedAlert): Long? {
-        val sent = alert.sent ?: return null
-        return try {
-            OffsetDateTime.parse(sent).toInstant().toEpochMilli()
-        } catch (_: Exception) {
-            try {
-                Instant.parse(sent).toEpochMilli()
-            } catch (_: Exception) {
-                null
-            }
-        }
+    private fun sentEpochMillis(alert: UnifiedAlert): Long? = try {
+        AlertTime.parseOrNull(alert.sent)?.toEpochMilli()
+    } catch (_: ArithmeticException) {
+        null // A year too far away for milliseconds in a Long counts as unreadable.
     }
 
     private fun msgTypeRank(alert: UnifiedAlert): Int {
@@ -161,20 +154,7 @@ object GlobalAlertCache {
     }
 
     internal fun isAlertActive(expiresStr: String?, now: Instant): Boolean =
-        expiryOf(expiresStr)?.isAfter(now) ?: true // Keep alert if it has no expiry or parsing fails
-
-    private fun expiryOf(expiresStr: String?): Instant? {
-        if (expiresStr == null) return null
-        return try {
-            OffsetDateTime.parse(expiresStr).toInstant()
-        } catch (_: Exception) {
-            try {
-                Instant.parse(expiresStr)
-            } catch (_: Exception) {
-                null
-            }
-        }
-    }
+        AlertTime.parseOrNull(expiresStr)?.isAfter(now) ?: true // Keep alert if it has no expiry or parsing fails
 
     /** A location's alerts around one write: all those stored [before] it, and the active ones stored [after] it. */
     data class WriteResult(val before: List<UnifiedAlert>, val after: List<UnifiedAlert>)
@@ -190,7 +170,7 @@ object GlobalAlertCache {
         // Reconcile new alerts with existing ones
         val reconciledAlerts = reconcile(existingAlerts, alerts)
 
-        // Filter out expired alerts using OffsetDateTime.parse / Instant.parse
+        // Filter out expired alerts using AlertTime.parseOrNull
         val now = Instant.now()
         val activeAlerts = reconciledAlerts.filter { alert ->
             isAlertActive(alert.expires, now)
@@ -210,7 +190,7 @@ object GlobalAlertCache {
 
     /** The earliest expiry after [now] among [location]'s cached alerts, or null; an alert without a readable expiry has none. */
     fun nextExpiry(context: Context, location: LocationItem, now: Instant = Instant.now()): Instant? =
-        readAlertsForLocation(context, location, now).mapNotNull { alert -> expiryOf(alert.expires) }.minOrNull()
+        readAlertsForLocation(context, location, now).mapNotNull { alert -> AlertTime.parseOrNull(alert.expires) }.minOrNull()
 
     /** Whether [key] has an entry that can be read, so that what it holds is known. */
     fun hasReadableEntry(context: Context, key: String): Boolean {

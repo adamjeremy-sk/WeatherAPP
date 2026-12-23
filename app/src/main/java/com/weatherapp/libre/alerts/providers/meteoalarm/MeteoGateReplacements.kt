@@ -1,9 +1,8 @@
 // Finds the warnings that a later message replaces or cancels.
 package com.weatherapp.libre.alerts.providers.meteoalarm
 
-import java.time.DateTimeException
+import com.weatherapp.libre.alerts.AlertTime
 import java.time.Instant
-import java.time.OffsetDateTime
 
 object MeteoGateReplacements {
 
@@ -40,9 +39,5 @@ object MeteoGateReplacements {
     fun sentAt(message: MeteoGateDetailedCap): Instant? = instantOf(message.sent)
 
     /** A time of the service, which may carry an offset; null when there is none or it cannot be read. */
-    fun instantOf(time: String?): Instant? = try {
-        time?.let { OffsetDateTime.parse(it).toInstant() }
-    } catch (e: DateTimeException) {
-        null
-    }
+    fun instantOf(time: String?): Instant? = AlertTime.parseOrNull(time)
 }

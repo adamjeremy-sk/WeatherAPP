@@ -4,6 +4,7 @@ import android.content.Context
 import android.util.Log
 import androidx.annotation.Keep
 import com.weatherapp.libre.alerts.AlertNotificationHelper
+import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.EcccFolderMemo
@@ -155,7 +156,7 @@ object CacheInspector {
      */
     private fun knownById(alerts: List<UnifiedAlert>): Map<String, KnownAlert> {
         fun known(alert: UnifiedAlert) =
-            KnownAlert(alert.severity, AlertNotificationHelper.expiryInstantOf(alert.expires)?.epochSecond)
+            KnownAlert(alert.severity, AlertTime.parseOrNull(alert.expires)?.epochSecond)
         // References last: they are the first to be dropped when there are too many for the sync's input.
         val pairs = alerts.map { it.id to known(it) } +
             alerts.map { GlobalAlertCache.chainKeyOf(it) to known(it) } +

@@ -12,8 +12,6 @@ import java.io.EOFException
 import java.io.InputStream
 import java.io.StringReader
 import java.time.Instant
-import java.time.OffsetDateTime
-import java.time.format.DateTimeParseException
 import java.util.Locale
 
 object CapXmlParser {
@@ -102,7 +100,7 @@ object CapXmlParser {
             when (parser.name.lowercase(Locale.ROOT)) {
                 "identifier" -> identifier = readText(parser)
                 "sender" -> sender = readText(parser)
-                "sent" -> sent = parseInstant(readText(parser))
+                "sent" -> sent = AlertTime.parseOrNull(readText(parser))
                 "status" -> status = readText(parser)
                 "msgtype" -> msgType = readText(parser)
                 "scope" -> scope = readText(parser)
@@ -176,9 +174,9 @@ object CapXmlParser {
                 "urgency" -> urgency = readText(parser)
                 "severity" -> severity = readText(parser)
                 "certainty" -> certainty = readText(parser)
-                "effective" -> effective = parseInstant(readText(parser))
-                "onset" -> onset = parseInstant(readText(parser))
-                "expires" -> expires = parseInstant(readText(parser))
+                "effective" -> effective = AlertTime.parseOrNull(readText(parser))
+                "onset" -> onset = AlertTime.parseOrNull(readText(parser))
+                "expires" -> expires = AlertTime.parseOrNull(readText(parser))
                 "sendername" -> senderName = readText(parser)
                 "headline" -> headline = readText(parser)
                 "description" -> description = readText(parser)
@@ -302,19 +300,6 @@ object CapXmlParser {
             when (nextInside(parser)) {
                 XmlPullParser.END_TAG -> depth--
                 XmlPullParser.START_TAG -> depth++
-            }
-        }
-    }
-
-    fun parseInstant(text: String): Instant? {
-        if (text.isBlank()) return null
-        return try {
-            Instant.parse(text)
-        } catch (e: DateTimeParseException) {
-            try {
-                OffsetDateTime.parse(text).toInstant()
-            } catch (e2: Exception) {
-                null
             }
         }
     }

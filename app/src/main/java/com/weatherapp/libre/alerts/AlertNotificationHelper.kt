@@ -19,7 +19,6 @@ import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import java.time.Duration
 import java.time.Instant
-import java.time.OffsetDateTime
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -111,7 +110,7 @@ object AlertNotificationHelper {
         // An alert that has expired is not posted; one that will expire is removed by Android at that moment,
         // without network and without the app running (N-12).
         val now = Instant.now()
-        val expiresAt = expiryInstantOf(alert.expires)
+        val expiresAt = AlertTime.parseOrNull(alert.expires)
         if (expiresAt != null && !expiresAt.isAfter(now)) {
             return
         }
@@ -127,10 +126,10 @@ object AlertNotificationHelper {
             ZoneId.systemDefault()
         }
 
-        val dateFormatter = DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.getDefault())
+        val dateFormatter = DateTimeFormatter.ofPattern(AlertTime.EXPIRY_PATTERN, Locale.getDefault())
         val expiresStr = alert.expires?.let {
             try {
-                java.time.Instant.parse(it).atZone(zoneId).format(dateFormatter)
+                expiresAt?.atZone(zoneId)?.format(dateFormatter) ?: it
             } catch (e: Exception) {
                 it
             }
@@ -208,18 +207,4 @@ object AlertNotificationHelper {
     }
 
     private fun String?.isNull_or_blank_compat(): Boolean = this == null || this.trim().isEmpty()
-
-    /** The moment [expires] names (OffsetDateTime.parse first, then Instant.parse), or null when it is missing or does not parse. */
-    internal fun expiryInstantOf(expires: String?): Instant? {
-        if (expires == null) return null
-        return try {
-            OffsetDateTime.parse(expires).toInstant()
-        } catch (_: Exception) {
-            try {
-                Instant.parse(expires)
-            } catch (_: Exception) {
-                null
-            }
-        }
-    }
 }

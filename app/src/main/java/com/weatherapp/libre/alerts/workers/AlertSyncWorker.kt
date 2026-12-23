@@ -194,10 +194,8 @@ class AlertSyncWorker(
                                 )
 
                                 val alertTimestamp = c.sent?.let { sentStr ->
-                                    try {
-                                        java.time.Instant.parse(sentStr).toEpochMilli()
-                                    } catch (e: Exception) {
-                                        Log.w(TAG, "Failed to parse alert sent timestamp string: $sentStr", e)
+                                    com.weatherapp.libre.alerts.AlertTime.parseOrNull(sentStr)?.toEpochMilli() ?: run {
+                                        Log.w(TAG, "Failed to parse alert sent timestamp string: $sentStr")
                                         System.currentTimeMillis()
                                     }
                                 } ?: System.currentTimeMillis()
