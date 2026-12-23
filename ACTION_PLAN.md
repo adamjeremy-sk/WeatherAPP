@@ -129,6 +129,7 @@ IDs H, M and L: `docs/audits/AUDIT_2026-12-23.md`. All of them are older than De
 | R5.4 | **M8, L3** "Night" in bright summer nights and the widget's evening golden hour: in `solar/`, PROTECTED | CODE / HIGH | UNLOCK by Adam; second reader | ▶ UNLOCK by Adam, 2026-12-23 10:15; Coder at work |
 | R5.5 | Documents: the wrong statements of the audit (section 8), **L18** in the bundled manual (website text to `website-pending.md`), the two silent catches | DOCS + CODE / ORD | | ☑ 2026-12-23: ARCHITECTURE, README, bundled manual; the silent catches go with R5.1 |
 | R5.6 | **L4** The solunar rating never shows "Fair" or "Poor" | DECISION | Adam | ▶ Adam, 2026-12-23 10:15: "fix everything you found"; with R5.4 |
+| later | **N-57** (R5.2 Coder) without a network a widget is not redrawn from hour to hour, so it keeps the hour it was last drawn with. **N-58** (R5.2 Coder) a widget whose chosen model has only a very old file does not look at a newer file of another model | IDEA | | ☐ not planned: rare, and an hourly redraw without a network costs battery |
 
 ## Standing rules while this plan runs
 - One milestone at a time; a review before the next (AI_ONBOARDING §2.7).
