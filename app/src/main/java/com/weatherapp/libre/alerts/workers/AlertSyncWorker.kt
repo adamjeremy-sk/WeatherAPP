@@ -182,6 +182,7 @@ class AlertSyncWorker(
                                 (knownSeverity != null && c.severity.ordinal > knownSeverity.ordinal)
                             val isNewChain = prev == null && knownSeverity == null
                             // Removed above in this sync: the same alert goes on, such as with a block of the message that lasts longer.
+                            // So a second period of the same message comes without sound, unless it is more severe.
                             // In this sync only: when its fetch fails, or the clean-up at its end removes the alert, the next one posts with sound.
                             val wasToldBeforeExpiry = expiredHere[place]?.get(c.id)?.let { it.ordinal >= c.severity.ordinal } ?: false
 

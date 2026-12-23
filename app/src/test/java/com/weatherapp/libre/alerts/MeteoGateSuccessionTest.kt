@@ -1,6 +1,7 @@
 // Tests which warning takes the place of one that ended, on the banner and in the notifications, and that none in force is ever lost by it.
 package com.weatherapp.libre.alerts
 
+import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.FakeMeteoGate.Companion.BERLIN
 import com.weatherapp.libre.alerts.FakeMeteoGate.Companion.MUNICH
 import com.weatherapp.libre.alerts.FakeMeteoGate.Companion.square
@@ -37,6 +38,7 @@ class MeteoGateSuccessionTest {
     private lateinit var phone: MeteoGateSyncRig
     private val longAgo = T0 - 5 * HOUR
     private val elsewhere = square(8.0, 47.0, 8.5, 47.5)
+    private val munichShape = square(11.0, 48.0, 12.0, 49.0)
 
     @Before
     fun newPhone() {
@@ -144,6 +146,72 @@ class MeteoGateSuccessionTest {
 
         phone.service.listingError = { null }
         assertEquals("late (sound)", phone.sync(30))
+    }
+
+    // The request for the successor comes after "stays" was asked for again: it has an answer in this sync.
+    @Test
+    fun requestForASuccessorDoesNotRepeatTheRechecks() {
+        phone.add("stays", longAgo + 2 * HOUR)
+        phone.add("old", longAgo)
+        phone.sync(0)
+        phone.at(14)
+        phone.add("news", shape = elsewhere)
+        phone.service.supersede("old", by = "neverListed")
+        // The new warnings, each of the two again, and the one request for the successor.
+        assertEquals(4, requestsAt(15, "stays (sound)"))
+    }
+
+    private fun shownAt(place: LocationItem): List<String> = phone.shownAt(place).map { it.id }
+
+    // Berlin's request for a successor brings nothing new; what "news" may have ended in Munich is still to be asked for.
+    @Test
+    fun requestForASuccessorLeavesTheRechecksOfTheNextTab() {
+        phone = MeteoGateSyncRig(folder.newFolder(), listOf(BERLIN, MUNICH))
+        phone.add("old", longAgo)
+        phone.add("munich", longAgo + 2 * HOUR, shape = munichShape)
+        phone.sync(0)
+        assertEquals(listOf("cap.munich"), shownAt(MUNICH))
+
+        phone.at(14)
+        phone.add("news", shape = elsewhere)
+        phone.service.supersede("old", by = "neverListed")
+        phone.service.supersede("munich")
+        phone.sync(15)
+        assertEquals(emptyList<String>(), shownAt(BERLIN))
+        assertEquals(emptyList<String>(), shownAt(MUNICH))
+    }
+
+    // "old" is recent, so the first request shows its end and brings nothing new. Only the second one brings "late", which ended "other" too.
+    @Test
+    fun successorThatIsListedLateEndsTheOlderWarningInTheSameSync() {
+        phone.add("old", T0 - 5 * 60_000L)
+        phone.add("other", longAgo)
+        assertEquals("old (sound), other (sound)", phone.sync(0))
+        phone.at(14)
+        phone.service.supersede("old", by = "late")
+        phone.service.supersede("other", by = "late")
+        addLate()
+        assertEquals("late (sound)", phone.sync(15))
+    }
+
+    // "old" is followed by "next", which holds Munich only and is known from there, and that one by "late".
+    @Test
+    fun lastSuccessorIsAskedForWhenTheFirstIsKnownAndOver() {
+        phone = MeteoGateSyncRig(folder.newFolder(), listOf(BERLIN, MUNICH))
+        phone.add("old", longAgo)
+        phone.add("next", longAgo, shape = munichShape)
+        phone.sync(0)
+        assertEquals(listOf("cap.old"), shownAt(BERLIN))
+        assertEquals(listOf("cap.next"), shownAt(MUNICH))
+
+        phone.at(14)
+        phone.add("news", shape = elsewhere)
+        phone.service.supersede("old", by = "next")
+        phone.service.supersede("next", by = "late")
+        addLate()
+        phone.sync(15)
+        assertEquals(listOf("cap.late"), shownAt(BERLIN))
+        assertEquals(emptyList<String>(), shownAt(MUNICH))
     }
 
     // --- a Cancel ---

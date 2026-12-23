@@ -42,11 +42,18 @@ import kotlin.random.Random
  * - As many warnings in one language only as in another only, all after page 1, are not noticed, because that would take reading
  *   both languages in full: [SimulatedCountry] has none that is in German only.
  *
- * Two more that are not played here:
+ * More that are not played here; the seeds are those of the reviewer's own simulation:
  * - A green Cancel that comes without a mark on the warning it ends is left out by the level filter where that is in use, so the old
  *   warning stays until its expiry.
  * - The service can mark a warning some minutes before it lists the one that follows. Seen live on 2026-12-23: France superseded its
  *   warnings at 09:00:26Z and the new ones were listed only some minutes later. A sync in between shows none until the next one, 15 minutes later.
+ *   When the follower was sent long before it is listed, that can take up to an hour: only the hourly request reaches back that far.
+ * - A phone clock more than 20 min fast can switch the immediate request for a follower off, because the end then seems older than the
+ *   last request that reached back far. One more than 5 min slow can leave a place blank until the next sync.
+ * - The service names a follower per area, `successors` keeps one per warning: a second one that is listed late waits up to an hour
+ *   (seed 43195). None of the recordings has such a warning.
+ * - A warning over 5 days old with two areas at the place, one of them superseded, is dropped although the other is in force
+ *   (seed 41344): a full listing does not reach back that far, so only the superseded area is left.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
