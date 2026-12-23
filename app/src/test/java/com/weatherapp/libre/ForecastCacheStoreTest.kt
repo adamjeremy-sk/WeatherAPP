@@ -455,15 +455,15 @@ class ForecastCacheStoreTest {
     }
 
     @Test
-    fun anUpdateOfTheAppClearsForecastsAndKeepsPlaces() {
+    fun anUpdateOfTheAppKeepsForecastsAndPlaces() {
         saveSettings()
         raw.edit().putInt("app_last_run_version_code", 31).commit()
         store().save("stored", "json", 1L)
         putOld(torontoKey)
 
-        LocationPreferences(context).checkAndPerformVersionMigration(32, WeatherRepository())
+        LocationPreferences(context).checkAndPerformVersionMigration(32)
 
-        assertEquals(0, store().forecasts().size)
+        assertEquals("From a file, and from the settings of 0.9.0", setOf("stored", torontoKey), store().forecasts().map { it.cacheKey }.toSet())
         assertFalse(raw.all.keys.any(::isOldKey))
         assertEquals(listOf(ottawa, calgary), listOf(LocationPreferences(context).getTabLocation(0), LocationPreferences(context).getTabLocation(1)))
     }

@@ -143,13 +143,7 @@ class AstronomyDisplayManager(
         )
     }
 
-    fun resolveZoneId(timezoneStr: String?): ZoneId {
-        return try {
-            if (!timezoneStr.isNullOrEmpty()) ZoneId.of(timezoneStr) else ZoneId.systemDefault()
-        } catch (e: Exception) {
-            ZoneId.systemDefault()
-        }
-    }
+    fun resolveZoneId(timezoneStr: String?): ZoneId = zoneNamed(timezoneStr) ?: ZoneId.systemDefault()
 
     private fun todayAtPlace(): LocalDate = LocalDate.now(resolveZoneId(locationTimezoneStr))
 
@@ -171,15 +165,20 @@ class AstronomyDisplayManager(
         return zdt.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
     }
 
+    /** Without a [timezone] the pages wait: a time in the phone's zone would be wrong for the place. */
     fun setLocation(location: LocationItem, timezone: String?) {
+        if (timezone == null || location != currentLocationItem || timezone != locationTimezoneStr) {
+            listOf(calculationJob, lunarDebounceJob).forEach { it?.cancel() }
+            currentHourlyCloudCoverMap = null
+            activity.emptyAstronomyPages(isWaiting = timezone == null)
+        }
         currentLocationItem = location
         locationTimezoneStr = timezone
     }
 
     fun switchInlineSubTab(subTab: InlineSubTab, location: LocationItem, timezone: String?) {
         activeInlineSubTab = subTab
-        currentLocationItem = location
-        locationTimezoneStr = timezone
+        setLocation(location, timezone)
         locationPreferences.saveInlineSubTab(subTab.ordinal)
 
         val weatherVis = if (subTab == InlineSubTab.CURRENT) View.VISIBLE else View.GONE
@@ -329,6 +328,7 @@ class AstronomyDisplayManager(
     }
 
     fun updateDarkSkyDisplay(location: LocationItem = currentLocationItem, nowInstant: Instant = Instant.now()) {
+        if (locationTimezoneStr == null) return
         currentLocationItem = location
         val zoneId = resolveZoneId(locationTimezoneStr)
 
@@ -355,6 +355,7 @@ class AstronomyDisplayManager(
     }
 
     fun updateNightVisDisplay(location: LocationItem = currentLocationItem, hourlyCloudCoverMap: Map<Instant, Double>? = currentHourlyCloudCoverMap, nowInstant: Instant = Instant.now()) {
+        if (locationTimezoneStr == null) return
         currentLocationItem = location
         if (hourlyCloudCoverMap != null) {
             currentHourlyCloudCoverMap = hourlyCloudCoverMap
@@ -385,7 +386,7 @@ class AstronomyDisplayManager(
 
     fun updateSolunarDisplay(location: LocationItem = currentLocationItem) {
         currentLocationItem = location
-        val zoneId = resolveZoneId(locationTimezoneStr)
+        val zoneId = zoneNamed(locationTimezoneStr) ?: return
         val currentDate = LocalDate.now(zoneId)
 
         val dates = (0..7).map { currentDate.plusDays(it.toLong()) }
@@ -439,7 +440,7 @@ class AstronomyDisplayManager(
 
     fun updateInlineLunarCalendarDisplay(location: LocationItem = currentLocationItem) {
         currentLocationItem = location
-        val zoneId = resolveZoneId(locationTimezoneStr)
+        val zoneId = zoneNamed(locationTimezoneStr) ?: return
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
 
         val btnPrev = activity.findViewById<ImageButton>(R.id.btnInlineLunarPrevWeek)
@@ -603,6 +604,7 @@ class AstronomyDisplayManager(
     }
 
     fun updateInlineGoldenHourDisplay(location: LocationItem = currentLocationItem, nowInstant: Instant = Instant.now()) {
+        val zoneId = zoneNamed(locationTimezoneStr) ?: return
         currentLocationItem = location
         val dateFormatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_year), Locale.getDefault())
         val isToday = inlineGoldenDate.isEqual(LocalDate.now(resolveZoneId(locationTimezoneStr)))
@@ -612,9 +614,7 @@ class AstronomyDisplayManager(
             inlineGoldenDate.format(dateFormatter).uppercase(Locale.getDefault())
         }
 
-        val zoneId = resolveZoneId(locationTimezoneStr)
         val observer = buildObserver(location)
-
         inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, nowInstant))
     }
 
@@ -725,8 +725,7 @@ class AstronomyDisplayManager(
     }
 
     fun cleanup() {
-        calculationJob?.cancel()
-        lunarDebounceJob?.cancel()
+        listOf(calculationJob, lunarDebounceJob).forEach { it?.cancel() }
         stopVolumeKeyLoop()
         handler.removeCallbacksAndMessages(null)
     }

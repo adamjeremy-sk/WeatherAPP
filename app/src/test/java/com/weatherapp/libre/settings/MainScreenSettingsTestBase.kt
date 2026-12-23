@@ -29,7 +29,7 @@ import java.net.URI
 
 abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
 
-    private var controller: ActivityController<MainActivity>? = null
+    protected var controller: ActivityController<MainActivity>? = null
     private var previousSelector: ProxySelector? = null
     protected lateinit var main: MainActivity
 

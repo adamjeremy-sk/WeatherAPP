@@ -1,0 +1,152 @@
+// Fills the card at the top of the main screen with the values of one day, or with dashes when there is no forecast.
+package com.weatherapp.libre
+
+import android.text.format.DateFormat
+import android.view.View
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.databinding.ActivityMainBinding
+import com.weatherapp.libre.lunar.LunarCalculator
+import com.weatherapp.libre.lunar.Observer
+import com.weatherapp.theme.ColorPalette
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+class TodayCard(
+    private val activity: AppCompatActivity,
+    private val binding: ActivityMainBinding,
+    private val locationPreferences: LocationPreferences,
+    private val astronomyManager: AstronomyDisplayManager
+) {
+
+    private val is24Hour: Boolean get() = DateFormat.is24HourFormat(activity)
+
+    private fun view(id: Int): TextView? = binding.root.findViewById(id)
+
+    /**
+     * Shows [day] of [location]. [current] are the values measured at [moment]: now, or when an old forecast was fetched.
+     * [saysItsAge]: the header names only when the forecast is from.
+     */
+    fun show(day: DayForecast, current: CurrentData?, location: LocationItem, timezone: String?, moment: Instant, saysItsAge: Boolean) {
+        val unitSystem = locationPreferences.getUnitSystem()
+
+        if (saysItsAge) showAge(timezone, moment) else showHeader(day, timezone, moment)
+        binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
+            setImageResource(WeatherCodeUtils.conditionIconRes(day.weatherCode))
+            setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).brandPrimary)
+        }
+        binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, day.weatherCode)
+
+        val currentTemp = current?.temperature
+        if (currentTemp != null && day.isToday) {
+            binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(currentTemp, unitSystem)
+        } else {
+            binding.tvCurrentTemp.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
+        }
+
+        val apparentTemp = current?.apparentTemperature
+        if (apparentTemp != null && WeatherDisplayManager.shouldShowFeelsLike(day.isToday, apparentTemp)) {
+            binding.tvFeelsLike.text = activity.getString(R.string.feels_like_format, UnitUtils.formatTempPrecise(apparentTemp, unitSystem))
+            binding.tvFeelsLike.visibility = View.VISIBLE
+        } else {
+            binding.tvFeelsLike.visibility = View.GONE
+        }
+
+        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
+        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(day.tempMin, unitSystem)
+        showDetails(day, current, unitSystem)
+
+        val zoneId = astronomyManager.resolveZoneId(timezone)
+        showSun(day.solarSummary, zoneId)
+        // Noon, as on every page that shows the Moon of a date; today's is the Moon as it is now, however old the forecast is
+        val now = Instant.now()
+        val isDateToday = day.date == now.atZone(zoneId).toLocalDate()
+        showMoon(if (isDateToday) now else day.date.atTime(12, 0).atZone(zoneId).toInstant(), location, zoneId)
+    }
+
+    private fun showAge(timezone: String?, moment: Instant) {
+        val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
+        val time = moment.atZone(astronomyManager.resolveZoneId(timezone)).format(formatter)
+        binding.tvSelectedDateHeader.text = activity.getString(R.string.header_forecast_from, time)
+    }
+
+    /** The date of [day] and, for the day it was at [moment], that time. */
+    fun showHeader(day: DayForecast, timezone: String?, moment: Instant) {
+        val date = day.formattedDate.uppercase(Locale.getDefault())
+        binding.tvSelectedDateHeader.text = if (day.isToday) {
+            "$date • ${UnitUtils.formatLocationTime(timezone, is24Hour, moment)} • ${activity.getString(R.string.label_local_time)}"
+        } else {
+            date
+        }
+    }
+
+    /** No value of any place: there is no forecast to show. */
+    fun clear() {
+        binding.tvSelectedDateHeader.text = NO_VALUE
+        binding.tvCurrentTemp.text = NO_VALUE
+        binding.tvMainCondition.text = NO_VALUE
+        binding.tvFeelsLike.visibility = View.GONE
+        binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.setImageDrawable(null)
+        for (id in VALUE_VIEWS) view(id)?.text = NO_VALUE
+        for (id in NOTE_VIEWS) view(id)?.text = null
+        binding.root.findViewById<View>(R.id.layoutMetricMoon)?.apply {
+            setOnClickListener(null)
+            isClickable = false
+        }
+    }
+
+    private fun showDetails(day: DayForecast, current: CurrentData?, unitSystem: UnitSystem) {
+        val windSpeed = current?.windSpeed ?: day.windSpeedMaxKmH
+        val windGust = current?.windGusts ?: day.windGustsMaxKmH
+        val gustVal = UnitUtils.formatWindGusts(windSpeed, windGust, unitSystem)
+        val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
+
+        view(R.id.tvWindSpeed)?.text = UnitUtils.formatWindSpeed(activity, windSpeed, unitSystem, current?.windDirection)
+        view(R.id.tvWindGusts)?.text = gustVal?.let { activity.getString(R.string.gusts_secondary_format, it) }
+        view(R.id.tvAqi)?.text = UnitUtils.formatAqi(activity, current?.airQualityIndex ?: day.airQualityIndex)
+        view(R.id.tvHumidity)?.text =
+            humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(null)
+        view(R.id.tvUvIndex)?.text = UnitUtils.formatUvIndex(activity, current?.uvIndex ?: day.uvIndexMax)
+        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(current?.visibilityMeters ?: day.visibilityMeters, unitSystem)
+    }
+
+    private fun showSun(solar: SolarDaySummary?, zoneId: ZoneId) {
+        fun time(instant: Instant?, noneRes: Int): String =
+            if (instant != null) astronomyManager.formatInstant(instant, zoneId, is24Hour) else activity.getString(noneRes)
+
+        fun azimuth(degrees: Int?): String = degrees?.let { "$it° (${UnitUtils.getDegreesToCompass(activity, it.toDouble())})" } ?: "—"
+
+        view(R.id.tvSunrise)?.text = time(solar?.sunrise, R.string.label_no_sunrise)
+        view(R.id.tvSunset)?.text = time(solar?.sunset, R.string.label_no_sunset)
+        view(R.id.tvSunriseAzimuth)?.text = activity.getString(R.string.label_rising_at, azimuth(solar?.sunriseAzimuthDegrees))
+        view(R.id.tvSunsetAzimuth)?.text = activity.getString(R.string.label_setting_at, azimuth(solar?.sunsetAzimuthDegrees))
+        view(R.id.tvTotalDaylight)?.text = solar?.daylightDurationMinutes
+            ?.let { "${it / 60}h ${String.format(Locale.getDefault(), "%02dm", it % 60)}" } ?: NO_VALUE
+    }
+
+    private fun showMoon(moment: Instant, location: LocationItem, zoneId: ZoneId) {
+        val formattedPhase = LunarCalculator.formatPhaseDisplay(LunarCalculator.phaseAt(moment), activity)
+        view(R.id.tvMoonPhase)?.text = formattedPhase.phaseNameWithEmoji
+        view(R.id.tvMoonCyclePercentage)?.text = formattedPhase.illuminationText
+
+        val observer = Observer(location.latitude, location.longitude)
+        binding.root.findViewById<View>(R.id.layoutMetricMoon)?.setOnClickListener {
+            MoonPhaseDialog(activity, locationPreferences).show(moment, location, observer, zoneId, astronomyManager.currentHourlyCloudCoverMap)
+        }
+    }
+
+    private companion object {
+        const val NO_VALUE = "——"
+
+        val VALUE_VIEWS = listOf(
+            R.id.tvDailyHigh, R.id.tvDailyLow, R.id.tvWindSpeed, R.id.tvAqi, R.id.tvHumidity, R.id.tvUvIndex, R.id.tvVisibility,
+            R.id.tvSunrise, R.id.tvSunset, R.id.tvTotalDaylight, R.id.tvMoonPhase
+        )
+
+        /** The small lines under a value. */
+        val NOTE_VIEWS = listOf(R.id.tvWindGusts, R.id.tvSunriseAzimuth, R.id.tvSunsetAzimuth, R.id.tvMoonCyclePercentage)
+    }
+}

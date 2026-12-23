@@ -87,7 +87,10 @@ data class WeatherResponse(
     @SerializedName("fetched_at_epoch_millis")
     var fetchedAtEpochMillis: Long = 0L,
     @SerializedName("source_model_name")
-    var sourceModelName: String = ""
+    var sourceModelName: String = "",
+    /** The offset that all times of this answer have; missing in files of versions up to 0.9.0. See [zoneOfTimes]. */
+    @SerializedName("utc_offset_seconds")
+    val utcOffsetSeconds: Int? = null
 )
 
 @Keep
@@ -206,12 +209,11 @@ sealed class HourlyListItem {
     ) : HourlyListItem()
 
     data class DayDivider(
-        val dateLabel: String
+        val date: LocalDate
     ) : HourlyListItem()
 
-    data class HorizonFooter(
-        val message: String = "Hourly data ends here for this model"
-    ) : HourlyListItem()
+    /** The model's hourly data ends before the list does. */
+    data object HorizonFooter : HourlyListItem()
 }
 
 data class SolarDaySummary(

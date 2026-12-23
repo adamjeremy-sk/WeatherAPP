@@ -1,15 +1,11 @@
 package com.weatherapp.libre.alerts.providers
 
-import android.content.Context
-import android.content.SharedPreferences
 import android.util.Log
-import androidx.annotation.Keep
-import com.google.gson.Gson
 import com.weatherapp.libre.LocationItem
-import com.weatherapp.libre.alerts.AlertMatcher
 import com.weatherapp.libre.alerts.CapXmlParser
+import com.weatherapp.libre.alerts.HttpStatusException
+import com.weatherapp.libre.alerts.errorName
 import com.weatherapp.libre.alerts.models.AlertFetchResult
-import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.CapAlert
 import com.weatherapp.libre.alerts.models.UnifiedAlert
@@ -18,155 +14,20 @@ import com.weatherapp.libre.net.sharedHttpClient
 import kotlinx.coroutines.CancellationException
 import okhttp3.OkHttpClient
 import okhttp3.Request
-import java.io.IOException
 import java.net.URI
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.time.ZonedDateTime
 import java.util.Locale
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
-
-interface EcccMemoStore {
-    fun get(key: String): EcccMemoEntry?
-    fun put(key: String, entry: EcccMemoEntry)
-    fun clear()
-
-    /** The alerts of the matched entries that are still remembered and whose key starts with [keyPrefix]. */
-    fun matchedAlerts(keyPrefix: String): List<UnifiedAlert>
-}
-
-@Keep
-data class EcccMemoEntry(
-    val matched: Boolean,
-    val timestamp: Long = System.currentTimeMillis(),
-    val alert: UnifiedAlert? = null
-)
-
-class InMemoryEcccMemoStore : EcccMemoStore {
-    private val memoMap = ConcurrentHashMap<String, EcccMemoEntry>()
-
-    override fun get(key: String): EcccMemoEntry? {
-        val entry = memoMap[key] ?: return null
-        if (System.currentTimeMillis() - entry.timestamp > 48 * 3600 * 1000L) {
-            memoMap.remove(key)
-            return null
-        }
-        return entry
-    }
-
-    override fun put(key: String, entry: EcccMemoEntry) {
-        purgeOldEntries()
-        memoMap[key] = entry
-    }
-
-    override fun clear() {
-        memoMap.clear()
-    }
-
-    override fun matchedAlerts(keyPrefix: String): List<UnifiedAlert> =
-        memoMap.keys.filter { it.startsWith(keyPrefix) }.mapNotNull { key -> get(key)?.takeIf { it.matched }?.alert }
-
-    private fun purgeOldEntries() {
-        val now = System.currentTimeMillis()
-        val cutoff = 48 * 3600 * 1000L
-        memoMap.entries.removeIf { now - it.value.timestamp > cutoff }
-    }
-}
-
-object DefaultEcccMemoStore : EcccMemoStore {
-    private val memoryStore = InMemoryEcccMemoStore()
-    private var prefs: SharedPreferences? = null
-    private val gson = Gson()
-
-    fun init(context: Context) {
-        synchronized(this) {
-            if (prefs == null) {
-                try {
-                    val appCtx = context.applicationContext ?: context
-                    prefs = appCtx.getSharedPreferences("eccc_memo_prefs", Context.MODE_PRIVATE)
-                    loadFromPrefs()
-                    EcccFolderMemo.shared.useCacheDir(appCtx.cacheDir)
-                } catch (e: Exception) {
-                    Log.w("EcccProvider", "ECCC memos not set up on disk (${e.javaClass.simpleName})")
-                }
-            }
-        }
-    }
-
-    private fun loadFromPrefs() {
-        val p = prefs ?: return
-        val now = System.currentTimeMillis()
-        val cutoff = 48 * 3600 * 1000L
-        for ((k, v) in p.all) {
-            if (k.startsWith("eccc_memo_")) {
-                try {
-                    val json = v as? String ?: continue
-                    val entry = gson.fromJson(json, EcccMemoEntry::class.java)
-                    if (now - entry.timestamp <= cutoff) {
-                        memoryStore.put(k, entry)
-                    }
-                } catch (e: Exception) {
-                    Log.w("EcccProvider", "Corrupted ECCC memo entry left out (${e.javaClass.simpleName})")
-                }
-            }
-        }
-    }
-
-    override fun get(key: String): EcccMemoEntry? {
-        return memoryStore.get(key)
-    }
-
-    override fun put(key: String, entry: EcccMemoEntry) {
-        memoryStore.put(key, entry)
-        val p = prefs ?: return
-        try {
-            val json = gson.toJson(entry)
-            p.edit().putString(key, json).apply()
-            purgePrefsOldEntries()
-        } catch (e: Exception) {
-            Log.w("EcccProvider", "Failed to persist ECCC memo entry", e)
-        }
-    }
-
-    override fun clear() {
-        memoryStore.clear()
-        prefs?.edit()?.clear()?.apply()
-    }
-
-    override fun matchedAlerts(keyPrefix: String): List<UnifiedAlert> = memoryStore.matchedAlerts(keyPrefix)
-
-    private fun purgePrefsOldEntries() {
-        val p = prefs ?: return
-        val now = System.currentTimeMillis()
-        val cutoff = 48 * 3600 * 1000L
-        val editor = p.edit()
-        var changed = false
-        for ((k, v) in p.all) {
-            if (k.startsWith("eccc_memo_")) {
-                try {
-                    val json = v as? String ?: continue
-                    val entry = gson.fromJson(json, EcccMemoEntry::class.java)
-                    if (now - entry.timestamp > cutoff) {
-                        editor.remove(k)
-                        changed = true
-                    }
-                } catch (e: Exception) {
-                    editor.remove(k)
-                    changed = true
-                }
-            }
-        }
-        if (changed) editor.apply()
-    }
-}
 
 class EcccProvider(
     private val httpClient: OkHttpClient = defaultHttpClient(),
     private val memoStore: EcccMemoStore = DefaultEcccMemoStore,
     private val clock: Clock = Clock.systemUTC(),
-    private val folderMemo: EcccFolderMemo = EcccFolderMemo()
+    private val folderMemo: EcccFolderMemo = EcccFolderMemo(),
+    private val phoneLanguage: () -> String = { Locale.getDefault().language }
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.ECCC
@@ -196,7 +57,10 @@ class EcccProvider(
                 folderMemo.save(clock.instant())
             }
             val matchedAlerts = mutableListOf<UnifiedAlert>()
-            val memoPrefix = "eccc_memo_${region.memoOffice}_${location.latitude}_${location.longitude}_"
+            val language = EcccAlertReader.textLanguage(phoneLanguage())
+            val placeKey = "${region.memoOffice}_${location.latitude}_${location.longitude}_"
+            fun memoPrefixIn(textLanguage: String) = "${EcccMemoStore.KEY_PREFIX}${textLanguage}_$placeKey"
+            val memoPrefix = memoPrefixIn(language)
 
             for (capUrl in capXmlUrls) {
                 val filename = capUrl.substringAfterLast("/")
@@ -216,16 +80,9 @@ class EcccProvider(
                     // An unreadable file is not memoized, so the next sync reads it again.
                     val capAlert = readCapFile(capUrl) ?: continue
 
-                    val matchResult = AlertMatcher.matchesLocation(capAlert, location)
-                    if (matchResult.isMatched) {
-                        val unifiedAlert = mapCapAlertToUnifiedAlert(capAlert, location, matchResult)
-                        memoStore.put(memoKey, EcccMemoEntry(matched = true, alert = unifiedAlert))
-                        if (unifiedAlert != null && matchedAlerts.none { it.id == unifiedAlert.id }) {
-                            matchedAlerts.add(unifiedAlert)
-                        }
-                    } else {
-                        memoStore.put(memoKey, EcccMemoEntry(matched = false))
-                    }
+                    val alert = EcccAlertReader.read(capAlert, location, language)
+                    memoStore.put(memoKey, EcccMemoEntry(matched = alert != null, alert = alert))
+                    if (alert != null && matchedAlerts.none { it.id == alert.id }) matchedAlerts.add(alert)
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -238,11 +95,12 @@ class EcccProvider(
                 // "No alerts" may only be said when every folder and file could be read.
                 if (matchedAlerts.isEmpty()) return AlertFetchResult.Failure(firstFailure)
                 // The message that ended a warning may be in what could not be read: without it, the older
-                // "in effect" message would bring the warning back. So what earlier syncs read takes part too.
-                for (known in memoStore.matchedAlerts(memoPrefix)) {
-                    if (matchedAlerts.none { it.id == known.id }) matchedAlerts.add(known)
-                }
-                Log.w("EcccProvider", "ECCC sync incomplete: ${failures.size} request(s) failed", firstFailure)
+                // "in effect" message would bring the warning back. So what earlier syncs read takes part too, also in the
+                // phone's former language, and what 0.9.0 read: its keys have no language, and its tests count no more.
+                val remembered = (listOf(language) + EcccAlertReader.TEXT_LANGUAGES).flatMap { memoStore.matchedAlerts(memoPrefixIn(it)) } +
+                    memoStore.matchedAlerts("${EcccMemoStore.KEY_PREFIX}$placeKey").filter { !it.isTest }
+                for (known in remembered) if (matchedAlerts.none { it.id == known.id }) matchedAlerts.add(known)
+                Log.w("EcccProvider", "ECCC sync incomplete: ${failures.size} request(s) failed, the first with ${errorName(firstFailure)}")
             }
             AlertFetchResult.Success(matchedAlerts)
         } catch (e: CancellationException) {
@@ -272,9 +130,9 @@ class EcccProvider(
             folderMemo.save(askedAt)
         }
         if (answer.code !in 200..299) {
-            throw IOException("HTTP ${answer.code} fetching $capUrl")
+            throw HttpStatusException(answer.code)
         }
-        return parseCapOrNull(capUrl.substringAfterLast("/"), answer.body)
+        return parseCapOrNull(answer.body)
             ?.also { folderMemo.putCapFile(capUrl, it, askedAt) }
     }
 
@@ -291,7 +149,7 @@ class EcccProvider(
             return EcccFolderListing().also { folderMemo.share(url, it, askedAt) }
         }
         if (answer.code !in 200..299) {
-            throw IOException("HTTP ${answer.code} fetching $url")
+            throw HttpStatusException(answer.code)
         }
         val page = answer.body.orEmpty()
         val listing = EcccFolderListing(
@@ -318,15 +176,15 @@ class EcccProvider(
         "Index of ${URI(url).path.removeSuffix("/")}" in page && page.trimEnd().endsWith("</html>", ignoreCase = true)
 
     /** The alert in a CAP file, or null when the file is empty, cut off or unreadable. */
-    private fun parseCapOrNull(filename: String, xml: String?): CapAlert? {
+    private fun parseCapOrNull(xml: String?): CapAlert? {
         val capAlert = try {
             xml?.let { CapXmlParser.parse(it) }
         } catch (e: Exception) {
-            Log.w("EcccProvider", "Failed to parse ECCC CAP file $filename", e)
+            Log.w("EcccProvider", "Failed to parse an ECCC CAP file (${errorName(e)})")
             null
         }
         if (capAlert == null) {
-            Log.w("EcccProvider", "No alert could be read from ECCC CAP file $filename, the next sync tries again")
+            Log.w("EcccProvider", "No alert could be read from an ECCC CAP file, the next sync tries again")
         }
         return capAlert
     }
@@ -385,62 +243,5 @@ class EcccProvider(
         }
 
         return fileUrls.distinct().filter { EcccDatamart.mayConcern(region, it) }
-    }
-
-    private fun mapCapAlertToUnifiedAlert(
-        capAlert: CapAlert,
-        location: LocationItem,
-        matchResult: AlertMatcher.MatchResult
-    ): UnifiedAlert? {
-        val matchedAreaDesc = matchResult.matchedAreaDesc
-        val info = matchResult.matchedInfo ?: capAlert.infoList.firstOrNull() ?: return null
-        val severity = parseCapSeverity(info.severity)
-
-        val eventName = info.event.ifBlank { info.headline ?: "Weather Alert" }
-        val headlineText = info.headline ?: "$eventName in effect for ${matchedAreaDesc ?: location.displayName}"
-
-        val referencedIds = parseCapReferences(capAlert.references)
-
-        return UnifiedAlert(
-            id = capAlert.identifier,
-            source = AlertSource.ECCC,
-            locationLat = location.latitude,
-            locationLon = location.longitude,
-            severity = severity,
-            eventNative = eventName,
-            headline = headlineText,
-            description = info.description,
-            instruction = info.instruction,
-            onset = info.onset?.toString(),
-            expires = info.expires?.toString(),
-            areaDesc = matchedAreaDesc ?: info.areaList.firstOrNull()?.areaDesc ?: location.displayName,
-            // ECCC ends a warning with an Update; as a Cancel it makes GlobalAlertCache drop the chain.
-            msgType = if (info.isEnded) "Cancel" else capAlert.msgType,
-            references = referencedIds,
-            sent = capAlert.sent.toString(),
-            isTest = capAlert.isTestFixture
-        )
-    }
-
-    private fun parseCapReferences(referencesStr: String?): List<String> {
-        if (referencesStr.isNullOrBlank()) return emptyList()
-        return referencesStr.trim().split("\\s+".toRegex()).mapNotNull { token ->
-            val parts = token.split(",")
-            if (parts.size >= 2 && parts[1].isNotBlank()) {
-                parts[1].trim()
-            } else if (token.isNotBlank()) {
-                token.trim()
-            } else null
-        }.distinct()
-    }
-
-    private fun parseCapSeverity(severityStr: String?): AlertSeverity {
-        return when (severityStr?.lowercase(Locale.US)?.trim()) {
-            "extreme" -> AlertSeverity.RED
-            "severe" -> AlertSeverity.ORANGE
-            "moderate" -> AlertSeverity.YELLOW
-            "minor" -> AlertSeverity.UNKNOWN
-            else -> AlertSeverity.UNKNOWN
-        }
     }
 }

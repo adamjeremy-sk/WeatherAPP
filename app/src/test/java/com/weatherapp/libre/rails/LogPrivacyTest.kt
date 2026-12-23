@@ -29,6 +29,54 @@ class LogPrivacyTest {
         }
     }
 
+    /** Log calls of the alert code that may pass the exception itself, as "file: message", each with its reason. */
+    private val exceptionsAllowedInAlerts = mapOf(
+        // Closing a window that is already gone: Android's own message, nothing of a request or a place. The stack tells which window.
+        "AlertConsentDialog.kt: Failed to dismiss dialog" to "a window error"
+    )
+
+    @Test
+    fun noLogCallInTheAlertCodePassesAnException() {
+        val alerts = File(RepoRoot.find(), "app/src/main/java/com/weatherapp/libre/alerts")
+        val files = alerts.walkTopDown().filter { it.isFile && it.extension == "kt" }.sortedBy { it.path }.toList()
+        assertTrue("No Kotlin file found under $alerts", files.isNotEmpty())
+
+        val found = files.flatMap { file -> LogCallScanner.scanForThrowables(file.readText()).map { (line, message) -> "${file.name}: $message" to "${file.name}:$line" } }
+
+        val violations = found.filter { (call, _) -> call !in exceptionsAllowedInAlerts }.map { (call, where) -> "$where ($call)" }
+        assertEquals("The message of an exception may hold an address, whose office shows the region: log its class name and HTTP code", emptyList<String>(), violations)
+        assertEquals("Allowed calls that are gone", emptySet<String>(), exceptionsAllowedInAlerts.keys - found.map { it.first }.toSet())
+    }
+
+    @Test
+    fun callsThatPassAnExceptionOrItsMessageAreFound() {
+        val passing = listOf(
+            "Log.w(TAG, \"Not saved\", e)",
+            "Log.w(TAG, \"Tab \${i}, (again)\",\n    result.cause)",
+            "android.util.Log.e(\"T\", \"Not saved\", e as Throwable)",
+            "Log.w(TAG, e)",
+            "Log.w(TAG, \"Not saved: \${e.message}\")",
+            "Log.w(TAG, \"Not saved: \$e\")",
+            "Log.w(TAG, \"Not saved: \" + failure.cause.localizedMessage)",
+            "Log.w(TAG, \"Not saved: \${e.stackTraceToString()}\")"
+        )
+        for (call in passing) assertEquals(call, 1, LogCallScanner.scanForThrowables(call).size)
+
+        val harmless = listOf(
+            "Log.w(TAG, \"Not saved (\${e.javaClass.simpleName})\")",
+            "Log.w(TAG, \"Failed for tab \$i, \${errorName(result.cause)}\")",
+            "Log.d(TAG, \"a, b, c\")",
+            "Log.d(TAG, \"Asked for \${list.joinToString(\", \")}, \$entries\")"
+        )
+        for (call in harmless) assertEquals(call, 0, LogCallScanner.scanForThrowables(call).size)
+    }
+
+    @Test
+    fun callPrintingAFileNameIsReported() {
+        val source = "        Log.w(TAG, \"Failed to parse CAP file \$filename\")\n"
+        assertEquals(listOf("1 (\$filename)"), LogCallScanner.scan(source))
+    }
+
     @Test
     fun callSpreadOverThreeLinesIsReportedAtTheLineOfTheCall() {
         val source = "class A {\n" +
@@ -126,6 +174,8 @@ private object LogCallScanner {
     private val URL_TEMPLATE = Regex("""\$\{?\s*(?:url|\w*Url)\b""")
     // Cache and memo keys hold coordinates: a template of a variable named key or ending in Key or Prefix ($key, ${cacheKey}, $memoPrefix).
     private val KEY_TEMPLATE = Regex("""\$\{?\s*(?:key|\w*Key|\w*Prefix)\b""")
+    // The name of an ECCC file holds its office, which shows the region: $filename, ${fileName}.
+    private val FILE_NAME_TEMPLATE = Regex("""\$\{?\s*(?:file[nN]ame|\w*File[nN]ame)\b""")
     // A whole location or alert, or a list of them, whose data-class toString() prints coordinates.
     private const val OBJECT_NAME = """(?:loc|locations?|alerts?|\w*(?:Loc|Locations?|Alerts?))\b"""
     // Simple form: Kotlin ends the template at the name, so "$alert.id" prints the whole alert: $loc, $alert.id, $tabLocations.
@@ -134,6 +184,41 @@ private object LogCallScanner {
     private val OBJECT_IN_BRACES = Regex("""\$\{\s*$OBJECT_NAME(?!\s*\??\.)(?:\s*\})?""")
     // ".name" right after a call or an index, whose receiver the scan cannot see: getTabLocation(i).name, tabs[i].name.
     private val NAME_AFTER_CALL = Regex("""[)\]]\??\.name\b""")
+
+    // The text of an exception: e.message, cause.localizedMessage, e.stackTraceToString(), and the whole exception as $e or $cause.
+    private val EXCEPTION_TEXT =
+        Regex("""\.\s*(?:message|localizedMessage|stackTraceToString|toString)\b|\$\{?\s*(?:e|ex|t|error|exception|throwable|cause|failure)\b(?!\s*\??\.)""")
+
+    /**
+     * The line and the message of each call that passes an exception: as an argument after the message, in place of the
+     * message, or as text within it.
+     */
+    fun scanForThrowables(source: String): List<Pair<Int, String>> = LOG_CALL.findAll(source).mapNotNull { call ->
+        val arguments = argumentsAt(source, call.range.last + 1)
+        val message = arguments.getOrElse(1) { "" }
+        val isPassed = arguments.size > 2 || !message.contains('"') || EXCEPTION_TEXT.containsMatchIn(message)
+        if (isPassed) lineOf(source, call.range.first) to message.trim().removeSurrounding("\"") else null
+    }.toList()
+
+    /** The arguments of the call whose first one starts at [start]; a comma inside brackets or a string separates none. */
+    private fun argumentsAt(source: String, start: Int): List<String> {
+        val close = closingIndex(source, start, '(', ')').let { if (it < 0) source.length else it }
+        val arguments = mutableListOf<String>()
+        var from = start
+        var i = start
+        while (i < close) {
+            i = when (source[i]) {
+                ',' -> { arguments.add(source.substring(from, i)); from = i + 1; i + 1 }
+                '(' -> closingIndex(source, i + 1, '(', ')') + 1
+                '[' -> closingIndex(source, i + 1, '[', ']') + 1
+                '{' -> closingIndex(source, i + 1, '{', '}') + 1
+                '"' -> source.startsWith("\"\"\"", i).let { raw -> endOfString(source, i + if (raw) 3 else 1, raw) }
+                '\'' -> endOfChar(source, i + 1)
+                else -> i + 1
+            }
+        }
+        return arguments + source.substring(from, close)
+    }
 
     /** Returns one "line (what it prints)" entry per offending call, in source order. */
     fun scan(source: String): List<String> = LOG_CALL.findAll(source).mapNotNull { call ->
@@ -144,6 +229,7 @@ private object LogCallScanner {
             NAME_AFTER_IDENTIFIER.findAll(arguments).filter { it.groupValues[1].contains("loc", ignoreCase = true) }.map { it.value } +
             URL_TEMPLATE.findAll(arguments).map { it.value } +
             KEY_TEMPLATE.findAll(arguments).map { it.value } +
+            FILE_NAME_TEMPLATE.findAll(arguments).map { it.value } +
             OBJECT_TEMPLATE.findAll(arguments).map { it.value } +
             OBJECT_IN_BRACES.findAll(arguments).map { it.value } +
             NAME_AFTER_CALL.findAll(arguments).map { it.value }

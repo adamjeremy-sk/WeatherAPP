@@ -33,9 +33,15 @@ class ShadowUpdateFactory {
     companion object {
         var fake: PlayUpdateManager? = null
 
+        /** How often the app went to ask for an update. */
+        var asked = 0
+
         @JvmStatic
         @Implementation
-        fun create(context: Context): PlayUpdateManager = fake ?: throw IllegalStateException("Play library unavailable")
+        fun create(context: Context): PlayUpdateManager {
+            asked++
+            return fake ?: throw IllegalStateException("Play library unavailable")
+        }
     }
 }
 

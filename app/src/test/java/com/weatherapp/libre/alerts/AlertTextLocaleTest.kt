@@ -166,8 +166,17 @@ class AlertTextLocaleTest {
 
         assertEquals("🚨 2 ALERTES MÉTÉO EN VIGUEUR", banner.tvAlertHeaderTitle.text.toString())
         assertEquals("Touchez pour voir les détails", banner.tvAlertHeadline.text.toString())
-        assertEquals("Plusieurs sources d'alerte", banner.tvAlertSource.text.toString())
+        assertEquals(
+            "Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)", banner.tvAlertSource.text.toString()
+        )
     }
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun frenchBanner_ofTwoAlertsFromTwoSources() = assertEquals(
+        "Plusieurs sources d'alerte",
+        banner(alert("a1"), alert("a2", source = AlertSource.METEOALARM)).tvAlertSource.text.toString()
+    )
 
     @Test
     @Config(qualifiers = "en")
@@ -176,7 +185,7 @@ class AlertTextLocaleTest {
 
         assertEquals("🚨 2 ACTIVE WEATHER ALERTS", banner.tvAlertHeaderTitle.text.toString())
         assertEquals("Tap to view details", banner.tvAlertHeadline.text.toString())
-        assertEquals("Multiple alert sources", banner.tvAlertSource.text.toString())
+        assertEquals("Source: Environment and Climate Change Canada (ECCC / CAP-CP Protocol)", banner.tvAlertSource.text.toString())
     }
 
     @Test

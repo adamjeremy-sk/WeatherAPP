@@ -77,7 +77,7 @@ object CapXmlParser {
                 eventType = parser.next()
             }
         } catch (e: Exception) {
-            Log.e("CapXmlParser", "Error parsing CAP XML document", e)
+            Log.e("CapXmlParser", "Error parsing CAP XML document (${errorName(e)})")
         }
         return null
     }
@@ -115,8 +115,7 @@ object CapXmlParser {
 
         if (identifier.isBlank() || sent == null) return null
 
-        // Filter info list for user's locale or fallback to en-CA
-        val selectedInfoList = filterInfoForLocale(infoList, targetLocale)
+        val selectedInfoList = CapInfoChoice.choose(infoList, targetLocale)
 
         return CapAlert(
             identifier = identifier,
@@ -127,21 +126,13 @@ object CapXmlParser {
             scope = scope,
             references = references,
             infoList = selectedInfoList,
+            translations = infoList.filter { info -> selectedInfoList.none { it === info } }.map(::withoutShapes),
             isTestFixture = isTestFixture || status.equals("Test", ignoreCase = true)
         )
     }
 
-    private fun filterInfoForLocale(allInfo: List<CapInfo>, targetLocale: String): List<CapInfo> {
-        if (allInfo.isEmpty()) return emptyList()
-
-        val normalizedTarget = if (targetLocale.lowercase(Locale.ROOT).startsWith("fr")) "fr-ca" else "en-ca"
-        val matching = allInfo.filter { it.language.lowercase(Locale.ROOT).startsWith(normalizedTarget.substring(0, 2)) }
-
-        return if (matching.isNotEmpty()) matching else {
-            val enFallback = allInfo.filter { it.language.lowercase(Locale.ROOT).startsWith("en") }
-            if (enFallback.isNotEmpty()) enFallback else listOf(allInfo.first())
-        }
-    }
+    private fun withoutShapes(info: CapInfo): CapInfo =
+        info.copy(areaList = info.areaList.map { it.copy(polygons = emptyList(), circles = emptyList()) })
 
     private fun readInfo(parser: XmlPullParser): CapInfo? {
         parser.require(XmlPullParser.START_TAG, null, "info")

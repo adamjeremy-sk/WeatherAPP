@@ -12,6 +12,7 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.WeatherDisplayManager
 import com.weatherapp.libre.databinding.DialogModelsSettingsBinding
+import com.weatherapp.libre.syncWidgetsAfterChange
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 
@@ -50,6 +51,7 @@ class ModelsScreen(
         dialogBinding.switchAutoChina.setOnCheckedChangeListener { _, checked ->
             locationPreferences.saveAutoCmaChinaEnabled(checked)
             weatherDisplayManager.loadWeather(forceRefresh = true)
+            syncWidgetsAfterChange(activity.applicationContext)
         }
 
         trackDialog(dialog)
@@ -95,6 +97,7 @@ class ModelsScreen(
             card.setOnClickListener {
                 locationPreferences.saveForecastModel(model)
                 weatherDisplayManager.loadWeather(forceRefresh = true)
+                syncWidgetsAfterChange(activity.applicationContext)
                 Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_model_set, model.getDisplayName(activity)), Toast.LENGTH_SHORT).show()
                 dialog.dismiss()
                 show(weatherDisplayManager)

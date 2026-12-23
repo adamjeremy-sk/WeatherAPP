@@ -86,6 +86,7 @@ object LunarCacheManager {
                 null
             }
         } catch (e: Exception) {
+            Log.w("LunarCacheManager", "Stored 3-year lunar map not readable (${e.javaClass.simpleName})")
             null
         }
     }

@@ -70,7 +70,7 @@ class HourlyForecastAdapter(
                 val oldItem = oldItems[oldItemPosition]
                 val newItem = newItems[newItemPosition]
                 return when {
-                    oldItem is HourlyListItem.DayDivider && newItem is HourlyListItem.DayDivider -> oldItem.dateLabel == newItem.dateLabel
+                    oldItem is HourlyListItem.DayDivider && newItem is HourlyListItem.DayDivider -> oldItem.date == newItem.date
                     oldItem is HourlyListItem.HourRow && newItem is HourlyListItem.HourRow -> oldItem.forecast.time == newItem.forecast.time
                     oldItem is HourlyListItem.HorizonFooter && newItem is HourlyListItem.HorizonFooter -> true
                     else -> false
@@ -124,7 +124,7 @@ class HourlyForecastAdapter(
         when (val item = items[position]) {
             is HourlyListItem.HourRow -> (holder as RowViewHolder).bind(item)
             is HourlyListItem.DayDivider -> (holder as DividerViewHolder).bind(item)
-            is HourlyListItem.HorizonFooter -> (holder as FooterViewHolder).bind(item)
+            is HourlyListItem.HorizonFooter -> (holder as FooterViewHolder).bind()
         }
     }
 
@@ -250,7 +250,7 @@ class HourlyForecastAdapter(
             }
 
             binding.boxWind.visibility = View.VISIBLE
-            val baseWind = UnitUtils.formatWindSpeed(forecast.windSpeed, unitSystem, directionDeg = forecast.windDirection)
+            val baseWind = UnitUtils.formatWindSpeed(binding.root.context, forecast.windSpeed, unitSystem, forecast.windDirection)
             val gustVal = UnitUtils.formatWindGusts(forecast.windSpeed, forecast.windGusts, unitSystem)
             if (gustVal != null) {
                 val gustInline = binding.root.context.getString(R.string.gusts_inline_format, gustVal)
@@ -280,7 +280,7 @@ class HourlyForecastAdapter(
             val uv = forecast.uvIndex
             if (uv == null || uv > 0.0) {
                 binding.boxUvIndex.visibility = View.VISIBLE
-                binding.tvStatUvIndex.text = if (uv == null) "——" else String.format(Locale.getDefault(), "%.1f", uv)
+                binding.tvStatUvIndex.text = UnitUtils.formatUvIndex(binding.root.context, uv)
             } else {
                 binding.boxUvIndex.visibility = View.GONE
             }
@@ -292,7 +292,8 @@ class HourlyForecastAdapter(
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: HourlyListItem.DayDivider) {
-            binding.tvDividerLabel.text = item.dateLabel
+            val pattern = binding.root.context.getString(R.string.date_pattern_short)
+            binding.tvDividerLabel.text = item.date.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
             val p = palette
             if (p != null) {
                 binding.tvDividerLabel.setTextColor(p.textSecondary)
@@ -304,8 +305,8 @@ class HourlyForecastAdapter(
         val binding: ItemHourlyFooterBinding
     ) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(item: HourlyListItem.HorizonFooter) {
-            binding.tvFooterMessage.text = item.message
+        fun bind() {
+            binding.tvFooterMessage.setText(R.string.hourly_data_ends)
             val p = palette
             if (p != null) {
                 binding.tvFooterMessage.setTextColor(p.textSecondary)

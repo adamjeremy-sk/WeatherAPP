@@ -2,17 +2,16 @@
 package com.weatherapp.libre.settings
 
 import android.app.Dialog
-import android.content.pm.PackageManager
 import android.content.res.ColorStateList
-import android.os.Build
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.alerts.AlertNotificationHelper
+import com.weatherapp.libre.alerts.NotificationPermission
+import com.weatherapp.libre.alerts.workers.RestartNotifications
 import com.weatherapp.libre.databinding.DialogAlertsSettingsBinding
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
@@ -146,15 +145,14 @@ class AlertSettingsScreen(
             if (isChecked) {
                 locationPreferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
                 AlertNotificationHelper.createNotificationChannels(activity)
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                    if (ContextCompat.checkSelfPermission(activity, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                        activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
-                    }
-                }
+                NotificationPermission.askIfMissing(activity)
                 com.weatherapp.libre.alerts.workers.AlertSyncWorker.schedule(activity.applicationContext)
             } else {
                 locationPreferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_OUT)
                 com.weatherapp.libre.alerts.workers.AlertSyncWorker.cancel(activity.applicationContext)
+                // With the cache kept, the next sync after switching on again would take these warnings for shown.
+                AlertNotificationHelper.cancelUnbackedAlertNotifications(activity, keepIds = emptySet())
+                RestartNotifications.repeatInNextSync(activity)
             }
         }
     }

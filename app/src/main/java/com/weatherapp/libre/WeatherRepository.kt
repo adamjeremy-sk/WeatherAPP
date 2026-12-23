@@ -47,11 +47,6 @@ class WeatherRepository(
 
     private val inFlightRequests = ConcurrentHashMap<String, Deferred<String>>()
 
-    fun clearMemoryAndDiskCache(locationPreferences: LocationPreferences?) {
-        forecastCache.clear()
-        locationPreferences?.clearPersistentCache()
-    }
-
     fun hasValidCache(
         latitude: Double,
         longitude: Double,
@@ -59,34 +54,41 @@ class WeatherRepository(
         ttlMinutes: Int,
         locationPreferences: LocationPreferences?
     ): Boolean {
-        val modelKey = model.openMeteoKey
-        val cacheKey = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", latitude, longitude, modelKey)
-        val now = System.currentTimeMillis()
-        val ttlMillis = ttlMinutes.toLong() * 60 * 1000L
+        val cached = cachedEntry(latitude, longitude, model, locationPreferences) ?: return false
+        return System.currentTimeMillis() - cached.timestampMillis < ttlMinutes.toLong() * 60 * 1000L
+    }
 
-        val cached = forecastCache[cacheKey]
-        if (cached != null && (now - cached.timestampMillis) < ttlMillis) {
-            return true
-        }
+    private fun cacheKeyOf(latitude: Double, longitude: Double, model: ForecastModel): String =
+        String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", latitude, longitude, model.openMeteoKey)
 
-        if (locationPreferences != null) {
-            val diskTime = locationPreferences.getPersistentCacheTime(cacheKey)
-            if (diskTime > 0L && (now - diskTime) < ttlMillis) {
-                val diskJson = locationPreferences.getPersistentCacheJson(cacheKey)
-                if (!diskJson.isNullOrEmpty()) {
-                    try {
-                        val response = gson.fromJson(diskJson, WeatherResponse::class.java)
-                        if (response != null) {
-                            forecastCache[cacheKey] = CachedWeatherEntry(response, diskTime)
-                            return true
-                        }
-                    } catch (e: Exception) {
-                        Log.w("WeatherRepository", "A stored forecast could not be parsed (${e.javaClass.simpleName})")
-                    }
-                }
+    /**
+     * The newer of the forecast in memory and the stored one, which a widget sync may have written since. GFS and GEFS
+     * share a key, so one that names another model counts as none.
+     */
+    private fun cachedEntry(latitude: Double, longitude: Double, model: ForecastModel, preferences: LocationPreferences?): CachedWeatherEntry? {
+        val cacheKey = cacheKeyOf(latitude, longitude, model)
+        val inMemory = forecastCache[cacheKey]
+        val newest = preferences
+            ?.takeIf { inMemory == null || it.getPersistentCacheTime(cacheKey) > inMemory.timestampMillis }
+            ?.let { readStored(cacheKey, it) }
+            ?.also { forecastCache[cacheKey] = it }
+            ?: inMemory
+        return newest?.takeIf { it.response.sourceModelName.isNullOrEmpty() || it.response.sourceModelName == model.idKey }
+    }
+
+    private fun readStored(cacheKey: String, preferences: LocationPreferences): CachedWeatherEntry? {
+        val json = preferences.getPersistentCacheJson(cacheKey)
+        if (json.isNullOrEmpty()) return null
+        return try {
+            val timeMillis = preferences.getPersistentCacheTime(cacheKey)
+            gson.fromJson(json, WeatherResponse::class.java)?.let { response ->
+                if (response.fetchedAtEpochMillis == 0L) response.fetchedAtEpochMillis = timeMillis
+                CachedWeatherEntry(response, timeMillis)
             }
+        } catch (e: Exception) {
+            Log.w("WeatherRepository", "A stored forecast could not be parsed (${e.javaClass.simpleName})")
+            null
         }
-        return false
     }
 
     private suspend fun executeCancellableRequest(request: Request): String {
@@ -109,41 +111,20 @@ class WeatherRepository(
 
     /**
      * Cache-only read method that NEVER touches the network and ignores TTL.
-     * Checks in-memory forecastCache first, then falls back to persistent cache JSON.
      */
     fun getCachedForecast(
         lat: Double,
         lon: Double,
         model: ForecastModel,
         prefs: LocationPreferences
-    ): WeatherResponse? {
-        val modelKey = model.openMeteoKey
-        val cacheKey = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", lat, lon, modelKey)
+    ): WeatherResponse? = cachedEntry(lat, lon, model, prefs)?.response
 
-        val memoryCached = forecastCache[cacheKey]?.response
-        if (memoryCached != null) {
-            return memoryCached
-        }
-
-        val diskJson = prefs.getPersistentCacheJson(cacheKey)
-        if (!diskJson.isNullOrEmpty()) {
-            try {
-                val response = gson.fromJson(diskJson, WeatherResponse::class.java)
-                if (response != null) {
-                    val diskTime = prefs.getPersistentCacheTime(cacheKey)
-                    forecastCache[cacheKey] = CachedWeatherEntry(
-                        response,
-                        if (diskTime > 0L) diskTime else System.currentTimeMillis()
-                    )
-                    return response
-                }
-            } catch (e: Exception) {
-                Log.w("WeatherRepository", "A stored forecast could not be parsed (${e.javaClass.simpleName})")
-            }
-        }
-
-        return null
-    }
+    /** The last forecast of [place], however old: that of [model] if there is one, else the newest of another model. */
+    fun getLastForecast(place: LocationItem, model: ForecastModel, prefs: LocationPreferences): WeatherResponse? =
+        getCachedForecast(place.latitude, place.longitude, model, prefs)
+            ?: (ForecastModel.entries - model)
+                .mapNotNull { getCachedForecast(place.latitude, place.longitude, it, prefs) }
+                .maxByOrNull { it.fetchedAtEpochMillis }
 
     /**
      * Fetches weather forecast from Open-Meteo API.
@@ -158,34 +139,11 @@ class WeatherRepository(
         ttlMinutes: Int = 60,
         locationPreferences: LocationPreferences? = null
     ): Result<WeatherResponse> = withContext(Dispatchers.IO) {
-        val modelKey = model.openMeteoKey
-        val cacheKey = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", latitude, longitude, modelKey)
+        val cacheKey = cacheKeyOf(latitude, longitude, model)
         val now = System.currentTimeMillis()
-        val ttlMillis = ttlMinutes.toLong() * 60 * 1000L
 
-        if (!forceRefresh && isCacheEnabled) {
-            val cached = forecastCache[cacheKey]
-            if (cached != null && (now - cached.timestampMillis) < ttlMillis) {
-                return@withContext Result.success(cached.response)
-            }
-
-            if (locationPreferences != null) {
-                val diskTime = locationPreferences.getPersistentCacheTime(cacheKey)
-                if (diskTime > 0L && (now - diskTime) < ttlMillis) {
-                    val diskJson = locationPreferences.getPersistentCacheJson(cacheKey)
-                    if (!diskJson.isNullOrEmpty()) {
-                        try {
-                            val response = gson.fromJson(diskJson, WeatherResponse::class.java)
-                            if (response != null) {
-                                forecastCache[cacheKey] = CachedWeatherEntry(response, diskTime)
-                                return@withContext Result.success(response)
-                            }
-                        } catch (e: Exception) {
-                            Log.w("WeatherRepository", "Failed to parse persistent cache JSON for model ${model.openMeteoKey}", e)
-                        }
-                    }
-                }
-            }
+        if (!forceRefresh && isCacheEnabled && hasValidCache(latitude, longitude, model, ttlMinutes, locationPreferences)) {
+            cachedEntry(latitude, longitude, model, locationPreferences)?.let { return@withContext Result.success(it.response) }
         }
 
         try {
@@ -212,12 +170,12 @@ class WeatherRepository(
 
                 weatherResponse.fetchedAtEpochMillis = now
                 weatherResponse.sourceModelName = model.idKey
+                if (aqiResult != null) weatherResponse.current?.airQualityIndex = aqiResult
 
                 if (weatherResponse.current != null && extraResponse?.current != null) {
                     val curr = weatherResponse.current
                     val extraCurr = extraResponse.current
 
-                    if (aqiResult != null) curr.airQualityIndex = aqiResult
                     if (curr.temperature == null) curr.temperature = extraCurr.temperature
                     if (curr.relativeHumidity == null) curr.relativeHumidity = extraCurr.relativeHumidity
                     if (curr.apparentTemperature == null) curr.apparentTemperature = extraCurr.apparentTemperature
@@ -421,11 +379,7 @@ class WeatherRepository(
         date: LocalDate,
         timezoneStr: String?
     ): SolarDaySummary {
-        val zoneId = try {
-            if (!timezoneStr.isNullOrBlank()) ZoneId.of(timezoneStr) else ZoneId.systemDefault()
-        } catch (e: Exception) {
-            ZoneId.systemDefault()
-        }
+        val zoneId = zoneNamed(timezoneStr) ?: ZoneId.systemDefault()
 
         val observer = Observer(
             latitudeDegrees = latitude,

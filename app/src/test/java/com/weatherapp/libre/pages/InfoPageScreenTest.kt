@@ -34,7 +34,6 @@ import com.weatherapp.libre.BuildConfig
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.SettingsDialogManager
-import com.weatherapp.libre.WeatherRepository
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ThemeMode
 import org.junit.Assert.assertEquals
@@ -313,7 +312,7 @@ class InfoPageScreenTest {
     }
 
     /** What `MainActivity.onCreate` calls at every start of the app; the same version each time. */
-    private fun startApp() = LocationPreferences(activity).checkAndPerformVersionMigration(31, WeatherRepository())
+    private fun startApp() = LocationPreferences(activity).checkAndPerformVersionMigration(31)
 
     @Test
     fun oldPageCacheIsRemovedOnce() {
@@ -361,7 +360,7 @@ class InfoPageScreenTest {
             override fun getDataDir(): File = throw IllegalStateException("no data folder")
         }
 
-        LocationPreferences(withoutDataDir).checkAndPerformVersionMigration(31, WeatherRepository())
+        LocationPreferences(withoutDataDir).checkAndPerformVersionMigration(31)
         assertFalse("The keys go in any case", prefs().contains("web_page_html_about.html"))
         assertFalse("Not marked as done", prefs().contains("app_page_cache_cleared_v1"))
 

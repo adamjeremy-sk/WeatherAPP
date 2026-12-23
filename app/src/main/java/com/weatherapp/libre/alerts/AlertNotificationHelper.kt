@@ -43,6 +43,12 @@ object AlertNotificationHelper {
         notificationManager.cancel(notificationIdFor(chainKey, cacheKey))
     }
 
+    fun isShown(context: Context, chainKey: String, location: LocationItem): Boolean {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val id = notificationIdFor(chainKey, location)
+        return notificationManager.activeNotifications.any { it.id == id }
+    }
+
     /**
      * Cancels the app's notifications on the two alert channels whose id is not in [keepIds], and returns the ids it
      * cancelled; other channels are left alone.

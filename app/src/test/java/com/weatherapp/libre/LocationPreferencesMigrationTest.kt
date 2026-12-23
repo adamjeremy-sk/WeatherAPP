@@ -197,9 +197,7 @@ class LocationPreferencesMigrationTest {
         val prefs = createLocationPreferences(fakePrefs)
         assertEquals(LocationPreferences.ALERT_CONSENT_OPT_IN, prefs.getAlertConsentState())
 
-        val repo = WeatherRepository()
-
-        prefs.checkAndPerformVersionMigration(currentVersionCode = 2, repository = repo)
+        prefs.checkAndPerformVersionMigration(currentVersionCode = 2)
 
         assertEquals(LocationPreferences.ALERT_CONSENT_OPT_IN, prefs.getAlertConsentState())
     }
@@ -211,11 +209,11 @@ class LocationPreferencesMigrationTest {
         prefs.saveThemeMode(LocationPreferences.THEME_SYSTEM)
 
         prefs.setPendingReopenThemeSettings(true)
-        prefs.checkAndPerformVersionMigration(currentVersionCode = 1, repository = WeatherRepository())
+        prefs.checkAndPerformVersionMigration(currentVersionCode = 1)
         assertTrue("The same version opens them again", prefs.consumePendingReopenThemeSettings())
 
         prefs.setPendingReopenThemeSettings(true)
-        prefs.checkAndPerformVersionMigration(currentVersionCode = 2, repository = WeatherRepository())
+        prefs.checkAndPerformVersionMigration(currentVersionCode = 2)
         assertFalse("A new version does not", prefs.consumePendingReopenThemeSettings())
         assertEquals(LocationPreferences.THEME_SYSTEM, prefs.getThemeMode())
     }

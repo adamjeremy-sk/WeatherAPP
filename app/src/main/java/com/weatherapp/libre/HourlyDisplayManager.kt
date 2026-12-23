@@ -4,7 +4,6 @@ import com.weatherapp.theme.ColorPalette
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import java.time.ZoneId
 
 class HourlyDisplayManager(
     private val activity: AppCompatActivity,
@@ -12,10 +11,8 @@ class HourlyDisplayManager(
 ) {
 
     var hourlyAdapter: HourlyForecastAdapter = HourlyForecastAdapter()
-    private var lastResponse: WeatherResponse? = null
     private var cachedHourlyForecasts: List<HourlyForecast> = emptyList()
     private var locationTimezoneStr: String? = null
-    private var currentLocationItem: LocationItem? = null
 
     fun setupRecyclerView() {
         val rv = activity.findViewById<RecyclerView>(R.id.rvInlineHourly) ?: return
@@ -23,31 +20,15 @@ class HourlyDisplayManager(
         rv.adapter = hourlyAdapter
     }
 
-    fun updateHourlyData(
-        response: WeatherResponse,
-        location: LocationItem,
-        timezone: String?
-    ) {
-        lastResponse = response
-        currentLocationItem = location
+    /** Shows the hours of [response]; null, a place without a forecast, empties the list. */
+    fun updateHourlyData(response: WeatherResponse?, timezone: String?) {
         locationTimezoneStr = timezone
-
-        val rawHourly = response.hourly
-        cachedHourlyForecasts = HourlyMapper.mapRawHourly(rawHourly)
+        cachedHourlyForecasts = response?.let(HourlyMapper::mapHourly).orEmpty()
         rebuildHourlyList()
     }
 
+    /** Draws the list again from the hour it is now. */
     fun rebuildHourlyList() {
-        if (cachedHourlyForecasts.isEmpty() && lastResponse?.hourly != null) {
-            cachedHourlyForecasts = HourlyMapper.mapRawHourly(lastResponse?.hourly)
-        }
-
-        val zoneId = try {
-            if (!locationTimezoneStr.isNullOrEmpty()) ZoneId.of(locationTimezoneStr) else ZoneId.systemDefault()
-        } catch (e: Exception) {
-            ZoneId.systemDefault()
-        }
-
         val unitSystem = locationPreferences.getUnitSystem()
         hourlyAdapter.setUnitSystem(unitSystem)
         hourlyAdapter.submitForecastData(

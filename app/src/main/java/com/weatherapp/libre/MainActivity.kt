@@ -20,7 +20,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.alerts.AlertConsentDialog
-import com.weatherapp.libre.BuildConfig
+import com.weatherapp.libre.alerts.NotificationPermission
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import java.time.LocalDate
 
@@ -28,7 +28,8 @@ class MainActivity : AppCompatActivity() {
 
     lateinit var binding: ActivityMainBinding
     private lateinit var locationPreferences: LocationPreferences
-    val repository = WeatherRepository()
+    /** A test puts one with a fake network here before onCreate. */
+    internal var repository = WeatherRepository()
 
     // Decomposed Manager instances
     lateinit var themeManager: ThemeManager
@@ -80,7 +81,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        locationPreferences.checkAndPerformVersionMigration(BuildConfig.VERSION_CODE, repository)
+        locationPreferences.checkAndPerformVersionMigration(BuildConfig.VERSION_CODE)
 
         alertBannerManager = AlertBannerManager(this, binding, locationPreferences)
 
@@ -129,9 +130,8 @@ class MainActivity : AppCompatActivity() {
 
         locationPreferences.migrateLegacyConsentState()
         AlertConsentDialog.checkAndShowConsentPrompt(this, locationPreferences)
-        if (locationPreferences.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN) {
-            com.weatherapp.libre.alerts.workers.AlertSyncWorker.schedule(applicationContext)
-        }
+        val isOptedIn = locationPreferences.getAlertConsentState() == LocationPreferences.ALERT_CONSENT_OPT_IN
+        if (isOptedIn) com.weatherapp.libre.alerts.workers.AlertSyncWorker.schedule(applicationContext)
 
         themeManager.applyTheme(savedTheme)
 
@@ -152,12 +152,12 @@ class MainActivity : AppCompatActivity() {
             themeManager.showThemeSettingsScreen()
         }
 
-        val launchCount = locationPreferences.incrementAppLaunchCount()
-        if (launchCount >= 500) {
-            appUpdateManager.show500LaunchMilestoneDialog()
-        } else {
-            appUpdateManager.checkPlayStoreUpdate(silent = true)
-        }
+        if (isFreshLaunch) appUpdateManager.onAppStart()
+    }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        NotificationPermission.onAnswer(this, permissions, grantResults)
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -175,12 +175,7 @@ class MainActivity : AppCompatActivity() {
         val tabCount = locationPreferences.getTabCount()
         var handled = false
         if (tabIndex in 0 until tabCount) {
-            locationPreferences.saveActiveTabIndex(tabIndex)
-            binding.tabLayoutLocations.getTabAt(tabIndex)?.select()
-            val selectedLoc = locationPreferences.getTabLocation(tabIndex)
-            weatherDisplayManager.currentLocation = selectedLoc
-            weatherDisplayManager.updateLocationHeader()
-            weatherDisplayManager.loadWeather()
+            selectTab(tabIndex)
             handled = true
         }
 
@@ -199,25 +194,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     fun handleNotificationIntent(intent: Intent?) {
-        if (intent == null) return
-        val locationKey = intent.getStringExtra("EXTRA_LOCATION_KEY") ?: return
+        val locationKey = intent?.getStringExtra("EXTRA_LOCATION_KEY") ?: return
         intent.removeExtra("EXTRA_LOCATION_KEY")
 
-        val tabCount = locationPreferences.getTabCount()
-        for (i in 0 until tabCount) {
-            val tabLoc = locationPreferences.getTabLocation(i)
-            if (com.weatherapp.libre.alerts.cache.GlobalAlertCache.cacheKey(tabLoc).equals(locationKey, ignoreCase = true)) {
-                locationPreferences.saveActiveTabIndex(i)
-                binding.tabLayoutLocations.getTabAt(i)?.select()
-                break
-            }
-        }
+        val tabIndex = (0 until locationPreferences.getTabCount()).firstOrNull {
+            com.weatherapp.libre.alerts.cache.GlobalAlertCache.cacheKey(locationPreferences.getTabLocation(it)).equals(locationKey, ignoreCase = true)
+        } ?: return
+        locationPreferences.saveActiveTabIndex(tabIndex)
+        binding.tabLayoutLocations.getTabAt(tabIndex)?.select()
     }
 
     override fun onResume() {
         super.onResume()
         updateStickyTabsPosition()
         weatherDisplayManager.updateAlertBanner()
+        NotificationPermission.onAppInFront(this)
         themeManager.applyTheme(locationPreferences.getThemeMode())
     }
 
@@ -242,6 +233,7 @@ class MainActivity : AppCompatActivity() {
         weatherDisplayManager.cleanup()
         astronomyManager.cleanup()
         settingsDialogManager.cleanup()
+        locationDialogManager.cleanup()
         binding.tabLayoutLocations.clearOnTabSelectedListeners()
         binding.tabLayoutLocations.removeAllTabs()
         super.onDestroy()
@@ -254,10 +246,7 @@ class MainActivity : AppCompatActivity() {
 
         binding.layoutLocationClickable.setOnClickListener {
             locationDialogManager.showRecentLocationsDialog { selectedLoc ->
-                weatherDisplayManager.currentLocation = selectedLoc
                 updateActiveTabCity(selectedLoc)
-                weatherDisplayManager.updateLocationHeader()
-                weatherDisplayManager.loadWeather()
             }
         }
 
@@ -405,10 +394,13 @@ class MainActivity : AppCompatActivity() {
         val tabCount = locationPreferences.getTabCount()
         val pos = position.coerceIn(0, tabCount - 1)
         locationPreferences.saveActiveTabIndex(pos)
-        val selectedLoc = locationPreferences.getTabLocation(pos)
-        weatherDisplayManager.currentLocation = selectedLoc
-        weatherDisplayManager.updateLocationHeader()
-        weatherDisplayManager.loadWeather()
+        weatherDisplayManager.showPlace(locationPreferences.getTabLocation(pos))
+    }
+
+    /** Shows the place of the tab. select() does nothing for a tab that is selected already, so its place is shown here. */
+    private fun selectTab(index: Int) {
+        val tab = binding.tabLayoutLocations.getTabAt(index)
+        if (tab?.isSelected == true) loadTabData(index) else tab?.select()
     }
 
     fun setupLocationTabs() {
@@ -441,16 +433,7 @@ class MainActivity : AppCompatActivity() {
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
         })
 
-        val activeIndex = locationPreferences.getActiveTabIndex().coerceIn(0, tabCount - 1)
-        val activeTab = binding.tabLayoutLocations.getTabAt(activeIndex)
-        val wasAlreadySelected = activeTab?.isSelected == true
-        activeTab?.select()
-        if (wasAlreadySelected) {
-            // select() on an already-selected tab is a no-op and does not fire onTabSelected,
-            // so load the data here. Otherwise onTabSelected already called loadTabData()
-            // and calling it again would double-save the active tab index and double-fetch.
-            loadTabData(activeIndex)
-        }
+        selectTab(locationPreferences.getActiveTabIndex().coerceIn(0, tabCount - 1))
 
         updateStickyTabsPosition()
     }

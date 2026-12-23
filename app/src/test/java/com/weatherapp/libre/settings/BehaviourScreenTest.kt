@@ -6,11 +6,9 @@ import android.view.View
 import com.weatherapp.libre.R
 import android.view.KeyEvent
 import android.widget.SeekBar
-import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -83,7 +81,7 @@ class BehaviourScreenTest : MainScreenSettingsTestBase() {
     }
 
     @Test
-    fun theUnitsButtonSwitchesClearsTheCacheAndReloads() {
+    fun theUnitsButtonSwitchesAndKeepsTheStoredForecasts() {
         val dialog = openScreen()
         preferences.savePersistentCache("old", "{}", System.currentTimeMillis())
         main.binding.tvAttribution.text = ""
@@ -93,8 +91,8 @@ class BehaviourScreenTest : MainScreenSettingsTestBase() {
         assertEquals(UnitSystem.US_CUSTOMARY, preferences.getUnitSystem())
         assertEquals("US (°F, mph, mi)", dialog.textOf(R.id.btnUnitsChoice))
         assertEquals("US Customary (°F, mph, miles)", dialog.textOf(R.id.tvUnitsDesc))
-        assertNull(preferences.getPersistentCacheJson("old"))
-        assertEquals(ForecastModel.GEM.getSourceAttribution(main), main.binding.tvAttribution.text.toString())
+        assertEquals("The stored forecasts are metric and stay (audit L9)", "{}", preferences.getPersistentCacheJson("old"))
+        assertEquals("Nothing is loaded again", "", main.binding.tvAttribution.text.toString())
         assertTrue(ShadowToast.showedToast("Units updated"))
 
         dialog.press(R.id.btnUnitsChoice)

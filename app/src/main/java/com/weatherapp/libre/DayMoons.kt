@@ -29,6 +29,11 @@ class DayMoons(private val onLoaded: () -> Unit) {
     /** Null until it is calculated. */
     operator fun get(date: LocalDate): DayMoon? = moons[date]
 
+    /** When the screen closes: what is being calculated is given up, and [onLoaded], which holds the list, does not run. */
+    fun stop() {
+        job?.cancel()
+    }
+
     /** Calculates what is missing of [dates]. The values of another place or zone are dropped at once. */
     fun load(dates: List<LocalDate>, location: LocationItem, zoneId: ZoneId) {
         if (place != location to zoneId) {

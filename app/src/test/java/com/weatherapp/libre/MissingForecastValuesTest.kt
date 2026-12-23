@@ -99,22 +99,24 @@ class MissingForecastValuesTest {
 
     @Test
     fun testFormat_missingValuesShowTwoDashes() {
-        assertEquals("——", UnitUtils.formatUvIndex(null))
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals("——", UnitUtils.formatUvIndex(context, null))
         assertEquals("——", UnitUtils.formatVisibility(null, UnitSystem.METRIC))
         assertEquals("——", UnitUtils.formatHumidity(null))
         assertEquals("——", UnitUtils.formatTemp(null, UnitSystem.METRIC))
-        assertEquals("——", UnitUtils.formatWindSpeed(null, UnitSystem.METRIC, 180.0))
+        assertEquals("——", UnitUtils.formatWindSpeed(context, null, UnitSystem.METRIC, 180.0))
     }
 
     @Test
     fun testFormat_presentValuesAreShownAsBefore() {
         Locale.setDefault(Locale.US)
 
-        assertEquals("3.0 • Moderate", UnitUtils.formatUvIndex(3.0))
+        val context = RuntimeEnvironment.getApplication()
+        assertEquals("3.0 • Moderate", UnitUtils.formatUvIndex(context, 3.0))
         assertEquals("10.0 km", UnitUtils.formatVisibility(10000.0, UnitSystem.METRIC))
         assertEquals("60%", UnitUtils.formatHumidity(60))
         assertEquals("0°C", UnitUtils.formatTemp(0.0, UnitSystem.METRIC))
-        assertEquals("10 km/h S", UnitUtils.formatWindSpeed(10.0, UnitSystem.METRIC, 180.0))
+        assertEquals("10 km/h S", UnitUtils.formatWindSpeed(context, 10.0, UnitSystem.METRIC, 180.0))
     }
 
     @Test

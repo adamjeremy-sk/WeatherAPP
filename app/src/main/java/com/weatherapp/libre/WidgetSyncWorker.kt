@@ -28,6 +28,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -50,7 +52,7 @@ class WidgetSyncWorker(
 
     companion object {
         private const val WORK_NAME_PERIODIC = "widget_sync_periodic"
-        private const val WORK_NAME_IMMEDIATE = "widget_immediate_sync"
+        internal const val WORK_NAME_IMMEDIATE = "widget_immediate_sync"
 
         fun enqueuePeriodic(context: Context) {
             val constraints = Constraints.Builder()
@@ -97,7 +99,29 @@ class WidgetSyncWorker(
             }
         }
 
-        suspend fun rebuildAndUpdate(context: Context, appWidgetId: Int, clock: java.time.Clock = java.time.Clock.systemUTC()) {
+        /** One redraw at a time: each reads the stored forecasts itself, so the last one drawn is never the older one. */
+        private val drawing = Mutex()
+
+        /** [isAfterSync]: the sync itself draws, so a widget without a forecast has nothing more to wait for. */
+        suspend fun rebuildAndUpdate(
+            context: Context,
+            appWidgetId: Int,
+            clock: java.time.Clock = java.time.Clock.systemUTC(),
+            isAfterSync: Boolean = false
+        ) = drawing.withLock { draw(context, appWidgetId, clock, isAfterSync) }
+
+        /**
+         * Temperature and weather code for [now]: those measured when the forecast was fetched, if that was today at the
+         * place, else what it says about this hour. Null when it does not reach this hour.
+         */
+        private fun presentWeather(response: WeatherResponse, now: Instant): Pair<Double?, Int?>? =
+            if (response.dateAtPlace(response.fetchedAt) == response.dateAtPlace(now)) {
+                response.current?.temperature to response.current?.weatherCode
+            } else {
+                HourlyMapper.hourAt(response, now)?.let { it.temperature to it.weatherCode }
+            }
+
+        private suspend fun draw(context: Context, appWidgetId: Int, clock: java.time.Clock, isAfterSync: Boolean) {
             val now = clock.instant()
             val appWidgetManager = AppWidgetManager.getInstance(context)
             val widgetInfo = appWidgetManager.getAppWidgetInfo(appWidgetId) ?: return
@@ -120,11 +144,8 @@ class WidgetSyncWorker(
             val location = locationPreferences.getTabLocation(safeActiveTab)
             val unitSystem = locationPreferences.getUnitSystem()
 
-            val weatherResponse = weatherRepository.getCachedForecast(
-                lat = location.latitude,
-                lon = location.longitude,
-                model = locationPreferences.getActiveModelForLocation(location),
-                prefs = locationPreferences
+            val weatherResponse = weatherRepository.getLastForecast(
+                location, locationPreferences.getActiveModelForLocation(location), locationPreferences
             )
 
             val remoteViews = RemoteViews(context.packageName, layoutId)
@@ -132,15 +153,16 @@ class WidgetSyncWorker(
             val palettes = widgetPalettes(context, widgetPrefs, locationPreferences)
             bindWidgetColors(remoteViews, layoutId, palettes, widgetPrefs.getWidgetOpacity())
 
-            if (weatherResponse != null) {
+            val present = weatherResponse?.let { presentWeather(it, now) }
+            if (weatherResponse != null && present != null) {
                 val response = weatherResponse
+                val (temperature, weatherCode) = present
 
-                val tempStr = response?.current?.temperature?.let {
+                val tempStr = temperature?.let {
                     UnitUtils.formatTemp(it, unitSystem)
                 } ?: context.getString(R.string.position_unavailable)
                 remoteViews.setTextViewText(R.id.tv_widget_temp, tempStr)
 
-                val weatherCode = response?.current?.weatherCode
                 val condIconRes = WeatherCodeUtils.conditionIconRes(weatherCode)
                 val condText = WeatherCodeUtils.getWeatherDescription(context, weatherCode)
 
@@ -165,12 +187,7 @@ class WidgetSyncWorker(
                     remoteViews.setViewVisibility(R.id.tv_widget_moon_stage, View.VISIBLE)
                 }
 
-                val zoneId = try {
-                    ZoneId.of(response?.timezone ?: ZoneId.systemDefault().id)
-                } catch (e: Exception) {
-                    Log.e("WidgetSync", "EXCEPTION id=$appWidgetId", e)
-                    ZoneId.systemDefault()
-                }
+                val zoneId = response.placeZone()
 
                 // Solar lighting calculations (Sunrise & Sunset)
                 val solarObserver = Observer(
@@ -324,7 +341,8 @@ class WidgetSyncWorker(
                 }
             } else {
                 remoteViews.setTextViewText(R.id.tv_widget_temp, "--")
-                remoteViews.setTextViewText(R.id.tv_widget_condition, context.getString(R.string.widget_no_data))
+                val isLoading = !isAfterSync && isWidgetSyncPending(context)
+                remoteViews.setTextViewText(R.id.tv_widget_condition, context.getString(if (isLoading) R.string.widget_loading else R.string.widget_no_data))
                 remoteViews.setTextViewText(R.id.tv_widget_high_low, "--")
                 remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.GONE)
                 remoteViews.setViewVisibility(R.id.tv_widget_sunset, View.GONE)
@@ -412,7 +430,7 @@ class WidgetSyncWorker(
         // Redraw all active widgets from updated cache
         for (appWidgetId in distinctWidgetIds) {
             try {
-                rebuildAndUpdate(context, appWidgetId)
+                rebuildAndUpdate(context, appWidgetId, isAfterSync = true)
             } catch (e: Exception) {
                 if (e is CancellationException) throw e
                 Log.e("WidgetSyncWorker", "Failed to rebuild widget $appWidgetId", e)

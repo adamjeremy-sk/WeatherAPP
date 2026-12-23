@@ -1,30 +1,23 @@
+// Puts a place on the main screen: its alerts at once, its stored forecast or dashes, and then a fresh forecast.
 package com.weatherapp.libre
 
-import android.util.Log
 import com.weatherapp.theme.BoutiqueThemeEngine
-import com.weatherapp.theme.ColorPalette
 import android.content.res.ColorStateList
-import android.text.format.DateFormat
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.databinding.ActivityMainBinding
-import com.weatherapp.libre.lunar.LunarCalculator
-import com.weatherapp.libre.lunar.MoonEventType
-import com.weatherapp.libre.lunar.getEmoji
-import com.weatherapp.libre.lunar.getNameRes
-import com.weatherapp.libre.lunar.Observer
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.time.Clock
 import java.time.Instant
-import java.time.ZoneId
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
-import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 class WeatherDisplayManager(
@@ -37,35 +30,35 @@ class WeatherDisplayManager(
 ) {
 
     var currentLocation: LocationItem = LocationItem(id = 0L, name = "Ottawa", admin1 = "Ontario", country = "Canada", latitude = 45.4215, longitude = -75.6972)
+        private set
+
+    /** The zone of [currentLocation]; null while no forecast of it, however old, has told it. */
     var locationTimezone: String? = null
-    var currentWeatherData: CurrentData? = null
+        private set
+
+    /** The forecast on the screen; null when there is none for [currentLocation]. */
     var currentResponse: WeatherResponse? = null
-    var selectedDayForecast: DayForecast? = null
-    var dailyForecasts: List<DayForecast> = emptyList()
+        private set
     var forecastAdapter: DayForecastAdapter? = null
     var alertBannerManager: AlertBannerManager? = null
     var metricGridAdapter: MetricGridAdapter? = null
     var hourlyDisplayManager: HourlyDisplayManager? = null
 
+    private val card = TodayCard(activity, binding, locationPreferences, astronomyManager)
+
+    /** What was drawn last: for which place, on which date there, of which day, and as the present weather or as an old forecast. */
+    private var shownPlace: LocationItem? = null
+    private var shownOn: LocalDate? = null
+    private var shownDay: DayForecast? = null
+    private var isShownAsPresent = false
+
+    /** The forecast that was on the screen when a load failed: nothing newer can be had for now. */
+    private var lastKnown: WeatherResponse? = null
+
     private val clockHandler = android.os.Handler(android.os.Looper.getMainLooper())
     private val clockRunnable = object : Runnable {
         override fun run() {
-            val nowInstant = Instant.now()
-            if (locationTimezone != null) {
-                selectedDayForecast?.let { day ->
-                    val isToday = day.isToday
-                    if (isToday) {
-                        val is24Hour = DateFormat.is24HourFormat(activity)
-                        val baseDateStr = day.formattedDate.uppercase(Locale.getDefault())
-                        val currentTime = UnitUtils.formatLocationTime(locationTimezone, is24Hour, nowInstant)
-                        val localTimeLabel = activity.getString(R.string.label_local_time)
-                        binding.tvSelectedDateHeader.text = "$baseDateStr • $currentTime • $localTimeLabel"
-                        astronomyManager.updateInlineGoldenHourDisplay(currentLocation, nowInstant)
-                    }
-                }
-
-                alertBannerManager?.updateAlertBanner(currentLocation)
-            }
+            followTheClock(Instant.now())
 
             // Align the tick to the top of the next minute
             val delayMs = 60000L - (System.currentTimeMillis() % 60000L)
@@ -77,6 +70,7 @@ class WeatherDisplayManager(
         activity.lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
             override fun onResume(owner: androidx.lifecycle.LifecycleOwner) {
                 clockHandler.post(clockRunnable)
+                loadAgainIfOld()
             }
             override fun onPause(owner: androidx.lifecycle.LifecycleOwner) {
                 clockHandler.removeCallbacks(clockRunnable)
@@ -87,6 +81,50 @@ class WeatherDisplayManager(
 
     fun cleanup() {
         clockHandler.removeCallbacksAndMessages(null)
+        forecastAdapter?.stop()
+    }
+
+    /** Once a minute: the time in the header, the hour that is "now", and the day, which may have changed at the place. A test gives another day as [now]. */
+    internal fun followTheClock(now: Instant) {
+        updateAlertBanner()
+        if (locationTimezone != null) astronomyManager.updateInlineGoldenHourDisplay(currentLocation, now)
+        val response = currentResponse ?: return
+
+        if (!isShownRight(response, now)) {
+            // The forecast has just become old, or its day has passed. Without a network one try is enough.
+            if (isShownAsPresent && loadWeatherJob?.isActive != true) loadWeather() else showForecast(response, now)
+            return
+        }
+        hourlyDisplayManager?.rebuildHourlyList()
+        if (isShownAsPresent) shownDay?.let { card.showHeader(it, locationTimezone, now) }
+    }
+
+    /** When the app comes to the front. A load that is under way is left alone. */
+    private fun loadAgainIfOld() {
+        if (shownPlace == null || loadWeatherJob?.isActive == true) return
+        if (!isFresh(currentResponse, activeModel(), Instant.now())) loadWeather()
+    }
+
+    private fun activeModel(): ForecastModel = locationPreferences.getActiveModelForLocation(currentLocation)
+
+    private fun isFresh(response: WeatherResponse?, model: ForecastModel, now: Instant): Boolean =
+        response != null && isPresent(response, now) && (response.sourceModel ?: model) == model
+
+    private fun isShownRight(response: WeatherResponse?, now: Instant): Boolean {
+        if (shownPlace != currentLocation || response !== currentResponse) return false
+        if (response == null) return true
+        return shownOn == response.dateAtPlace(now) && isShownAsPresent == isPresent(response, now)
+    }
+
+    /** Within the time the user set a forecast counts as the present one, unless it is an hour old and a load has just failed. */
+    private fun isPresent(response: WeatherResponse, now: Instant): Boolean =
+        !response.isOld(locationPreferences, now) && !(response === lastKnown && response.isPastTheHour(now))
+
+    /** Changes to [location]. From here on nothing of the place before it is on the screen. */
+    fun showPlace(location: LocationItem) {
+        currentLocation = location
+        updateLocationHeader()
+        loadWeather()
     }
 
     fun updateLocationHeader() {
@@ -100,377 +138,135 @@ class WeatherDisplayManager(
 
     private var loadWeatherJob: Job? = null
 
-    fun loadWeather(forceRefresh: Boolean = false, onWeatherLoaded: (() -> Unit)? = null) {
+    /**
+     * Shows the last forecast of the place, however old, or dashes; then asks for a new one, unless the last is fresh.
+     * The load before it is cancelled, so that it cannot write the values of a place that is no longer chosen.
+     */
+    fun loadWeather(forceRefresh: Boolean = false) {
         loadWeatherJob?.cancel()
-        locationTimezone = null
-        val targetLocation = currentLocation
+        val now = Instant.now()
+        val place = currentLocation
+        val model = activeModel()
 
-        val activeModel = locationPreferences.getActiveModelForLocation(currentLocation)
-        val isCacheEnabled = locationPreferences.isCacheTtlEnabled()
-        val ttlMinutes = locationPreferences.getCacheTtlMinutes()
-
-        val hasCache = isCacheEnabled && repository.hasValidCache(
-            latitude = currentLocation.latitude,
-            longitude = currentLocation.longitude,
-            model = activeModel,
-            ttlMinutes = ttlMinutes,
-            locationPreferences = locationPreferences
-        )
-
-        if (forceRefresh || !hasCache) {
-            binding.pbLoading.visibility = View.VISIBLE
-        }
+        updateAlertBanner()
+        val last = repository.getLastForecast(place, model, locationPreferences)
+        if (!isShownRight(last, now)) showForecast(last, now)
+        binding.tvAttribution.text = (last?.sourceModel ?: model).getSourceAttribution(activity)
         binding.layoutError.visibility = View.GONE
 
-        loadWeatherJob = lifecycleScope.launch {
-            binding.tvAttribution.text = activeModel.getSourceAttribution(activity)
+        if (!forceRefresh && locationPreferences.isCacheTtlEnabled() && isFresh(last, model, now)) {
+            showLoadingEnded()
+            return
+        }
 
+        binding.pbLoading.visibility = View.VISIBLE
+        loadWeatherJob = lifecycleScope.launch {
             val result = repository.getWeatherForecast(
-                latitude = targetLocation.latitude,
-                longitude = targetLocation.longitude,
-                model = activeModel,
-                forceRefresh = forceRefresh,
-                isCacheEnabled = isCacheEnabled,
-                ttlMinutes = ttlMinutes,
+                latitude = place.latitude,
+                longitude = place.longitude,
+                model = model,
+                forceRefresh = true,
                 locationPreferences = locationPreferences
             )
-
             ensureActive()
-            if (targetLocation.latitude != currentLocation.latitude || targetLocation.longitude != currentLocation.longitude || targetLocation.name != currentLocation.name) {
-                android.util.Log.d("WeatherDisplayManager", "Discarding stale weather response")
-                return@launch
-            }
 
-            binding.pbLoading.visibility = View.GONE
-            binding.swipeRefresh.isRefreshing = false
-
-            if (isActive) {
-                result.fold(
-                    onSuccess = { response ->
-                        currentResponse = response
-                        locationTimezone = response.timezone
-                        currentWeatherData = response.current
-
-                        val unitSystem = locationPreferences.getUnitSystem()
-
-                        val todayForecast = repository.processTodayForecast(
-                            response = response,
-                            latitude = currentLocation.latitude,
-                            longitude = currentLocation.longitude, datePattern = activity.getString(R.string.date_pattern_short)
-                        )
-
-                        dailyForecasts = repository.processDailyForecast(
-                            response = response,
-                            latitude = currentLocation.latitude,
-                            longitude = currentLocation.longitude, datePattern = activity.getString(R.string.date_pattern_short)
-                        )
-
-                        forecastAdapter?.setUnitSystem(unitSystem)
-                        forecastAdapter?.setLocation(currentLocation, locationTimezone)
-                        forecastAdapter?.submitList(dailyForecasts)
-
-                        if (todayForecast != null) {
-                            selectedDayForecast = todayForecast
-                            updateDetailCard(todayForecast)
-                        } else if (dailyForecasts.isNotEmpty()) {
-                            selectedDayForecast = dailyForecasts.first()
-                            updateDetailCard(dailyForecasts.first())
-                        }
-
-                        val cloudMap = extractHourlyCloudCoverMap(response)
-                        astronomyManager.setLocation(currentLocation, locationTimezone)
-                        astronomyManager.currentHourlyCloudCoverMap = cloudMap
-
-                        when (astronomyManager.activeInlineSubTab) {
-                            InlineSubTab.NATURAL_LIGHT -> astronomyManager.updateInlineGoldenHourDisplay(currentLocation)
-                            InlineSubTab.DARK_SKY -> astronomyManager.updateDarkSkyDisplay(currentLocation)
-                            InlineSubTab.NIGHT_VISIBILITY -> astronomyManager.updateNightVisDisplay(currentLocation, cloudMap)
-                            InlineSubTab.SOLUNAR -> astronomyManager.updateSolunarDisplay(currentLocation)
-                            InlineSubTab.LUNAR_CALENDAR -> astronomyManager.updateInlineLunarCalendarDisplay(currentLocation)
-                            else -> {}
-                        }
-
-                        hourlyDisplayManager?.updateHourlyData(response, currentLocation, locationTimezone)
-
-                        updateAlertBanner()
-                        onWeatherLoaded?.invoke()
-                    },
-                    onFailure = {
-                        binding.layoutError.visibility = View.VISIBLE
-                        Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_failed_load_weather), Toast.LENGTH_SHORT).show()
-                    }
-                )
-            }
+            showLoadingEnded()
+            result.fold(
+                onSuccess = { response ->
+                    showForecast(response, Instant.now())
+                    binding.tvAttribution.text = model.getSourceAttribution(activity)
+                    redrawWidgetsOf(activity.applicationContext, place)
+                },
+                onFailure = {
+                    lastKnown = currentResponse
+                    val moment = Instant.now()
+                    if (!isShownRight(currentResponse, moment)) showForecast(currentResponse, moment)
+                    showError()
+                }
+            )
         }
     }
+
+    private fun showLoadingEnded() {
+        binding.pbLoading.visibility = View.GONE
+        binding.swipeRefresh.isRefreshing = false
+    }
+
+    private fun showError() {
+        val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
+        binding.layoutError.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
+        binding.tvErrorMessage.setTextColor(palette.textPrimary)
+        binding.layoutError.visibility = View.VISIBLE
+        Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_failed_load_weather), Toast.LENGTH_SHORT).show()
+    }
+
+    /** Draws the forecast on the screen again in the units that are set now. */
+    fun showInCurrentUnits() = showForecast(currentResponse, Instant.now())
+
+    /**
+     * Fills the whole screen from [response], or empties it when there is none. The card shows an old forecast as it was
+     * when it was fetched, under that date and time; the lists always begin with the present day and hour.
+     */
+    private fun showForecast(response: WeatherResponse?, now: Instant) {
+        currentResponse = response
+        shownPlace = currentLocation
+        shownOn = response?.dateAtPlace(now)
+        isShownAsPresent = response != null && isPresent(response, now)
+        locationTimezone = response?.placeZone()?.id
+
+        astronomyManager.setLocation(currentLocation, locationTimezone)
+        astronomyManager.currentHourlyCloudCoverMap = response?.let(HourlyMapper::hourlyCloudCover)
+        astronomyManager.updateActivePage()
+
+        shownDay = response?.let { dayOfTheCard(it, now) }
+        shownDay?.let(::updateDetailCard) ?: card.clear()
+
+        forecastAdapter?.setUnitSystem(locationPreferences.getUnitSystem())
+        forecastAdapter?.setLocation(currentLocation, locationTimezone)
+        forecastAdapter?.submitList(response?.let { daysFrom(it, now) }.orEmpty())
+        hourlyDisplayManager?.updateHourlyData(response, locationTimezone)
+    }
+
+    private fun momentOfTheCard(response: WeatherResponse?, now: Instant): Instant =
+        if (response == null || isShownAsPresent) now else response.fetchedAt
+
+    private fun dayOfTheCard(response: WeatherResponse, now: Instant): DayForecast? = repository.processTodayForecast(
+        response = response,
+        latitude = currentLocation.latitude,
+        longitude = currentLocation.longitude,
+        datePattern = activity.getString(R.string.date_pattern_short),
+        clock = Clock.fixed(momentOfTheCard(response, now), ZoneOffset.UTC)
+    )
+
+    private fun daysFrom(response: WeatherResponse, now: Instant): List<DayForecast> = repository.processDailyForecast(
+        response = response,
+        latitude = currentLocation.latitude,
+        longitude = currentLocation.longitude,
+        datePattern = activity.getString(R.string.date_pattern_short),
+        clock = Clock.fixed(now, ZoneOffset.UTC)
+    )
 
     fun updateAlertBanner() {
         alertBannerManager?.updateAlertBanner(currentLocation)
     }
 
     fun updateDetailCard(day: DayForecast) {
-        selectedDayForecast = day
-        val unitSystem = locationPreferences.getUnitSystem()
-        val is24Hour = DateFormat.is24HourFormat(activity)
-
-        val isToday = day.isToday
-        val dateHeader = if (isToday) {
-            val baseDateStr = day.formattedDate.uppercase(Locale.getDefault())
-            val currentTime = UnitUtils.formatLocationTime(locationTimezone, is24Hour)
-            "$baseDateStr • $currentTime • ${activity.getString(R.string.label_local_time)}"
-        } else {
-            day.formattedDate.uppercase(Locale.getDefault())
-        }
-
-        binding.tvSelectedDateHeader.text = dateHeader
-        val iconRes = WeatherCodeUtils.conditionIconRes(day.weatherCode)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivMainConditionIcon)?.apply {
-            setImageResource(iconRes)
-            val currentPalette = ColorPalette.forMode(locationPreferences.getThemeMode(), activity)
-            setColorFilter(currentPalette.brandPrimary)
-        }
-        binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, day.weatherCode)
-
-        val currentTemp = currentWeatherData?.temperature
-        if (currentTemp != null && isToday) {
-            binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(currentTemp, unitSystem)
-        } else {
-            binding.tvCurrentTemp.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
-        }
-        binding.tvCurrentTemp.visibility = View.VISIBLE
-
-        val apparentTemp = currentWeatherData?.apparentTemperature
-        if (shouldShowFeelsLike(isToday, apparentTemp)) {
-            val formattedFeelsLike = UnitUtils.formatTempPrecise(apparentTemp!!, unitSystem)
-            binding.tvFeelsLike.text = activity.getString(R.string.feels_like_format, formattedFeelsLike)
-            binding.tvFeelsLike.visibility = View.VISIBLE
-        } else {
-            binding.tvFeelsLike.visibility = View.GONE
-        }
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(day.tempMin, unitSystem)
-
-        val current = currentWeatherData
-        val windSpeed = current?.windSpeed ?: day.windSpeedMaxKmH
-        val windDir = current?.windDirection
-        val windGust = current?.windGusts ?: day.windGustsMaxKmH
-
-        val windSpeedStr = UnitUtils.formatWindSpeedPrimary(windSpeed, unitSystem, windDir)
-        val gustVal = UnitUtils.formatWindGusts(windSpeed, windGust, unitSystem)
-        val gustText = if (gustVal != null) activity.getString(R.string.gusts_secondary_format, gustVal) else null
-
-        val aqi = current?.airQualityIndex ?: day.airQualityIndex
-        val aqiStr = UnitUtils.formatAqi(activity, aqi)
-
-        val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
-        val humidityStr = humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(null)
-
-        val uv = current?.uvIndex ?: day.uvIndexMax
-        val uvStr = UnitUtils.formatUvIndex(uv)
-
-        val visibility = current?.visibilityMeters ?: day.visibilityMeters
-        val visStr = UnitUtils.formatVisibility(visibility, unitSystem)
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvWindSpeed)?.text = windSpeedStr
-        binding.root.findViewById<android.widget.TextView>(R.id.tvWindGusts)?.text = gustText
-        binding.root.findViewById<android.widget.TextView>(R.id.tvAqi)?.text = aqiStr
-        binding.root.findViewById<android.widget.TextView>(R.id.tvHumidity)?.text = humidityStr
-        binding.root.findViewById<android.widget.TextView>(R.id.tvUvIndex)?.text = uvStr
-        binding.root.findViewById<android.widget.TextView>(R.id.tvVisibility)?.text = visStr
-
-        // Solar Summary
-        val zoneId = astronomyManager.resolveZoneId(locationTimezone)
-        val solar = day.solarSummary
-
-        val srTimeStr = astronomyManager.formatInstant(solar?.sunrise, zoneId, is24Hour)
-        val ssTimeStr = astronomyManager.formatInstant(solar?.sunset, zoneId, is24Hour)
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunrise)?.text = if (solar?.sunrise != null) srTimeStr else activity.getString(R.string.label_no_sunrise)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunset)?.text = if (solar?.sunset != null) ssTimeStr else activity.getString(R.string.label_no_sunset)
-
-        val srAz = solar?.sunriseAzimuthDegrees
-        val ssAz = solar?.sunsetAzimuthDegrees
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunriseAzimuth)?.text = if (srAz != null) activity.getString(R.string.label_rising_at, "$srAz° (${UnitUtils.getDegreesToCompass(srAz.toDouble())})") else activity.getString(R.string.label_rising_at, "—")
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunsetAzimuth)?.text = if (ssAz != null) activity.getString(R.string.label_setting_at, "$ssAz° (${UnitUtils.getDegreesToCompass(ssAz.toDouble())})") else activity.getString(R.string.label_setting_at, "—")
-
-        val durationMins = solar?.daylightDurationMinutes
-        if (durationMins != null) {
-            val h = durationMins / 60
-            val m = durationMins % 60
-            binding.root.findViewById<android.widget.TextView>(R.id.tvTotalDaylight)?.text = "${h}h ${String.format(Locale.getDefault(), "%02dm", m)}"
-        } else {
-            binding.root.findViewById<android.widget.TextView>(R.id.tvTotalDaylight)?.text = "——"
-        }
-
-        // Single reference Instant and single Observer for Lunar calculations
-        val targetInstant = if (isToday) Instant.now() else day.date.atStartOfDay(zoneId).toInstant()
-        val lunarObserver = Observer(currentLocation.latitude, currentLocation.longitude)
-
-        val moonInfo = LunarCalculator.phaseAt(targetInstant)
-        val formattedPhase = LunarCalculator.formatPhaseDisplay(moonInfo, activity)
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvMoonPhase)?.text = formattedPhase.phaseNameWithEmoji
-        binding.root.findViewById<android.widget.TextView>(R.id.tvMoonCyclePercentage)?.text = formattedPhase.illuminationText
-
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricMoon)?.setOnClickListener {
-            showMoonPhaseDetailDialog(targetInstant, lunarObserver, zoneId)
-        }
-    }
-
-    private fun showMoonPhaseDetailDialog(targetInstant: Instant, observer: Observer, zoneId: ZoneId) {
-        if (activity.isFinishing || activity.isDestroyed) return
-
-        val palette = ColorPalette.forMode(locationPreferences.getThemeMode(), activity)
-
-        val currMoonInfo = LunarCalculator.phaseAt(targetInstant)
-        val formatted = LunarCalculator.formatPhaseDisplay(currMoonInfo, activity)
-
-        val startUtc = Instant.now()
-        val endUtc = startUtc.plus(30, ChronoUnit.DAYS)
-        val upcomingPhases = LunarCalculator.phaseEventsBetween(startUtc, endUtc)
-
-        val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
-        val upcomingLines = upcomingPhases.take(4).map { ev ->
-            val localTimeStr = AstroDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
-            val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"
-            "• $phaseNameStr: $localTimeStr"
-        }
-
-        val todayDate = targetInstant.atZone(zoneId).toLocalDate()
-        val moonEvents = LunarCalculator.moonEventsForLocalDate(todayDate, zoneId, observer)
-        val riseEvent = moonEvents.find { it.type == MoonEventType.MOONRISE }
-        val setEvent = moonEvents.find { it.type == MoonEventType.MOONSET }
-
-        val riseStr = if (riseEvent != null) {
-            val t = AstroDisplayTime.nearestMinute(riseEvent.instantUtc).atZone(zoneId).format(formatter)
-            "$t (${riseEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(riseEvent.azimuthDegrees)})"
-        } else activity.getString(R.string.moon_no_rise)
-
-        val setStr = if (setEvent != null) {
-            val t = AstroDisplayTime.nearestMinute(setEvent.instantUtc).atZone(zoneId).format(formatter)
-            "$t (${setEvent.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(setEvent.azimuthDegrees)})"
-        } else activity.getString(R.string.moon_no_set)
-
-        val dayDataList = com.weatherapp.libre.almanac.MoonAlmanacManager.getMoonAlmanac(
-            startDate = todayDate,
-            daysForward = 1,
-            location = currentLocation,
-            zoneId = zoneId,
-            hourlyCloudCoverMap = astronomyManager.currentHourlyCloudCoverMap
-        )
-        val dayData = dayDataList.firstOrNull()
-
-        val atmosphericLines = mutableListOf<String>()
-        if (dayData != null) {
-            if (dayData.moonbowProbability > 0.6) {
-                val pct = kotlin.math.round(dayData.moonbowProbability * 100).toInt()
-                atmosphericLines.add(activity.getString(R.string.lunar_moonbow_likely, pct))
-            }
-            if (dayData.haloProbability > 0.6) {
-                val pct = kotlin.math.round(dayData.haloProbability * 100).toInt()
-                atmosphericLines.add(activity.getString(R.string.lunar_halo_possible, pct))
-            }
-            if (dayData.coronaProbability > 0.6) {
-                val pct = kotlin.math.round(dayData.coronaProbability * 100).toInt()
-                atmosphericLines.add(activity.getString(R.string.lunar_corona_possible, pct))
-            }
-            if (dayData.parseleneProbability > 0.5) {
-                val pct = kotlin.math.round(dayData.parseleneProbability * 100).toInt()
-                atmosphericLines.add(activity.getString(R.string.lunar_parselene_possible, pct))
-            }
-
-            if (atmosphericLines.isEmpty()) {
-                atmosphericLines.add(activity.getString(R.string.lunar_atmospheric_unlikely_single))
-            }
-        }
-
-        val baseLines = mutableListOf(
-            activity.getString(R.string.moon_phase_label, formatted.phaseNameWithEmoji),
-            activity.getString(R.string.moon_illumination_label, formatted.illuminationText),
-            activity.getString(R.string.moon_age_label, String.format(Locale.US, "%.1f", currMoonInfo.ageDays)),
-            activity.getString(R.string.moon_distance_label, String.format(Locale.US, "%,.0f", currMoonInfo.geocentricDistanceKm)),
-            "",
-            activity.getString(R.string.moonrise_label, riseStr),
-            activity.getString(R.string.moonset_label, setStr)
-        )
-
-        if (atmosphericLines.isNotEmpty()) {
-            baseLines.add("")
-            baseLines.addAll(atmosphericLines)
-        }
-
-        baseLines.add("")
-        baseLines.add(activity.getString(R.string.upcoming_moon_phases_label))
-
-        val message = (baseLines + upcomingLines).joinToString("\n")
-
-        val density = activity.resources.displayMetrics.density
-
-        val dialog = MaterialAlertDialogBuilder(activity)
-            .setTitle(activity.getString(R.string.title_current_moon_phase))
-            .setMessage(message)
-            .setPositiveButton(activity.getString(R.string.btn_close), null)
-            .create()
-
-        dialog.setOnShowListener {
-            val shapeDrawable = com.google.android.material.shape.MaterialShapeDrawable(
-                com.google.android.material.shape.ShapeAppearanceModel.builder()
-                    .setAllCornerSizes(16 * density)
-                    .build()
-            ).apply {
-                fillColor = ColorStateList.valueOf(palette.surfaceCard)
-            }
-            dialog.window?.setBackgroundDrawable(shapeDrawable)
-
-            dialog.findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(palette.textPrimary)
-            dialog.findViewById<android.widget.TextView>(android.R.id.message)?.setTextColor(palette.textPrimary)
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setTextColor(palette.brandPrimary)
-        }
-
-        dialog.show()
-    }
-
-    private fun extractHourlyCloudCoverMap(response: WeatherResponse): Map<Instant, Double>? {
-        val h = response.hourly ?: return null
-        val times = h.time ?: return null
-        val covers = h.cloudCover ?: return null
-        val zoneId = astronomyManager.resolveZoneId(response.timezone)
-
-        val map = mutableMapOf<Instant, Double>()
-        val count = minOf(times.size, covers.size)
-        for (i in 0 until count) {
-            val tStr = times[i]
-            val cPct = covers[i]
-            if (cPct != null) {
-                try {
-                    val inst = java.time.LocalDateTime.parse(tStr).atZone(zoneId).toInstant()
-                    map[inst] = cPct / 100.0
-                } catch (e: Exception) {
-                    Log.w("WeatherDisplayManager", "Failed to parse hourly cloud cover time string: $tStr", e)
-                }
-            }
-        }
-        return map.ifEmpty { null }
+        shownDay = day
+        val now = Instant.now()
+        val saysItsAge = !isShownAsPresent && currentResponse?.isPastTheHour(now) == true
+        card.show(day, currentResponse?.current, currentLocation, locationTimezone, momentOfTheCard(currentResponse, now), saysItsAge)
     }
 
     fun setupHeroCardClickListener() {
         val heroView = binding.root.findViewById<View>(R.id.layoutHeroSection) ?: return
         heroView.setOnClickListener {
             val response = currentResponse
-            val fetchedAt = response?.fetchedAtEpochMillis ?: 0L
-            val activeModel = locationPreferences.getActiveModelForLocation(currentLocation)
+            val activeModel = activeModel()
             val sourceModel = response?.sourceModelName?.ifEmpty { activeModel.idKey } ?: activeModel.idKey
 
-            val formattedDateStr = if (fetchedAt > 0L) {
-                val zoneId = try {
-                    if (!response?.timezone.isNullOrEmpty()) ZoneId.of(response.timezone)
-                    else ZoneId.systemDefault()
-                } catch (e: Exception) {
-                    ZoneId.systemDefault()
-                }
-                val formatter = DateTimeFormatter.ofPattern("MMM d, h:mm a", Locale.getDefault())
-                Instant.ofEpochMilli(fetchedAt).atZone(zoneId).format(formatter)
+            val formattedDateStr = if (response != null && response.fetchedAtEpochMillis > 0L) {
+                val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
+                response.fetchedAt.atZone(response.placeZone()).format(formatter)
             } else {
                 activity.getString(R.string.label_unknown)
             }

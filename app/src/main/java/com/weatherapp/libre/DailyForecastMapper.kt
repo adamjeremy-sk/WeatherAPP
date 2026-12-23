@@ -3,20 +3,9 @@ package com.weatherapp.libre
 
 import java.time.Clock
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
-
-/** The date it is in the response's own time zone (UTC if the zone is missing or unknown). */
-private fun localToday(response: WeatherResponse, clock: Clock): LocalDate {
-    val localZone = try {
-        ZoneId.of(response.timezone ?: "UTC")
-    } catch (e: Exception) {
-        ZoneId.of("UTC")
-    }
-    return LocalDate.now(clock.withZone(localZone))
-}
 
 /** Position of [day] in `daily.time`, or -1 when the list does not have it. */
 private fun indexOfDay(times: List<String>, day: LocalDate): Int =
@@ -33,7 +22,7 @@ private fun daysAhead(today: LocalDate, date: LocalDate?): Int? =
 /** Today's maximum and minimum; both null when the list does not have today. */
 fun todayHighLow(response: WeatherResponse?, clock: Clock = Clock.systemUTC()): Pair<Double?, Double?> {
     val daily = response?.daily ?: return null to null
-    val todayIdx = indexOfDay(daily.time.orEmpty(), localToday(response, clock))
+    val todayIdx = indexOfDay(daily.time.orEmpty(), response.dateAtPlace(clock.instant()))
     return daily.temperatureMax?.getOrNull(todayIdx) to daily.temperatureMin?.getOrNull(todayIdx)
 }
 
@@ -48,7 +37,7 @@ fun WeatherRepository.processTodayForecast(
     val times = daily.time ?: return null
     if (times.isEmpty()) return null
 
-    val nowLocal = localToday(response, clock)
+    val nowLocal = response.dateAtPlace(clock.instant())
     val todayIdx = indexOfDay(times, nowLocal).coerceAtLeast(0)
 
     val dateStr = times[todayIdx]
@@ -82,7 +71,7 @@ fun WeatherRepository.processTodayForecast(
     val current = response.current
 
     val elevation = response.elevation ?: 0.0
-    val solarSummary = calculateSolarSummary(latitude, longitude, elevation, parsedTodayDate, response.timezone)
+    val solarSummary = calculateSolarSummary(latitude, longitude, elevation, parsedTodayDate, response.placeZone().id)
 
     return DayForecast(
         dateString = dateStr,
@@ -122,7 +111,7 @@ fun WeatherRepository.processDailyForecast(
     val times = daily.time ?: return emptyList()
     if (times.isEmpty()) return emptyList()
 
-    val nowLocal = localToday(response, clock)
+    val nowLocal = response.dateAtPlace(clock.instant())
     val resultList = mutableListOf<DayForecast>()
 
     for (i in times.indices) {
@@ -162,7 +151,7 @@ fun WeatherRepository.processDailyForecast(
 
         val dayDate = parsedDate ?: nowLocal
         val elevation = response.elevation ?: 0.0
-        val solarSummary = calculateSolarSummary(latitude, longitude, elevation, dayDate, response.timezone)
+        val solarSummary = calculateSolarSummary(latitude, longitude, elevation, dayDate, response.placeZone().id)
 
         resultList.add(
             DayForecast(

@@ -297,13 +297,11 @@ class LocationPreferences(val context: Context) {
         prefs.edit().putInt(KEY_ACTIVE_TAB_INDEX, index.coerceIn(0, maxIndex)).apply()
     }
 
-    fun getSavedInlineSubTab(): Int {
-        return prefs.getInt("app_inline_sub_tab_index", 0).coerceIn(0, 6)
-    }
+    /** The number of the page that was open, by its place in [InlineSubTab]; a number without a page is the first page. */
+    fun getSavedInlineSubTab(): Int =
+        prefs.getInt("app_inline_sub_tab_index", 0).takeIf { it in InlineSubTab.entries.indices } ?: 0
 
-    fun saveInlineSubTab(index: Int) {
-        prefs.edit().putInt("app_inline_sub_tab_index", index.coerceIn(0, 6)).apply()
-    }
+    fun saveInlineSubTab(index: Int) = prefs.edit().putInt("app_inline_sub_tab_index", index).apply()
 
     fun getSevenDayAsMenuItem(): Boolean {
         return prefs.getBoolean("app_seven_day_as_menu_item", false)
@@ -704,16 +702,16 @@ class LocationPreferences(val context: Context) {
         }
     }
 
-    fun checkAndPerformVersionMigration(currentVersionCode: Int, repository: WeatherRepository) {
+    fun checkAndPerformVersionMigration(currentVersionCode: Int) {
         clearPageCacheOnce()
         val lastVersionCode = prefs.getInt("app_last_run_version_code", -1)
         if (lastVersionCode != -1 && currentVersionCode > lastVersionCode) {
             val lastVersionName = prefs.getString("app_last_run_version_name", "v$lastVersionCode") ?: "v$lastVersionCode"
             val currentVersionName = "v$currentVersionCode"
 
-            clearSelectiveWipeData(repository)
+            clearSelectiveWipeData()
 
-            android.util.Log.i("MigrationManager", "Migration: Cleared transient cache for $lastVersionName -> $currentVersionName, preserved user preferences")
+            android.util.Log.i("MigrationManager", "Migration: Cleared leftovers for $lastVersionName -> $currentVersionName, preserved user preferences")
         }
         prefs.edit()
             .putInt("app_last_run_version_code", currentVersionCode)
@@ -721,18 +719,19 @@ class LocationPreferences(val context: Context) {
             .apply()
     }
 
-    fun clearSelectiveWipeData(repository: WeatherRepository) {
-        repository.clearMemoryAndDiskCache(this)
+    /**
+     * Removes what a new version has no use for. The forecasts stay: each file names its format, so one that this version
+     * cannot read counts as none, and [ForecastCacheStore] moves those of 0.9.0. A dismissal stays while its warning does.
+     */
+    private fun clearSelectiveWipeData() {
         val editor = prefs.edit()
-        val allKeys = prefs.all.keys
         val keysToRemove = mutableListOf<String>()
+        val dismissals = com.weatherapp.libre.alerts.DismissalsAtUpdate(context)
 
-        for (k in allKeys) {
-            if (k.startsWith("disk_cache_") ||
-                k.startsWith("web_page_") ||
+        for (k in prefs.all.keys) {
+            if (k.startsWith("web_page_") ||
                 k.startsWith("app_active_alert_") ||
-                (k.startsWith("app_alert_") && k != KEY_ALERT_CONSENT_STATE) ||
-                k.startsWith("app_alert_dismissed_") ||
+                (k.startsWith("app_alert_") && k != KEY_ALERT_CONSENT_STATE && !dismissals.isKept(k.removePrefix("${KEY_ALERT_DISMISSED}_"))) ||
                 k.startsWith("log_") ||
                 k.startsWith("temp_") ||
                 k == KEY_PENDING_REOPEN_THEME ||

@@ -326,7 +326,7 @@ class ShownAstronomyTimesTest {
         val model = prefs.getActiveModelForLocation(ottawa).openMeteoKey
         val key = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", ottawa.latitude, ottawa.longitude, model)
         val json = """{"latitude": 45.4215, "longitude": -75.6972, "timezone": "America/Toronto", "current": {"weather_code": 2}}"""
-        prefs.savePersistentCache(key, json, System.currentTimeMillis())
+        prefs.savePersistentCache(key, json, now.toEpochMilli())
 
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         val id = manager.createWidget(provider, layout)

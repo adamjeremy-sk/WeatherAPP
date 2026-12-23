@@ -53,7 +53,7 @@ class WidgetEveningSunsetTest {
         prefs.saveTabLocation(0, utqiagvik)
         val model = prefs.getActiveModelForLocation(utqiagvik).openMeteoKey
         val key = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", utqiagvik.latitude, utqiagvik.longitude, model)
-        prefs.savePersistentCache(key, FORECAST_JSON, System.currentTimeMillis())
+        prefs.savePersistentCache(key, FORECAST_JSON, NOON.toEpochMilli())
     }
 
     @Test

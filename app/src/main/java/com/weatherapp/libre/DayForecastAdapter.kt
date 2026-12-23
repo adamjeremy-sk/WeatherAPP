@@ -41,6 +41,9 @@ class DayForecastAdapter(
         notifyDataSetChanged()
     }
 
+    /** When the screen closes. */
+    fun stop() = moons.stop()
+
     private fun loadMoons() {
         val location = currentLocation ?: return
         moons.load(items.map { it.date }, location, placeZone())

@@ -332,7 +332,7 @@ class EcccCoverageTest {
         val alerts = alertsOf(provider(datamart, memoStore = memoStore).fetchAlertsForLocation(edmonton.copy(admin1 = null)))
 
         assertEquals(listOf(alertId), alerts.map { it.id })
-        assertEquals(true, memoStore.get("eccc_memo_CA_53.536_-113.515_$capFile")?.matched)
+        assertEquals(true, memoStore.get("eccc_memo_en_CA_53.536_-113.515_$capFile")?.matched)
     }
 
     @Test
@@ -423,9 +423,9 @@ class EcccCoverageTest {
             )
         )
         val memoStore = InMemoryEcccMemoStore().apply {
-            put("eccc_memo_CWWG_53.536_-113.515_earlier.cap", remembered("here"))
-            put("eccc_memo_CWWG_53.536_-113.5157_earlier.cap", remembered("a place whose longitude starts alike"))
-            put("eccc_memo_CWTO_53.536_-113.515_earlier.cap", remembered("another office"))
+            put("eccc_memo_en_CWWG_53.536_-113.515_earlier.cap", remembered("here"))
+            put("eccc_memo_en_CWWG_53.536_-113.5157_earlier.cap", remembered("a place whose longitude starts alike"))
+            put("eccc_memo_en_CWTO_53.536_-113.515_earlier.cap", remembered("another office"))
         }
         val complete = FakeDatamart().apply { serveRealFile() }
         val incomplete = FakeDatamart().apply {

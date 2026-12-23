@@ -10,8 +10,11 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
+import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
+import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.errorName
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.UnifiedAlert
@@ -87,6 +90,25 @@ class AlertSyncWorker(
             Log.d(TAG, "Enqueued immediate global alert sync worker.")
         }
 
+        /**
+         * Asks for one sync now that notifications can be shown, for the warnings that an earlier one could not show. While
+         * such a sync waits or runs, another one adds nothing: Android's answer and the return to the app come together.
+         */
+        fun runCatchUpSync(context: Context) {
+            val constraints = Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build()
+            WorkManager.getInstance(context).enqueueUniqueWork(
+                "GlobalAlertCatchUpSyncWork",
+                androidx.work.ExistingWorkPolicy.KEEP,
+                androidx.work.OneTimeWorkRequestBuilder<AlertSyncWorker>().setConstraints(constraints).build()
+            )
+            Log.d(TAG, "Enqueued catch-up global alert sync worker.")
+        }
+
+        /** Whether the user would read something else in [now] than in [before]: after a change of the phone's language. */
+        private fun hasOtherTexts(now: UnifiedAlert, before: UnifiedAlert): Boolean =
+            now.eventNative != before.eventNative || now.headline != before.headline || now.description != before.description ||
+                now.instruction != before.instruction || now.areaDesc != before.areaDesc
+
         /** Lets one sync run at a time in this process: a second one waits, then sees what the first one cached. */
         private val syncMutex = Mutex()
     }
@@ -111,6 +133,14 @@ class AlertSyncWorker(
         // First, so that what the fetches bring (an escalation, a Cancel) comes on top of it.
         // Only inside the mutex: of two syncs at once, one could replace what the other has just posted with sound.
         RestartNotifications.run(appContext, prefs)
+        val canShow = MissedNotifications.canShowOrMarks(appContext)
+        // Then the announcement at the end makes the only sound: this sync may be stopped before it, and the next one would
+        // not know what has sounded.
+        val isAnnouncedAtEnd = MissedNotifications.areMarked(appContext)
+
+        fun post(alert: UnifiedAlert, loc: LocationItem, silent: Boolean) {
+            if (canShow) AlertNotificationHelper.postUnifiedAlertNotification(appContext, alert, loc, silent = silent || isAnnouncedAtEnd)
+        }
         val knownAlerts = KnownAlerts.fromInput(inputData)
         val fetchedPlaces = mutableSetOf<String>()
         val syncedAlerts = mutableMapOf<String, List<UnifiedAlert>>()
@@ -126,7 +156,7 @@ class AlertSyncWorker(
             val place = GlobalAlertCache.cacheKey(loc)
             for (expired in GlobalAlertCache.removeExpiredForLocation(appContext, loc)) {
                 expiredHere[place] = expiredHere[place].orEmpty() + (expired.id to expired.severity)
-                com.weatherapp.libre.alerts.AlertNotificationHelper.cancelChainNotification(
+                AlertNotificationHelper.cancelChainNotification(
                     appContext,
                     GlobalAlertCache.chainKeyOf(expired),
                     loc
@@ -187,12 +217,7 @@ class AlertSyncWorker(
                             val wasToldBeforeExpiry = expiredHere[place]?.get(c.id)?.let { it.ordinal >= c.severity.ordinal } ?: false
 
                             if ((isNewChain || isEscalation) && !wasToldBeforeExpiry) {
-                                com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
-                                    context = appContext,
-                                    alert = c,
-                                    location = loc,
-                                    silent = false
-                                )
+                                post(c, loc, silent = false)
 
                                 val alertTimestamp = c.sent?.let { sentStr ->
                                     com.weatherapp.libre.alerts.AlertTime.parseOrNull(sentStr)?.toEpochMilli() ?: run {
@@ -213,32 +238,24 @@ class AlertSyncWorker(
                                     )
                                 )
                             } else {
-                                com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
-                                    context = appContext,
-                                    alert = c,
-                                    location = loc,
-                                    silent = true
-                                )
+                                post(c, loc, silent = true)
                             }
                         }
 
-                        // The same message with another expiry: re-post it silently, so that its timeout follows the new expiry.
+                        // The same message with another expiry, so that the notification's timeout follows it, or in another
+                        // language: re-post it silently. For new words alone, one that was swiped away stays away.
                         for (c in currentAlerts) {
                             val prev = previousById[c.id] ?: continue
                             // A known alert was posted above, perhaps with sound: a silent post would replace that one.
-                            if (c.expires != prev.expires && !takesOver(c) && !hasRisen(c) && knownSeverityOf(c) == null) {
-                                com.weatherapp.libre.alerts.AlertNotificationHelper.postUnifiedAlertNotification(
-                                    context = appContext,
-                                    alert = c,
-                                    location = loc,
-                                    silent = true
-                                )
-                            }
+                            if (takesOver(c) || hasRisen(c) || knownSeverityOf(c) != null) continue
+                            val isReworded = hasOtherTexts(c, prev) &&
+                                AlertNotificationHelper.isShown(appContext, GlobalAlertCache.chainKeyOf(c), loc)
+                            if (c.expires != prev.expires || isReworded) post(c, loc, silent = true)
                         }
 
                         for (key in previousByKey.keys) {
                             if (!currentChainKeys.contains(key)) {
-                                com.weatherapp.libre.alerts.AlertNotificationHelper.cancelChainNotification(
+                                AlertNotificationHelper.cancelChainNotification(
                                     appContext,
                                     key,
                                     loc
@@ -250,7 +267,7 @@ class AlertSyncWorker(
                         failedAttempts++
                         fetchedPlaces.remove(place)
                         failedPlaces.add(place)
-                        Log.w(TAG, "Alert sync failed for tab $i", result.cause)
+                        Log.w(TAG, "Alert sync failed for tab $i (${errorName(result.cause)})")
                         // DO NOT write to GlobalAlertCache
                         // DO NOT clear existing alerts
                         // DO NOT trigger notifications
@@ -259,12 +276,16 @@ class AlertSyncWorker(
             }
         }
 
+        val everyFetchFailed = totalAttempts > 0 && totalAttempts == failedAttempts
         GlobalAlertCache.clearExpiredAlerts(appContext)
-        if (hasConsentOrCancels(prefs)) StaleAlertCleanup.run(appContext, prefs, syncedAlerts, failedPlaces - syncedAlerts.keys)
+        if (hasConsentOrCancels(prefs)) {
+            if (canShow) MissedNotifications.announce(appContext, prefs, everyFetchFailed)
+            StaleAlertCleanup.run(appContext, prefs, syncedAlerts, failedPlaces - syncedAlerts.keys)
+        }
 
         // One early retry only: WorkManager lengthens the wait after each one, up to 5 hours, while success
         // brings the next regular run after 15 minutes.
-        if (totalAttempts > 0 && totalAttempts == failedAttempts && runAttemptCount == 0) {
+        if (everyFetchFailed && runAttemptCount == 0) {
             return Result.retry()
         }
         return Result.success()

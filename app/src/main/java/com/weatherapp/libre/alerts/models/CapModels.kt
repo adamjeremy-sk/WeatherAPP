@@ -12,8 +12,14 @@ data class CapAlert(
     val references: String? = null,
     val infoList: List<CapInfo> = emptyList(),
     val isTestFixture: Boolean = false,
-    val isSyntheticTest: Boolean = false
+    val isSyntheticTest: Boolean = false,
+    /** The blocks that say what those of [infoList] say in another language, for their texts: without shapes. */
+    val translations: List<CapInfo> = emptyList()
 ) {
+    /** False for a test, an exercise, a draft or a message between systems; a missing status counts as Actual. */
+    val isActual: Boolean
+        get() = isActualStatus(status)
+
     fun getReferencedIdentifiers(): List<String> {
         if (references.isNullOrBlank()) return emptyList()
         // Format of references is space or comma-separated tuples: "sender,identifier,sent" or just IDs
@@ -26,6 +32,9 @@ data class CapAlert(
         }.distinct()
     }
 }
+
+/** Whether a message with this CAP [status] is meant for the public; a missing or empty one counts as Actual. */
+fun isActualStatus(status: String?): Boolean = status.isNullOrBlank() || status.trim().equals("Actual", ignoreCase = true)
 
 data class CapInfo(
     val language: String = "en-CA",

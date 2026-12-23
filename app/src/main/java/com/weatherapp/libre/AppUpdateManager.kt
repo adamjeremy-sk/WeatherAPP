@@ -14,6 +14,11 @@ class AppUpdateManager(
     private val locationPreferences: LocationPreferences
 ) {
 
+    /** Counts a start of the app, and asks for a review at the 500th or else for an update. A turn of the phone is no start. */
+    fun onAppStart() {
+        if (locationPreferences.incrementAppLaunchCount() >= 500) show500LaunchMilestoneDialog() else checkPlayStoreUpdate(silent = true)
+    }
+
     fun checkPlayStoreUpdate(silent: Boolean = true) {
         if (!silent) {
             Toast.makeText(activity.applicationContext, R.string.toast_checking_updates, Toast.LENGTH_SHORT).show()

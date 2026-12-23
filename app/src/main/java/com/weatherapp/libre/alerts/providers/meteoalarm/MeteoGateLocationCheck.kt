@@ -1,6 +1,7 @@
 // Finds which listed warnings hold a location, and fetches the shapes and messages that this takes.
 package com.weatherapp.libre.alerts.providers.meteoalarm
 
+import com.weatherapp.libre.alerts.models.isActualStatus
 import kotlinx.coroutines.CancellationException
 import java.io.IOException
 
@@ -38,6 +39,7 @@ class MeteoGateLocationCheck(
     private var failure: Exception? = null
     private var needsFreshLinks = false
 
+    /** A message whose agency marks it as a test, an exercise or a draft counts nowhere: it is no warning, and it ends none. */
     suspend fun check(listing: MeteoGateListing): Result {
         shapes.putAll(listing.shapes)
         messages.putAll(listing.messages)
@@ -46,7 +48,7 @@ class MeteoGateLocationCheck(
         for ((alertId, areas) in listing.areas.groupBy { it.alertId }) {
             val holding = holdingAreas(areas.filter { !it.isEnded })
             if (holding.isNotEmpty()) {
-                messageOf(holding.first())?.let { hits.add(Hit(alertId, holding, it)) }
+                messageOf(holding.first())?.takeIf { isActualStatus(it.status) }?.let { hits.add(Hit(alertId, holding, it)) }
             } else {
                 endedHit(alertId, areas.filter { it.isEnded })?.let { ended.add(it) }
             }
@@ -91,7 +93,8 @@ class MeteoGateLocationCheck(
             else area.shapeLink?.let { atHand(it, shapes, memo::getShape) }
                 ?.let { MeteoGateShapeMatcher.holds(it, latitude, longitude) } == true
         }
-        val message = holding.firstOrNull()?.messageLink?.let { atHand(it, messages, memo::get) } ?: return null
+        val message = holding.firstOrNull()?.messageLink?.let { atHand(it, messages, memo::get) }
+            ?.takeIf { isActualStatus(it.status) } ?: return null
         return Hit(alertId, holding, message)
     }
 

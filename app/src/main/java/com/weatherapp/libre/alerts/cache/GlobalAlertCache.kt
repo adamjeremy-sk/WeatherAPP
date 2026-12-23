@@ -198,6 +198,12 @@ object GlobalAlertCache {
         return prefs.contains(key) && readEntry(prefs, key) != null
     }
 
+    /** The ids of the alerts stored under every location's key, expired ones too; null for an entry that is corrupt. */
+    fun storedIds(context: Context): Map<String, Set<String>?> {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        return prefs.all.keys.filter { it.startsWith(ENTRY_PREFIX) }.associateWith { key -> readEntry(prefs, key)?.map { it.id }?.toSet() }
+    }
+
     /** Removes every location's entry whose key is not in [keepKeys]; they are gone from the disk too when this returns. */
     fun removeEntriesExcept(context: Context, keepKeys: Set<String>): Unit = synchronized(lock) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)

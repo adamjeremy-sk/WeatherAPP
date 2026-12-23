@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.annotation.Keep
 import com.google.gson.Gson
 import com.google.gson.annotations.SerializedName
+import com.weatherapp.libre.alerts.errorName
 import com.weatherapp.libre.alerts.models.CapAlert
 import java.io.File
 import java.nio.file.Files
@@ -113,7 +114,7 @@ class EcccFolderMemo(cacheDir: File? = null) {
             Files.move(beside.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
             isUnsaved = false
         } catch (e: Exception) {
-            Log.w(TAG, "The finished ECCC hour folders could not be saved", e)
+            Log.w(TAG, "The finished ECCC hour folders could not be saved (${errorName(e)})")
         }
     }
 
@@ -166,7 +167,7 @@ class EcccFolderMemo(cacheDir: File? = null) {
                 if (files.isNotEmpty() && null !in files && folder.listedAt - folder.hourEnd >= LATE_FILES.seconds) folders[url] = folder
             }
         } catch (e: Exception) {
-            Log.w(TAG, "The finished ECCC hour folders could not be read, they are asked for again", e)
+            Log.w(TAG, "The finished ECCC hour folders could not be read, they are asked for again (${errorName(e)})")
             folders.clear()
         }
         return folders

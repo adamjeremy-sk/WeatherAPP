@@ -13,9 +13,9 @@ import com.weatherapp.libre.almanac.MoonAlmanacManager
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -25,6 +25,9 @@ import java.time.ZoneId
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "fr")
 class AstronomyWordsInFrenchTest {
+
+    @get:Rule
+    val activities = OpenActivities()
 
     private val context: Context = RuntimeEnvironment.getApplication()
     private val regina: ZoneId = ZoneId.of("America/Regina")
@@ -130,7 +133,7 @@ class AstronomyWordsInFrenchTest {
     }
 
     private fun weekTitle(): String {
-        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        val activity = activities.open(AppCompatActivity::class.java)
         val binding = ActivityMainBinding.inflate(activity.layoutInflater)
         activity.setContentView(binding.root)
         val manager = AstronomyDisplayManager(activity, binding, LocationPreferences(activity))

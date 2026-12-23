@@ -27,6 +27,17 @@ class LocationDialogManager(
     private val lifecycleScope: CoroutineScope
 ) {
 
+    private val openDialogs = mutableSetOf<Dialog>()
+
+    /** Closes what is open when the activity ends, as at a turn of the phone; its window would be left behind. */
+    fun cleanup() = openDialogs.toList().forEach { it.dismiss() }
+
+    private fun open(dialog: Dialog) {
+        openDialogs.add(dialog)
+        dialog.setOnDismissListener { openDialogs.remove(dialog) }
+        dialog.show()
+    }
+
     fun showSearchLocationDialog(onLocationSelected: (LocationItem) -> Unit) {
         if (activity.isFinishing || activity.isDestroyed) return
 
@@ -124,7 +135,7 @@ class LocationDialogManager(
         }
 
         if (!activity.isFinishing && !activity.isDestroyed) {
-            dialog.show()
+            open(dialog)
             dialogBinding.etSearchLocation.requestFocus()
         }
     }
@@ -177,7 +188,7 @@ class LocationDialogManager(
         }
 
         if (!activity.isFinishing && !activity.isDestroyed) {
-            dialog.show()
+            open(dialog)
         }
     }
 }

@@ -152,6 +152,10 @@
     <string name="solunar_minor_periods">Mineure : %1$s</string>
     <string name="label_local_time">Heure locale</string>
     <string name="toast_failed_load_weather">Échec du chargement des données météo</string>
+    <string name="error_forecast_not_loaded">Impossible de charger les prévisions. Vérifiez la connexion et réessayez.</string>
+    <string name="note_waiting_for_forecast">Ces heures s\'affichent dès que les prévisions sont chargées.</string>
+    <string name="hourly_data_ends">Fin des données horaires de ce modèle</string>
+    <string name="header_forecast_from">Prévisions de %1$s</string>
     <string name="title_current_moon_phase">Phase lunaire actuelle</string>
     <string name="btn_close">Fermer</string>
     <string name="title_golden_hour">Heure dorée</string>
@@ -604,6 +608,8 @@
     <string name="alert_banner_count">🚨 %1$d ALERTES MÉTÉO EN VIGUEUR</string>
     <string name="alert_banner_tap_details">Touchez pour voir les détails</string>
     <string name="alert_banner_multiple_sources">Plusieurs sources d\'alerte</string>
+    <string name="alert_details_title">Alertes météo en vigueur</string>
+    <string name="cd_dismiss_alert">Ignorer : %1$s</string>
     <!-- Date and time of an alert; the alert log and the "Issued" time leave out the last " z", the zone\'s short name -->
     <string name="alert_time_pattern">EEE d MMM • HH:mm z</string>
 

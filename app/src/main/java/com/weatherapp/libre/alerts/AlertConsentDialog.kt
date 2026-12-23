@@ -1,16 +1,13 @@
 package com.weatherapp.libre.alerts
 
 import android.app.Dialog
-import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
-import android.os.Build
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.button.MaterialButton
@@ -119,11 +116,7 @@ object AlertConsentDialog {
             locationPreferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
 
             AlertNotificationHelper.createNotificationChannels(activity)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                if (ContextCompat.checkSelfPermission(activity, android.Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                    activity.requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
-                }
-            }
+            NotificationPermission.askIfMissing(activity)
             com.weatherapp.libre.alerts.workers.AlertSyncWorker.schedule(activity.applicationContext)
 
             dialog.dismiss()

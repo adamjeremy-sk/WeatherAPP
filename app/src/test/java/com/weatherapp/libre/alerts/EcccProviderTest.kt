@@ -111,7 +111,7 @@ class EcccProviderTest {
         val testMemoStore = InMemoryEcccMemoStore()
 
         val capFilename = "T_WWCN13_C_CWTO_20260301120000.cap"
-        val memoKey = "eccc_memo_CWTO_43.6532_-79.3832_$capFilename"
+        val memoKey = "eccc_memo_en_CWTO_43.6532_-79.3832_$capFilename"
         testMemoStore.put(memoKey, EcccMemoEntry(matched = false))
 
         val mockClient = OkHttpClient.Builder()
@@ -155,7 +155,7 @@ class EcccProviderTest {
         val testMemoStore = InMemoryEcccMemoStore()
 
         val capFilename = "T_WWCN13_C_CWTO_20260301120000.cap"
-        val memoKey = "eccc_memo_CWTO_43.6532_-79.3832_$capFilename"
+        val memoKey = "eccc_memo_en_CWTO_43.6532_-79.3832_$capFilename"
 
         val cachedAlert = UnifiedAlert(
             id = "test-cap-id",
@@ -228,7 +228,7 @@ class EcccProviderTest {
             expires = null,
             areaDesc = "Toronto"
         )
-        val keyPrefix = "eccc_memo_CWTO_43.6532_-79.3832_"
+        val keyPrefix = "eccc_memo_en_CWTO_43.6532_-79.3832_"
         memoStore.put("${keyPrefix}T_WWCN13_C_CWTO_20260301120000.cap", EcccMemoEntry(matched = true, alert = remembered))
         assertEquals("Sanity: the alert is remembered", 1, memoStore.matchedAlerts(keyPrefix).size)
 
@@ -396,7 +396,7 @@ class EcccProviderTest {
     }
 
     @Test
-    fun testIsTestPropagation() = runBlocking {
+    fun testMessageOfStatusTestIsDropped() = runBlocking {
         val testMemoStore = InMemoryEcccMemoStore()
         val capXml = """
             <?xml version="1.0" encoding="UTF-8"?>
@@ -453,7 +453,6 @@ class EcccProviderTest {
 
         assertTrue(result is AlertFetchResult.Success)
         val alerts = (result as AlertFetchResult.Success).alerts
-        assertEquals(1, alerts.size)
-        assertTrue("isTest must be true when status is Test", alerts[0].isTest)
+        assertEquals("A message that the agency marks as a test is no warning", emptyList<UnifiedAlert>(), alerts)
     }
 }

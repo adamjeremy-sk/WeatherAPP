@@ -206,6 +206,7 @@ class SolarPhaseTextTest {
         val manager = newManager(activity)
         manager.inlineSolarPhaseAdapter = SolarPhaseAdapter()
         val zone = manager.resolveZoneId(null)
+        manager.setLocation(LocationPreferences.DEFAULT_OTTAWA, zone.id) // Without a known zone the page waits (audit H1).
         do { // Repeated only if midnight passes between setting the date and showing it.
             manager.inlineGoldenDate = LocalDate.now(zone)
             manager.updateInlineGoldenHourDisplay()

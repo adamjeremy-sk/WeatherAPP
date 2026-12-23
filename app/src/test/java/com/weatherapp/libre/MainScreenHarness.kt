@@ -1,0 +1,186 @@
+// Test helper: opens the real main screen over stored forecasts, with a network that fails, counts or keeps waiting.
+package com.weatherapp.libre
+
+import android.app.Application
+import android.os.Bundle
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.recyclerview.widget.RecyclerView
+import okhttp3.Interceptor
+import okhttp3.OkHttpClient
+import okhttp3.Response
+import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.shadows.ShadowDialog
+import java.io.IOException
+import java.time.Instant
+import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import java.util.Collections
+import java.util.Locale
+import java.util.TimeZone
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+
+/** Fails every request before it leaves the app, and notes the host that was asked for. */
+class DeadNetwork : Interceptor {
+    val hosts: MutableList<String> = Collections.synchronizedList(mutableListOf<String>())
+
+    /** While it is set and closed, every request waits: a slow network. */
+    @Volatile
+    var gate: CountDownLatch? = null
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        hosts.add(chain.request().url.host)
+        gate?.await(20, TimeUnit.SECONDS)
+        throw IOException("no network")
+    }
+
+    val forecastRequests: Int get() = synchronized(hosts) { hosts.count { it == "api.open-meteo.com" } }
+}
+
+val edmonton = LocationPreferences.DEFAULT_EDMONTON
+val montreal = LocationPreferences.DEFAULT_MONTREAL
+val sydney = LocationItem(id = 2L, name = "Sydney", country = "Australia", countryCode = "AU", latitude = -33.8688, longitude = 151.2093)
+val edmontonZone: ZoneId = ZoneId.of("America/Edmonton")
+val montrealZone: ZoneId = ZoneId.of("America/Toronto")
+val sydneyZone: ZoneId = ZoneId.of("Australia/Sydney")
+
+/**
+ * An answer of the service, fetched at [fetched]: 8 days from that date in [zone] and their hours. The temperature of an
+ * hour is that hour of the day, so a row shows which one it is; the maximum of day n is 20 + n.
+ */
+fun forecastJson(
+    zone: ZoneId,
+    fetched: Instant,
+    temperature: Double,
+    withOffset: Boolean = true,
+    model: ForecastModel = ForecastModel.GEM,
+    windDirection: Int = 180,
+    uv: Double = 1.0
+): String {
+    val firstDay = fetched.atZone(zone).toLocalDate()
+    val days = (0L until 8L).map { firstDay.plusDays(it) }
+    val hours = days.flatMap { day -> (0..23).map { "\"${day}T%02d:00\"".format(Locale.US, it) } }
+    val offset = if (withOffset) "\"utc_offset_seconds\":${zone.rules.getOffset(fetched).totalSeconds}," else ""
+    fun daily(name: String, value: (Int) -> Any) = "\"$name\":[${days.indices.joinToString(",") { value(it).toString() }}]"
+    fun everyHour(name: String, value: Any) = "\"$name\":[${hours.joinToString(",") { value.toString() }}]"
+    return """{"latitude":1.0,"longitude":1.0,"elevation":10.0,$offset"timezone":"${zone.id}",
+        "current":{"temperature_2m":$temperature,"relative_humidity_2m":61,"apparent_temperature":${temperature - 1},"weather_code":3,
+        "wind_speed_10m":10.0,"wind_direction_10m":$windDirection,"visibility":9000,"uv_index":$uv,"cloud_cover":50},
+        "daily":{${daily("time") { "\"${days[it]}\"" }},${daily("weather_code") { 3 }},${daily("temperature_2m_max") { 20.0 + it }},
+        ${daily("temperature_2m_min") { it }}},
+        "hourly":{"time":[${hours.joinToString(",")}],"temperature_2m":[${hours.indices.joinToString(",") { "${it % 24}.0" }}],
+        ${everyHour("cloud_cover", 50)},${everyHour("wind_speed_10m", 10.0)},${everyHour("wind_direction_10m", windDirection)},
+        ${everyHour("uv_index", uv)}},
+        "fetched_at_epoch_millis":${fetched.toEpochMilli()},"source_model_name":"${model.idKey}"}"""
+}
+
+fun LocationPreferences.storeForecast(
+    place: LocationItem,
+    zone: ZoneId,
+    fetched: Instant,
+    temperature: Double,
+    withOffset: Boolean = true,
+    model: ForecastModel = ForecastModel.GEM,
+    windDirection: Int = 180,
+    uv: Double = 1.0
+) = storeForecastFile(place, forecastJson(zone, fetched, temperature, withOffset, model, windDirection, uv), fetched.toEpochMilli(), model)
+
+fun LocationPreferences.storeForecastFile(place: LocationItem, json: String, fetchedMillis: Long, model: ForecastModel = ForecastModel.GEM) =
+    savePersistentCache(
+        String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", place.latitude, place.longitude, model.openMeteoKey), json, fetchedMillis
+    )
+
+/** A forecast of 0 minutes ago is fresh: of the date that it is at the place, whenever the test runs. */
+fun minutesAgo(minutes: Long): Instant = Instant.now().minus(minutes, ChronoUnit.MINUTES)
+
+/** The main screen with Edmonton, Montreal and Sydney on its tabs. Call [open] after the forecasts are stored, and [close] at the end. */
+class MainScreenHarness {
+    val app: Application = RuntimeEnvironment.getApplication()
+    val network = DeadNetwork()
+    val preferences = LocationPreferences(app)
+    lateinit var controller: ActivityController<MainActivity>
+    private val previousZone: TimeZone = TimeZone.getDefault()
+
+    val main: MainActivity get() = controller.get()
+
+    init {
+        initializeWorkManagerWithoutWidgetSync(app)
+        preferences.setFirstLaunchCompleted()
+        preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_OUT)
+        preferences.saveTabCount(3)
+        listOf(edmonton, montreal, sydney).forEachIndexed(preferences::saveTabLocation)
+    }
+
+    fun phoneIn(zone: String) = TimeZone.setDefault(TimeZone.getTimeZone(zone))
+
+    fun open(state: Bundle? = null): MainActivity {
+        controller = Robolectric.buildActivity(MainActivity::class.java)
+        main.repository = WeatherRepository(OkHttpClient.Builder().addInterceptor(network).build())
+        if (state == null) controller.setup() else controller.setup(state)
+        idle()
+        return main
+    }
+
+    /** What a turn of the phone does: this activity ends and a new one starts from its saved state. */
+    fun turnThePhone() {
+        val state = Bundle()
+        controller.pause().stop().saveInstanceState(state).destroy()
+        open(state)
+    }
+
+    fun toTheBackAndToTheFront() {
+        controller.pause().stop()
+        idle()
+        controller.start().resume()
+        idle()
+    }
+
+    fun idle() = shadowOf(app.mainLooper).idle()
+
+    fun await(what: String, condition: () -> Boolean) {
+        repeat(2000) {
+            idle()
+            if (condition()) return
+            Thread.sleep(5)
+        }
+        throw AssertionError("Timed out waiting for $what")
+    }
+
+    /** Until the load that runs has failed, which shows the error panel. */
+    fun awaitFailedLoad() = await("the end of the load") {
+        main.binding.pbLoading.visibility == View.GONE && main.binding.layoutError.visibility == View.VISIBLE
+    }
+
+    fun selectTab(index: Int) {
+        main.binding.tabLayoutLocations.getTabAt(index)!!.select()
+        idle()
+    }
+
+    fun text(id: Int): String = main.findViewById<TextView>(id).text.toString()
+
+    /** The texts of every row of the list [id]. */
+    fun rowsOf(id: Int): List<List<String>> {
+        val adapter = main.findViewById<RecyclerView>(id).adapter ?: return emptyList()
+        return (0 until adapter.itemCount).map { position ->
+            val holder = adapter.createViewHolder(FrameLayout(main), adapter.getItemViewType(position))
+            adapter.bindViewHolder(holder, position)
+            holder.itemView.allTexts()
+        }
+    }
+
+    fun close() {
+        network.gate?.countDown()
+        if (::controller.isInitialized) {
+            ShadowDialog.getShownDialogs().forEach { it.dismiss() }
+            controller.pause().stop().destroy()
+        }
+        TimeZone.setDefault(previousZone)
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_UNSPECIFIED)
+    }
+}

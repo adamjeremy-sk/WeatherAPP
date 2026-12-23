@@ -18,9 +18,9 @@ import com.weatherapp.libre.golden.UsnoRiseSet
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -39,6 +39,9 @@ import java.util.Locale
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
 class RunningNightTest {
+
+    @get:Rule
+    val activities = OpenActivities()
 
     private companion object {
         /** The published times are rounded to the minute and so are the shown ones. */
@@ -77,7 +80,7 @@ class RunningNightTest {
     }
 
     private fun newManager(): AstronomyDisplayManager {
-        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        val activity = activities.open(AppCompatActivity::class.java)
         val binding = ActivityMainBinding.inflate(activity.layoutInflater)
         activity.setContentView(binding.root)
         return AstronomyDisplayManager(activity, binding, LocationPreferences(activity)).also { it.setLocation(calgary, zone.id) }
@@ -172,7 +175,7 @@ class RunningNightTest {
         val model = prefs.getActiveModelForLocation(calgary).openMeteoKey
         val key = String.format(Locale.US, "cache_v2_%.4f_%.4f_%s", calgary.latitude, calgary.longitude, model)
         val json = """{"latitude": 51.0447, "longitude": -114.0719, "timezone": "${zone.id}", "current": {"weather_code": 2}}"""
-        prefs.savePersistentCache(key, json, System.currentTimeMillis())
+        prefs.savePersistentCache(key, json, at(time).toEpochMilli())
 
         val manager = shadowOf(AppWidgetManager.getInstance(context))
         val id = manager.createWidget(WeatherWidgetProvider4x2::class.java, R.layout.widget_layout_4x2)

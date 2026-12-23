@@ -1,0 +1,94 @@
+// The warnings that the main screen shows for a place, with their texts ready to be shown on the banner and on the details screen.
+package com.weatherapp.libre.alerts
+
+import android.content.Context
+import android.util.Log
+import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.LocationPreferences
+import com.weatherapp.libre.R
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.routing.AlertProviderRouter
+import com.weatherapp.theme.ColorPalette
+import java.time.DateTimeException
+import java.time.Instant
+import java.time.ZoneId
+import java.util.Locale
+
+data class DisplayAlert(
+    val id: String,
+    val event: String,
+    /** The event in capitals, with the warning sign or, for a made-up alert, the word TEST. */
+    val title: String,
+    val headline: String,
+    val instruction: String?,
+    val description: String?,
+    val area: String?,
+    val severity: AlertSeverity,
+    val source: String,
+    /** When it was issued and when it expires; null when one of the two cannot be told. */
+    val times: String?,
+    /** When it expires, or null when that cannot be told. */
+    val expiry: String?
+) {
+    fun colorIn(palette: ColorPalette): Int = when (severity) {
+        AlertSeverity.RED -> palette.alertExtreme
+        AlertSeverity.ORANGE -> palette.alertSevere
+        AlertSeverity.YELLOW -> palette.alertModerate
+        else -> palette.alertMinor
+    }
+
+    companion object {
+        private const val TAG = "DisplayAlert"
+
+        /** The warnings of [location] in force at [moment] that were not dismissed, the most severe first and of those the latest; none without the user's consent. */
+        fun activeAt(context: Context, preferences: LocationPreferences, location: LocationItem, moment: Instant): List<DisplayAlert> {
+            if (preferences.getAlertConsentState() != LocationPreferences.ALERT_CONSENT_OPT_IN || !hasAlertService(location)) return emptyList()
+            return GlobalAlertCache.readAlertsForLocation(context, location, moment)
+                .filter { !preferences.isAlertDismissed(it.id, location) }
+                .sortedWith(compareByDescending<UnifiedAlert> { it.severity }.thenByDescending { AlertTime.parseOrNull(it.sent) ?: Instant.MIN })
+                .map { of(it, location, context) }
+        }
+
+        private fun hasAlertService(location: LocationItem): Boolean =
+            location.countryCode.equals("CA", ignoreCase = true) || location.country.equals("Canada", ignoreCase = true) ||
+                location.countryCode?.uppercase(Locale.US) in AlertProviderRouter.METEOALARM_COUNTRY_CODES
+
+        private fun of(alert: UnifiedAlert, location: LocationItem, context: Context): DisplayAlert {
+            val event = alert.eventNative.uppercase(Locale.getDefault())
+            val issued = timeText(context, alert.sent, withZone = false)
+            // "Until further notice" is for an alert that has no expiry at all.
+            val expires = if (alert.expires == null) context.getString(R.string.alert_until_further_notice) else timeText(context, alert.expires, withZone = true)
+            return DisplayAlert(
+                id = alert.id,
+                event = alert.eventNative,
+                title = if (alert.isTest) context.getString(R.string.alert_test_prefix, event) else "🚨 $event",
+                headline = alert.headline ?: context.getString(R.string.alert_in_effect_for, alert.eventNative, location.displayName),
+                instruction = alert.instruction,
+                description = alert.description,
+                area = (alert.areaDesc ?: location.displayName).takeIf { it.isNotBlank() }?.let { context.getString(R.string.alert_label_area, it) },
+                severity = alert.severity,
+                source = when (alert.source) {
+                    AlertSource.METEOALARM -> context.getString(R.string.source_meteoalarm)
+                    AlertSource.ECCC -> context.getString(R.string.source_eccc_protocol)
+                    else -> alert.source.name
+                },
+                times = if (issued == null || expires == null) null else context.getString(R.string.alert_label_issued_expires, issued, expires),
+                expiry = expires?.let { context.getString(R.string.alert_label_expires, it) }
+            )
+        }
+
+        /** [text]'s moment on the phone's clock, or null when it cannot be read or shown. */
+        private fun timeText(context: Context, text: String?, withZone: Boolean): String? {
+            val moment = AlertTime.parseOrNull(text) ?: return null
+            return try {
+                AlertTime.formatter(context, withZone).format(moment.atZone(ZoneId.systemDefault()))
+            } catch (e: DateTimeException) {
+                Log.w(TAG, "An alert time is out of range (${errorName(e)})")
+                null
+            }
+        }
+    }
+}

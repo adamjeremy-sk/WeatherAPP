@@ -180,6 +180,10 @@
     <!-- Weather Display Strings -->
     <string name="label_local_time">Local Time</string>
     <string name="toast_failed_load_weather">Failed to load weather data</string>
+    <string name="error_forecast_not_loaded">The forecast could not be loaded. Check the connection and try again.</string>
+    <string name="note_waiting_for_forecast">These times appear when the forecast has loaded.</string>
+    <string name="hourly_data_ends">Hourly data ends here for this model</string>
+    <string name="header_forecast_from">Forecast from %1$s</string>
     <string name="title_current_moon_phase">Current Moon Phase</string>
     <string name="btn_close">Close</string>
 
@@ -661,6 +665,8 @@
     <string name="alert_banner_count">🚨 %1$d ACTIVE WEATHER ALERTS</string>
     <string name="alert_banner_tap_details">Tap to view details</string>
     <string name="alert_banner_multiple_sources">Multiple alert sources</string>
+    <string name="alert_details_title">Active Weather Alerts</string>
+    <string name="cd_dismiss_alert">Dismiss: %1$s</string>
     <!-- Date and time of an alert; the alert log and the "Issued" time leave out the last " z", the zone\'s short name -->
     <string name="alert_time_pattern">EEE, MMM d • h:mm a z</string>
 

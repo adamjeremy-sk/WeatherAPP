@@ -18,9 +18,9 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
@@ -33,6 +33,9 @@ import kotlin.math.roundToInt
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
 class MoonOfADateTest {
+
+    @get:Rule
+    val activities = OpenActivities()
 
     private companion object {
         const val DASHES = "——"
@@ -158,7 +161,7 @@ class MoonOfADateTest {
     // The calendar week
 
     private fun newManager(): AstronomyDisplayManager {
-        val activity = Robolectric.buildActivity(AppCompatActivity::class.java).setup().get()
+        val activity = activities.open(AppCompatActivity::class.java)
         val binding = ActivityMainBinding.inflate(activity.layoutInflater)
         activity.setContentView(binding.root)
         return AstronomyDisplayManager(activity, binding, LocationPreferences(activity))
@@ -178,8 +181,8 @@ class MoonOfADateTest {
     fun theCalendarWeekIsNotCalculatedOnTheMainThread() {
         val manager = newManager()
         val clouds = ThreadsThatRead(mapOf(Instant.EPOCH to 0.5))
+        manager.setLocation(reginaPlace, regina.id) // First: a change of place forgets the clouds (R5.2).
         manager.currentHourlyCloudCoverMap = clouds
-        manager.setLocation(reginaPlace, regina.id)
         manager.updateInlineLunarCalendarDisplay(reginaPlace)
         idleMainLooperUntil { manager.lunarCalendarAdapter.itemCount == 7 }
 

@@ -12,6 +12,7 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.R
 import com.weatherapp.libre.UnitSystem
+import com.weatherapp.libre.WidgetSyncWorker
 import com.weatherapp.libre.databinding.DialogBehaviourScreenBinding
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
@@ -110,11 +111,9 @@ class BehaviourScreen(
             dialogBinding.btnUnitsChoice.text = if (newUnits == UnitSystem.US_CUSTOMARY) activity.getString(R.string.units_us_short) else activity.getString(R.string.units_metric_short)
             dialogBinding.tvUnitsDesc.text = if (newUnits == UnitSystem.US_CUSTOMARY) activity.getString(R.string.units_us_long) else activity.getString(R.string.units_metric_long)
 
-            // Clear weather cache and reload weather for active tab immediately
-            if (activity is MainActivity) {
-                activity.repository.clearMemoryAndDiskCache(locationPreferences)
-                activity.weatherDisplayManager.loadWeather(forceRefresh = true)
-            }
+            // The stored forecasts are metric, whatever the units: they are converted when they are shown
+            (activity as? MainActivity)?.weatherDisplayManager?.showInCurrentUnits()
+            WidgetSyncWorker.notifyWidgetsInvalidated(activity.applicationContext)
 
             Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_units_updated), Toast.LENGTH_SHORT).show()
         }

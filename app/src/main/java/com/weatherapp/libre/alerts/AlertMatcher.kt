@@ -2,6 +2,7 @@ package com.weatherapp.libre.alerts
 
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.CapAlert
+import com.weatherapp.libre.alerts.models.CapArea
 import com.weatherapp.libre.alerts.models.CapInfo
 import java.util.Locale
 import kotlin.math.*
@@ -20,7 +21,8 @@ object AlertMatcher {
         val isMatched: Boolean,
         val rule: MatchRule,
         val matchedAreaDesc: String? = null,
-        val matchedInfo: CapInfo? = null
+        val matchedInfo: CapInfo? = null,
+        val matchedArea: CapArea? = null
     )
 
     /**
@@ -59,7 +61,7 @@ object AlertMatcher {
             // Rule 1: Point in polygon
             for (polygon in area.polygons) {
                 if (isPointInPolygon(location.latitude, location.longitude, polygon)) {
-                    return MatchResult(true, MatchRule.POLYGON, area.areaDesc, info)
+                    return MatchResult(true, MatchRule.POLYGON, area.areaDesc, info, area)
                 }
             }
 
@@ -70,7 +72,7 @@ object AlertMatcher {
                     circle.centerLat, circle.centerLon
                 )
                 if (distKm <= circle.radiusKm) {
-                    return MatchResult(true, MatchRule.CIRCLE, area.areaDesc, info)
+                    return MatchResult(true, MatchRule.CIRCLE, area.areaDesc, info, area)
                 }
             }
 
@@ -79,7 +81,7 @@ object AlertMatcher {
                 area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) } &&
                 areaNameMatches(area.areaDesc, location.name)
             ) {
-                return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info)
+                return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info, area)
             }
         }
 

@@ -1,8 +1,14 @@
 // Tests the weather alerts screen: the consent switch, the lead times, the debug test alerts and Back.
 package com.weatherapp.libre.settings
 
+import android.Manifest
 import android.app.Dialog
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.provider.Settings
 import android.view.View
+import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import android.widget.Button
@@ -10,10 +16,17 @@ import android.widget.EditText
 import android.widget.ListView
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
+import androidx.work.testing.TestListenableWorkerBuilder
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.libre.alerts.GlobalAlertTestHarness
+import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.AlertProvider
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.withDescendants
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -108,6 +121,80 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         idle()
         assertEquals(LocationPreferences.ALERT_CONSENT_OPT_OUT, preferences.getAlertConsentState())
         assertEquals(listOf(WorkInfo.State.CANCELLED), periodicSync())
+    }
+
+    private fun warning(id: String) = UnifiedAlert(
+        id = id, source = AlertSource.ECCC, locationLat = 0.0, locationLon = 0.0, severity = AlertSeverity.ORANGE, eventNative = "Wind",
+        headline = id, description = null, instruction = null, onset = null, expires = "2099-01-01T00:00:00Z", areaDesc = null
+    )
+
+    private val notifications get() = app.getSystemService(NotificationManager::class.java)
+
+    private fun sync(vararg found: UnifiedAlert) {
+        val worker = TestListenableWorkerBuilder.from(app, AlertSyncWorker::class.java).build()
+        worker.providerOverride = object : AlertProvider {
+            override val source: AlertSource get() = AlertSource.ECCC
+            override suspend fun fetchAlertsForLocation(location: LocationItem) =
+                AlertFetchResult.Success(if (location.name == LocationPreferences.DEFAULT_EDMONTON.name) found.toList() else emptyList())
+        }
+        runBlocking { worker.doWork() }
+    }
+
+    /** Edmonton's warning on the phone, and a notification that is not an alert; alerts are on. */
+    private fun warnedPhone(): Dialog {
+        shadowOf(app).grantPermissions(Manifest.permission.POST_NOTIFICATIONS)
+        Settings.Global.putInt(app.contentResolver, Settings.Global.BOOT_COUNT, 7)
+        preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
+        sync(warning("gale"))
+        notifications.createNotificationChannel(NotificationChannel("other", "Other", NotificationManager.IMPORTANCE_LOW))
+        notifications.notify(3, Notification.Builder(app, "other").setSmallIcon(R.drawable.ic_map_pin).build())
+        assertEquals("Sanity", 2, notifications.activeNotifications.size)
+        return openScreen()
+    }
+
+    @Test
+    fun switchingAlertsOffTakesTheirNotificationsAwayAtOnce() {
+        warnedPhone().check(R.id.switchAlerts).isChecked = false
+
+        assertEquals("Only the one that is no alert is left", listOf(3), notifications.activeNotifications.map { it.id })
+    }
+
+    @Test
+    fun switchingAlertsOnAgainBringsAWarningInForceBackSilently() {
+        val switch = warnedPhone().check(R.id.switchAlerts)
+        switch.isChecked = false
+        switch.isChecked = true
+        idle()
+
+        sync(warning("gale"))
+
+        val back = notifications.activeNotifications.single { it.id != 3 }.notification
+        assertEquals("gale", back.extras.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertEquals("Without sound", Notification.GROUP_ALERT_SUMMARY, back.groupAlertBehavior)
+        notifications.cancelAll()
+        sync(warning("gale"))
+        assertEquals("Once only", 0, notifications.activeNotifications.size)
+    }
+
+    /** Alerts off takes the notifications (R5.1, L1) and an update sorts the dismissals (R5.2, L17): neither undoes a dismissal. */
+    @Test
+    fun aDismissalOutlivesAlertsOffAnUpdateOfTheAppAndAlertsOnAgain() {
+        val switch = warnedPhone().check(R.id.switchAlerts)
+        sync(warning("gale"), warning("flood"))
+        val edmonton = LocationPreferences.DEFAULT_EDMONTON
+        preferences.dismissAlert("gale", edmonton)
+
+        switch.isChecked = false
+        app.getSharedPreferences("weather_location_prefs", 0).edit().putInt("app_last_run_version_code", 1).commit()
+        preferences.checkAndPerformVersionMigration(2)
+        assertEquals("Still none after the update", listOf(3), notifications.activeNotifications.map { it.id })
+        switch.isChecked = true
+        idle()
+        sync(warning("gale"), warning("flood"))
+
+        assertTrue(preferences.isAlertDismissed("gale", edmonton))
+        main.weatherDisplayManager.updateAlertBanner()
+        assertEquals("Only the other one is on the banner", "flood", main.findViewById<android.widget.TextView>(R.id.tvAlertHeadline).text.toString())
     }
 
     @Test

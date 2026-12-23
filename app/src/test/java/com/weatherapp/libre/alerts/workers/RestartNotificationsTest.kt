@@ -404,7 +404,10 @@ class RestartNotificationsTest {
         assertEquals("Listed keys", emptyList<String>(), CacheInspector.inspectAll(context).map { it.key })
     }
 
-    /** Restarts while notifications cannot be shown, and expects the warning once, silently, in the first sync after [allow]. */
+    /**
+     * Restarts while notifications cannot be shown, and expects the warning once in the first sync after [allow]: with sound
+     * since R5.1, because such a warning may never have been announced (audit H2).
+     */
     private fun assertPostedOnlyOnceAllowed(forbid: () -> Unit, allow: () -> Unit) {
         syncedAtBoot7()
         cache(toronto, alert("active"))
@@ -416,7 +419,7 @@ class RestartNotificationsTest {
 
         allow()
         repeat(2) { sync { failure } }
-        assertEquals("Allowed", listOf(idOf("active") to true) to 8, posts.toList() to storedBootCount())
+        assertEquals("Allowed", listOf(idOf("active") to false) to 8, posts.toList() to storedBootCount())
     }
 
     @Test
@@ -442,7 +445,23 @@ class RestartNotificationsTest {
         app.grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
         repeat(2) { sync { failure } }
 
-        assertEquals("Allowed after the restart", listOf(idOf("active") to true) to 8, posts.toList() to storedBootCount())
+        assertEquals("Allowed after the restart", listOf(idOf("active") to false) to 8, posts.toList() to storedBootCount())
+    }
+
+    @Test
+    fun aDismissedAlertComesBackSilentlyAfterARestartWithoutThePermission() {
+        val app = shadowOf(RuntimeEnvironment.getApplication())
+        syncedAtBoot7()
+        cache(toronto, alert("active"), alert("dismissed"))
+        prefs.dismissAlert("dismissed", toronto)
+        startPhone(8)
+        app.denyPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        sync { failure }
+        app.grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+
+        repeat(2) { sync { failure } }
+
+        assertEquals(listOf(idOf("dismissed") to true, idOf("active") to false), posts)
     }
 
     @Test

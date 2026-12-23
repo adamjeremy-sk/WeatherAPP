@@ -184,6 +184,7 @@ tasks.matching { it.name == "preBuild" }.configureEach {
 }
 
 tasks.withType<Test>().configureEach {
+    maxHeapSize = "1g" // All tests run in one JVM, and screens that older tests leave open fill Gradle's default of 512 MB.
     inputs.files(
         rootProject.file("config/protected.sha256"),
         rootProject.file("app/proguard-rules.pro"),
