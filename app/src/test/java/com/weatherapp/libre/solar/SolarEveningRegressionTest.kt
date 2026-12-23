@@ -1,6 +1,8 @@
 package com.weatherapp.libre.solar
 
+import com.weatherapp.libre.SolarPhaseKind
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
@@ -154,7 +156,7 @@ class SolarEveningRegressionTest {
                     }
                 }
 
-                // Verify Core Twilight Chain Continuity & No Band Spans Midnight
+                // Verify Core Twilight Chain Continuity & Every Band on Its Side of Noon
                 val details = SolarLightingEngine.calculateChronologicalSolarPhases(date, zoneId, observer)
                 if (details.size > 1) { // Skip polar single-row
                     val rowMap = details.associateBy { it.stepIndex }
@@ -173,13 +175,13 @@ class SolarEveningRegressionTest {
                         assertEquals("[$name $date] Row 14 Astro end != Row 15 Night start", r14.endInstant, r15.startInstant)
                     }
 
-                    // No twilight band spans midnight
+                    // Every band lies on its own side of the date's noon; it may span midnight
                     for (cur in details) {
-                        if (cur.startInstant != null && cur.endInstant != null && cur.name != "Night" && cur.name != "Daytime") {
-                            val startLocalDate = cur.startInstant.atZone(zoneId).toLocalDate()
-                            val endLocalDate = cur.endInstant.atZone(zoneId).toLocalDate()
-                            assertEquals("[$name $date] Phase ${cur.name} spans midnight ($startLocalDate to $endLocalDate)", date, startLocalDate)
-                            assertEquals("[$name $date] Phase ${cur.name} spans midnight ($startLocalDate to $endLocalDate)", date, endLocalDate)
+                        if (noon != null && (cur.kind.name.endsWith("_MORNING") || cur.kind == SolarPhaseKind.SUNRISE)) {
+                            assertFalse("[$name $date] Phase ${cur.kind} ends ${cur.endInstant}, after noon $noon", cur.endInstant!!.isAfter(noon))
+                        }
+                        if (noon != null && (cur.kind.name.endsWith("_EVENING") || cur.kind == SolarPhaseKind.SUNSET)) {
+                            assertFalse("[$name $date] Phase ${cur.kind} starts ${cur.startInstant}, before noon $noon", cur.startInstant!!.isBefore(noon))
                         }
                     }
                 }

@@ -254,17 +254,17 @@ class WidgetSyncWorker(
                 )
 
                 // Bind Discrete Sunrise & Sunset Rows (Arrow glyphs on all layouts)
-                val sunriseStr = formatInstantTime(solarLighting.sunrise?.instantUtc, zoneId)
-                val sunsetStr = formatInstantTime(solarLighting.sunset?.instantUtc, zoneId)
+                val sunriseStr = formatInstantTime(solarLighting.sunriseBeforeNoon?.instantUtc, zoneId)
+                val sunsetStr = formatInstantTime(solarLighting.sunsetAfterNoon?.instantUtc, zoneId)
 
-                if (solarLighting.sunrise?.instantUtc != null) {
+                if (solarLighting.sunriseBeforeNoon?.instantUtc != null) {
                     remoteViews.setTextViewText(R.id.tv_widget_sunrise, "↑ $sunriseStr")
                     remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.VISIBLE)
                 } else {
                     remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.GONE)
                 }
 
-                if (solarLighting.sunset?.instantUtc != null) {
+                if (solarLighting.sunsetAfterNoon?.instantUtc != null) {
                     remoteViews.setTextViewText(R.id.tv_widget_sunset, "↓ $sunsetStr")
                     remoteViews.setViewVisibility(R.id.tv_widget_sunset, View.VISIBLE)
                 } else {
@@ -273,16 +273,7 @@ class WidgetSyncWorker(
 
                 // Compute Active Natural Light Period (2x1, 4x1, 4x2)
                 if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
-                    val now = Instant.now()
-                    val solarPhases = SolarLightingEngine.calculateChronologicalSolarPhases(
-                        date = LocalDate.now(),
-                        zoneId = zoneId,
-                        observer = solarObserver,
-                        nowInstant = now
-                    )
-                    val activePhase = solarPhases.find { phase ->
-                        phase.isCurrentActivePhase || (phase.startInstant != null && phase.endInstant != null && !now.isBefore(phase.startInstant) && now.isBefore(phase.endInstant))
-                    } ?: solarPhases.firstOrNull()
+                    val activePhase = SolarLightingEngine.currentSolarPhase(zoneId, solarObserver, Instant.now())
 
                     val activePhaseLabel = when (activePhase?.name?.lowercase()) {
                         "civil twilight" -> context.getString(R.string.widget_phase_civil_twilight)

@@ -20,7 +20,6 @@ import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.solar.Observer
-import com.weatherapp.libre.solar.SolarLightingEngine
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -621,8 +620,7 @@ class AstronomyDisplayManager(
         val zoneId = resolveZoneId(locationTimezoneStr)
         val observer = buildObserver(location)
 
-        val phases = SolarLightingEngine.calculateChronologicalSolarPhases(inlineGoldenDate, zoneId, observer, nowInstant = nowInstant)
-        inlineSolarPhaseAdapter.submitList(phases)
+        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, nowInstant))
     }
 
     fun promptSetSolarAlarm(item: SolarPhaseDetail) {

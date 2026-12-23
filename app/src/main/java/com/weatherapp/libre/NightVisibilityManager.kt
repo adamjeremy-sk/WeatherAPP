@@ -50,10 +50,10 @@ class NightVisibilityManager {
         val nextDate = date.plusDays(1)
         val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, solarObserver)
 
-        val nightStart = lightingToday.sunset?.instantUtc ?: date.atStartOfDay(zoneId).toInstant()
-        val nightEnd = lightingTomorrow.sunrise?.instantUtc ?: nextDate.atStartOfDay(zoneId).toInstant()
+        val nightStart = lightingToday.sunsetAfterNoon?.instantUtc ?: date.atStartOfDay(zoneId).toInstant()
+        val nightEnd = lightingTomorrow.sunriseBeforeNoon?.instantUtc ?: nextDate.atStartOfDay(zoneId).toInstant()
 
-        if (lightingToday.sunset?.instantUtc == null && lightingTomorrow.sunrise?.instantUtc == null) {
+        if (lightingToday.sunsetAfterNoon?.instantUtc == null && lightingTomorrow.sunriseBeforeNoon?.instantUtc == null) {
             val isMidnightSun = (lightingToday.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
             val note = if (isMidnightSun) {
                 "Continuous daylight (Sun does not set)"

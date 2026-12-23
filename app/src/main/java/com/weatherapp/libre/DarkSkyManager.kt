@@ -47,8 +47,8 @@ class DarkSkyManager {
         val lightingTomorrow = SolarLightingEngine.calculateSolarLightingPhases(nextDate, zoneId, solarObserver)
 
         // Night interval: Sunset today to Sunrise tomorrow
-        val nightStart = lightingToday.sunset?.instantUtc
-        val nightEnd = lightingTomorrow.sunrise?.instantUtc
+        val nightStart = lightingToday.sunsetAfterNoon?.instantUtc
+        val nightEnd = lightingTomorrow.sunriseBeforeNoon?.instantUtc
 
         if (nightStart == null && nightEnd == null) {
             val isMidnightSun = (lightingToday.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0

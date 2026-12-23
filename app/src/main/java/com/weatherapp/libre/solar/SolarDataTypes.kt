@@ -36,10 +36,18 @@ data class SolarPhase(
     val upperAltitudeDegrees: Double? = null,
 )
 
+/**
+ * The sun events of one local date. [sunrise] and [sunset] are the calendar's: the ones between its two midnights.
+ * All others belong to the date's solar noon, up to a day before or after it, so they can fall outside those midnights:
+ * [sunriseBeforeNoon] begins and [sunsetAfterNoon] ends the daylight around that noon. Either is null when the Sun is
+ * below the horizon at noon, or up since the noon before or until the noon after.
+ */
 data class SolarLightingResult(
     val solarNoon: SolarEvent?,
     val sunrise: SolarEvent?,
     val sunset: SolarEvent?,
+    val sunriseBeforeNoon: SolarEvent?,
+    val sunsetAfterNoon: SolarEvent?,
     val morningGoldenHour: SolarPhase?,
     val eveningGoldenHour: SolarPhase?,
     val morningBlueHour: SolarPhase?,

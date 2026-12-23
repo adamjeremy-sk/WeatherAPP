@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -47,11 +48,13 @@ class SolarLightingEngineTest {
             assertFalse("Phase ${phase.name} should not have '——' in durationText", phase.durationText.contains("——"))
         }
 
-        val dayStartInstant = date.atStartOfDay(zoneId).toInstant()
-        val dayEndInstant = date.plusDays(1).atStartOfDay(zoneId).toInstant()
+        // Here the Sun sets after midnight, on 2026-06-21 at 00:14:45 and on 2026-06-22 at 00:14:56 (independent model,
+        // docs/sources/r2-reference/oracle/oracle.py): the evening of a date ends there, and the next list starts there.
+        val sunsetBefore = Instant.parse("2026-06-21T00:14:45Z").epochSecond.toDouble()
+        val sunsetAfter = Instant.parse("2026-06-22T00:14:56Z").epochSecond.toDouble()
 
-        assertEquals("First phase must start at dayStartInstant", dayStartInstant, phases.first().startInstant)
-        assertEquals("Last phase must end at dayEndInstant", dayEndInstant, phases.last().endInstant)
+        assertEquals("First phase must start at the sunset before", sunsetBefore, phases.first().startInstant!!.epochSecond.toDouble(), 60.0)
+        assertEquals("Last phase must end at the sunset after", sunsetAfter, phases.last().endInstant!!.epochSecond.toDouble(), 60.0)
     }
 
     @Test

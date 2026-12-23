@@ -9,6 +9,9 @@ import kotlin.math.roundToLong
 
 object SolarRiseSetSolver {
 
+    /** Noons are up to 30 s less or more than this apart; no rise or fall can lie that close to a noon it does not belong to. */
+    private const val SECONDS_BETWEEN_NOONS = 24 * 3600L
+
     data class CrossingEvent(
         val instantUtc: Instant,
         val isRising: Boolean,
@@ -55,27 +58,34 @@ object SolarRiseSetSolver {
             ::getCrossings, localStartInstant, localEndInstant, sunriseSunsetTargetAlt, isRisingTarget = false
         )
 
-        // Morning & Evening Twilights
-        val civilPhase = buildTwilightPhase(::getCrossings, localStartInstant, localEndInstant, definitions.civilTwilightDegrees, sunriseSunsetTargetAlt)
-        val nauticalPhase = buildTwilightPhase(::getCrossings, localStartInstant, localEndInstant, definitions.nauticalTwilightDegrees, definitions.civilTwilightDegrees)
-        val astronomicalPhase = buildTwilightPhase(::getCrossings, localStartInstant, localEndInstant, definitions.astronomicalTwilightDegrees, definitions.nauticalTwilightDegrees)
+        // Everything below belongs to the date's solar noon, not to its midnights
+        val noon = SolarPositionEngine.computeTopocentric(solarNoon.instantUtc, observer)
+        val sunriseBeforeNoon = lastRiseBeforeNoon(getCrossings(sunriseSunsetTargetAlt), noon, sunriseSunsetTargetAlt)
+        val sunsetAfterNoon = firstFallAfterNoon(getCrossings(sunriseSunsetTargetAlt), noon, sunriseSunsetTargetAlt)
 
-        val eveningCivil = buildEveningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.civilTwilightDegrees, sunriseSunsetTargetAlt)
-        val eveningNautical = buildEveningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.nauticalTwilightDegrees, definitions.civilTwilightDegrees)
-        val eveningAstronomical = buildEveningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.astronomicalTwilightDegrees, definitions.nauticalTwilightDegrees)
+        // Morning & Evening Twilights
+        val civilPhase = buildTwilightPhase(::getCrossings, noon, definitions.civilTwilightDegrees, sunriseSunsetTargetAlt)
+        val nauticalPhase = buildTwilightPhase(::getCrossings, noon, definitions.nauticalTwilightDegrees, definitions.civilTwilightDegrees)
+        val astronomicalPhase = buildTwilightPhase(::getCrossings, noon, definitions.astronomicalTwilightDegrees, definitions.nauticalTwilightDegrees)
+
+        val eveningCivil = buildEveningPhase(::getCrossings, noon, definitions.civilTwilightDegrees, sunriseSunsetTargetAlt)
+        val eveningNautical = buildEveningPhase(::getCrossings, noon, definitions.nauticalTwilightDegrees, definitions.civilTwilightDegrees)
+        val eveningAstronomical = buildEveningPhase(::getCrossings, noon, definitions.astronomicalTwilightDegrees, definitions.nauticalTwilightDegrees)
 
         // Golden Hour
-        val morningGolden = buildMorningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
-        val eveningGolden = buildEveningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
+        val morningGolden = buildMorningPhase(::getCrossings, noon, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
+        val eveningGolden = buildEveningPhase(::getCrossings, noon, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
 
         // Blue Hour
-        val morningBlue = buildMorningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
-        val eveningBlue = buildEveningPhase(::getCrossings, localStartInstant, localEndInstant, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
+        val morningBlue = buildMorningPhase(::getCrossings, noon, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
+        val eveningBlue = buildEveningPhase(::getCrossings, noon, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
 
         return SolarLightingResult(
             solarNoon = solarNoon,
             sunrise = sunriseEvent,
             sunset = sunsetEvent,
+            sunriseBeforeNoon = sunriseBeforeNoon?.toSolarEvent(),
+            sunsetAfterNoon = sunsetAfterNoon?.toSolarEvent(),
             morningGoldenHour = morningGolden,
             eveningGoldenHour = eveningGolden,
             morningBlueHour = morningBlue,
@@ -93,7 +103,7 @@ object SolarRiseSetSolver {
         localStartInstant: Instant,
         localEndInstant: Instant,
         observer: Observer
-    ): SolarEvent? {
+    ): SolarEvent {
         val totalSecs = localEndInstant.epochSecond - localStartInstant.epochSecond
         var bestPos = SolarPositionEngine.computeTopocentric(localStartInstant, observer)
 
@@ -158,29 +168,45 @@ object SolarRiseSetSolver {
         val best = matches.minByOrNull { abs(it.instantUtc.epochSecond - (localStartInstant.epochSecond + 43200)) }
             ?: matches.firstOrNull()
 
-        return best?.let {
-            SolarEvent(
-                instantUtc = it.instantUtc,
-                azimuthDegrees = it.azimuthDegrees,
-                apparentAltitudeDegrees = it.apparentAltitudeDegrees
-            )
-        }
+        return best?.toSolarEvent()
+    }
+
+    private fun CrossingEvent.toSolarEvent() = SolarEvent(
+        instantUtc = instantUtc,
+        azimuthDegrees = azimuthDegrees,
+        apparentAltitudeDegrees = apparentAltitudeDegrees
+    )
+
+    /** The rise that began the Sun's stay above the target at [noon]; null when it is below it then, or was above it all night. */
+    private fun lastRiseBeforeNoon(
+        crossings: List<CrossingEvent>,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
+        targetAltitude: Double
+    ): CrossingEvent? {
+        if (noon.trueAltitudeDegrees <= targetAltitude) return null
+        val earliest = noon.instantUtc.minusSeconds(SECONDS_BETWEEN_NOONS)
+        return crossings.lastOrNull { it.isRising && it.instantUtc.isBefore(noon.instantUtc) && it.instantUtc.isAfter(earliest) }
+    }
+
+    /** The fall that ends the Sun's stay above the target at [noon]; null when it is below it then, or stays above it all night. */
+    private fun firstFallAfterNoon(
+        crossings: List<CrossingEvent>,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
+        targetAltitude: Double
+    ): CrossingEvent? {
+        if (noon.trueAltitudeDegrees <= targetAltitude) return null
+        val latest = noon.instantUtc.plusSeconds(SECONDS_BETWEEN_NOONS)
+        return crossings.firstOrNull { !it.isRising && it.instantUtc.isAfter(noon.instantUtc) && it.instantUtc.isBefore(latest) }
     }
 
     private fun buildMorningPhase(
         getCrossings: (Double) -> List<CrossingEvent>,
-        localStartInstant: Instant,
-        localEndInstant: Instant,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
         lowerTarget: Double,
         upperTarget: Double
     ): SolarPhase? {
-        val lowerRising = getCrossings(lowerTarget)
-            .filter { it.isRising && !it.instantUtc.isBefore(localStartInstant) && it.instantUtc.isBefore(localEndInstant) }
-        val upperRising = getCrossings(upperTarget)
-            .filter { it.isRising && !it.instantUtc.isBefore(localStartInstant) && it.instantUtc.isBefore(localEndInstant) }
-
-        val start = lowerRising.firstOrNull() ?: return null
-        val end = upperRising.find { it.instantUtc.isAfter(start.instantUtc) } ?: return null
+        val end = lastRiseBeforeNoon(getCrossings(upperTarget), noon, upperTarget) ?: return null
+        val start = lastRiseBeforeNoon(getCrossings(lowerTarget), noon, lowerTarget) ?: return null
 
         return SolarPhase(
             startInstantUtc = start.instantUtc,
@@ -194,18 +220,12 @@ object SolarRiseSetSolver {
 
     private fun buildEveningPhase(
         getCrossings: (Double) -> List<CrossingEvent>,
-        localStartInstant: Instant,
-        localEndInstant: Instant,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
         lowerTarget: Double,
         upperTarget: Double
     ): SolarPhase? {
-        val upperFalling = getCrossings(upperTarget)
-            .filter { !it.isRising && !it.instantUtc.isBefore(localStartInstant) && it.instantUtc.isBefore(localEndInstant) }
-        val lowerFalling = getCrossings(lowerTarget)
-            .filter { !it.isRising && !it.instantUtc.isBefore(localStartInstant) && it.instantUtc.isBefore(localEndInstant) }
-
-        val start = upperFalling.firstOrNull() ?: return null
-        val end = lowerFalling.find { it.instantUtc.isAfter(start.instantUtc) } ?: return null
+        val start = firstFallAfterNoon(getCrossings(upperTarget), noon, upperTarget) ?: return null
+        val end = firstFallAfterNoon(getCrossings(lowerTarget), noon, lowerTarget) ?: return null
 
         return SolarPhase(
             startInstantUtc = start.instantUtc,
@@ -219,12 +239,11 @@ object SolarRiseSetSolver {
 
     private fun buildTwilightPhase(
         getCrossings: (Double) -> List<CrossingEvent>,
-        localStartInstant: Instant,
-        localEndInstant: Instant,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
         lowerTarget: Double,
         upperTarget: Double
     ): SolarPhase? {
-        return buildMorningPhase(getCrossings, localStartInstant, localEndInstant, lowerTarget, upperTarget)
+        return buildMorningPhase(getCrossings, noon, lowerTarget, upperTarget)
     }
 
     /**

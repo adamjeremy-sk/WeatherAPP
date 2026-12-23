@@ -458,14 +458,18 @@ class WeatherRepository(
 
         val lighting = SolarLightingEngine.calculateSolarLightingPhases(date, zoneId, observer)
 
-        val srInstant = lighting.sunrise?.instantUtc
-        val ssInstant = lighting.sunset?.instantUtc
-        val srAz = lighting.sunrise?.azimuthDegrees?.let { round(it).toInt() }
-        val ssAz = lighting.sunset?.azimuthDegrees?.let { round(it).toInt() }
+        val srInstant = lighting.sunriseBeforeNoon?.instantUtc
+        val ssInstant = lighting.sunsetAfterNoon?.instantUtc
+        val srAz = lighting.sunriseBeforeNoon?.azimuthDegrees?.let { round(it).toInt() }
+        val ssAz = lighting.sunsetAfterNoon?.azimuthDegrees?.let { round(it).toInt() }
 
-        val durationMins = if (srInstant != null && ssInstant != null) {
-            ChronoUnit.MINUTES.between(srInstant, ssInstant).coerceAtLeast(0L)
-        } else null
+        // One of the two alone is the first or last day of the midnight sun: its daylight has no end or no beginning
+        val isSunUpAtNoon = (lighting.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
+        val durationMins = when {
+            srInstant != null && ssInstant != null -> ChronoUnit.MINUTES.between(srInstant, ssInstant)
+            srInstant != null || ssInstant != null -> null
+            else -> if (isSunUpAtNoon) 24 * 60L else 0L
+        }
 
         return SolarDaySummary(
             sunrise = srInstant,

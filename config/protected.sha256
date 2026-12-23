@@ -14,12 +14,13 @@ d5f76321dc1acd950e2abf8eeb0d78400d71d06bd17a3079ee7cc9aedfade62f  app/src/main/j
 6ef48b1994f4fff813a78bdf291a95f782445c5dc8f4c06c976fd809ecc1988a  app/src/main/java/com/weatherapp/libre/lunar/SolarPosition.kt
 f623af7327ebfb5f4f78dd08f22d41253722e88fa8d9dc32216d8fdcbc3197c0  app/src/main/java/com/weatherapp/libre/lunar/TopocentricConverter.kt
 f9dcbf5287b1b1ec26e2ea013efb33c5f735b688d8846bec63d284f92544642a  app/src/main/java/com/weatherapp/libre/solar/Observer.kt
-bf4f101efd1de8a8c858badb5c94a651447242d13dd9891069c41707e17f413e  app/src/main/java/com/weatherapp/libre/solar/SolarDataTypes.kt
-ad375f6de71d448d8d841f694942228e2c7a151ce7f9b62d62a4592ef5fa258b  app/src/main/java/com/weatherapp/libre/solar/SolarLightingEngine.kt
+af15dfe323c233a3774146886952a62db9c8fb1df6a6ef6072f4748808a383bf  app/src/main/java/com/weatherapp/libre/solar/SolarDataTypes.kt
+097455556f0859570884a13a630776e1e8acade2eecf08ac7e8440e12da69ebc  app/src/main/java/com/weatherapp/libre/solar/SolarLightingEngine.kt
 e5a9cbd93580aab8e18d46f5e890109d42af543010e7211fbad590d406c04edf  app/src/main/java/com/weatherapp/libre/solar/SolarPositionEngine.kt
-ca991c75a04dfd82b855314d2a902a24749e57d086c4cc224ac651370b3ec3e2  app/src/main/java/com/weatherapp/libre/solar/SolarRiseSetSolver.kt
+0336ac9fe58a7765fbf3b5abd13da071ed3b30ff3475e7870e03c7ed33880806  app/src/main/java/com/weatherapp/libre/solar/SolarRiseSetSolver.kt
 fb5cb34fcd580f6d50c0859187da3d87c22f4f4857a22355ae20423c2aca81f3  app/src/test/java/com/weatherapp/libre/golden/CivilTwilightGoldenTest.kt
 ae96c25fbaa3a140c94e34d9649d42a81e36352be5bd2ab1790b664eae614d64  app/src/test/java/com/weatherapp/libre/golden/DeltaTGoldenTest.kt
+318beeda6d3c23a8a5b81e235ed9b56b12d9134245951cff824c32ac450ad984  app/src/test/java/com/weatherapp/libre/golden/EveningPastMidnightGoldenTest.kt
 fa92b5fe601568be2eb9011fe93c196902feafeb1564dfaad3033e37d10103de  app/src/test/java/com/weatherapp/libre/golden/JplHorizonsGoldenTest.kt
 3a0ff8c7fecc9586fbf8ad66ec8b49da8fd4607d01533edebdb24f27ff7eae69  app/src/test/java/com/weatherapp/libre/golden/MeeusMoonGoldenTest.kt
 bfb02b7a805fb189c8596cca1e977656bbd4ee14c7d9759f7981f1bd0a6e08a6  app/src/test/java/com/weatherapp/libre/golden/MeeusSunGoldenTest.kt
@@ -32,6 +33,8 @@ bf801b5051bcde3250430fa458cd7b7f8d86ff8979a81b01d69e2104448c84a3  app/src/test/j
 5da3d22cde6e79251a556ffd08bc36833661aa1769ac671faaab8a5785b3a044  app/src/test/java/com/weatherapp/libre/golden/SunTransitAndAzimuthGoldenTest.kt
 0da803514e080d63db2fbb6a78b3cbe7982aca38be3ab2de33bc7e7419bb89ed  app/src/test/java/com/weatherapp/libre/golden/UsnoRiseSet.kt
 d0d4dfb3ba82db28c0c4ba57e133b1e3d18364af9622980578d762e18ca11926  app/src/test/java/com/weatherapp/libre/golden/UsnoRiseSetGoldenTest.kt
+84a65065256c5b7d0a83750013a2c6e43017223f1bec4dc8910cc64eeaea1d67  app/src/test/resources/golden/evenings/README.md
+5d847fa3b8505b57c76450169f5f3280e970b5efe6e149ed55a1594857bef580  app/src/test/resources/golden/evenings/evenings.txt
 2d5693fb3d244f80aa377f384619f8bf24d49e011d4d2acfac6195170f1ff032  app/src/test/resources/golden/horizons_moon.txt
 fbccc8ddabb2d0dad1e9cecf5e1fad4ac80812a186d184f0fae0d45c8973bcf6  app/src/test/resources/golden/horizons_sun.txt
 fc0226adc16dea51a14988668f593967c7220dd4327d68ac8725cafb3c523885  app/src/test/resources/golden/moonphase.src.js

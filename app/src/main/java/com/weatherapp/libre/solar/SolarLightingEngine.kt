@@ -24,6 +24,12 @@ object SolarLightingEngine {
         return SolarRiseSetSolver.solve(localDate, zoneId, observer, lightingDefinitions)
     }
 
+    /**
+     * The phases of a date, from its first midnight on. The dawn, day and dusk around the date's solar noon are on its
+     * list whole, also where they end after the second midnight or begin before the first one. Only the night is cut, at
+     * midnight, or where the twilight of the neighbouring date still runs then or already began. So the lists of
+     * successive dates join without a gap, and no phase is on two of them.
+     */
     fun calculateChronologicalSolarPhases(
         date: LocalDate,
         zoneId: ZoneId,
@@ -51,9 +57,11 @@ object SolarLightingEngine {
             return if (h > 0) "${h}h ${m}m" else "${m}m"
         }
 
-        val srInstant = lighting.sunrise?.instantUtc
-        val ssInstant = lighting.sunset?.instantUtc
+        val srInstant = lighting.sunriseBeforeNoon?.instantUtc
+        val ssInstant = lighting.sunsetAfterNoon?.instantUtc
 
+        // These rows run from midnight to midnight, which assumes the place's own time zone. In a zone far from it (a
+        // forecast without a zone falls back to the phone's) they can overlap the neighbouring dates or leave a gap.
         if (srInstant == null && ssInstant == null) {
             val isMidnightSun = (lighting.solarNoon?.apparentAltitudeDegrees ?: 0.0) > 0.0
             val emoji = if (isMidnightSun) "☀️" else "🌌"
@@ -96,23 +104,28 @@ object SolarLightingEngine {
         val dayStartInstant = date.atStartOfDay(zoneId).toInstant()
         val dayEndInstant = date.plusDays(1).atStartOfDay(zoneId).toInstant()
 
-        val firstMorningEvent = astroStart ?: nautStart ?: civilStart ?: srInstant
-        val lastEveningEvent = eaEnd ?: enEnd ?: ecEnd ?: ssInstant
+        val firstMorningEvent = lighting.firstMorningEvent()
+        val lastEveningEvent = lighting.lastEveningEvent()
+
+        val previousEveningEnd = calculateSolarLightingPhases(date.minusDays(1), zoneId, observer).lastEveningEvent()
+        val nightBeforeStart = if (previousEveningEnd?.isAfter(dayStartInstant) == true) previousEveningEnd else dayStartInstant
+        val nextMorningStart = calculateSolarLightingPhases(date.plusDays(1), zoneId, observer).firstMorningEvent()
+        val nightAfterEnd = if (nextMorningStart?.isBefore(dayEndInstant) == true) nextMorningStart else dayEndInstant
 
         val rawPhases = mutableListOf<SolarPhaseDetail>()
         var stepIndex = 1
 
-        if (firstMorningEvent != null) {
+        if (firstMorningEvent != null && nightBeforeStart.isBefore(firstMorningEvent)) {
             rawPhases.add(
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Night",
                     kind = SolarPhaseKind.NIGHT_MORNING,
                     iconEmoji = "🌌",
-                    timeRangeText = "${fmt(dayStartInstant)} – ${fmt(firstMorningEvent)}",
-                    durationText = dur(dayStartInstant, firstMorningEvent),
+                    timeRangeText = "${fmt(nightBeforeStart)} – ${fmt(firstMorningEvent)}",
+                    durationText = dur(nightBeforeStart, firstMorningEvent),
                     isCurrentActivePhase = false,
-                    startInstant = dayStartInstant,
+                    startInstant = nightBeforeStart,
                     endInstant = firstMorningEvent
                 )
             )
@@ -214,21 +227,22 @@ object SolarLightingEngine {
             )
         }
 
-        if (srInstant != null && ssInstant != null) {
-            rawPhases.add(
-                SolarPhaseDetail(
-                    stepIndex = stepIndex++,
-                    name = "Daytime",
-                    kind = SolarPhaseKind.DAYTIME,
-                    iconEmoji = "☀️",
-                    timeRangeText = "${fmt(srInstant)} – ${fmt(ssInstant)}",
-                    durationText = dur(srInstant, ssInstant),
-                    isCurrentActivePhase = false,
-                    startInstant = srInstant,
-                    endInstant = ssInstant
-                )
+        // Before and after the midnight sun one of the two is missing: the day then runs from or to midnight
+        val daytimeStart = srInstant ?: dayStartInstant
+        val daytimeEnd = ssInstant ?: dayEndInstant
+        rawPhases.add(
+            SolarPhaseDetail(
+                stepIndex = stepIndex++,
+                name = "Daytime",
+                kind = SolarPhaseKind.DAYTIME,
+                iconEmoji = "☀️",
+                timeRangeText = "${fmt(daytimeStart)} – ${fmt(daytimeEnd)}",
+                durationText = dur(daytimeStart, daytimeEnd),
+                isCurrentActivePhase = false,
+                startInstant = daytimeStart,
+                endInstant = daytimeEnd
             )
-        }
+        )
 
         if (egStart != null && egEnd != null) {
             rawPhases.add(
@@ -326,27 +340,23 @@ object SolarLightingEngine {
             )
         }
 
-        if (lastEveningEvent != null) {
+        if (lastEveningEvent != null && lastEveningEvent.isBefore(nightAfterEnd)) {
             rawPhases.add(
                 SolarPhaseDetail(
                     stepIndex = stepIndex++,
                     name = "Night",
                     kind = SolarPhaseKind.NIGHT_EVENING,
                     iconEmoji = "🌌",
-                    timeRangeText = "${fmt(lastEveningEvent)} – ${fmt(dayEndInstant)}",
-                    durationText = dur(lastEveningEvent, dayEndInstant),
+                    timeRangeText = "${fmt(lastEveningEvent)} – ${fmt(nightAfterEnd)}",
+                    durationText = dur(lastEveningEvent, nightAfterEnd),
                     isCurrentActivePhase = false,
                     startInstant = lastEveningEvent,
-                    endInstant = dayEndInstant
+                    endInstant = nightAfterEnd
                 )
             )
         }
 
-        if (!isToday) {
-            return rawPhases
-        }
-
-        // Evaluate interval-containment test per phase for today
+        // Evaluate interval-containment test per phase; just after midnight the current one can be on yesterday's list
         return rawPhases.map { item ->
             val s = item.startInstant
             val e = item.endInstant
@@ -360,4 +370,18 @@ object SolarLightingEngine {
             item.copy(isCurrentActivePhase = isActive)
         }
     }
+
+    /** The phase at [nowInstant]. Around midnight it can belong to the noon of the day before or after. */
+    fun currentSolarPhase(zoneId: ZoneId, observer: Observer, nowInstant: Instant): SolarPhaseDetail? {
+        val today = nowInstant.atZone(zoneId).toLocalDate()
+        return sequenceOf(today, today.minusDays(1), today.plusDays(1)).firstNotNullOfOrNull { date ->
+            calculateChronologicalSolarPhases(date, zoneId, observer, nowInstant = nowInstant).find { it.isCurrentActivePhase }
+        }
+    }
+
+    private fun SolarLightingResult.firstMorningEvent(): Instant? =
+        (morningAstronomicalTwilight ?: morningNauticalTwilight ?: morningCivilTwilight)?.startInstantUtc ?: sunriseBeforeNoon?.instantUtc
+
+    private fun SolarLightingResult.lastEveningEvent(): Instant? =
+        (eveningAstronomicalTwilight ?: eveningNauticalTwilight ?: eveningCivilTwilight)?.endInstantUtc ?: sunsetAfterNoon?.instantUtc
 }
