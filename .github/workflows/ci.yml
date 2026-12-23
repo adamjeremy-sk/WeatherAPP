@@ -35,6 +35,21 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
+      # Robolectric downloads this file during the tests and fails when Maven Central refuses it for a moment
+      # (2026-12-22). Here it comes from Google's mirror first, with retries and a checksum. When the tests move to
+      # another Android version or Robolectric version, change it; without this step Robolectric downloads it itself.
+      - name: Fetch the Android jar for Robolectric
+        run: |
+          version=14-robolectric-10818077-i7
+          folder="$HOME/.m2/repository/org/robolectric/android-all-instrumented/$version"
+          mirror=https://maven-central.storage-download.googleapis.com/maven2/org/robolectric/android-all-instrumented
+          mkdir -p "$folder"
+          for type in pom jar; do
+            curl -fsSL --retry 5 --retry-all-errors -o "$folder/android-all-instrumented-$version.$type" \
+              "$mirror/$version/android-all-instrumented-$version.$type"
+          done
+          echo "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701  $folder/android-all-instrumented-$version.jar" | sha256sum -c
+
       # The release build has no keystore here, so it is signed with the debug key (app/build.gradle.kts);
       # it is built only to check R8. The API key is a placeholder: no test needs a real one.
       - name: Build and test
