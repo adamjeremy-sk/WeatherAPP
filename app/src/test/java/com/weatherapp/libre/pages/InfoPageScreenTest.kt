@@ -256,7 +256,7 @@ class InfoPageScreenTest {
 
     /** Opens the detail of an entry that holds [content] and returns the view with its text. */
     private fun shownEntry(content: String): TextView {
-        prefs().edit().putString("disk_cache_json_large", content).commit()
+        LocationPreferences(activity).savePersistentCache("large", content, 1L)
         val row = cachedDataRow("disk_cache_json_large")
         val detail = shownBy { row.performClick() }
         return viewsOf(detail).filterIsInstance<TextView>().single { it.isTextSelectable }

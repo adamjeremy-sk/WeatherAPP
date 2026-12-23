@@ -15,7 +15,7 @@ Runtime deps: appcompat, material, constraintlayout, activity-ktx, core-ktx, OkH
 
 ## Source tree — :app (com.weatherapp.libre), grouped by role
 root/ managers: MainActivity (thin host: wiring+intents only), WeatherDisplayManager, AstronomyDisplayManager, HourlyDisplayManager, SettingsDialogManager (~2,300 lines: owns every settings screen), LocationDialogManager, ThemeManager, DarkSkyManager, NightVisibilityManager, SolunarManager, CacheInspector, AppUpdateManager, EasterEggManager.
-root/ data & prefs: WeatherRepository (Open-Meteo OkHttp+Gson, model routing, in-flight request dedup, disk cache capped at 50 entries FIFO), LocationPreferences (SharedPreferences facade: settings, tabs as Double raw-bits, cache JSON blobs; process-wide synchronized lock), WidgetPreferences, WeatherModels, AstronomicalModels, HourlyMapper, WeatherCodeUtils, UnitUtils, UrlConfig (all remote URLs), SolarPhaseDetail.
+root/ data & prefs: WeatherRepository (Open-Meteo OkHttp+Gson, model routing, in-flight request dedup, disk cache through `ForecastCacheStore`: one file per forecast in `cacheDir/forecasts`, 50 at most, oldest out first; R4.1 **[V]**), LocationPreferences (SharedPreferences facade: settings, tabs as Double raw-bits; forecasts only until R4.1, moved out at the first start; process-wide synchronized lock), WidgetPreferences, WeatherModels, AstronomicalModels, HourlyMapper, WeatherCodeUtils, UnitUtils, UrlConfig (all remote URLs), SolarPhaseDetail.
 root/ RecyclerView adapters: DayForecast, HourlyForecast, LocationSearch, MenuOrganization, MetricGrid, DarkSkyWindow, NightVisibilityPeriod, SolarEvent, SolarPhase, SolunarDay.
 root/ widgets: WidgetSyncWorker (60-min periodic, CONNECTED + battery-not-low constraints, redraw helpers), WeatherWidgetProvider.kt (BaseWeatherWidgetProvider + open WeatherWidgetProvider + 4x2/4x1/2x1 subclasses).
 root/ views & helpers: SnowflakeView + HeatShimmerView (easter-egg overlays), ExpandCollapseHelper, SystemBarContrastHelper (central edge-to-edge + 4-side insets for dialogs; small floating dialogs bypass it).
@@ -53,7 +53,7 @@ Gradle: settings.gradle.kts, root build.gradle.kts, app/build.gradle.kts, theme-
 Website at repo root = weatherapplibre.ca (CNAME). The app shows seven of the pages from bundled markdown (`assets/pages/*.md`, `pages/InfoPageScreen` + `MarkdownRenderer`), without a WebView or the network (R3.12, **[V]**; `InfoPageSyncTest` fails when a website heading or link is missing there); external links open in system browser: index, about, almanac, changelog, licenses, privacypolicy, roadmap, support, usermanual, template.html. changelog.txt is the plain-text changelog source. docs/extensions.md = unimplemented draft schema v1.
 
 ## Data flow
-Forecast: manager → WeatherRepository → Open-Meteo (api, ensemble-api, air-quality-api, geocoding-api) → SharedPreferences JSON cache → widgets draw cache-only.
+Forecast: manager → WeatherRepository → Open-Meteo (api, ensemble-api, air-quality-api, geocoding-api) → forecast files (`ForecastCacheStore`) → widgets draw cache-only.
 Alerts: AlertSyncWorker → router → EcccProvider (dd.weather.gc.ca) | MeteoAlarmProvider (api.meteogate.eu) → GlobalAlertCache → banner + notification (opt-in).
 Astronomy: pure on-device compute from lat/lon/elev + ZoneId; UTC Instants throughout. Measured accuracy **[V]**: Sun and Moon positions within 21″ and 6″ of JPL Horizons, phases within 60 s and rise and set within 60 s of the U.S. Naval Observatory (`golden/` tests). Open: eclipse contacts (up to 4 min, R2.6).
 

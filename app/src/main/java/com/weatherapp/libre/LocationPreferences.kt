@@ -107,6 +107,7 @@ class LocationPreferences(val context: Context) {
         context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
 
     private val savedPlaces = SavedPlaceStore(prefs)
+    private val forecastCache = ForecastCacheStore(context)
 
     companion object {
         private val LOCATION_LOCK = Any()
@@ -135,8 +136,6 @@ class LocationPreferences(val context: Context) {
         private const val KEY_CACHE_TTL_ENABLED = "app_cache_ttl_enabled"
         private const val KEY_CACHE_TTL_MINUTES = "app_cache_ttl_minutes"
 
-        // Maximum number of persistent forecast cache entries before the oldest are evicted
-        private const val MAX_CACHE_ENTRIES = 50
         private const val KEY_ALERT_DISMISSED = "app_alert_dismissed"
         private const val KEY_PAGE_CACHE_CLEARED = "app_page_cache_cleared_v1"
         private const val KEY_SOLAR_EVENTS_FIRST_LAUNCH = "is_solar_events_first_launch"
@@ -525,46 +524,12 @@ class LocationPreferences(val context: Context) {
         prefs.edit().putInt(KEY_CACHE_TTL_MINUTES, minutes).apply()
     }
 
-    fun getPersistentCacheJson(cacheKey: String): String? {
-        return prefs.getString("disk_cache_json_$cacheKey", null)
-    }
+    fun getPersistentCacheJson(cacheKey: String): String? = forecastCache.json(cacheKey)
 
-    fun getPersistentCacheTime(cacheKey: String): Long {
-        return prefs.getLong("disk_cache_time_$cacheKey", 0L)
-    }
+    fun getPersistentCacheTime(cacheKey: String): Long = forecastCache.timeMillis(cacheKey)
 
-    fun savePersistentCache(cacheKey: String, json: String, timestampMillis: Long) {
-        synchronized(LOCATION_LOCK) {
-            prefs.edit()
-                .putString("disk_cache_json_$cacheKey", json)
-                .putLong("disk_cache_time_$cacheKey", timestampMillis)
-                .apply()
-
-            enforceCacheCap()
-        }
-    }
-
-    private fun enforceCacheCap() {
-        val timeKeys = prefs.all.keys.filter { it.startsWith("disk_cache_time_") }
-        if (timeKeys.size <= MAX_CACHE_ENTRIES) {
-            return
-        }
-
-        val entries = timeKeys.map { key ->
-            val cacheKey = key.removePrefix("disk_cache_time_")
-            cacheKey to prefs.getLong("disk_cache_time_$cacheKey", 0L)
-        }.sortedBy { it.second }
-
-        val toEvict = entries.size - MAX_CACHE_ENTRIES
-        val evictedKeys = entries.take(toEvict).map { it.first }
-
-        val editor = prefs.edit()
-        for (cacheKey in evictedKeys) {
-            editor.remove("disk_cache_json_$cacheKey")
-            editor.remove("disk_cache_time_$cacheKey")
-        }
-        editor.apply()
-    }
+    fun savePersistentCache(cacheKey: String, json: String, timestampMillis: Long) =
+        forecastCache.save(cacheKey, json, timestampMillis)
 
     fun isFirstLaunchSolarEvents(): Boolean {
         return prefs.getBoolean(KEY_SOLAR_EVENTS_FIRST_LAUNCH, true)
@@ -728,16 +693,7 @@ class LocationPreferences(val context: Context) {
         saveForecastModel(model)
     }
 
-    fun clearPersistentCache() {
-        val editor = prefs.edit()
-        val allKeys = prefs.all.keys
-        for (k in allKeys) {
-            if (k.startsWith("disk_cache_")) {
-                editor.remove(k)
-            }
-        }
-        editor.apply()
-    }
+    fun clearPersistentCache() = forecastCache.clear()
 
     /** Removes the website pages that versions up to 0.9.0 cached here, and their WebView's folder; tried again until that is gone. */
     private fun clearPageCacheOnce() {
@@ -783,7 +739,7 @@ class LocationPreferences(val context: Context) {
                 k.startsWith("app_alert_dismissed_") ||
                 k.startsWith("log_") ||
                 k.startsWith("temp_") ||
-                k == "pending_reopen_theme_settings" ||
+                k == KEY_PENDING_REOPEN_THEME ||
                 k == "last_fetch_timestamp" ||
                 k == "last_weather_refresh_time"
             ) {

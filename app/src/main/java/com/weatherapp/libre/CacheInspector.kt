@@ -29,6 +29,7 @@ object CacheInspector {
         // 1. Files in context.cacheDir
         val cacheFiles = try { context.cacheDir?.listFiles() } catch (e: Throwable) { null } ?: emptyArray()
         for (file in cacheFiles) {
+            if (file.name == ForecastCacheStore.FOLDER_NAME) continue // the forecasts in it are listed below
             val size = file.length()
             val snippet = try {
                 if (file.isFile && file.canRead() && size > 0) {
@@ -69,24 +70,12 @@ object CacheInspector {
             // Ignore
         }
 
-        // b) Weather forecast cache entries in "weather_location_prefs"
-        try {
-            val weatherPrefs = context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
-            for ((key, value) in weatherPrefs.all) {
-                if (key.startsWith("disk_cache_")) {
-                    val valStr = value?.toString() ?: ""
-                    entries.add(
-                        CacheEntry(
-                            source = prefsSourceStr,
-                            key = key,
-                            snippet = valStr.take(60),
-                            sizeBytes = valStr.length.toLong()
-                        )
-                    )
-                }
-            }
-        } catch (e: Throwable) {
-            // Ignore
+        // b) Weather forecasts: a row for the JSON and one for its time, named as when they were kept in "weather_location_prefs"
+        for (forecast in ForecastCacheStore(context).forecasts()) {
+            fun add(key: String, value: String) =
+                entries.add(CacheEntry(source = fileSourceStr, key = key, snippet = value.take(60), sizeBytes = value.length.toLong()))
+            add(ForecastCacheStore.JSON_KEY_PREFIX + forecast.cacheKey, forecast.json)
+            if (forecast.timeMillis != 0L) add(ForecastCacheStore.TIME_KEY_PREFIX + forecast.cacheKey, forecast.timeMillis.toString())
         }
 
         return entries
@@ -116,17 +105,11 @@ object CacheInspector {
             // Ignore
         }
 
-        // 3. Try weather_location_prefs
-        try {
-            val weatherPrefs = context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE)
-            if (weatherPrefs != null && weatherPrefs.contains(entry.key)) {
-                return weatherPrefs.all[entry.key]?.toString() ?: ""
-            }
-        } catch (e: Throwable) {
-            // Ignore
-        }
+        // 3. Try the stored forecasts; the row of a time shows it whole already
+        val json = entry.key.takeIf { it.startsWith(ForecastCacheStore.JSON_KEY_PREFIX) }
+            ?.let { ForecastCacheStore(context).json(it.removePrefix(ForecastCacheStore.JSON_KEY_PREFIX)) }
 
-        return entry.snippet
+        return json ?: entry.snippet
     }
 
     fun clearWeatherCache(
@@ -157,7 +140,7 @@ object CacheInspector {
             // Ignore failure
         }
 
-        // 3. Clear weather forecast disk cache keys in weather_location_prefs
+        // 3. Clear the stored forecasts, and those that an older version left in weather_location_prefs
         locationPreferences?.clearPersistentCache()
 
         // 4. Fetch alerts again at once, or active warnings stay out of the banner until the next background sync

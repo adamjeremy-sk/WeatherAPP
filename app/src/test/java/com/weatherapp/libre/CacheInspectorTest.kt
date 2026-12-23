@@ -293,6 +293,40 @@ class CacheInspectorTest {
         assertEquals(emptyList<UnifiedAlert>(), GlobalAlertCache.readAlertsForLocation(context, alertLocation))
     }
 
+    @Test
+    fun aStoredForecastIsListedAndShownAsBefore() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        val json = "{\"unit\":\"°C\",\"values\":[" + (1..50).joinToString(",") + "]}"
+        ForecastCacheStore(context).save("key", json, 1_766_000_000_000L)
+        ForecastCacheStore(context).save("untimed", "{}", 0L)
+
+        val entries = CacheInspector.inspectAll(context)
+
+        // Two rows per forecast, as when it was two entries of the settings file; no row for the folder of the files.
+        assertEquals(
+            listOf(
+                CacheEntry("File Cache", "disk_cache_json_key", json.take(60), json.length.toLong()),
+                CacheEntry("File Cache", "disk_cache_time_key", "1766000000000", 13L),
+                CacheEntry("File Cache", "disk_cache_json_untimed", "{}", 2L)
+            ),
+            entries
+        )
+        assertEquals(listOf(json, "1766000000000", "{}"), entries.map { CacheInspector.readFullContent(context, it) })
+    }
+
+    @Test
+    fun clearWeatherCacheRemovesTheStoredForecasts() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        ForecastCacheStore(context).save("key", "{}", 1L)
+        assertEquals("{}", ForecastCacheStore(context).json("key"))
+
+        CacheInspector.clearWeatherCache(context, LocationPreferences(context), syncAlerts = { _, _ -> })
+
+        assertEquals(emptyList<CacheEntry>(), CacheInspector.inspectAll(context))
+        ForecastCacheStore(context).save("key", "later", 2L)
+        assertEquals("The next forecast is stored again", "later", ForecastCacheStore(context).json("key"))
+    }
+
     /** Clears a filled cache and returns one entry per alert sync it started: the keys still cached at that moment. */
     private fun syncsStartedByClearing(consent: Int?, passPreferences: Boolean = true): List<List<String>> {
         val context = PerFileContext(tempFolder.newFolder("cache"))

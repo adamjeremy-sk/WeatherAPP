@@ -25,6 +25,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R3.15 | Removing a tab also forgets its warnings; when the place comes back as a tab, a warning in force sounds again, like for a new tab | Its notification was cancelled with the tab, and without this it would never have come back |
 | R3.12 | The app's own pages: links are in the text colour and underlined (the theme colour was too pale on five themes); the privacy policy says that the info screens need no network, names the storage host of the European warnings, and is dated December 21, 2026 | Please read the privacy policy inside the app once before the release: its wording is yours. Change the date to the release date |
 | R2.12 | A summer evening whose dusk ends after midnight (London in late July, St. John's in June, Alaska and Inuvik for months) belongs to the day it began. After midnight the Natural Light list of today starts with the part of that evening that is still running, highlighted; when it ends, the row goes. Under the midnight sun the daylight now reads "24h 00m", in the polar night "0h 00m" (it was "——") | Without the extra row the list had no highlighted row, for up to 45 minutes in London and almost 3 hours in Nome |
+| R4.1 | Forecasts are files in the app's cache folder. If you (or Android, when storage is short) clear the cache, a widget without a network shows "--" until the next update; before, it still had the old forecast | The settings file shrinks from hundreds of kilobytes to a few, so the app starts and saves settings faster |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
@@ -40,3 +41,4 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R2.4 | Compare sunrise, sunset, moonrise and moonset of your place with https://aa.usno.navy.mil/data/RS_OneDay : at most one minute apart |
 | R4.14 | Theme settings: switch "system default" on and off, and pick a light theme from a dark one: the theme settings stay open or come back each time, and do not open by themselves at the next start |
 | R2.12 | (summer, or a tab in the far north) after midnight the Natural Light list starts with the highlighted rest of the evening |
+| R4.1 | Install over the old version: tabs, settings, theme and alert choice are all still there, and the widget still shows its forecast |

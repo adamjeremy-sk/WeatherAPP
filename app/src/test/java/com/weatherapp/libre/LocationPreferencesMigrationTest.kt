@@ -4,6 +4,7 @@ import android.content.ContextWrapper
 import android.content.SharedPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class LocationPreferencesMigrationTest {
@@ -201,5 +202,21 @@ class LocationPreferencesMigrationTest {
         prefs.checkAndPerformVersionMigration(currentVersionCode = 2, repository = repo)
 
         assertEquals(LocationPreferences.ALERT_CONSENT_OPT_IN, prefs.getAlertConsentState())
+    }
+
+    /** "Open the theme settings again" is for the restart that a theme change causes, never for the first start of a new version. */
+    @Test
+    fun aPendingReopenOfTheThemeSettingsEndsWithAnUpdateOnly() {
+        val prefs = createLocationPreferences(InMemorySharedPreferences().apply { map["app_last_run_version_code"] = 1 })
+        prefs.saveThemeMode(LocationPreferences.THEME_SYSTEM)
+
+        prefs.setPendingReopenThemeSettings(true)
+        prefs.checkAndPerformVersionMigration(currentVersionCode = 1, repository = WeatherRepository())
+        assertTrue("The same version opens them again", prefs.consumePendingReopenThemeSettings())
+
+        prefs.setPendingReopenThemeSettings(true)
+        prefs.checkAndPerformVersionMigration(currentVersionCode = 2, repository = WeatherRepository())
+        assertFalse("A new version does not", prefs.consumePendingReopenThemeSettings())
+        assertEquals(LocationPreferences.THEME_SYSTEM, prefs.getThemeMode())
     }
 }

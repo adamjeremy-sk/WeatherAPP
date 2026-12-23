@@ -212,6 +212,30 @@ class WidgetSyncWorkerTest {
         )
     }
 
+    @Test
+    fun aSyncFindsTheForecastThatTheAppSaved() {
+        bindWidget(350, WeatherWidgetProvider4x2::class.java)
+        val app = CountingInterceptor()
+        val appRepository = WeatherRepository(OkHttpClient.Builder().addInterceptor(app).build())
+        val saved = runBlocking {
+            appRepository.getWeatherForecast(toronto.latitude, toronto.longitude, ForecastModel.GEM, locationPreferences = prefs)
+        }
+        assertTrue("The app must have fetched a forecast", saved.isSuccess && app.requestCount.get() > 0)
+
+        // The worker has its own repository and preferences, as in a process that only the widget started.
+        val sync = CountingInterceptor()
+        val result = runBlocking { buildWorker(sync).doWork() }
+
+        assertTrue(result is ListenableWorker.Result.Success)
+        assertEquals("The stored forecast is fresh, so the sync asks for nothing", 0, sync.requestCount.get())
+        assertEquals(saved.getOrThrow(), WeatherRepository().getCachedForecast(toronto.latitude, toronto.longitude, ForecastModel.GEM, LocationPreferences(context)))
+        assertTrue("It is in a file", ForecastCacheStore(context).json(cacheKeyFor()) != null)
+        assertTrue(
+            "It is not in the settings",
+            context.getSharedPreferences("weather_location_prefs", Context.MODE_PRIVATE).all.keys.none { it.startsWith("disk_cache_") }
+        )
+    }
+
     // ---------------------------------------------------------------------
     // Cancellation
     // ---------------------------------------------------------------------
