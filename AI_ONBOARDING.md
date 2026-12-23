@@ -66,7 +66,7 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
 **WeatherAPP Libre**: Privacy-first, GPLv3 Android weather & astronomy app (Kotlin, XML/ViewBinding, minSdk 33, targetSdk 37, R8 enabled).
 *   **Forecasts**: Open-Meteo (OkHttp/Gson).
 *   **Alerts**: ECCC Datamart (CAP-CP scraper) & MeteoAlarm (MeteoGate API).
-*   **Astronomy**: On-device Meeus/Espenak math in `lunar/` and `solar/`. **PROTECTED** (the Coder may not edit it). **Accuracy is NOT verified**: the earlier "FROZEN/VERIFIED ≤1 min / ≤1°" label had no test behind it and is withdrawn. Status per ASTRONOMY_AUDIT_2026-11-12.md: Sun position pipeline sound; Moon series and moon-phase times wrong (up to 47 min); sunrise and sunset computed at the wrong altitude (1 to 2 min); tests do not measure accuracy. The fixes are ACTION_PLAN milestone R2. A tag VERIFIED returns only when a golden test cites its source.
+*   **Astronomy**: On-device Meeus math in `lunar/` and `solar/`. **PROTECTED** (the Coder may not edit it without an UNLOCK line). **Accuracy [V]**, each claim held by a golden test (milestone R2, 2026-12-23): Moon position within 6″ of JPL Horizons (`JplHorizonsGoldenTest`), 100 moon phases within 1 minute (`MoonPhaseTableGoldenTest`), 109 rises and sets within 31 s (`UsnoRiseSetGoldenTest`), solar noon within 29 s (`SolarTransitGoldenTest`), eclipse contacts within 72 s of NASA (`LunarEclipseCalculatorTest`), evenings past midnight within 60 s (`EveningPastMidnightGoldenTest`). A new claim needs a new golden test.
 *   **State**: `LocationPreferences` (SharedPreferences) & `GlobalAlertCache`.
 
 | Component | Role & Rules |
@@ -77,7 +77,7 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
 | `EcccProvider` | Scrapes Datamart CAP-CP. **Warning**: Requires strict adherence to the live folder structure, see the Datamart trap in section 5. Its memo key carries the location (R1.1). |
 | `AlertSyncWorker` | 15-min sync loop. **Warning**: Must use typed failures to prevent wiping the cache on network errors. |
 | `WidgetSyncWorker` | 60-min widget sync. **Warning**: Must not use `runBlocking` or touch the network during UI redraws. |
-| `solar/`, `lunar/` | **PROTECTED, not verified.** Do not modify without an UNLOCK line. |
+| `solar/`, `lunar/` | **PROTECTED.** Do not modify without an UNLOCK line. Accuracy: see Astronomy above. |
 
 ## 5. Known Traps & Common Agent Drifts
 *Process drifts (seen with local and cloud agents):*
