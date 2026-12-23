@@ -12,7 +12,39 @@ Every public release of WeatherAPP Libre is listed below, newest first. Each ent
 
 Version numbers are followed by a VC## suffix denoting the internal Android version code for that release.
 
-## 0.9.0VC31 Latest
+## 0.10.0VC32 Latest
+
+Released December 23, 2026
+
+### Alerts
+
+- European weather alerts work. In 0.9.0 they never arrived.
+- Canadian warnings are shown in French on a French phone.
+- Several warnings at once: tap the banner to read each one in full.
+- A warning found before you allowed notifications is announced as soon as you do.
+- Warnings end on time without a network, and come back after a restart of the phone.
+
+### Forecast
+
+- The hourly forecast shows the right hours. Before, it was shifted by the time zone of the place.
+- Switching places never shows the values or warnings of the place before.
+- An old forecast says how old it is, and the app reloads when a new day has begun.
+- Air quality is shown.
+
+### Sun and Moon
+
+- Moon phases, rise and set times and eclipses are checked against the U.S. Naval Observatory and NASA, to about a minute.
+- After midnight, the night that is still running comes first.
+- A bright summer night is called twilight, not night.
+- The Moon's transit and apparent diameter are right; the solunar rating uses its whole scale.
+
+### Widgets and app
+
+- Widgets follow the light and dark setting of the phone, keep their forecast after an update, and show no made-up weather when new.
+- More of the app speaks French: notifications, lists, widgets.
+- The information pages open without a network.
+
+## 0.9.0VC31
 
 Released December 15, 2026
 

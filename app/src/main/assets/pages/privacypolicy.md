@@ -2,7 +2,7 @@
 
 **Effective date:** September 23, 2026
 
-**Last revised:** December 21, 2026
+**Last revised:** December 23, 2026
 
 **Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data. If you opt in to severe weather alerts, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region.
 

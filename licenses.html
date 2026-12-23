@@ -402,9 +402,10 @@
         <p>To ensure user privacy and offline capability, WeatherAPP Libre does not use external astronomy APIs or third-party ephemeris libraries. All solar and lunar calculations are performed natively on-device.</p>
         <ul>
           <li><strong>Algorithms:</strong> Based on the mathematical formulas published in <em>Astronomical Algorithms</em> by Jean Meeus.</li>
-          <li><strong>Delta T Polynomials:</strong> Uses the official polynomial expressions for Delta T ($\Delta$T) published by Fred Espenak and Jean Meeus (NASA GSFC) in the <em>Five Millennium Canon of Solar Eclipses</em>.</li>
+          <li><strong>Delta T Polynomials:</strong> Uses the official polynomial expressions for Delta T (ΔT) published by Fred Espenak and Jean Meeus (NASA GSFC) in the <em>Five Millennium Canon of Solar Eclipses</em>.</li>
+          <li><strong>Leap Seconds:</strong> For dates since 1972, uses the official leap-second list of the International Earth Rotation and Reference Systems Service (IERS) instead of the Delta T polynomials (hpiers.obspm.fr/iers/bul/bulc/ntp/leap-seconds.list).</li>
           <li><strong>Implementation:</strong> Custom native Kotlin/JVM implementation using iterative topocentric root-finding for precise rise/set times and azimuths.</li>
-          <li><strong>Time Scales:</strong> Calculations account for Terrestrial Time (TT), Delta T ($\Delta$T), and atmospheric refraction.</li>
+          <li><strong>Time Scales:</strong> Calculations account for Terrestrial Time (TT), Delta T (ΔT), and atmospheric refraction.</li>
         </ul>
       </section>
 
@@ -433,7 +434,14 @@
           <li><strong>Gson</strong> — <em>Google Inc. (Apache 2.0)</em></li>
           <li><strong>Google Play App Update API</strong> — <em>Google LLC (Google Play Terms of Service)</em></li>
           <li><strong>LeakCanary</strong> (Debug builds only) — <em>Square, Inc. (Apache 2.0)</em></li>
+          <li><strong>Moon position tables</strong> — <em>astronomia</em>: The periodic terms of the Moon's longitude, latitude and distance come from Jean Meeus, <em>Astronomical Algorithms</em>, chapter 47, in the transcription of the astronomia package. Copyright (c) 2013 Sonia Keys, 2016 commenthol. MIT License: <a href="https://github.com/commenthol/astronomia" target="_blank" rel="noopener noreferrer">github.com/commenthol/astronomia</a></li>
         </ul>
+        <p>The MIT License (MIT)</p>
+        <p>Copyright (c) 2013 Sonia Keys</p>
+        <p>Copyright (c) 2016 Commenthol</p>
+        <p>Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:</p>
+        <p>The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.</p>
+        <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.</p>
       </section>
 
       <section id="design-assets" class="card">

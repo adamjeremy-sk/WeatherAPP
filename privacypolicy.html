@@ -261,7 +261,7 @@
       <div class="header-copy">
         <h1>WeatherAPP Libre Privacy Policy</h1>
         <p><strong>Effective date:</strong> September 23, 2026</p>
-        <p><strong>Last revised:</strong> December 15, 2026</p>
+        <p><strong>Last revised:</strong> December 23, 2026</p>
       </div>
     </div>
   </header>
@@ -352,7 +352,7 @@
 
     <main>
       <div class="privacy-glance">
-        <strong>Privacy at a glance:</strong> No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data. If you opt in to severe weather alerts, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate (for European alerts) is sent only the country of your location.
+        <strong>Privacy at a glance:</strong> No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data. If you opt in to severe weather alerts, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region.
       </div>
 
       <section id="1-introduction">
@@ -453,7 +453,7 @@
         <p>When you opt in to severe weather alerts, WeatherAPP contacts official alert sources directly based on your selected locations:</p>
         <ul>
           <li><strong>Environment and Climate Change Canada (ECCC):</strong> For Canadian locations, the app directly queries the ECCC Datamart (dd.weather.gc.ca) to download the CAP-CP alert files for your region. Whether an alert applies to your location is checked on your device. The files requested can show ECCC the province or territory of your location, but ECCC does not receive your coordinates.</li>
-          <li><strong>MeteoGate / MeteoAlarm (EUMETNET):</strong> For European locations, the app sends the country code of your selected location to the MeteoGate API (api.meteogate.eu) to retrieve aggregated alerts from European National Meteorological Services. The country code is the only information about your location that is sent; your coordinates are not. Whether an alert applies to your location is checked on your device.</li>
+          <li><strong>MeteoGate / MeteoAlarm (EUMETNET):</strong> For European locations, the app sends the country code of your selected location to the MeteoGate API (api.meteogate.eu) to retrieve aggregated alerts from European National Meteorological Services. The country code is the only information about your location that is sent to it; your coordinates are not. Whether an alert applies to your location is checked on your device. The shapes and texts of the warnings are then downloaded from the storage that MeteoAlarm links to (currently meteo.fra1.digitaloceanspaces.com). That service can see your IP address and which warning files were requested, which can show the region of your location, but not your coordinates.</li>
         </ul>
         <p>Alert fetching only occurs after you explicitly opt in via the in-app consent dialog.</p>
       </section>
@@ -476,7 +476,7 @@
         <p>These actions occur only after you select the relevant option. Receiving websites and applications may process information under their own privacy policies. WeatherAPP does not control those services.</p>
 
         <h3 id="8-1-in-app-information-pages">8.1 In-App Information Pages</h3>
-        <p>The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac screens within the app fetch their content from weatherapplibre.ca and cache it locally for 7 days. The Donate option opens Ko-fi (ko-fi.com) in your web browser, outside the app. WeatherAPP does not add any user data or location information to these requests beyond standard web request headers. When Ko-fi opens in your browser, your browser and Ko-fi may process information, such as cookies, under their own policies.</p>
+        <p>The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac screens are bundled with the app and make no network request. Up to version 0.9.0 these screens load from weatherapplibre.ca. The Donate option opens Ko-fi (ko-fi.com) in your web browser, outside the app. WeatherAPP does not add any user data or location information to that link. When Ko-fi opens in your browser, your browser and Ko-fi may process information, such as cookies, under their own policies.</p>
       </section>
 
       <section id="9-advertising-and-analytics">
@@ -584,7 +584,7 @@
 
   <footer>
     <img src="pma.png" alt="Puppet Monkey Apps" class="footer-logo">
-    WeatherAPP Libre Privacy Policy · Last revised December 15, 2026
+    WeatherAPP Libre Privacy Policy · Last revised December 23, 2026
   </footer>
 
 </body>
