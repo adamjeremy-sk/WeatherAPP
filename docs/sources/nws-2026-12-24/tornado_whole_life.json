@@ -1,0 +1,914 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "title": "Tornado Warning events",
+ "updated": "2026-12-24T06:22:28+00:00",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.53,
+       36.32
+      ],
+      [
+       -76.5,
+       36.38
+      ],
+      [
+       -76.47,
+       36.41
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.16,
+       36.43
+      ],
+      [
+       -76.49,
+       36.27
+      ],
+      [
+       -76.53,
+       36.32
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+    "areaDesc": "Camden, NC; Gates, NC; Pasquotank, NC; Perquimans, NC",
+    "geocode": {
+     "SAME": [
+      "037029",
+      "037073",
+      "037139",
+      "037143"
+     ],
+     "UGC": [
+      "NCC029",
+      "NCC073",
+      "NCC139",
+      "NCC143"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC029",
+     "https://api.weather.gov/zones/county/NCC073",
+     "https://api.weather.gov/zones/county/NCC139",
+     "https://api.weather.gov/zones/county/NCC143"
+    ],
+    "references": [],
+    "sent": "2026-12-24T00:52:00-05:00",
+    "effective": "2026-12-24T00:52:00-05:00",
+    "onset": "2026-12-24T00:52:00-05:00",
+    "expires": "2026-12-24T01:30:00-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "Tornado Warning issued December 24 at 12:52AM EST until December 24 at 1:30AM EST by NWS Wakefield VA",
+    "description": "TORAKQ\n\nThe National Weather Service in Wakefield has issued a\n\n* Tornado Warning for...\nCamden County in northeastern North Carolina...\nEast Central Gates County in northeastern North Carolina...\nNorthwestern Pasquotank County in northeastern North Carolina...\nNorthwestern Perquimans County in northeastern North Carolina...\n\n* Until 130 AM EST.\n\n* At 1252 AM EST, a severe thunderstorm capable of producing a\ntornado was located 6 miles northeast of Belvidere, or 8 miles\nnorth of Winfall, moving northeast at 45 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows and vehicles will occur. Tree damage is\nlikely.\n\n* Locations impacted include...\nSouth Mills, Morgans Corner, Horseshoe, Johnsons Corner, Lynchs\nCorner, Pierceville, Lilly, Sharon, Burnt Mills, Tar Corner,\nNicanor and Whiteston.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "response": "Shelter",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "TORAKQ"
+     ],
+     "WMOidentifier": [
+      "WFUS51 KAKQ 240552"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T05:52:00-00:00...storm...223DEG...37KT...36.33,-76.47"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.NEW.KAKQ.TO.W.0023.261224T0552Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ],
+     "WEAHandling": [
+      "Imminent Threat"
+     ],
+     "CMAMtext": [
+      "NWS: TORNADO WARNING in this area til 1:30 AM EST. Take shelter now. Check media."
+     ],
+     "CMAMlongtext": [
+      "National Weather Service: TORNADO WARNING in this area until 1:30 AM EST. Take shelter now in a basement or an interior room on the lowest floor of a sturdy building. If you are outdoors, in a mobile home, or in a vehicle, move to the closest substantial shelter and protect yourself from flying debris. Check media."
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "TOR"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    },
+    "replacedBy": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+    "replacedAt": "2026-12-24T01:22:00-05:00"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.47,
+       36.41
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.16,
+       36.43
+      ],
+      [
+       -76.41,
+       36.31
+      ],
+      [
+       -76.45,
+       36.36
+      ],
+      [
+       -76.47,
+       36.41
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.001.1",
+    "areaDesc": "Gates, NC; Perquimans, NC",
+    "geocode": {
+     "SAME": [
+      "037073",
+      "037143"
+     ],
+     "UGC": [
+      "NCC073",
+      "NCC143"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC073",
+     "https://api.weather.gov/zones/county/NCC143"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T00:52:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T01:03:00-05:00",
+    "effective": "2026-12-24T01:03:00-05:00",
+    "onset": "2026-12-24T01:03:00-05:00",
+    "expires": "2026-12-24T01:18:48-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "response": "AllClear",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSAKQ"
+     ],
+     "WMOidentifier": [
+      "WWUS51 KAKQ 240603"
+     ],
+     "NWSheadline": [
+      "TORNADO WARNING IS CANCELLED FOR EAST CENTRAL GATES AND NORTHWESTERN PERQUIMANS COUNTIES"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T05:52:00-00:00...storm...223DEG...37KT...36.33,-76.47"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CAN.KAKQ.TO.W.0023.000000T0000Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVS"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.47,
+       36.41
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.16,
+       36.43
+      ],
+      [
+       -76.41,
+       36.31
+      ],
+      [
+       -76.45,
+       36.36
+      ],
+      [
+       -76.47,
+       36.41
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+    "areaDesc": "Camden, NC; Pasquotank, NC",
+    "geocode": {
+     "SAME": [
+      "037029",
+      "037139"
+     ],
+     "UGC": [
+      "NCC029",
+      "NCC139"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC029",
+     "https://api.weather.gov/zones/county/NCC139"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T00:52:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T01:03:00-05:00",
+    "effective": "2026-12-24T01:03:00-05:00",
+    "onset": "2026-12-24T01:03:00-05:00",
+    "expires": "2026-12-24T01:30:00-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "Tornado Warning issued December 24 at 1:03AM EST until December 24 at 1:30AM EST by NWS Wakefield VA",
+    "description": "At 103 AM EST, a severe thunderstorm capable of producing a tornado\nwas located over Morgans Corner, or near South Mills, moving\nnortheast at 40 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows and vehicles will occur. Tree damage is\nlikely.\n\nLocations impacted include...\nSouth Mills, Morgans Corner, Johnsons Corner, Pierceville, Lilly,\nTar Corner, Horseshoe, Sharon, Burnt Mills and Lynchs Corner.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "response": "Shelter",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSAKQ"
+     ],
+     "WMOidentifier": [
+      "WWUS51 KAKQ 240603"
+     ],
+     "NWSheadline": [
+      "TORNADO WARNING REMAINS IN EFFECT UNTIL 130 AM EST FOR CAMDEN AND NORTHWESTERN PASQUOTANK COUNTIES"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T05:52:00-00:00...storm...220DEG...36KT...36.33,-76.48"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KAKQ.TO.W.0023.000000T0000Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVS"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    },
+    "replacedBy": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+    "replacedAt": "2026-12-24T01:22:00-05:00"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.002.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.42,
+       36.46
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.2,
+       36.46
+      ],
+      [
+       -76.32,
+       36.42
+      ],
+      [
+       -76.32,
+       36.43
+      ],
+      [
+       -76.35,
+       36.42
+      ],
+      [
+       -76.35,
+       36.43
+      ],
+      [
+       -76.36,
+       36.43
+      ],
+      [
+       -76.37,
+       36.44
+      ],
+      [
+       -76.38,
+       36.44
+      ],
+      [
+       -76.38,
+       36.45
+      ],
+      [
+       -76.41,
+       36.45
+      ],
+      [
+       -76.41,
+       36.46
+      ],
+      [
+       -76.42,
+       36.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.002.1",
+    "areaDesc": "Camden, NC",
+    "geocode": {
+     "SAME": [
+      "037029"
+     ],
+     "UGC": [
+      "NCC029"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC029"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T00:52:00-05:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T01:03:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T01:10:00-05:00",
+    "effective": "2026-12-24T01:10:00-05:00",
+    "onset": "2026-12-24T01:10:00-05:00",
+    "expires": "2026-12-24T01:30:00-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "Tornado Warning issued December 24 at 1:10AM EST until December 24 at 1:30AM EST by NWS Wakefield VA",
+    "description": "At 110 AM EST, a severe thunderstorm capable of producing a tornado\nwas located over South Mills, moving northeast at 40 mph.\n\nHAZARD...Tornado.\n\nSOURCE...Radar indicated rotation.\n\nIMPACT...Flying debris will be dangerous to those caught without\nshelter. Mobile homes will be damaged or destroyed. Damage\nto roofs, windows and vehicles will occur. Tree damage is\nlikely.\n\nLocations impacted include...\nSouth Mills, Lilly, Sharon, Tar Corner, Pierceville, Johnsons\nCorner and Horseshoe.",
+    "instruction": "Move to an interior room on the lowest floor of a well-built building\naway from windows. If you are outdoors, in a mobile home, or in a\nvehicle, move to the closest substantial shelter and protect yourself\nfrom flying debris.",
+    "response": "Shelter",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSAKQ"
+     ],
+     "WMOidentifier": [
+      "WWUS51 KAKQ 240610"
+     ],
+     "NWSheadline": [
+      "TORNADO WARNING REMAINS IN EFFECT UNTIL 130 AM EST FOR CAMDEN COUNTY"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T06:03:00-00:00...storm...220DEG...36KT...36.42,-76.39"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "tornadoDetection": [
+      "RADAR INDICATED"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CON.KAKQ.TO.W.0023.000000T0000Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVS"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    },
+    "replacedBy": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+    "replacedAt": "2026-12-24T01:22:00-05:00"
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.42,
+       36.46
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.2,
+       36.46
+      ],
+      [
+       -76.32,
+       36.42
+      ],
+      [
+       -76.32,
+       36.43
+      ],
+      [
+       -76.35,
+       36.42
+      ],
+      [
+       -76.35,
+       36.43
+      ],
+      [
+       -76.36,
+       36.43
+      ],
+      [
+       -76.37,
+       36.44
+      ],
+      [
+       -76.38,
+       36.44
+      ],
+      [
+       -76.38,
+       36.45
+      ],
+      [
+       -76.41,
+       36.45
+      ],
+      [
+       -76.41,
+       36.46
+      ],
+      [
+       -76.42,
+       36.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.001.1",
+    "areaDesc": "Pasquotank, NC",
+    "geocode": {
+     "SAME": [
+      "037139"
+     ],
+     "UGC": [
+      "NCC139"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC139"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T00:52:00-05:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T01:03:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T01:10:00-05:00",
+    "effective": "2026-12-24T01:10:00-05:00",
+    "onset": "2026-12-24T01:10:00-05:00",
+    "expires": "2026-12-24T01:26:08-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Cancel",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Observed",
+    "urgency": "Past",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "The Tornado Warning has been cancelled.",
+    "description": "The Tornado Warning has been cancelled and is no longer in effect.",
+    "instruction": null,
+    "response": "AllClear",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSAKQ"
+     ],
+     "WMOidentifier": [
+      "WWUS51 KAKQ 240610"
+     ],
+     "NWSheadline": [
+      "TORNADO WARNING IS CANCELLED FOR NORTHWESTERN PASQUOTANK COUNTY"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T06:03:00-00:00...storm...220DEG...36KT...36.42,-76.39"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.CAN.KAKQ.TO.W.0023.000000T0000Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVS"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -76.42,
+       36.46
+      ],
+      [
+       -76.35,
+       36.55
+      ],
+      [
+       -76.31,
+       36.55
+      ],
+      [
+       -76.2,
+       36.46
+      ],
+      [
+       -76.32,
+       36.42
+      ],
+      [
+       -76.32,
+       36.43
+      ],
+      [
+       -76.35,
+       36.42
+      ],
+      [
+       -76.35,
+       36.43
+      ],
+      [
+       -76.36,
+       36.43
+      ],
+      [
+       -76.37,
+       36.44
+      ],
+      [
+       -76.38,
+       36.44
+      ],
+      [
+       -76.38,
+       36.45
+      ],
+      [
+       -76.41,
+       36.45
+      ],
+      [
+       -76.41,
+       36.46
+      ],
+      [
+       -76.42,
+       36.46
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.b3d5826f36e94fc138072f61d7eb19d365810571.001.1",
+    "areaDesc": "Camden, NC",
+    "geocode": {
+     "SAME": [
+      "037029"
+     ],
+     "UGC": [
+      "NCC029"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/NCC029"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.316391d06bb81e33886fc5a0a5cf60f45a934b49.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T00:52:00-05:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.1766485a3e0d12e0abbddddd9464217956f71ed5.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T01:03:00-05:00"
+     },
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.002.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.9a6e5f0df441d2586d6b24a9565acf40896a16db.002.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T01:10:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T01:22:00-05:00",
+    "effective": "2026-12-24T01:22:00-05:00",
+    "onset": "2026-12-24T01:22:00-05:00",
+    "expires": "2026-12-24T01:32:00-05:00",
+    "ends": "2026-12-24T01:30:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Extreme",
+    "certainty": "Observed",
+    "urgency": "Immediate",
+    "event": "Tornado Warning",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wakefield VA",
+    "headline": "Tornado Warning issued December 24 at 1:22AM EST until December 24 at 1:30AM EST by NWS Wakefield VA",
+    "description": "The storm which prompted the warning has moved out of the area.\nTherefore, the warning will be allowed to expire.",
+    "instruction": null,
+    "response": "Shelter",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SVSAKQ"
+     ],
+     "WMOidentifier": [
+      "WWUS51 KAKQ 240622"
+     ],
+     "NWSheadline": [
+      "TORNADO WARNING WILL EXPIRE AT 130 AM EST FOR CAMDEN COUNTY"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T06:10:00-00:00...storm...220DEG...36KT...36.47,-76.33"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ],
+     "VTEC": [
+      "/O.EXP.KAKQ.TO.W.0023.000000T0000Z-261224T0630Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T01:30:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SVS"
+     ],
+     "NationalWeatherService": [
+      "TOW"
+     ]
+    }
+   }
+  }
+ ]
+}
