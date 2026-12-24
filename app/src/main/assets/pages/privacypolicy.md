@@ -8,7 +8,7 @@
 
 ## 1. Introduction
 
-WeatherAPP Libre ("WeatherAPP," "the Application," "we," "us," or "our") provides weather, air-quality, solar, lunar, and astronomical information while minimizing the information processed about its users.
+WeatherAPP Libre ("WeatherAPP," "the Application," "we," "us," or "our") provides weather, air-quality, solar, lunar, and astronomical information while minimizing the information processed about its users. It is developed and published by Adam Hainstock in Canada, under the name Puppet Monkey Apps on Google Play.
 
 WeatherAPP does not require an account, does not access Android device-location services, does not contain advertising SDKs, and does not include developer-operated analytics, behavioural tracking, or crash-reporting services.
 
@@ -38,7 +38,7 @@ Locations you search for, select, save, or assign to location tabs may be stored
 
 ### 3.2 Preferences
 
-WeatherAPP may store theme and display settings, units, selected forecast model, saved location tabs, default and recent locations, cache settings, notification preferences, solar-alarm lead time, dismissed-advisory state, and other interface preferences required to preserve Application behaviour.
+WeatherAPP may store theme and display settings, units, selected forecast model, saved location tabs, default and recent locations, cache settings, notification preferences, solar-alarm lead time, dismissed alerts, and other interface preferences required to preserve Application behaviour.
 
 ### 3.3 Cached Weather Data
 
@@ -46,7 +46,11 @@ Weather forecast responses may be stored locally in memory and persistent Androi
 
 Expired entries may remain until replaced, cleared through Android settings or an in-app clearing function, or removed when the Application is uninstalled.
 
-### 3.4 Astronomical Information
+### 3.4 Weather Alerts
+
+If you opt in to severe weather alerts, the current alerts for your saved locations and a log of the alerts you have received are stored locally. You can clear both in the Application.
+
+### 3.5 Astronomical Information
 
 Some lunar and astronomical information is bundled with the Application or calculated locally. This bundled or calculated information is not transmitted to WeatherAPP-operated servers.
 
@@ -86,17 +90,15 @@ These organizations provide or operate forecast models. WeatherAPP does not nece
 
 The Open-Meteo Air Quality API is used to retrieve supported air-quality information, such as the current US Air Quality Index. Visibility is retrieved through the weather forecast service when available.
 
-## 6. Official Alerts and Forecast Advisories
+## 6. Official Alerts
 
-WeatherAPP may display official weather alerts only when they are obtained from an identified official alert source.
-
-WeatherAPP may also display model-derived forecast advisories. A model-derived advisory is not an official government warning and will be identified separately from official alerts.
+WeatherAPP displays weather alerts only when they are obtained from an identified official alert source. It does not generate alerts from forecast models.
 
 Users should follow local authorities and official emergency-alert services during hazardous weather. WeatherAPP is not a substitute for official emergency communications.
 
 ### 6.1 Severe Weather Alert Providers
 
-When you opt in to severe weather alerts, WeatherAPP contacts official alert sources directly based on your selected locations:
+When you opt in to severe weather alerts, WeatherAPP contacts official alert sources directly based on your selected locations. This happens about every 15 minutes, also in the background, for as long as alerts are turned on:
 
 - **Environment and Climate Change Canada (ECCC):** For Canadian locations, the app directly queries the ECCC Datamart (dd.weather.gc.ca) to download the CAP-CP alert files for your region. Whether an alert applies to your location is checked on your device. The files requested can show ECCC the province or territory of your location, but ECCC does not receive your coordinates.
 - **MeteoGate / MeteoAlarm (EUMETNET):** For European locations, the app sends the country code of your selected location to the MeteoGate API (api.meteogate.eu) to retrieve aggregated alerts from European National Meteorological Services. The country code is the only information about your location that is sent to it; your coordinates are not. Whether an alert applies to your location is checked on your device. The shapes and texts of the warnings are then downloaded from the storage that MeteoAlarm links to (currently meteo.fra1.digitaloceanspaces.com). That service can see your IP address and which warning files were requested, which can show the region of your location, but not your coordinates.
@@ -118,6 +120,12 @@ These actions occur only after you select the relevant option. Receiving website
 ### 8.1 In-App Information Pages
 
 The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac screens are bundled with the app and make no network request. Up to version 0.9.0 these screens load from weatherapplibre.ca and are kept on the phone for 7 days. The Donate option opens Ko-fi (ko-fi.com) in your web browser, outside the app. WeatherAPP does not add any user data or location information to that link. When Ko-fi opens in your browser, your browser and Ko-fi may process information, such as cookies, under their own policies.
+
+### 8.2 This Website and E-mail
+
+The website weatherapplibre.ca sets no cookies and contains no analytics. It is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes, under its own privacy statement.
+
+If you write to us, we receive your e-mail address and whatever you include in your message. We use this information only to answer you and to correct the problem you describe, and we delete it on request.
 
 ## 9. Advertising and Analytics
 
@@ -153,13 +161,17 @@ WeatherAPP requests only permissions needed for its functionality.
 
 ### 13.1 Internet
 
-The INTERNET permission retrieves forecasts, air-quality information, geocoding results, and update-related information.
+The INTERNET permission retrieves forecasts, air-quality information, geocoding results, official alerts, and update-related information.
 
 ### 13.2 Notifications
 
 On supported Android versions, WeatherAPP may request notification permission when the user enables weather notifications. This permission is optional and can be revoked in Android settings.
 
-### 13.3 Permissions Not Requested
+### 13.3 Background Updates and Alarms
+
+Android grants several further permissions without asking. WeatherAPP uses them to check whether a network is available, to keep widgets and alerts up to date in the background and after a restart, and to pass an alarm that you request to your clock application. None of them gives access to personal information.
+
+### 13.4 Permissions Not Requested
 
 WeatherAPP does not request Android precise or approximate location, contacts, camera, microphone, or phone-state permissions for normal operation.
 
