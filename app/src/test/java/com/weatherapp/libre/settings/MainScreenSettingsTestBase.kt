@@ -8,11 +8,14 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
 import com.google.android.material.card.MaterialCardView
+import com.weatherapp.libre.DeadNetwork
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.R
+import com.weatherapp.libre.WeatherRepository
 import com.weatherapp.libre.allTexts
 import com.weatherapp.libre.withDescendants
+import okhttp3.OkHttpClient
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,29 +23,17 @@ import org.junit.Before
 import org.robolectric.Robolectric
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowDialog
-import java.io.IOException
-import java.net.InetSocketAddress
-import java.net.Proxy
-import java.net.ProxySelector
-import java.net.SocketAddress
-import java.net.URI
 
 abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
 
     protected var controller: ActivityController<MainActivity>? = null
-    private var previousSelector: ProxySelector? = null
     protected lateinit var main: MainActivity
 
-    /** The main screen loads weather as it opens; this sends every request to a closed local port, so none leaves the machine. */
-    private object NoNetwork : ProxySelector() {
-        override fun select(uri: URI?): List<Proxy> = listOf(Proxy(Proxy.Type.HTTP, InetSocketAddress("127.0.0.1", 1)))
-        override fun connectFailed(uri: URI?, sa: SocketAddress?, ioe: IOException?) {}
-    }
+    /** The main screen loads weather as it opens; every request fails here, before it leaves the app. */
+    protected val network = DeadNetwork()
 
     @Before
     fun openTheMainScreen() {
-        previousSelector = ProxySelector.getDefault()
-        ProxySelector.setDefault(NoNetwork)
         preferences.setFirstLaunchCompleted()
         preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_OUT)
         preferences.saveTabCount(2)
@@ -50,8 +41,10 @@ abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
         preferences.saveTabLocation(1, LocationPreferences.DEFAULT_MONTREAL)
         // The main screen opens on the system theme: a fixed night mode would recreate the activities of earlier tests.
         preferences.saveThemeMode(LocationPreferences.THEME_SYSTEM)
-        controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        controller = Robolectric.buildActivity(MainActivity::class.java)
         main = controller!!.get()
+        main.repository = WeatherRepository(OkHttpClient.Builder().addInterceptor(network).build())
+        controller!!.setup()
         preferences.saveThemeMode(LocationPreferences.THEME_CREMA)
         manager = main.settingsDialogManager
         idle()
@@ -62,7 +55,6 @@ abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
     fun closeTheMainScreen() {
         ShadowDialog.getShownDialogs().forEach { it.dismiss() }
         controller?.pause()?.stop()?.destroy()
-        ProxySelector.setDefault(previousSelector)
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_UNSPECIFIED)
     }
 
