@@ -123,7 +123,7 @@ The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac scree
 
 ### 8.2 This Website and E-mail
 
-The website weatherapplibre.ca sets no cookies and contains no analytics. It is hosted on GitHub Pages, and GitHub may log the IP addresses of visitors for security purposes, under its own privacy statement.
+The website weatherapplibre.ca sets no cookies and contains no analytics. It is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes, under its own privacy statement.
 
 If you write to us, we receive your e-mail address and whatever you include in your message. We use this information only to answer you and to correct the problem you describe, and we delete it on request.
 
