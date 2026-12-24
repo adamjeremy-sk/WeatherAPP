@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-23 12:40. |
-| App version | **0.9.0 (VC31)**, Beta on Google Play since 2026-12-15. Everything since then is unreleased. |
+| Updated | 2026-12-23 19:55. |
+| App version | **0.10.0 (VC32)** on `main` since 2026-12-23 (changelog and website with it); Adam builds, signs and uploads it. Before it: 0.9.0 (VC31), Beta on Google Play since 2026-12-15. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
 | Tests | 1,485 on `main`, 0 failures (718 when this session began). |
 | Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
 | In work | Nothing. All agents have finished. |
-| Awaiting Adam | **The release.** Proposal: 0.10.0 (VC32) from the newest commit on `main`; draft of the changelog and the steps in `docs/milestones/release-0.10.0-draft.md`. Before it: the phone checks in `for-adam.md` on a signed release build (first R3.16, R5.1, R5.2), the decisions in its first table (13: Alberta's clocks, N-60), the website wording in `website-pending.md`. |
-| Next action | After Adam's checks: fix what they show, then version number, changelog and website pages in one commit; he builds, signs and uploads. Afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-60, OkHttp 5, Material 1.14). |
+| Awaiting Adam | The upload of 0.10.0 to Google Play. Not answered yet: the roadmap wording (end of `website-pending.md`), two small wordings (the changelog intro "by type of change or by topic"; the 7 days in privacy policy 8.1 for versions up to 0.9.0), decision 13. |
+| Next action | N-61, then what users of 0.10.0 report; afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-60, OkHttp 5, Material 1.14). |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. The time zone data of the workspace's JDK can be older than CI's (R5.7: Alberta), so after each push look at CI (`gh run list`), not only at the local suite. Never copy `.gradle/` into a gate copy: its configuration cache builds the original folder. |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
@@ -56,6 +56,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 10:15: "Yes fix everything you found": all findings of the final audit are fixed before the next release; `solar/SolarLightingEngine.kt` may change for M8 and L3 (UNLOCK, gate R5.4), and the solunar scale is spread (L4).
 - 10:16: the MeteoGate key is free for anyone and nothing special: an old copy of it in the public git history is no concern. It still stays out of new commits and logs.
 - 12:44: the changelog draft of 0.10.0 and the wording in `website-pending.md` are approved as they stand. The roadmap page has no wording yet: propose it to him. 12:45: he does the phone checks this evening; the release is organized with him after that. The commit is prepared before, on the branch `release/0.10.0` (gate V0.10.0), and goes to `main` only after his checks, because `main` is the live website.
+- 19:51: phone checks of 0.10.0 passed ("Pass, let's send it"): the release goes out.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
