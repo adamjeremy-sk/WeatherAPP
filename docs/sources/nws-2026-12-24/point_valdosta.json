@@ -1,0 +1,459 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.3d64aee3e753c1e4d99e412eb68b0e589b102978.001.1",
+            "type": "Feature",
+            "geometry": {
+                "type": "Polygon",
+                "coordinates": [
+                    [
+                        [
+                            -83.15,
+                            31.46
+                        ],
+                        [
+                            -83.15,
+                            31.47
+                        ],
+                        [
+                            -83.11,
+                            31.48
+                        ],
+                        [
+                            -83.06,
+                            31.55
+                        ],
+                        [
+                            -83.06,
+                            31.6
+                        ],
+                        [
+                            -83.03,
+                            31.62
+                        ],
+                        [
+                            -83.02,
+                            31.64
+                        ],
+                        [
+                            -83.01,
+                            31.64
+                        ],
+                        [
+                            -83.01,
+                            31.65
+                        ],
+                        [
+                            -82.99,
+                            31.67
+                        ],
+                        [
+                            -82.67,
+                            31.68
+                        ],
+                        [
+                            -82.7,
+                            31.54
+                        ],
+                        [
+                            -83.05,
+                            31.29
+                        ],
+                        [
+                            -83.06,
+                            31.3
+                        ],
+                        [
+                            -83.06,
+                            31.33
+                        ],
+                        [
+                            -83.08,
+                            31.35
+                        ],
+                        [
+                            -83.09,
+                            31.35
+                        ],
+                        [
+                            -83.12,
+                            31.39
+                        ],
+                        [
+                            -83.14,
+                            31.41
+                        ],
+                        [
+                            -83.14,
+                            31.43
+                        ],
+                        [
+                            -83.15,
+                            31.46
+                        ]
+                    ]
+                ]
+            },
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.3d64aee3e753c1e4d99e412eb68b0e589b102978.001.1",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.3d64aee3e753c1e4d99e412eb68b0e589b102978.001.1",
+                "areaDesc": "Atkinson, GA; Coffee, GA; Jeff Davis, GA",
+                "geocode": {
+                    "SAME": [
+                        "013003",
+                        "013069",
+                        "013161"
+                    ],
+                    "UGC": [
+                        "GAC003",
+                        "GAC069",
+                        "GAC161"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/county/GAC003",
+                    "https://api.weather.gov/zones/county/GAC069",
+                    "https://api.weather.gov/zones/county/GAC161"
+                ],
+                "references": [],
+                "sent": "2026-12-24T03:45:00-05:00",
+                "effective": "2026-12-24T03:45:00-05:00",
+                "onset": "2026-12-24T03:45:00-05:00",
+                "expires": "2026-12-24T12:45:00-05:00",
+                "ends": "2026-12-24T12:45:00-05:00",
+                "status": "Actual",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Likely",
+                "urgency": "Expected",
+                "event": "Flood Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Jacksonville FL",
+                "headline": "Flood Warning issued December 24 at 3:45AM EST until December 24 at 12:45PM EST by NWS Jacksonville FL",
+                "description": "* WHAT...Flooding caused by excessive rainfall is expected.\n\n* WHERE...Northwestern Atkinson County in southeastern Georgia...\nCentral Coffee County in southeastern Georgia...\nSouthwestern Jeff Davis County in southeastern Georgia...\n\n* WHEN...Until 1245 PM EST Thursday.\n\n* IMPACTS...Flooding of rivers, creeks, streams, and other low-lying\nand flood-prone locations is imminent or occurring. Numerous roads\nremain closed due to flooding. Expect many areas of slow moving or\nstanding water. It will take several hours for all the water from\nthese storms to work through local drainage systems in urban areas.\n\n* ADDITIONAL DETAILS...\n- At 343 AM EST, Doppler radar indicated that heavy rainfall has\ndiminished in the previous flash flood warning area. However,\nflooding will likely be slow to recede during the predawn and\nmorning hours today due to local runoff. Between 8 and 12 inches\nof rain have fallen since early Wednesday morning.\n- Additional rainfall amounts up to 1 inch are possible in the\nwarned area.\n- Some locations that will experience flooding include...\nDouglas, Willacoochee, Broxton, Ambrose and West Green.\n- http://www.weather.gov/safety/flood",
+                "instruction": "Turn around, don't drown when encountering flooded roads. Most flood\ndeaths occur in vehicles.\n\nPlease report observed flooding to local emergency services or law\nenforcement and request they pass this information to the National\nWeather Service when you can do so safely.",
+                "response": "Avoid",
+                "note": null,
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "FLWJAX"
+                    ],
+                    "WMOidentifier": [
+                        "WGUS42 KJAX 240845"
+                    ],
+                    "NWSheadline": [
+                        "FLOOD WARNING IN EFFECT UNTIL 1245 PM EST THIS AFTERNOON"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KJAX.FA.W.0008.261224T0845Z-261224T1745Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-12-24T12:45:00-05:00"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "FLW"
+                    ],
+                    "NationalWeatherService": [
+                        "FAW"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.2",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.2",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.2",
+                "areaDesc": "Suwannee; Baker; Eastern Hamilton; Western Hamilton; Northern Columbia; Southeastern Columbia; Southwestern Columbia; Coffee; Jeff Davis; Bacon; Appling; Wayne; Atkinson; Pierce; Brantley; Echols; Clinch; Northern Ware; Northeastern Charlton; Southern Ware; Western Charlton",
+                "geocode": {
+                    "SAME": [
+                        "012121",
+                        "012003",
+                        "012047",
+                        "012023",
+                        "013069",
+                        "013161",
+                        "013005",
+                        "013001",
+                        "013305",
+                        "013003",
+                        "013229",
+                        "013025",
+                        "013101",
+                        "013065",
+                        "013299",
+                        "013049"
+                    ],
+                    "UGC": [
+                        "FLZ021",
+                        "FLZ023",
+                        "FLZ120",
+                        "FLZ220",
+                        "FLZ322",
+                        "FLZ422",
+                        "FLZ522",
+                        "GAZ132",
+                        "GAZ133",
+                        "GAZ134",
+                        "GAZ135",
+                        "GAZ136",
+                        "GAZ149",
+                        "GAZ151",
+                        "GAZ152",
+                        "GAZ162",
+                        "GAZ163",
+                        "GAZ250",
+                        "GAZ264",
+                        "GAZ350",
+                        "GAZ364"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ021",
+                    "https://api.weather.gov/zones/forecast/FLZ023",
+                    "https://api.weather.gov/zones/forecast/FLZ120",
+                    "https://api.weather.gov/zones/forecast/FLZ220",
+                    "https://api.weather.gov/zones/forecast/FLZ322",
+                    "https://api.weather.gov/zones/forecast/FLZ422",
+                    "https://api.weather.gov/zones/forecast/FLZ522",
+                    "https://api.weather.gov/zones/forecast/GAZ132",
+                    "https://api.weather.gov/zones/forecast/GAZ133",
+                    "https://api.weather.gov/zones/forecast/GAZ134",
+                    "https://api.weather.gov/zones/forecast/GAZ135",
+                    "https://api.weather.gov/zones/forecast/GAZ136",
+                    "https://api.weather.gov/zones/forecast/GAZ149",
+                    "https://api.weather.gov/zones/forecast/GAZ151",
+                    "https://api.weather.gov/zones/forecast/GAZ152",
+                    "https://api.weather.gov/zones/forecast/GAZ162",
+                    "https://api.weather.gov/zones/forecast/GAZ163",
+                    "https://api.weather.gov/zones/forecast/GAZ250",
+                    "https://api.weather.gov/zones/forecast/GAZ264",
+                    "https://api.weather.gov/zones/forecast/GAZ350",
+                    "https://api.weather.gov/zones/forecast/GAZ364"
+                ],
+                "references": [],
+                "sent": "2026-12-23T23:14:00-05:00",
+                "effective": "2026-12-23T23:14:00-05:00",
+                "onset": "2026-12-25T04:00:00-05:00",
+                "expires": "2026-12-25T08:00:00-05:00",
+                "ends": "2026-12-25T08:00:00-05:00",
+                "status": "Actual",
+                "messageType": "Alert",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Likely",
+                "urgency": "Expected",
+                "event": "Freeze Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Jacksonville FL",
+                "headline": "Freeze Warning issued December 23 at 11:14PM EST until December 25 at 8:00AM EST by NWS Jacksonville FL",
+                "description": "* WHAT...For the Freeze Warning, sub-freezing temperatures as low as\n29 expected. For the Freeze Watch, sub-freezing temperatures as low\nas 25 possible.\n\n* WHERE...Portions of northeast and northern Florida and southeast\nGeorgia.\n\n* WHEN...For the Freeze Warning, from 4 AM to 8 AM EST Friday. For\nthe Freeze Watch, from Friday evening through Saturday morning.\n\n* IMPACTS...Appropriate action should be taken to ensure tender\nvegetation and outdoor pets have adequate protection from the cold\ntemperatures. Young children, the elderly and the homeless are\nespecially vulnerable to the cold. Take measures to protect them.",
+                "instruction": "Take steps now to protect tender plants from the cold.\n\nTo prevent water pipes from freezing; wrap or drain or allow them to\ndrip slowly.",
+                "response": "Execute",
+                "note": null,
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "NPWJAX"
+                    ],
+                    "WMOidentifier": [
+                        "WWUS72 KJAX 240414"
+                    ],
+                    "NWSheadline": [
+                        "FREEZE WARNING IN EFFECT FROM 4 AM TO 8 AM EST FRIDAY... ...FREEZE WATCH REMAINS IN EFFECT FROM FRIDAY EVENING THROUGH SATURDAY MORNING"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "VTEC": [
+                        "/O.NEW.KJAX.FZ.W.0026.261225T0900Z-261225T1300Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-12-25T08:00:00-05:00"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "NWS"
+                    ],
+                    "NationalWeatherService": [
+                        "FZW"
+                    ]
+                }
+            }
+        },
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.3",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.3",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.fbcede2dae21f041fb13011397299f5385dbc2e6.001.3",
+                "areaDesc": "Suwannee; Baker; Eastern Hamilton; Western Hamilton; Northern Columbia; Southeastern Columbia; Southwestern Columbia; Coffee; Jeff Davis; Bacon; Appling; Wayne; Atkinson; Pierce; Brantley; Echols; Clinch; Northern Ware; Northeastern Charlton; Southern Ware; Western Charlton",
+                "geocode": {
+                    "SAME": [
+                        "012121",
+                        "012003",
+                        "012047",
+                        "012023",
+                        "013069",
+                        "013161",
+                        "013005",
+                        "013001",
+                        "013305",
+                        "013003",
+                        "013229",
+                        "013025",
+                        "013101",
+                        "013065",
+                        "013299",
+                        "013049"
+                    ],
+                    "UGC": [
+                        "FLZ021",
+                        "FLZ023",
+                        "FLZ120",
+                        "FLZ220",
+                        "FLZ322",
+                        "FLZ422",
+                        "FLZ522",
+                        "GAZ132",
+                        "GAZ133",
+                        "GAZ134",
+                        "GAZ135",
+                        "GAZ136",
+                        "GAZ149",
+                        "GAZ151",
+                        "GAZ152",
+                        "GAZ162",
+                        "GAZ163",
+                        "GAZ250",
+                        "GAZ264",
+                        "GAZ350",
+                        "GAZ364"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/FLZ021",
+                    "https://api.weather.gov/zones/forecast/FLZ023",
+                    "https://api.weather.gov/zones/forecast/FLZ120",
+                    "https://api.weather.gov/zones/forecast/FLZ220",
+                    "https://api.weather.gov/zones/forecast/FLZ322",
+                    "https://api.weather.gov/zones/forecast/FLZ422",
+                    "https://api.weather.gov/zones/forecast/FLZ522",
+                    "https://api.weather.gov/zones/forecast/GAZ132",
+                    "https://api.weather.gov/zones/forecast/GAZ133",
+                    "https://api.weather.gov/zones/forecast/GAZ134",
+                    "https://api.weather.gov/zones/forecast/GAZ135",
+                    "https://api.weather.gov/zones/forecast/GAZ136",
+                    "https://api.weather.gov/zones/forecast/GAZ149",
+                    "https://api.weather.gov/zones/forecast/GAZ151",
+                    "https://api.weather.gov/zones/forecast/GAZ152",
+                    "https://api.weather.gov/zones/forecast/GAZ162",
+                    "https://api.weather.gov/zones/forecast/GAZ163",
+                    "https://api.weather.gov/zones/forecast/GAZ250",
+                    "https://api.weather.gov/zones/forecast/GAZ264",
+                    "https://api.weather.gov/zones/forecast/GAZ350",
+                    "https://api.weather.gov/zones/forecast/GAZ364"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1568243baa7e5d9b69b028e8875e4fe5a06290a5.001.2",
+                        "identifier": "urn:oid:2.49.0.1.840.0.1568243baa7e5d9b69b028e8875e4fe5a06290a5.001.2",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-12-23T07:06:00-05:00"
+                    }
+                ],
+                "sent": "2026-12-23T23:14:00-05:00",
+                "effective": "2026-12-23T23:14:00-05:00",
+                "onset": "2026-12-25T22:00:00-05:00",
+                "expires": "2026-12-25T08:00:00-05:00",
+                "ends": "2026-12-26T09:00:00-05:00",
+                "status": "Actual",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Possible",
+                "urgency": "Future",
+                "event": "Freeze Watch",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Jacksonville FL",
+                "headline": "Freeze Watch issued December 23 at 11:14PM EST until December 26 at 9:00AM EST by NWS Jacksonville FL",
+                "description": "* WHAT...For the Freeze Warning, sub-freezing temperatures as low as\n29 expected. For the Freeze Watch, sub-freezing temperatures as low\nas 25 possible.\n\n* WHERE...Portions of northeast and northern Florida and southeast\nGeorgia.\n\n* WHEN...For the Freeze Warning, from 4 AM to 8 AM EST Friday. For\nthe Freeze Watch, from Friday evening through Saturday morning.\n\n* IMPACTS...Appropriate action should be taken to ensure tender\nvegetation and outdoor pets have adequate protection from the cold\ntemperatures. Young children, the elderly and the homeless are\nespecially vulnerable to the cold. Take measures to protect them.",
+                "instruction": "Take steps now to protect tender plants from the cold.\n\nTo prevent water pipes from freezing; wrap or drain or allow them to\ndrip slowly.",
+                "response": "Prepare",
+                "note": null,
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "NPWJAX"
+                    ],
+                    "WMOidentifier": [
+                        "WWUS72 KJAX 240414"
+                    ],
+                    "NWSheadline": [
+                        "FREEZE WARNING IN EFFECT FROM 4 AM TO 8 AM EST FRIDAY... ...FREEZE WATCH REMAINS IN EFFECT FROM FRIDAY EVENING THROUGH SATURDAY MORNING"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KJAX.FZ.A.0021.261226T0300Z-261226T1400Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-12-26T09:00:00-05:00"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "NWS"
+                    ],
+                    "NationalWeatherService": [
+                        "FZA"
+                    ]
+                }
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for 31.377 N, 83.001 W",
+    "updated": "2026-12-24T16:48:38+00:00"
+}

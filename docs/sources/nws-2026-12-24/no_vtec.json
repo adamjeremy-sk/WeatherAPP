@@ -1,0 +1,799 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cfa3030dbe03f7eb75b161973ef63933f82f6691.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -81.72,
+       27.03
+      ],
+      [
+       -81.76,
+       27.06
+      ],
+      [
+       -81.52,
+       27.37
+      ],
+      [
+       -81.39,
+       27.33
+      ],
+      [
+       -81.31,
+       27.22
+      ],
+      [
+       -81.57,
+       27.03
+      ],
+      [
+       -81.72,
+       27.03
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cfa3030dbe03f7eb75b161973ef63933f82f6691.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.cfa3030dbe03f7eb75b161973ef63933f82f6691.001.1",
+    "areaDesc": "Highlands; DeSoto",
+    "geocode": {
+     "SAME": [
+      "012055",
+      "012027"
+     ],
+     "UGC": [
+      "FLZ057",
+      "FLZ061"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/FLZ057",
+     "https://api.weather.gov/zones/forecast/FLZ061"
+    ],
+    "references": [],
+    "sent": "2026-12-24T11:31:00-05:00",
+    "effective": "2026-12-24T11:31:00-05:00",
+    "onset": "2026-12-24T11:31:00-05:00",
+    "expires": "2026-12-24T12:00:00-05:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tampa Bay Ruskin FL",
+    "headline": "Special Weather Statement issued December 24 at 11:31AM EST by NWS Tampa Bay Ruskin FL",
+    "description": "At 1131 AM EST, Doppler radar was tracking a strong thunderstorm 11\nmiles northeast of Babcock Ranch, or 17 miles southeast of Arcadia,\nmoving northeast at 45 mph.\n\nHAZARD...Landspouts and wind gusts up to 50 mph.\n\nSOURCE...Radar indicated.\n\nIMPACT...Minor damage to outdoor objects is possible. Gusty winds\ncould knock down tree limbs and blow around unsecured\nobjects.\n\nLocations impacted include...\nLake Placid, Placid Lakes and Archbold.",
+    "instruction": "Monitor the weather situation closely and be alert for threatening\nweather conditions.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSTBW"
+     ],
+     "WMOidentifier": [
+      "WWUS82 KTBW 241631"
+     ],
+     "NWSheadline": [
+      "A STRONG THUNDERSTORM WILL IMPACT SOUTHEASTERN DESOTO AND SOUTHWESTERN HIGHLANDS COUNTIES UNTIL NOON EST"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T16:30:00-00:00...storm...223DEG...37KT...27.07,-81.64"
+     ],
+     "maxWindGust": [
+      "50 MPH"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.831c8b443b84f15e9e4b74c1dd03895a239b9311.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.831c8b443b84f15e9e4b74c1dd03895a239b9311.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.831c8b443b84f15e9e4b74c1dd03895a239b9311.001.1",
+    "areaDesc": "Santa Cruz, AZ",
+    "geocode": {
+     "SAME": [
+      "004023"
+     ],
+     "UGC": [
+      "AZC023"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/county/AZC023"
+    ],
+    "references": [],
+    "sent": "2026-12-24T09:16:00-07:00",
+    "effective": "2026-12-24T09:16:00-07:00",
+    "onset": "2026-12-24T09:16:00-07:00",
+    "expires": "2026-12-25T21:00:00-07:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Unknown",
+    "certainty": "Unknown",
+    "urgency": "Unknown",
+    "event": "Air Quality Alert",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Tucson AZ",
+    "headline": "Air Quality Alert issued December 24 at 9:16AM MST by NWS Tucson AZ",
+    "description": "AQATWC\n\nThe Arizona Department of Environmental Quality (ADEQ) has issued a\nPM-2.5 High Pollution Advisory for Nogales on Friday.\n\nThis means that ongoing stagnant weather conditions may result in\nlocal PM-2.5 concentrations that pose a health risk. Adverse health\neffects increase as air quality deteriorates.\n\nFine particulate matter - also known as PM-2.5 - is an air\ncontaminant that can aggravate heart and lung disease conditions,\nespecially in older adults, children, and those with asthma. A\ndecrease in physical activity is recommended.\n\nConsolidate your travel, reduce or eliminate fireplace use, and avoid\nusing gas-powered lawn equipment.\n\nFor details on this High Pollution Advisory, visit the ADEQ internet\nsite at www.azdeq.gov/forecast/nogales or call 602-771-2300.",
+    "instruction": null,
+    "response": "Monitor",
+    "note": "Non-Weather Emergency Message. Not sent to IPAWS.",
+    "parameters": {
+     "AWIPSidentifier": [
+      "AQATWC"
+     ],
+     "WMOidentifier": [
+      "AEUS75 KTWC 241616"
+     ],
+     "NWSheadline": [
+      "PM-2.5 HIGH POLLUTION ADVISORY FOR SANTA CRUZ COUNTY INCLUDING NOGALES ON FRIDAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "AQA"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cfaf0308d64d5a5cbc31a84a52eb793a2c4f1453.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -82.47,
+       29.49
+      ],
+      [
+       -82.07,
+       30.14
+      ],
+      [
+       -82.05,
+       30.14
+      ],
+      [
+       -82.05,
+       30.17
+      ],
+      [
+       -81.95,
+       30.33
+      ],
+      [
+       -81.38,
+       30.36
+      ],
+      [
+       -81.83,
+       29.19
+      ],
+      [
+       -82.4,
+       29.27
+      ],
+      [
+       -82.41,
+       29.48
+      ],
+      [
+       -82.47,
+       29.49
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.cfaf0308d64d5a5cbc31a84a52eb793a2c4f1453.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.cfaf0308d64d5a5cbc31a84a52eb793a2c4f1453.001.1",
+    "areaDesc": "Bradford; Coastal Duval; Eastern Clay; Eastern Alachua; Eastern Putnam; Eastern Marion; Western Clay; Northeast Coastal St. Johns; Western Alachua; Western Putnam; Central Marion; South Central Duval; Western Marion; Western Duval; Northern Inland St. Johns; Western St. Johns",
+    "geocode": {
+     "SAME": [
+      "012007",
+      "012031",
+      "012019",
+      "012001",
+      "012107",
+      "012083",
+      "012109"
+     ],
+     "UGC": [
+      "FLZ031",
+      "FLZ125",
+      "FLZ132",
+      "FLZ136",
+      "FLZ137",
+      "FLZ140",
+      "FLZ232",
+      "FLZ233",
+      "FLZ236",
+      "FLZ237",
+      "FLZ240",
+      "FLZ325",
+      "FLZ340",
+      "FLZ425",
+      "FLZ433",
+      "FLZ633"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/FLZ031",
+     "https://api.weather.gov/zones/forecast/FLZ125",
+     "https://api.weather.gov/zones/forecast/FLZ132",
+     "https://api.weather.gov/zones/forecast/FLZ136",
+     "https://api.weather.gov/zones/forecast/FLZ137",
+     "https://api.weather.gov/zones/forecast/FLZ140",
+     "https://api.weather.gov/zones/forecast/FLZ232",
+     "https://api.weather.gov/zones/forecast/FLZ233",
+     "https://api.weather.gov/zones/forecast/FLZ236",
+     "https://api.weather.gov/zones/forecast/FLZ237",
+     "https://api.weather.gov/zones/forecast/FLZ240",
+     "https://api.weather.gov/zones/forecast/FLZ325",
+     "https://api.weather.gov/zones/forecast/FLZ340",
+     "https://api.weather.gov/zones/forecast/FLZ425",
+     "https://api.weather.gov/zones/forecast/FLZ433",
+     "https://api.weather.gov/zones/forecast/FLZ633"
+    ],
+    "references": [],
+    "sent": "2026-12-24T11:14:00-05:00",
+    "effective": "2026-12-24T11:14:00-05:00",
+    "onset": "2026-12-24T11:14:00-05:00",
+    "expires": "2026-12-24T12:00:00-05:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Jacksonville FL",
+    "headline": "Special Weather Statement issued December 24 at 11:14AM EST by NWS Jacksonville FL",
+    "description": "At 1114 AM EST, Doppler radar was tracking a line of strong\nthunderstorms extending from over Cecil Field to near Williston\nMunicipal Airport, moving east at 20 mph.\n\nHAZARD...Landspouts and wind gusts up to 40 mph.\n\nSOURCE...Radar indicated.\n\nIMPACT...Minor damage to outdoor objects is possible. Gusty winds\ncould knock down tree limbs and blow around unsecured\nobjects.\n\nLocations impacted include...\nJacksonville, Gainesville, Palatka, Orange Park, Green Cove\nSprings, Starke, Interlachen, Keystone Heights, Melrose and\nMiddleburg.",
+    "instruction": "Monitor the weather situation closely and be alert for threatening\nweather conditions.\n\nTorrential rainfall is also occurring with these storms and may lead\nto flash flooding. Do not drive your vehicle through flooded\nroadways.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSJAX"
+     ],
+     "WMOidentifier": [
+      "WWUS82 KJAX 241614"
+     ],
+     "NWSheadline": [
+      "A LINE OF STRONG THUNDERSTORMS WILL IMPACT NORTHERN MARION... SOUTHERN DUVAL...CLAY...EASTERN BRADFORD...EASTERN ALACHUA...PUTNAM AND NORTHWESTERN ST. JOHNS COUNTIES UNTIL NOON EST"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T16:14:00-00:00...storm...275DEG...16KT...30.21,-81.88 29.33,-82.45"
+     ],
+     "maxWindGust": [
+      "40 MPH"
+     ],
+     "maxHailSize": [
+      "0.00"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.63abcf52143165468923109c92c52d374a25385e.001.1",
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -88.12,
+       30.24
+      ],
+      [
+       -87.4,
+       32.22
+      ],
+      [
+       -87.17,
+       32.05
+      ],
+      [
+       -87.18,
+       32.05
+      ],
+      [
+       -86.86,
+       32.04
+      ],
+      [
+       -86.86,
+       31.96
+      ],
+      [
+       -86.41,
+       31.96
+      ],
+      [
+       -86.41,
+       32.05
+      ],
+      [
+       -86.32,
+       32.05
+      ],
+      [
+       -86.3,
+       31.97
+      ],
+      [
+       -86.19,
+       31.96
+      ],
+      [
+       -86.19,
+       30.99
+      ],
+      [
+       -86.39,
+       30.99
+      ],
+      [
+       -86.39,
+       30.45
+      ],
+      [
+       -86.29,
+       30.48
+      ],
+      [
+       -86.28,
+       30.4
+      ],
+      [
+       -86.29,
+       30.39
+      ],
+      [
+       -86.29,
+       30.4
+      ],
+      [
+       -86.39,
+       30.34
+      ],
+      [
+       -88.12,
+       30.24
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.63abcf52143165468923109c92c52d374a25385e.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.63abcf52143165468923109c92c52d374a25385e.001.1",
+    "areaDesc": "Clarke; Wilcox; Monroe; Conecuh; Butler; Crenshaw; Escambia; Covington; Baldwin Inland; Baldwin Central; Mobile Coastal; Baldwin Coastal; Escambia Inland; Escambia Coastal; Santa Rosa Inland; Santa Rosa Coastal; Okaloosa Inland; Okaloosa Coastal",
+    "geocode": {
+     "SAME": [
+      "001025",
+      "001131",
+      "001099",
+      "001035",
+      "001013",
+      "001041",
+      "001053",
+      "001039",
+      "001003",
+      "001097",
+      "012033",
+      "012113",
+      "012091"
+     ],
+     "UGC": [
+      "ALZ053",
+      "ALZ054",
+      "ALZ055",
+      "ALZ056",
+      "ALZ057",
+      "ALZ058",
+      "ALZ059",
+      "ALZ060",
+      "ALZ262",
+      "ALZ264",
+      "ALZ265",
+      "ALZ266",
+      "FLZ201",
+      "FLZ202",
+      "FLZ203",
+      "FLZ204",
+      "FLZ205",
+      "FLZ206"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/ALZ053",
+     "https://api.weather.gov/zones/forecast/ALZ054",
+     "https://api.weather.gov/zones/forecast/ALZ055",
+     "https://api.weather.gov/zones/forecast/ALZ056",
+     "https://api.weather.gov/zones/forecast/ALZ057",
+     "https://api.weather.gov/zones/forecast/ALZ058",
+     "https://api.weather.gov/zones/forecast/ALZ059",
+     "https://api.weather.gov/zones/forecast/ALZ060",
+     "https://api.weather.gov/zones/forecast/ALZ262",
+     "https://api.weather.gov/zones/forecast/ALZ264",
+     "https://api.weather.gov/zones/forecast/ALZ265",
+     "https://api.weather.gov/zones/forecast/ALZ266",
+     "https://api.weather.gov/zones/forecast/FLZ201",
+     "https://api.weather.gov/zones/forecast/FLZ202",
+     "https://api.weather.gov/zones/forecast/FLZ203",
+     "https://api.weather.gov/zones/forecast/FLZ204",
+     "https://api.weather.gov/zones/forecast/FLZ205",
+     "https://api.weather.gov/zones/forecast/FLZ206"
+    ],
+    "references": [],
+    "sent": "2026-12-24T10:13:00-06:00",
+    "effective": "2026-12-24T10:13:00-06:00",
+    "onset": "2026-12-24T10:13:00-06:00",
+    "expires": "2026-12-24T11:45:00-06:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Mobile AL",
+    "headline": "Special Weather Statement issued December 24 at 10:13AM CST by NWS Mobile AL",
+    "description": "At 1013 AM CST, a few patches of sleet and snow are mixing in with\nlight rain across portions of south central and extreme southwest\nAlabama as well as the western Florida panhandle. No accumulation\nwill occur.\n\nLocations impacted include...\nPensacola, Ferry Pass, Brent, West Pensacola, Wright, Fort Walton\nBeach, Ensley, Daphne, Warrington, Crestview, Fairhope, Niceville,\nGonzalez, Destin, Andalusia, Eglin AFB, Bay Minette, Atmore, Foley\nand Pace.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSMOB"
+     ],
+     "WMOidentifier": [
+      "WWUS84 KMOB 241613"
+     ],
+     "NWSheadline": [
+      "A FEW PATCHES OF SLEET AND SNOW WILL IMPACT SANTA ROSA...EAST CENTRAL CLARKE...MONROE...OKALOOSA...BALDWIN...CRENSHAW...ESCAMBIA... BUTLER...CONECUH...COVINGTON...WILCOX...NORTHEASTERN MOBILE AND ESCAMBIA COUNTIES UNTIL 1145 AM CST"
+     ],
+     "eventMotionDescription": [
+      "2026-12-24T16:10:00-00:00...storm...268DEG...30KT...32.14,-87.31 31.11,-87.71 30.22,-88.06"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ce16bb8cf3b52590dfce40e4eb48a91ba397a8.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c7ce16bb8cf3b52590dfce40e4eb48a91ba397a8.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.c7ce16bb8cf3b52590dfce40e4eb48a91ba397a8.001.1",
+    "areaDesc": "White Mountains and High Terrain South of the Yukon River",
+    "geocode": {
+     "SAME": [
+      "002290"
+     ],
+     "UGC": [
+      "AKZ834"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ834"
+    ],
+    "references": [],
+    "sent": "2026-12-24T06:25:00-09:00",
+    "effective": "2026-12-24T06:25:00-09:00",
+    "onset": "2026-12-24T06:25:00-09:00",
+    "expires": "2026-12-24T15:00:00-09:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Fairbanks AK",
+    "headline": "Special Weather Statement issued December 24 at 6:25AM AKST by NWS Fairbanks AK",
+    "description": "As a front lifts north across the Interior today, snow and gusty\nwinds will work over higher elevations north of Fairbanks. The\nstrongest winds are expected along the Steese Highway from\nTwelvemile Summit to Eagle Summit, where southwest gusts up to\naround 40 mph are expected through this afternoon. At around 6 AM,\nsustained winds at Eagle Summit were observed around 20 to 30\nmph. Travel could be difficult. Areas of blowing snow could\nsignificantly reduce visibility to around 1/2 mile or less. Slow\ndown and use caution while traveling. Visit 511.alaska.gov or call\n5 1 1 for the latest road conditions.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSAFG"
+     ],
+     "WMOidentifier": [
+      "WWAK83 PAFG 241525"
+     ],
+     "NWSheadline": [
+      "SNOW, GUSTY WINDS, AND BLOWING SNOW ALONG THE STEESE, ELLIOTT, AND DALTON HIGHWAY CORRIDORS TODAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  },
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c1ed7208d46b42d78e22e78597ecccc08f8c24e9.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.c1ed7208d46b42d78e22e78597ecccc08f8c24e9.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.c1ed7208d46b42d78e22e78597ecccc08f8c24e9.001.1",
+    "areaDesc": "District of Columbia; Frederick; Carroll; Northern Baltimore; Cecil; Southern Baltimore; Prince Georges; Anne Arundel; Charles; St. Marys; Calvert; Northwest Montgomery; Central and Southeast Montgomery; Northwest Howard; Central and Southeast Howard; Northwest Harford; Southeast Harford; Fairfax; Arlington/Falls Church/Alexandria; Stafford; King George; Northern Fauquier; Southern Fauquier; Western Loudoun; Eastern Loudoun; Northwest Prince William; Central and Southeast Prince William/Manassas/Manassas Park",
+    "geocode": {
+     "SAME": [
+      "011001",
+      "024021",
+      "024013",
+      "024005",
+      "024015",
+      "024510",
+      "024033",
+      "024003",
+      "024017",
+      "024037",
+      "024009",
+      "024031",
+      "024027",
+      "024025",
+      "051059",
+      "051600",
+      "051013",
+      "051510",
+      "051610",
+      "051179",
+      "051099",
+      "051061",
+      "051107",
+      "051153",
+      "051683",
+      "051685"
+     ],
+     "UGC": [
+      "DCZ001",
+      "MDZ004",
+      "MDZ005",
+      "MDZ006",
+      "MDZ008",
+      "MDZ011",
+      "MDZ013",
+      "MDZ014",
+      "MDZ016",
+      "MDZ017",
+      "MDZ018",
+      "MDZ503",
+      "MDZ504",
+      "MDZ505",
+      "MDZ506",
+      "MDZ507",
+      "MDZ508",
+      "VAZ053",
+      "VAZ054",
+      "VAZ055",
+      "VAZ057",
+      "VAZ501",
+      "VAZ502",
+      "VAZ505",
+      "VAZ506",
+      "VAZ526",
+      "VAZ527"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/DCZ001",
+     "https://api.weather.gov/zones/forecast/MDZ004",
+     "https://api.weather.gov/zones/forecast/MDZ005",
+     "https://api.weather.gov/zones/forecast/MDZ006",
+     "https://api.weather.gov/zones/forecast/MDZ008",
+     "https://api.weather.gov/zones/forecast/MDZ011",
+     "https://api.weather.gov/zones/forecast/MDZ013",
+     "https://api.weather.gov/zones/forecast/MDZ014",
+     "https://api.weather.gov/zones/forecast/MDZ016",
+     "https://api.weather.gov/zones/forecast/MDZ017",
+     "https://api.weather.gov/zones/forecast/MDZ018",
+     "https://api.weather.gov/zones/forecast/MDZ503",
+     "https://api.weather.gov/zones/forecast/MDZ504",
+     "https://api.weather.gov/zones/forecast/MDZ505",
+     "https://api.weather.gov/zones/forecast/MDZ506",
+     "https://api.weather.gov/zones/forecast/MDZ507",
+     "https://api.weather.gov/zones/forecast/MDZ508",
+     "https://api.weather.gov/zones/forecast/VAZ053",
+     "https://api.weather.gov/zones/forecast/VAZ054",
+     "https://api.weather.gov/zones/forecast/VAZ055",
+     "https://api.weather.gov/zones/forecast/VAZ057",
+     "https://api.weather.gov/zones/forecast/VAZ501",
+     "https://api.weather.gov/zones/forecast/VAZ502",
+     "https://api.weather.gov/zones/forecast/VAZ505",
+     "https://api.weather.gov/zones/forecast/VAZ506",
+     "https://api.weather.gov/zones/forecast/VAZ526",
+     "https://api.weather.gov/zones/forecast/VAZ527"
+    ],
+    "references": [],
+    "sent": "2026-12-24T09:39:00-05:00",
+    "effective": "2026-12-24T09:39:00-05:00",
+    "onset": "2026-12-24T09:39:00-05:00",
+    "expires": "2026-12-24T20:00:00-05:00",
+    "ends": null,
+    "status": "Actual",
+    "messageType": "Alert",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Observed",
+    "urgency": "Expected",
+    "event": "Special Weather Statement",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Baltimore MD/Washington DC",
+    "headline": "Special Weather Statement issued December 24 at 9:39AM EST by NWS Baltimore MD/Washington DC",
+    "description": "There is a potential for hazardous traveling conditions late this\nevening into Christmas (Friday) morning due to the potential of\nwinter weather. Rain this evening will end as a period of snow\nbetween 11 PM and 4 AM late tonight into Christmas morning. A\nbrief period of moderate-to-heavy snow will likely bring some\naccumulation, primarily to grassy surfaces.\n\nSnowfall accumulations are most likely to be around a coating to\nan inch for most areas with localized amounts around 1 to 2\ninches in the far northern and western suburbs across central\nMaryland and extreme northern Virginia. Road surfaces near and\neast of Interstate 95 may briefly become slushy by dawn Christmas\nDay. Across the far northern and western suburbs, temperatures\nwill fall into the upper 20s to near 30 degrees, and this may lead\nto icy spots and snow covered surfaces into dawn on Christmas Day.\n\nTemperatures will rise above freezing by 10 AM Christmas, and any\nsnow or ice will melt on all surfaces.\n\nIf traveling after 11 PM tonight through 10 AM Christmas Day, be\naware of the POSSIBILITY of travel disruptions. Plan ahead by\nallowing for extra travel time.\n\nStay tuned for updates on this potential winter weather episode.",
+    "instruction": null,
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "SPSLWX"
+     ],
+     "WMOidentifier": [
+      "WWUS81 KLWX 241439"
+     ],
+     "NWSheadline": [
+      "POTENTIAL WINTER TRAVEL HAZARD FOR THE WASHINGTON AND BALTIMORE METROPOLITAN AREAS, AS WELL AS CENTRAL AND SOUTHERN MARYLAND AND NORTHERN VIRGINIA LATE TONIGHT INTO CHRISTMAS MORNING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "EAS-ORG": [
+      "WXR"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "SPS"
+     ],
+     "NationalWeatherService": [
+      "SPS"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories",
+ "updated": "2026-12-24T16:47:22+00:00"
+}

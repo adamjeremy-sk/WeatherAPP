@@ -1,0 +1,114 @@
+{
+    "@context": [
+        "https://geojson.org/geojson-ld/geojson-context.jsonld",
+        {
+            "@version": "1.1",
+            "wx": "https://api.weather.gov/ontology#",
+            "@vocab": "https://api.weather.gov/ontology#"
+        }
+    ],
+    "type": "FeatureCollection",
+    "features": [
+        {
+            "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e859b3e8ebe7910b60e25d9c989fc2363627709a.001.2",
+            "type": "Feature",
+            "geometry": null,
+            "properties": {
+                "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.e859b3e8ebe7910b60e25d9c989fc2363627709a.001.2",
+                "@type": "wx:Alert",
+                "id": "urn:oid:2.49.0.1.840.0.e859b3e8ebe7910b60e25d9c989fc2363627709a.001.2",
+                "areaDesc": "Southern Lake/North Shore; Southern Cook/North Shore",
+                "geocode": {
+                    "SAME": [
+                        "027075",
+                        "027137",
+                        "027031"
+                    ],
+                    "UGC": [
+                        "MNZ020",
+                        "MNZ021"
+                    ]
+                },
+                "affectedZones": [
+                    "https://api.weather.gov/zones/forecast/MNZ020",
+                    "https://api.weather.gov/zones/forecast/MNZ021"
+                ],
+                "references": [
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.38827c0b119b8b43b1cc6aa39a4cec06862c9705.001.2",
+                        "identifier": "urn:oid:2.49.0.1.840.0.38827c0b119b8b43b1cc6aa39a4cec06862c9705.001.2",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-12-24T01:04:00-06:00"
+                    },
+                    {
+                        "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.90413fbdd78787f9f95e6de31c4a1a1baa3d6f40.003.2",
+                        "identifier": "urn:oid:2.49.0.1.840.0.90413fbdd78787f9f95e6de31c4a1a1baa3d6f40.003.2",
+                        "sender": "w-nws.webmaster@noaa.gov",
+                        "sent": "2026-12-24T06:02:00-06:00"
+                    }
+                ],
+                "sent": "2026-12-24T08:59:00-06:00",
+                "effective": "2026-12-24T08:59:00-06:00",
+                "onset": "2026-12-24T09:00:00-06:00",
+                "expires": "2026-12-24T18:00:00-06:00",
+                "ends": "2026-12-24T18:00:00-06:00",
+                "status": "Actual",
+                "messageType": "Update",
+                "category": "Met",
+                "severity": "Severe",
+                "certainty": "Likely",
+                "urgency": "Expected",
+                "event": "Winter Storm Warning",
+                "sender": "w-nws.webmaster@noaa.gov",
+                "senderName": "NWS Duluth MN",
+                "headline": "Winter Storm Warning issued December 24 at 8:59AM CST until December 24 at 6:00PM CST by NWS Duluth MN",
+                "description": "* WHAT...Heavy snow expected. Additional snow accumulations between 1\nand 4 inches. Winds gusting as high as 50 mph.\n\n* WHERE...Southern Cook and Southern Lake Counties.\n\n* WHEN...Until 6 PM CST this evening.\n\n* IMPACTS...Plan on slippery road conditions. The hazardous\nconditions will impact the Thursday evening commute. Gusty winds\ncould bring down tree branches. Localized whiteout conditions are\npossible due to falling and blowing snow creating visibility around\n1/4 mile, especially along Highway 61 on the North Shore.",
+                "instruction": "If you must travel, keep an extra flashlight, food, and water in your\nvehicle in case of an emergency. Call 511 or visit www.511mn.org for\nMinnesota road information.\n\nTravel is strongly discouraged, especially along Highway 61 on the\nNorth Shore. If you must travel, keep an extra flashlight, food and\nwater in your vehicle in case of an emergency. Prepare for possible\npower outages.",
+                "response": "Prepare",
+                "note": null,
+                "parameters": {
+                    "AWIPSidentifier": [
+                        "WSWDLH"
+                    ],
+                    "WMOidentifier": [
+                        "WWUS43 KDLH 241459"
+                    ],
+                    "NWSheadline": [
+                        "BLIZZARD WARNING WILL EXPIRE AT 9 AM CST THIS MORNING... ...WINTER STORM WARNING REMAINS IN EFFECT UNTIL 6 PM CST THIS EVENING"
+                    ],
+                    "BLOCKCHANNEL": [
+                        "EAS",
+                        "NWEM",
+                        "CMAS"
+                    ],
+                    "EAS-ORG": [
+                        "WXR"
+                    ],
+                    "VTEC": [
+                        "/O.CON.KDLH.WS.W.0010.261224T1500Z-261225T0000Z/"
+                    ],
+                    "eventEndingTime": [
+                        "2026-12-24T18:00:00-06:00"
+                    ],
+                    "expiredReferences": [
+                        "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d789d45d4acecc2fc32ac62ff7cbaa7022bf3bf0.002.3,2026-12-23T14:41:00-06:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.04207669d6893695444ef46211a3435eb374d26a.001.2,2026-12-23T12:03:00-06:00"
+                    ]
+                },
+                "scope": "Public",
+                "code": "IPAWSv1.0",
+                "language": "en-US",
+                "web": "http://www.weather.gov",
+                "eventCode": {
+                    "SAME": [
+                        "WSW"
+                    ],
+                    "NationalWeatherService": [
+                        "WSW"
+                    ]
+                }
+            }
+        }
+    ],
+    "title": "Current watches, warnings, and advisories for 47.7505 N, 90.3343 W",
+    "updated": "2026-12-24T16:48:57+00:00"
+}

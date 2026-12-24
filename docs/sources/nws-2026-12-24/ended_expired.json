@@ -1,0 +1,98 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5317fcf8eaf3d1a4691f49244c2826e1eee714f6.001.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.5317fcf8eaf3d1a4691f49244c2826e1eee714f6.001.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.5317fcf8eaf3d1a4691f49244c2826e1eee714f6.001.1",
+    "areaDesc": "Inland New Hanover",
+    "geocode": {
+     "SAME": [
+      "037129"
+     ],
+     "UGC": [
+      "NCZ107"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/NCZ107"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.1f3031ad1bfa8b6111ccaf9843a55cb8c0cd3244.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.1f3031ad1bfa8b6111ccaf9843a55cb8c0cd3244.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T01:15:00-05:00"
+     }
+    ],
+    "sent": "2026-12-24T11:42:00-05:00",
+    "effective": "2026-12-24T11:42:00-05:00",
+    "onset": "2026-12-24T11:42:00-05:00",
+    "expires": "2026-12-24T12:45:00-05:00",
+    "ends": "2026-12-24T12:00:00-05:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Minor",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Coastal Flood Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Wilmington NC",
+    "headline": "Coastal Flood Advisory issued December 24 at 11:42AM EST until December 24 at 12:00PM EST by NWS Wilmington NC",
+    "description": "Water levels have fallen below minor flood thresholds.",
+    "instruction": null,
+    "response": "Monitor",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "CFWILM"
+     ],
+     "WMOidentifier": [
+      "WHUS42 KILM 241642"
+     ],
+     "NWSheadline": [
+      "COASTAL FLOOD ADVISORY WILL EXPIRE AT NOON EST TODAY"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.EXP.KILM.CF.Y.0092.000000T0000Z-261224T1700Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T12:00:00-05:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "CFY"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories",
+ "updated": "2026-12-24T16:47:22+00:00"
+}
