@@ -17,9 +17,20 @@ private const val LIMIT_WITHOUT_CACHING = 60
 
 /**
  * The place's zone, for showing times; the offset of the answer when it names no zone, and the phone's zone when it has
- * neither.
+ * neither. When the phone's rules for the named zone gave another offset at the fetch, its zone data is old, and the
+ * offset of the answer is the zone. The moment is that of the fetch, so that an ordinary clock change after it keeps the
+ * name; a file that does not say when it was fetched keeps it too.
+ *
+ * Limits, only on a phone without the update and only for dates far from today: a forecast fetched in the summer half of
+ * the year agrees with the old rules and keeps the name, so dates of the next winter are an hour early. While the offset
+ * is used, dates before the change of the rules are an hour late.
  */
-fun WeatherResponse.placeZone(): ZoneId = namedZone() ?: offset() ?: ZoneId.systemDefault()
+fun WeatherResponse.placeZone(): ZoneId {
+    val named = namedZone()
+    val offset = offset()
+    val isOutdated = named != null && offset != null && fetchedAtEpochMillis > 0L && named.rules.getOffset(fetchedAt) != offset
+    return (if (isOutdated) offset else named) ?: offset ?: ZoneId.systemDefault()
+}
 
 /**
  * What the times of the answer are written in. They are local times without an offset, all of them with the one offset
