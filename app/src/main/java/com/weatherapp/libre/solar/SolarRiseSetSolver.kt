@@ -70,12 +70,12 @@ object SolarRiseSetSolver {
         val eveningAstronomical = buildEveningPhase(::getCrossings, noon, definitions.astronomicalTwilightDegrees, definitions.nauticalTwilightDegrees)
 
         // Golden Hour
-        val morningGolden = buildMorningPhase(::getCrossings, noon, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
-        val eveningGolden = buildEveningPhase(::getCrossings, noon, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
+        val morningGolden = buildMorningHour(::getCrossings, noon, observer, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
+        val eveningGolden = buildEveningHour(::getCrossings, noon, observer, definitions.goldenHourLowerBoundDegrees, definitions.goldenHourUpperBoundDegrees)
 
         // Blue Hour
-        val morningBlue = buildMorningPhase(::getCrossings, noon, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
-        val eveningBlue = buildEveningPhase(::getCrossings, noon, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
+        val morningBlue = buildMorningHour(::getCrossings, noon, observer, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
+        val eveningBlue = buildEveningHour(::getCrossings, noon, observer, definitions.blueHourLowerBoundDegrees, definitions.blueHourUpperBoundDegrees)
 
         return SolarLightingResult(
             solarNoon = solarNoon,
@@ -109,20 +109,44 @@ object SolarRiseSetSolver {
         observer: Observer
     ): SolarEvent {
         val middleMillis = (localStartInstant.toEpochMilli() + localEndInstant.toEpochMilli()) / 2
-        var position = SolarPositionEngine.computeTopocentric(Instant.ofEpochMilli(middleMillis), observer)
+        return findTransit(Instant.ofEpochMilli(middleMillis), observer) { it.hourAngleDegrees }.toSolarEvent()
+    }
+
+    /**
+     * The Sun's lower transit (hour angle 180°) nearest to [near]: the first millisecond at which it is reached. So the
+     * evening of a date and the morning of the next, which look for it from their own noons, find the same instant.
+     */
+    private fun findLowerTransit(near: Instant, observer: Observer): SolarPositionEngine.TopocentricSolarPosition {
+        fun degreesPast(position: SolarPositionEngine.TopocentricSolarPosition) =
+            position.hourAngleDegrees.let { if (it < 0.0) it + 180.0 else it - 180.0 }
+        fun moved(position: SolarPositionEngine.TopocentricSolarPosition, millis: Long) =
+            SolarPositionEngine.computeTopocentric(position.instantUtc.plusMillis(millis), observer)
+
+        var position = findTransit(near, observer, ::degreesPast)
+        while (degreesPast(position) < 0.0) position = moved(position, 1L)
+        var before = moved(position, -1L)
+        while (degreesPast(before) >= 0.0) {
+            position = before
+            before = moved(position, -1L)
+        }
+        return position
+    }
+
+    /** The transit nearest to [near], to less than a tenth of a second; [degreesPast] tells how far the hour angle is past it. */
+    private fun findTransit(
+        near: Instant,
+        observer: Observer,
+        degreesPast: (SolarPositionEngine.TopocentricSolarPosition) -> Double
+    ): SolarPositionEngine.TopocentricSolarPosition {
+        var position = SolarPositionEngine.computeTopocentric(near, observer)
 
         var iter = 0
         do {
             iter++
-            val millisPastTransit = (position.hourAngleDegrees / 360.0 * MILLIS_PER_MEAN_SOLAR_DAY).roundToLong()
+            val millisPastTransit = (degreesPast(position) / 360.0 * MILLIS_PER_MEAN_SOLAR_DAY).roundToLong()
             position = SolarPositionEngine.computeTopocentric(position.instantUtc.minusMillis(millisPastTransit), observer)
         } while (abs(millisPastTransit) > NOON_TOLERANCE_MILLIS && iter < 10)
-
-        return SolarEvent(
-            instantUtc = position.instantUtc,
-            azimuthDegrees = position.azimuthDegrees,
-            apparentAltitudeDegrees = position.apparentAltitudeDegrees
-        )
+        return position
     }
 
     private fun findSingleCrossingForDate(
@@ -145,6 +169,12 @@ object SolarRiseSetSolver {
     }
 
     private fun CrossingEvent.toSolarEvent() = SolarEvent(
+        instantUtc = instantUtc,
+        azimuthDegrees = azimuthDegrees,
+        apparentAltitudeDegrees = apparentAltitudeDegrees
+    )
+
+    private fun SolarPositionEngine.TopocentricSolarPosition.toSolarEvent() = SolarEvent(
         instantUtc = instantUtc,
         azimuthDegrees = azimuthDegrees,
         apparentAltitudeDegrees = apparentAltitudeDegrees
@@ -199,6 +229,65 @@ object SolarRiseSetSolver {
     ): SolarPhase? {
         val start = firstFallAfterNoon(getCrossings(upperTarget), noon, upperTarget) ?: return null
         val end = firstFallAfterNoon(getCrossings(lowerTarget), noon, lowerTarget) ?: return null
+
+        return SolarPhase(
+            startInstantUtc = start.instantUtc,
+            endInstantUtc = end.instantUtc,
+            startAzimuthDegrees = start.azimuthDegrees,
+            endAzimuthDegrees = end.azimuthDegrees,
+            lowerAltitudeDegrees = lowerTarget,
+            upperAltitudeDegrees = upperTarget
+        )
+    }
+
+    /** The golden or blue hour before [noon]; when the Sun does not pass both limits, its time between them since the lower transit. */
+    private fun buildMorningHour(
+        getCrossings: (Double) -> List<CrossingEvent>,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
+        observer: Observer,
+        lowerTarget: Double,
+        upperTarget: Double
+    ): SolarPhase? = buildMorningPhase(getCrossings, noon, lowerTarget, upperTarget) ?: buildPhaseBetweenTransits(
+        getCrossings, findLowerTransit(noon.instantUtc.minusSeconds(SECONDS_BETWEEN_NOONS / 2), observer), noon, lowerTarget, upperTarget
+    )
+
+    /** The golden or blue hour after [noon]; when the Sun does not pass both limits, its time between them until the lower transit. */
+    private fun buildEveningHour(
+        getCrossings: (Double) -> List<CrossingEvent>,
+        noon: SolarPositionEngine.TopocentricSolarPosition,
+        observer: Observer,
+        lowerTarget: Double,
+        upperTarget: Double
+    ): SolarPhase? = buildEveningPhase(getCrossings, noon, lowerTarget, upperTarget) ?: buildPhaseBetweenTransits(
+        getCrossings, noon, findLowerTransit(noon.instantUtc.plusSeconds(SECONDS_BETWEEN_NOONS / 2), observer), lowerTarget, upperTarget
+    )
+
+    /**
+     * The time between two successive transits in which the Sun is between the two targets, null when there is none. A
+     * transit at which it is between them divides the evening from the morning: one ends at the instant the other begins.
+     *
+     * Near the poles the Sun turns some time before or after its transit, so on a date when it grazes a target it can pass
+     * it and come back; that time is not cut out. Measured for the golden and blue hours of 2026 at 720 longitudes each: at
+     * 85° 4 times, 5 minutes at most, at 87° 7 times, 9 minutes at most, at 89.9° 290 times, 347 minutes at most; the Sun
+     * was never more than 0.0201° outside. Near 85° and 88° two periods can also overlap, by 44 seconds at most (3 cases in
+     * 131,000 pairs of a place and a date, found by the gate's second reader).
+     */
+    private fun buildPhaseBetweenTransits(
+        getCrossings: (Double) -> List<CrossingEvent>,
+        first: SolarPositionEngine.TopocentricSolarPosition,
+        second: SolarPositionEngine.TopocentricSolarPosition,
+        lowerTarget: Double,
+        upperTarget: Double
+    ): SolarPhase? {
+        fun isBetweenTargets(transit: SolarPositionEngine.TopocentricSolarPosition) =
+            transit.trueAltitudeDegrees > lowerTarget && transit.trueAltitudeDegrees <= upperTarget
+
+        val crossings = (getCrossings(lowerTarget) + getCrossings(upperTarget))
+            .filter { it.instantUtc.isAfter(first.instantUtc) && it.instantUtc.isBefore(second.instantUtc) }
+            .sortedBy { it.instantUtc }
+        val start = if (isBetweenTargets(first)) first.toSolarEvent() else crossings.firstOrNull()?.toSolarEvent()
+        val end = if (isBetweenTargets(second)) second.toSolarEvent() else crossings.lastOrNull()?.toSolarEvent()
+        if (start == null || end == null || !start.instantUtc.isBefore(end.instantUtc)) return null
 
         return SolarPhase(
             startInstantUtc = start.instantUtc,

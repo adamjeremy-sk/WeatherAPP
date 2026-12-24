@@ -72,8 +72,9 @@ class PhaseNameFollowsTheSunTest {
         }
 
         /**
-         * Of the phases at an altitude the one that spans the fewest degrees; for nights in which the Sun sinks below -8.
-         * Where it does not pass both limits of the golden or blue hour (north of 60° in summer) there is no such row (N-59, planned later).
+         * Of the phases at an altitude the one that spans the fewest degrees. Also where the Sun turns inside the limits of
+         * the golden or blue hour (north of about 60°): that hour then lasts to the turn. Not on the dates of the midnight
+         * sun and the polar night, which have one row.
          */
         fun narrowestName(altitude: Double): String = when {
             altitude in -8.0..-4.0 -> "Blue Hour"
