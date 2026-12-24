@@ -43,8 +43,8 @@ android {
         applicationId = "com.weatherapp.libre"
         minSdk = 33
         targetSdk = 37
-        versionCode = 32
-        versionName = "0.10.0"
+        versionCode = 33
+        versionName = "0.10.1"
 
         buildConfigField("String", "METEOGATE_API_KEY", "\"$meteoGateApiKey\"")
 

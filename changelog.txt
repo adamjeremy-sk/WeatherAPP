@@ -1,4 +1,10 @@
 ---------------
+Changelog 0.10.1VC33 - 2026/12/23
+---------------
+* Fixed the main page showing the worst weather of the day beside the current temperature. It now shows the weather of the moment, as the widgets already did.
+* The support address is now adamhainstock@tutamail.com.
+
+---------------
 Changelog 0.10.0VC32 - 2026/12/23
 ---------------
 * European weather alerts work. In 0.9.0 they never arrived.
