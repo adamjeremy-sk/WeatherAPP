@@ -1,7 +1,7 @@
 <resources>
     <string name="app_name">WeatherAPP</string>
     <string name="app_website_base" translatable="false">https://www.weatherapplibre.ca</string>
-    <string name="support_email" translatable="false">support@weatherapplibre.ca</string>
+    <string name="support_email" translatable="false">adamhainstock@tutamail.com</string>
     <string name="menu_item_share_title">Share This Project</string>
     <string name="share_chooser_title">Share WeatherAPP Libre</string>
     <string name="share_message_body">Try WeatherAPP Libre — a private, ad-free weather and natural-light planner with official Environment Canada alerts.\n\nDownload on the Play Store: %1$s\nVisit the website: %2$s</string>

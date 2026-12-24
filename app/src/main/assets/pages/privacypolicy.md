@@ -191,6 +191,6 @@ We may update this Policy to reflect changes to WeatherAPP, providers, legal req
 
 For privacy questions, support requests, or concerns, contact:
 
-**Email:** support@weatherapplibre.ca
+**Email:** adamhainstock@tutamail.com
 
 Please do not send passwords, payment-card details, precise home addresses, or other sensitive information by email.
