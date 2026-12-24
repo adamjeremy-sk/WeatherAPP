@@ -6,7 +6,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 |---|---|
 | Updated | 2026-12-24 14:45, for a new chat. |
 | App version | **0.10.1 (VC33)** on Google Play since the evening of 2026-12-23. Next: **0.11.0 (VC34)**, everything of milestone R6 in one release (Adam, 2026-12-24). |
-| Repo | `main` on GitHub is the truth. On it since 0.10.1: R6.1 to R6.5. Two unfinished gates are on branches: `wip/r6.6-us-warnings` and `wip/r6.7-main-page`; they are not for `main` as they are. The older branches `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder needs a `git pull` (it stood clean at 0795e54). |
+| Repo | `main` on GitHub is the truth. The last code change on it is a6aeef2 (R6.5); after it come documents only. On it since 0.10.1: R6.1 to R6.5. Two unfinished gates are on branches: `wip/r6.6-us-warnings` and `wip/r6.7-main-page`; they are not for `main` as they are. The older branches `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder needs a `git pull` (it stood clean at 0795e54). |
 | Tests | 1,553 on `main` with R6.1 to R6.5 together (2026-12-24), 0 failures. |
 | In work | Nothing runs. **`docs/milestones/R6-handover.md` holds the state, the design and the open points of every unfinished gate: read it before anything else in R6.** |
 | Next action | (1) State readback to Adam. (2) Workspace: clone, then `docs/tools/cloud-workspace/setup.sh` (tried in an empty folder), then a baseline run. (3) R6.6 fix 2 with an Opus coder and a second reader. (4) R6.7 parts A to D, second reader for B; pictures to Adam. (5) R6.8, times by the phone's 12/24-hour setting; prompt ready. (6) R6.9, final read, texts for Adam's approval, release. (3) and (4) can go in parallel. |
