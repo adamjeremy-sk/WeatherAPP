@@ -50,6 +50,12 @@ jobs:
           done
           echo "3fdac2d463f431c6b8d83b9d0ca739e795de75fffedee648c6761bd4bd864701  $folder/android-all-instrumented-$version.jar" | sha256sum -c
 
+      # The website is published by pages.yml; here every push and pull request proves that it still builds.
+      - name: Build the website
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-markdown-it
+          python3 website/build.py "$RUNNER_TEMP/site"
+
       # The release build has no keystore here, so it is signed with the debug key (app/build.gradle.kts);
       # it is built only to check R8. The API key is a placeholder: no test needs a real one.
       - name: Build and test

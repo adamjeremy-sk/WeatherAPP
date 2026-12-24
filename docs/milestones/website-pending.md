@@ -6,7 +6,7 @@ Format: gate, page, then the proposed text (or the change in one line).
 ## Pending
 Nothing. All earlier items went live with 0.10.0 (2026-12-23).
 
-- **Rule from now on (D9)**: when a root page changes, its page in `app/src/main/assets/pages/` changes in the same commit; `InfoPageSyncTest` checks headings and links only, not the body text.
+- **Since 2026-12-23** app and website are made from the same `app/src/main/assets/pages/*.md`, so there is nothing to keep in step. A push to `main` publishes them.
 
 ## Done after 0.10.0 (2026-12-23)
 The roadmap wording, the changelog intro and the 7 days in privacy policy 8.1: Adam left them to the Orchestrator (20:08); applied the same evening to the pages and to the bundled copies.

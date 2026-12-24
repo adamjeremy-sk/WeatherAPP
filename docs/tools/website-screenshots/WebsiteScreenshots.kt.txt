@@ -1,0 +1,108 @@
+// Draws the real screens of the app, with the forecast of this moment, as the pictures of the website. Not a test.
+package com.weatherapp.libre.shots
+
+import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.View
+import androidx.appcompat.app.AppCompatDelegate
+import com.weatherapp.libre.*
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.util.TimeZone
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w411dp-h891dp-420dpi")
+class WebsiteScreenshots {
+    private val app: Application = RuntimeEnvironment.getApplication()
+    private val prefs = LocationPreferences(app)
+    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots").also { it.mkdirs() }
+
+    private fun place(name: String, region: String, lat: Double, lon: Double, elevation: Double, country: String = "Canada", code: String = "CA") =
+        LocationItem((lat * 1e4).toLong(), name, region, country, code, lat, lon, elevation)
+
+    private val regina = place("Regina", "Saskatchewan", 50.4501, -104.6178, 577.0)
+    private val saskatoon = place("Saskatoon", "Saskatchewan", 52.1318, -106.6608, 482.0)
+    private val churchill = place("Churchill", "Manitoba", 58.7684, -94.1650, 8.0)
+    private val tofino = place("Tofino", "British Columbia", 49.1530, -125.9066, 10.0)
+    private val jasper = place("Jasper", "Alberta", 52.8737, -118.0814, 1062.0)
+    private val whitehorse = place("Whitehorse", "Yukon", 60.7161, -135.0538, 670.0)
+    private val stJohns = place("St. John's", "Newfoundland and Labrador", 47.5649, -52.7093, 60.0)
+    private val halifax = place("Halifax", "Nova Scotia", 44.6454, -63.5767, 20.0)
+    private val sydney = place("Sydney", "New South Wales", -33.8688, 151.2093, 20.0, "Australia", "AU")
+
+    private fun shoot(file: String, tabs: List<LocationItem>, active: Int, zone: String, theme: Int, page: InlineSubTab, alerts: Boolean = false, seconds: Int = 6, prepare: (MainActivity) -> Unit = {}) {
+        TimeZone.setDefault(TimeZone.getTimeZone(zone))
+        initializeWorkManagerWithoutWidgetSync(app)
+        prefs.setFirstLaunchCompleted()
+        prefs.saveAlertConsentState(if (alerts) LocationPreferences.ALERT_CONSENT_OPT_IN else LocationPreferences.ALERT_CONSENT_OPT_OUT)
+        prefs.saveTabCount(tabs.size)
+        tabs.forEachIndexed(prefs::saveTabLocation)
+        prefs.saveActiveTabIndex(active)
+        prefs.saveThemeMode(theme)
+        if (alerts) kotlinx.coroutines.runBlocking {
+            println("SYNC " + androidx.work.testing.TestListenableWorkerBuilder.from(app, com.weatherapp.libre.alerts.workers.AlertSyncWorker::class.java).build().let { (it as com.weatherapp.libre.alerts.workers.AlertSyncWorker).doWork() })
+        }
+        val controller = Robolectric.buildActivity(MainActivity::class.java)
+        val main = controller.get()
+        controller.setup()
+        wait(20) { main.weatherDisplayManager.locationTimezone != null && main.binding.pbLoading.visibility == View.GONE }
+        main.astronomyManager.switchInlineSubTab(page, main.weatherDisplayManager.currentLocation, main.weatherDisplayManager.locationTimezone)
+        wait(seconds) { false }
+        prepare(main)
+        wait(2) { false }
+        save(main.window.decorView, file)
+        controller.pause().stop().destroy()
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_UNSPECIFIED)
+    }
+
+    private fun wait(seconds: Int, done: () -> Boolean) {
+        repeat(seconds * 20) {
+            shadowOf(app.mainLooper).idleFor(java.time.Duration.ofMillis(50))
+            if (done()) return
+            Thread.sleep(50)
+        }
+        if (seconds == 20) println("TIMED OUT")
+    }
+
+    private fun save(view: View, file: String) {
+        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap))
+        File(out, "$file.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        println("SAVED $file ${view.width}x${view.height}")
+    }
+
+    private val r = "America/Regina"
+
+    @Test fun current() = shoot("current", listOf(regina, churchill, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT)
+    @Test fun warning() = shoot("warning", listOf(regina, churchill, halifax), 1, "America/Winnipeg", LocationPreferences.THEME_FROST, InlineSubTab.CURRENT, alerts = true)
+    @Test fun hourly() = shoot("hourly", listOf(regina, tofino, stJohns), 1, "America/Vancouver", LocationPreferences.THEME_JADE, InlineSubTab.HOURLY)
+    @Test fun naturalLight() = shoot("natural-light", listOf(regina, whitehorse, jasper), 0, r, LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
+    @Test fun darkSky() = shoot("dark-sky", listOf(saskatoon, jasper, churchill), 0, r, LocationPreferences.THEME_CREMA, InlineSubTab.DARK_SKY)
+    @Test fun nightVisibility() = shoot("night-visibility", listOf(halifax, whitehorse, regina), 1, "America/Whitehorse", LocationPreferences.THEME_CHARCOAL, InlineSubTab.NIGHT_VISIBILITY)
+    @Test fun solunar() = shoot("solunar", listOf(halifax, stJohns, regina), 0, "America/Halifax", LocationPreferences.THEME_ORANGE_GROVE, InlineSubTab.SOLUNAR)
+    @Test fun lunarCalendar() = shoot("lunar-calendar", listOf(regina, sydney, halifax), 0, r, LocationPreferences.THEME_AURORA, InlineSubTab.LUNAR_CALENDAR, seconds = 10)
+    @Test fun sevenDay() = shoot("seven-day", listOf(regina, stJohns, sydney), 2, "Australia/Sydney", LocationPreferences.THEME_HARDY_HERON, InlineSubTab.CURRENT) { main ->
+        val list = main.binding.rvForecast
+        var parent = list.parent as View
+        while (parent !is androidx.core.widget.NestedScrollView && parent !is android.widget.ScrollView) parent = parent.parent as View
+        parent.scrollTo(0, 100000)
+    }
+    @Test fun widget() {
+        TimeZone.setDefault(TimeZone.getTimeZone(r))
+        shoot("ignore", listOf(regina, churchill, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT)
+        val view = drawWidgetAt(app, java.time.Instant.now())
+        val d = app.resources.displayMetrics.density
+        view.measure(View.MeasureSpec.makeMeasureSpec((384 * d).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((196 * d).toInt(), View.MeasureSpec.EXACTLY))
+        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
+        save(view, "widget")
+    }
+}

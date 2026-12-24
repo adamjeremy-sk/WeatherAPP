@@ -1,0 +1,107 @@
+<noscript><style>.home-page .sky { padding-bottom: 15rem; }</style></noscript>
+<div class="opening">
+<h1>Weather, and the light it comes in.</h1>
+<p>WeatherAPP Libre brings forecasts from five weather services and official warnings to your Android phone. It also calculates, for any place you choose, when golden hour begins, how long blue hour lasts and when the night is truly dark.</p>
+<p class="get"><a class="button" href="https://play.google.com/store/apps/details?id=com.weatherapp.libre">Get it on Google Play</a> <span>A public beta that works without ads, an account or your location.</span></p>
+</div>
+<div id="stage" hidden>
+<svg id="chart" role="img" aria-label="The height of the Sun through the day. The slider below moves it."></svg>
+<input id="time" type="range" min="0" max="1439" step="1" aria-label="Time of day">
+</div>
+<div id="reading" hidden>
+<p class="where"><label for="place">The sky over</label> <select id="place"></select> <button id="now" type="button" hidden>Back to now</button></p>
+<p class="line"><span id="clock"></span> <span id="phase"></span></p>
+<p id="phase-text"></p>
+<p id="height"></p>
+<p id="today"></p>
+</div>
+===
+<main id="main">
+<section class="wide screens" aria-labelledby="screens-h">
+<h2 id="screens-h">One evening in the app</h2>
+<p class="lead">These screens show the actual weather on the evening of December 23, 2026, when Churchill had a blizzard warning, heavy rain was falling in Tofino and the full moon stood over Regina.</p>
+</section>
+<ul class="strip" tabindex="0" aria-label="Screens of the app">
+<li><img src="images/screens/warning.webp" width="540" height="1171" alt="Churchill, Manitoba: an orange blizzard warning from Environment Canada above the current weather"><h3>Warnings</h3><p>The official text of each warning, with its issuer and the time it expires.</p></li>
+<li><img src="images/screens/current.webp" width="540" height="1171" alt="Regina, Saskatchewan: the current weather with wind, air quality, sunrise, sunset and moon phase"><h3>Now</h3><p>Wind, air quality, daylight and the Moon, together with the temperature on a single page.</p></li>
+<li><img src="images/screens/hourly.webp" width="540" height="1171" loading="lazy" alt="Tofino, British Columbia: heavy rain hour by hour, with amounts and chances"><h3>The next 36 hours</h3><p>How much rain or snow to expect in every hour, and how probable it is.</p></li>
+<li><img src="images/screens/seven-day.webp" width="540" height="1171" loading="lazy" alt="Sydney, New South Wales: the list of the next seven days"><h3>The week</h3><p>Seven days at a glance, each of which opens to show its details.</p></li>
+<li><img src="images/screens/natural-light.webp" width="540" height="1171" loading="lazy" alt="Regina: every phase of natural light of the day with its start, end and length"><h3>Natural light</h3><p>Every phase of the day to the minute, and an alarm for any of them if you press and hold it.</p></li>
+<li><img src="images/screens/dark-sky.webp" width="540" height="1171" loading="lazy" alt="Saskatoon, Saskatchewan: the hours of true darkness of the coming nights, rated by moonlight"><h3>True dark sky</h3><p>The hours of the coming nights that neither the Sun nor the Moon brightens.</p></li>
+<li><img src="images/screens/night-visibility.webp" width="540" height="1171" loading="lazy" alt="Whitehorse, Yukon: how bright each part of the night will be under the forecast clouds"><h3>Night visibility</h3><p>How bright each part of the night will be, after allowing for the clouds in the forecast.</p></li>
+<li><img src="images/screens/lunar-calendar.webp" width="540" height="1171" loading="lazy" alt="Regina: the lunar calendar of the week, with the full moon"><h3>Lunar calendar</h3><p>The phases of every week, with eclipses and supermoons for the next three years.</p></li>
+<li><img src="images/screens/solunar.webp" width="540" height="1171" loading="lazy" alt="Halifax, Nova Scotia: the solunar activity of the coming days"><h3>Solunar activity</h3><p>The traditional activity periods that many anglers and hunters plan their days around.</p></li>
+</ul>
+
+<section class="wide pair" aria-labelledby="who-h">
+<div>
+<h2 id="who-h">Who learns where you are looking</h2>
+<p>Because you choose places by name, the app never requests your phone’s location. It does need outside services for its forecasts and warnings, and the table lists every one of them with the information it receives.</p>
+<p><a href="privacypolicy.html">Read the privacy policy</a></p>
+</div>
+<table class="who">
+<thead><tr><th scope="col">Who</th><th scope="col">What they receive</th><th scope="col">When</th></tr></thead>
+<tbody>
+<tr><th scope="row">Open-Meteo</th><td>The coordinates of the places you picked, and the names you search for</td><td>For every forecast</td></tr>
+<tr><th scope="row">Environment Canada</th><td>Which region’s warnings are downloaded</td><td>Only if you turn alerts on</td></tr>
+<tr><th scope="row">MeteoGate and MeteoAlarm</th><td>The country, and which warnings are downloaded</td><td>Only with alerts on and a place in Europe</td></tr>
+<tr><th scope="row">The developer</th><td>Nothing</td><td>Never</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="wide pair" aria-labelledby="models-h">
+<div>
+<h2 id="models-h">Choose your forecaster</h2>
+<p>Weather services often disagree about the same afternoon. WeatherAPP Libre names the model behind every forecast at the top of the page, and lets you switch to another whenever you want a second opinion.</p>
+</div>
+<table>
+<thead><tr><th scope="col">Model</th><th scope="col">Run by</th></tr></thead>
+<tbody>
+<tr><th scope="row">GEM</th><td>Environment and Climate Change Canada</td></tr>
+<tr><th scope="row">ECMWF</th><td>The European Centre for Medium-Range Weather Forecasts</td></tr>
+<tr><th scope="row">GFS</th><td>NOAA, United States</td></tr>
+<tr><th scope="row">GEFS</th><td>NOAA’s ensemble: many runs instead of one</td></tr>
+<tr><th scope="row">CMA-GFS</th><td>The China Meteorological Administration</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="wide pair" aria-labelledby="alerts-h">
+<div>
+<h2 id="alerts-h">Warnings come from the people who issue them</h2>
+<p>Every warning in the app was written and published by Environment Canada or by one of Europe’s national weather services. The app never generates its own from a forecast.</p>
+</div>
+<ul class="plain">
+<li>Alerts are optional, and once you turn them on the app looks for new ones about every 15 minutes.</li>
+<li>Each warning produces a single notification, which is updated silently and sounds again only when the severity increases.</li>
+<li>An expired warning disappears from your phone by itself, even when there is no network.</li>
+<li>Canadian warnings appear in French when your phone is set to French.</li>
+</ul>
+</section>
+
+<section class="wide pair" aria-labelledby="checked-h">
+<div>
+<h2 id="checked-h">Checked against the almanac</h2>
+<p>Your phone calculates the positions of the Sun and Moon itself, using the methods of Jean Meeus’s <cite>Astronomical Algorithms</cite>. Before every release, automatic tests compare the results with the tables that the observatories publish.</p>
+<p><a href="almanac.html">Read the lunar almanac</a></p>
+</div>
+<table>
+<thead><tr><th scope="col">What was compared</th><th scope="col">With</th><th scope="col">Largest difference</th></tr></thead>
+<tbody>
+<tr><th scope="row">56 sunrises and sunsets</th><td>U.S. Naval Observatory</td><td>31 seconds</td></tr>
+<tr><th scope="row">53 moonrises and moonsets</th><td>U.S. Naval Observatory</td><td>29 seconds</td></tr>
+<tr><th scope="row">100 moon phases</th><td>U.S. Naval Observatory</td><td>45 seconds</td></tr>
+<tr><th scope="row">Eclipse times</th><td>NASA</td><td>72 seconds</td></tr>
+</tbody>
+</table>
+</section>
+
+<section class="last" aria-labelledby="get-h">
+<div class="wide">
+<h2 id="get-h">See what the light does tonight</h2>
+<p class="get"><a class="button" href="https://play.google.com/store/apps/details?id=com.weatherapp.libre">Get it on Google Play</a></p>
+<p>The app runs on Android 13 and later, in English and French, and its <a href="usermanual.html">manual</a> explains every page. Its <a href="https://github.com/adamjeremy-sk/WeatherAPP">source code</a> is public, so anyone can check what this site says about it. If you find it useful, you can support its development on <a href="https://ko-fi.com/adamjeremy">Ko-fi</a>.</p>
+</div>
+</section>
+</main>

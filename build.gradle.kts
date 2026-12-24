@@ -5,7 +5,7 @@ plugins {
     alias(libs.plugins.spotless)
 }
 
-// The formatter (AGENTS.md rule 19). It runs only when asked: `spotlessCheck` (CI) and `spotlessApply`.
+// The formatter (docs/AGENTS.md rule 19). It runs only when asked: `spotlessCheck` (CI) and `spotlessApply`.
 spotless {
     // Keep it out of `check`.
     isEnforceCheck = false

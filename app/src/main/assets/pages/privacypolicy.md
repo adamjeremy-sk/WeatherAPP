@@ -117,7 +117,7 @@ These actions occur only after you select the relevant option. Receiving website
 
 ### 8.1 In-App Information Pages
 
-The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac screens are bundled with the app and make no network request. The Donate option opens Ko-fi (ko-fi.com) in your web browser, outside the app. WeatherAPP does not add any user data or location information to that link. When Ko-fi opens in your browser, your browser and Ko-fi may process information, such as cookies, under their own policies.
+The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac screens are bundled with the app and make no network request. Up to version 0.9.0 these screens load from weatherapplibre.ca and are kept on the phone for 7 days. The Donate option opens Ko-fi (ko-fi.com) in your web browser, outside the app. WeatherAPP does not add any user data or location information to that link. When Ko-fi opens in your browser, your browser and Ko-fi may process information, such as cookies, under their own policies.
 
 ## 9. Advertising and Analytics
 

@@ -32,7 +32,7 @@ The visual size of the Moon in the sky, measured in arcminutes ('). Because the 
 
 ## 2. Lunar Eclipses
 
-A lunar eclipse occurs when the Earth passes directly between the Sun and the Moon, casting its shadow onto the lunar surface. Because the Earth's shadow has two distinct parts—the outer penumbra and the inner umbra—eclipses are classified by how deeply the Moon penetrates these shadow cones.
+A lunar eclipse occurs when the Earth passes directly between the Sun and the Moon, casting its shadow onto the lunar surface. Because the Earth's shadow has two distinct parts, the outer penumbra and the inner umbra, eclipses are classified by how deeply the Moon penetrates these shadow cones.
 
 Penumbral Lunar Eclipse
 
@@ -60,11 +60,11 @@ Beyond standard phases, the Moon's elliptical orbit, its relationship to the sea
 
 Supermoon
 
-A Full Moon that coincides with **perigee**—the point in the Moon's orbit where it is closest to Earth (typically under 360,000 km). A Supermoon appears up to 14% larger and 30% brighter than a standard Full Moon.
+A Full Moon that coincides with **perigee**, the point in the Moon's orbit where it is closest to Earth (typically under 360,000 km). A Supermoon appears up to 14% larger and 30% brighter than a standard Full Moon.
 
 Micromoon
 
-The opposite of a Supermoon. A Full Moon that coincides with **apogee**—the farthest point in the Moon's orbit (typically over 404,000 km). It appears noticeably smaller and dimmer than average.
+The opposite of a Supermoon. A Full Moon that coincides with **apogee**, the farthest point in the Moon's orbit (typically over 404,000 km). It appears noticeably smaller and dimmer than average.
 
 Blue Moon
 
@@ -100,7 +100,7 @@ The lunar equivalent of a "sun dog." These are bright, distinct spots of light t
 
 ## 5. Observation & Planning Tools
 
-WeatherAPP Libre features dedicated calculation engines designed to help astronomers, photographers, and outdoor enthusiasts plan their activities around the lunar cycle and local weather conditions.
+WeatherAPP Libre has several tools that help astronomers, photographers and other people outdoors plan around the Moon and the local weather.
 
 True Dark Sky Window
 
@@ -108,7 +108,7 @@ Calculates the exact periods of "Astronomical Darkness" (when the Sun is more th
 
 Night Visibility Forecast
 
-Estimates the ambient light potential for the night. It factors in lunar illumination, moon altitude, twilight phases, and crucially, integrates with local weather forecasts to account for **cloud cover attenuation**, providing a realistic "Viewing Score" for the night.
+Estimates the ambient light potential for the night. It factors in lunar illumination, moon altitude, and twilight phases, and it integrates with local weather forecasts to account for **cloud cover attenuation**, providing a realistic "Viewing Score" for the night.
 
 Stellar and Selenic Viewing Scores
 
@@ -120,7 +120,7 @@ A calculation engine that generates a three-year forward-looking schedule of spe
 
 Solunar Activity
 
-Based on traditional solunar theory, this tool calculates Major and Minor activity periods for wildlife. Major periods occur when the Moon is transiting (directly overhead) or at its nadir (directly underfoot). Minor periods align with moonrise and moonset. Highly utilized by anglers and hunters.
+Based on traditional solunar theory, this tool calculates Major and Minor activity periods for wildlife. Major periods occur when the Moon is transiting (directly overhead) or at its nadir (directly underfoot). Minor periods align with moonrise and moonset. Many anglers and hunters use them.
 
 Transit Altitude & Azimuth
 

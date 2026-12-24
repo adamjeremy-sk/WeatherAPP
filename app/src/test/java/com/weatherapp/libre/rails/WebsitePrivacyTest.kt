@@ -1,4 +1,4 @@
-// Tests that no page of the website, which the app also shows, loads content from another host or contains an analytics snippet.
+// Tests that no file of the website, nor a page that it shares with the app, loads content from another host or contains an analytics snippet.
 package com.weatherapp.libre.rails
 
 import org.junit.Assert.assertEquals
@@ -16,9 +16,9 @@ class WebsitePrivacyTest {
 
     @Test
     fun noPageLoadsThirdPartyContent() {
-        val violations = websitePages().flatMap { page ->
-            PageScanner.scan(page.readText()).map { "${page.name}:$it" }
-        }
+        val root = RepoRoot.find()
+        val violations = websiteFiles(root).flatMap { file -> scan(file).map { "${file.relativeTo(root).invariantSeparatorsPath}:$it" } } +
+            bundledPages(root).flatMap { page -> PageScanner.scanMarkdown(page.readText()).map { "${page.name}:$it" } }
         if (violations.isNotEmpty()) {
             val msg = violations.joinToString("\n") +
                 "\nA page may load only its own files: remove the snippet, or copy the file into the site. A link the reader clicks (<a href>) is fine."
@@ -27,9 +27,12 @@ class WebsitePrivacyTest {
     }
 
     @Test
-    fun atLeastTenPagesAreScanned() {
-        val names = websitePages().map { it.name }
-        assertTrue("Only ${names.size} pages found: $names", names.size >= 10)
+    fun filesOfEveryKindAreScanned() {
+        val root = RepoRoot.find()
+        val names = websiteFiles(root).map { it.relativeTo(root).invariantSeparatorsPath }
+        val expected = listOf("home.html", "frame.html", "pages/form.html", "style.css", "sky.js", "images/mark.svg").map { "website/$it" }
+        assertEquals("Not scanned; found $names", emptyList<String>(), expected - names.toSet())
+        assertTrue("No bundled page found", bundledPages(root).isNotEmpty())
     }
 
     @Test
@@ -292,48 +295,94 @@ class WebsitePrivacyTest {
     }
 
     @Test
-    fun everyWebsiteFileIsScanned() {
-        val unscanned = unscannedFiles(RepoRoot.find())
-        assertTrue("Not scanned for third-party content, so extend this test before adding them: $unscanned", unscanned.isEmpty())
+    fun namespacesAndTheAddressOfThePageItselfAreNotLoaded() {
+        assertFindings(
+            """
+            <link rel="canonical" href="https://a.example.com/about.html">
+            <meta property="og:image" content="https://a.example.com/share.png">
+            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"></svg>
+            <script>
+            var NS = "http://www.w3.org/2000/svg";
+            load("http://www.w3.org/2000/svg/a.js");
+            </script>
+            <link rel="canonical stylesheet" href="https://b.example.com/a.css">
+            <img src="http://www.w3.org/2000/svg">
+            """.trimIndent(),
+            "6: script http://www.w3.org/2000/svg/a.js",
+            "8: <link href> https://b.example.com/a.css",
+            "9: <img src> http://www.w3.org/2000/svg"
+        )
     }
 
     @Test
-    fun scriptsAndStylesheetsInTheRootAreReported() {
-        createFiles("index.html", "site.js", "style.css", "logo.png", "changelog.txt")
-        assertEquals(listOf("site.js", "style.css"), unscannedFiles(tempFolder.root))
+    fun stylesheetScriptAndSvgFilesAreScannedAsWhatTheyAre() {
+        createFiles(
+            "website/a.css" to "p {}\n@import \"https://a.example.com/a.css\";",
+            "website/sub/b.js" to "var x;\nfetch('https://b.example.com/hit');",
+            "website/sub/c.SVG" to "<svg>\n<image href=\"https://c.example.com/c.png\"/></svg>",
+            "website/d.html" to "<p>'https://d.example.com/'</p>",
+            "website/e.md" to "text",
+            "other/f.js" to "fetch('https://f.example.com/hit');"
+        )
+        assertEquals(
+            listOf("a.css 2: @import https://a.example.com/a.css", "b.js 2: script https://b.example.com/hit", "c.SVG 2: <image href> https://c.example.com/c.png"),
+            websiteFiles(tempFolder.root).flatMap { file -> scan(file).map { "${file.name} $it" } }
+        )
     }
 
     @Test
-    fun pagesInWebsiteSubfoldersAreReported() {
-        createFiles("index.html", "blog/index.html", "fr/app/aide.html", "images/1.png")
-        createFiles(*notWebsite.map { "$it/sub/page.html" }.toTypedArray())
-        assertEquals(listOf("blog/index.html", "fr/app/aide.html"), unscannedFiles(tempFolder.root))
+    fun imageFromAnotherHostInMarkdownIsReported() {
+        val markdown = """
+            [A link](https://a.example.com/) and ![own](https://www.weatherapplibre.ca/logo.png)
+            ![b](https://b.example.com/b.png) ![c]( <//c.example.com/c.png> "Title")
+            ![d][picture]
+
+            [picture]: https://d.example.com/d.png
+        """.trimIndent()
+        assertEquals(
+            listOf("2: image https://b.example.com/b.png", "2: image //c.example.com/c.png", "5: image https://d.example.com/d.png"),
+            PageScanner.scanMarkdown(markdown)
+        )
+        assertEquals(emptyList<String>(), PageScanner.scanMarkdown("[d][source]\n\n[source]: https://d.example.com/"))
     }
 
-    private fun createFiles(vararg paths: String) {
-        for (path in paths) {
+    @Test
+    fun rootHoldsNoWebsiteFile() {
+        assertEquals("The website is in website/, not in the root", emptyList<String>(), websiteFilesInRoot(RepoRoot.find()))
+    }
+
+    @Test
+    fun websiteFilesInTheRootAreNamed() {
+        createFiles("index.html" to "", "site.js" to "", "style.css" to "", "Logo.PNG" to "", "CNAME" to "", "README.md" to "", "website/home.html" to "")
+        assertEquals(listOf("CNAME", "Logo.PNG", "index.html", "site.js", "style.css"), websiteFilesInRoot(tempFolder.root))
+    }
+
+    private fun createFiles(vararg files: Pair<String, String>) {
+        for ((path, text) in files) {
             val file = File(tempFolder.root, path)
             file.parentFile?.mkdirs()
-            file.writeText("")
+            file.writeText(text)
         }
     }
 
-    private fun websitePages(): List<File> =
-        RepoRoot.find().listFiles { file -> file.isFile && file.name.endsWith(".html") }.orEmpty().sortedBy { it.name }
+    private fun websiteFiles(root: File): List<File> =
+        File(root, "website").walkTopDown().filter { it.isFile && it.extension.lowercase() in setOf("html", "css", "js", "svg") }.sortedBy { it.path }.toList()
 
-    // Folders in the repo root that are not part of the website: the app and its theme module, build output, the project's
-    // own documents, evidence files, and what git, Gradle, Kotlin and Android Studio keep. Any other folder is checked,
-    // also config/ and gradle/, which hold no page.
-    private val notWebsite = setOf("app", "theme-engine", "build", "docs", "evidence", ".git", ".gradle", ".kotlin", ".idea")
+    private fun bundledPages(root: File): List<File> =
+        File(root, "app/src/main/assets/pages").listFiles { file -> file.extension == "md" }.orEmpty().sortedBy { it.name }
 
-    /** The website files that [websitePages] leaves out: scripts and stylesheets in [root], and pages in its subfolders. */
-    private fun unscannedFiles(root: File): List<String> =
-        root.walkTopDown()
-            .onEnter { it.parentFile != root || it.name !in notWebsite }
-            .filter { it.isFile && it.extension.lowercase() in (if (it.parentFile == root) setOf("js", "css") else setOf("html")) }
-            .map { it.relativeTo(root).invariantSeparatorsPath }
-            .sorted()
-            .toList()
+    private fun websiteFilesInRoot(root: File): List<String> =
+        root.listFiles { file -> file.isFile && (file.name == "CNAME" || file.extension.lowercase() in setOf("html", "css", "js", "png")) }
+            .orEmpty().map { it.name }.sorted()
+
+    /** Scans a stylesheet or a script as website/build.py uses it: inside a page. The tag adds no line, so line numbers are the file's. */
+    private fun scan(file: File): List<String> = PageScanner.scan(
+        when (file.extension.lowercase()) {
+            "css" -> "<style>${file.readText()}</style>"
+            "js" -> "<script>${file.readText()}</script>"
+            else -> file.readText()
+        }
+    )
 
     private fun assertFindings(html: String, vararg expected: String) {
         assertEquals(expected.toList(), PageScanner.scan(html))
@@ -351,6 +400,9 @@ private object PageScanner {
     private val LINK_ATTRIBUTES = setOf("href", "xlink:href")
     private val CLICKED_TAGS = setOf("a", "area")
 
+    // The name of a kind of markup, which a script needs to make an SVG element; nothing is loaded from it.
+    private const val SVG_NAMESPACE = "http://www.w3.org/2000/svg"
+
     private const val ATTRIBUTE_VALUE = """\s*+=\s*+(?:"([^"]*+)"|'([^']*+)'|([^\s>"'][^\s>]*+))"""
     private val ATTRIBUTE = Regex("""([^\s/>=]++)$ATTRIBUTE_VALUE""")
     private val TAG = Regex("""<([a-z][^\s/>]*+)((?:[\s/]++|[^\s/>=]++(?:$ATTRIBUTE_VALUE)?+|=)*+)>""", RegexOption.IGNORE_CASE)
@@ -366,6 +418,16 @@ private object PageScanner {
 
     // The code, not the name: a page may say in plain text that Statcounter was removed.
     private val STATCOUNTER_CODE = Regex("""statcounter\.com|sc_project""", RegexOption.IGNORE_CASE)
+
+    private val MARKDOWN_IMAGE = Regex("""!\[[^]]*]\(\s*<?([^\s<>)]+)""")
+    private val MARKDOWN_NAMED_IMAGE = Regex("""!\[[^]]*](?!\()""")
+    private val MARKDOWN_DEFINITION = Regex("""^ {0,3}\[[^]\n]+]:\s*<?([^\s<>]+)""", RegexOption.MULTILINE)
+
+    /** Like [scan], for the images of a Markdown page. If one is given by name, every address that has a name counts as an image. */
+    fun scanMarkdown(markdown: String): List<String> {
+        val named = if (MARKDOWN_NAMED_IMAGE.containsMatchIn(markdown)) addresses(MARKDOWN_DEFINITION, markdown, 0, "image") else emptyList()
+        return (addresses(MARKDOWN_IMAGE, markdown, 0, "image") + named).sortedBy { it.offset }.map { "${lineOf(markdown, it.offset)}: ${it.what}" }
+    }
 
     /** Returns one "line: what was found" entry per violation, in page order. */
     fun scan(html: String): List<String> {
@@ -383,8 +445,9 @@ private object PageScanner {
         generateSequence(TAG.find(html)) { TAG.find(html, it.range.first + 1) }.flatMap { tag ->
             val tagName = tag.groupValues[1].lowercase()
             val attributes = ATTRIBUTE.findAll(tag.groupValues[2]).toList()
+            val canonical = tagName == "link" && attributes.any { nameOf(it) == "rel" && valueOf(it).trim().lowercase() == "canonical" }
             val refreshes = tagName == "meta" && attributes.any { nameOf(it) == "http-equiv" && valueOf(it).trim().lowercase() == "refresh" }
-            attributes.flatMap { attribute ->
+            if (canonical) emptyList() else attributes.flatMap { attribute ->
                 val name = nameOf(attribute)
                 loadedAddresses(tagName, name, valueOf(attribute), refreshes).filter(::isExternal).map {
                     Finding(tag.groups[2]!!.range.first + attribute.range.first, "<$tagName $name> $it")
@@ -408,7 +471,7 @@ private object PageScanner {
     // Any quoted external address in a script counts: fetch, XMLHttpRequest and script tags built by code all need one.
     private fun inScripts(html: String): List<Finding> = SCRIPT.findAll(html).flatMap { script ->
         val body = script.groups[1]!!
-        addresses(QUOTED_ADDRESS, body.value, body.range.first, "script")
+        addresses(QUOTED_ADDRESS, body.value, body.range.first, "script").filter { it.what != "script $SVG_NAMESPACE" }
     }.toList()
 
     private fun addresses(pattern: Regex, text: String, textOffset: Int, label: String): List<Finding> =

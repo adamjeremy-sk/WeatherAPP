@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{title}}</title>
+<meta name="description" content="{{description}}">
+<link rel="canonical" href="{{address}}">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WeatherAPP Libre">
+<meta property="og:title" content="{{title}}">
+<meta property="og:description" content="{{description}}">
+<meta property="og:url" content="{{address}}">
+<meta property="og:image" content="https://www.weatherapplibre.ca/images/share.png">
+<meta name="theme-color" content="#0a1430">
+<link rel="icon" href="images/mark.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="images/touch.png">
+<style>
+{{style}}
+</style>
+</head>
+<body class="{{kind}}">
+<a class="skip" href="#main">Skip to the text</a>
+<header class="sky" data-sky>
+<div class="bands" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<nav aria-label="Site">
+<a class="home" href="index.html"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M16 2a14 14 0 0 1 0 28z" fill="currentColor"/></svg>WeatherAPP Libre</a>
+<ul>
+{{nav}}
+</ul>
+</nav>
+{{opening}}
+</header>
+{{body}}
+<footer>
+<div class="wide">
+<ul>
+<li><a href="about.html">About</a></li>
+<li><a href="roadmap.html">Roadmap</a></li>
+<li><a href="licenses.html">Licences and sources</a></li>
+<li><a href="privacypolicy.html">Privacy policy</a></li>
+<li><a href="support.html">Support</a></li>
+<li><a href="https://github.com/adamjeremy-sk/WeatherAPP">Source code</a></li>
+<li><a href="https://ko-fi.com/adamjeremy">Ko-fi</a></li>
+</ul>
+<p>Copyright © 2026 Adam Hainstock. WeatherAPP Libre is free software under the GNU General Public License, version 3. This site sets no cookies, counts no visitors and loads nothing from other servers.</p>
+</div>
+</footer>
+<script>
+{{script}}
+</script>
+</body>
+</html>

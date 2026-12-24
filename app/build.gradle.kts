@@ -196,8 +196,15 @@ tasks.withType<Test>().configureEach {
         fileTree("src/debug"), fileTree("src/release")
     ).withPropertyName("variantSources")
     inputs.files(
-        rootProject.fileTree(rootProject.projectDir) { include("*.html", "*.js", "*.css") }
+        rootProject.fileTree("website"), fileTree("src/main/assets/pages")
     ).withPropertyName("websitePages")
+    // Only the names of the files in the root, for WebsitePrivacyTest and RootFilesTest. RootFilesTest reads git's index:
+    // adding a file that already lies there to git changes no name, so it does not run the tests again.
+    inputs.property(
+        "rootFileNames",
+        rootProject.projectDir.listFiles { file -> file.isFile }.orEmpty().map { it.name }
+            .filterNot { it in setOf("local.properties", "keystore.properties") || it.endsWith(".jks") || it.endsWith(".keystore") }.sorted()
+    )
     inputs.files(
         rootProject.fileTree("docs/sources/meeus-ch47")
     ).withPropertyName("moonTables")

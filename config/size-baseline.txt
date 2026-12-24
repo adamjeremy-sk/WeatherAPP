@@ -1,4 +1,4 @@
-# Files already over the size limit (AGENTS.md rule 16): main .kt over 500 lines, tests over 800.
+# Files already over the size limit (docs/AGENTS.md rule 16): main .kt over 500 lines, tests over 800.
 # A number may only fall. When a file drops to its limit or below, or is deleted, remove its line.
 # Format: <newline count, as wc -l> <path from the repository root>
 732 app/src/main/java/com/weatherapp/libre/AstronomyDisplayManager.kt
