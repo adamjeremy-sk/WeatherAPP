@@ -14,7 +14,6 @@ import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.R
 import com.weatherapp.libre.lunar.EclipseType
 import com.weatherapp.libre.lunar.LunarCalculator
-import com.weatherapp.libre.lunar.LunarPhaseCategory
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import java.time.Instant
@@ -221,17 +220,7 @@ class LunarDayAdapter(
             tvBadgeMicromoon.setBackgroundColor(palette.brandPrimary)
 
             // Phase Icon & Stage Name
-            val drawableRes = when (day.primaryPhase.phaseCategory) {
-                LunarPhaseCategory.NEW -> R.drawable.ic_moon_new
-                LunarPhaseCategory.WAXING_CRESCENT -> R.drawable.ic_moon_waxing_crescent
-                LunarPhaseCategory.FIRST_QUARTER -> R.drawable.ic_moon_first_quarter
-                LunarPhaseCategory.WAXING_GIBBOUS -> R.drawable.ic_moon_waxing_gibbous
-                LunarPhaseCategory.FULL -> R.drawable.ic_moon_full
-                LunarPhaseCategory.WANING_GIBBOUS -> R.drawable.ic_moon_waning_gibbous
-                LunarPhaseCategory.LAST_QUARTER -> R.drawable.ic_moon_last_quarter
-                LunarPhaseCategory.WANING_CRESCENT -> R.drawable.ic_moon_waning_crescent
-            }
-            ivMoonPhaseIcon.setImageResource(drawableRes)
+            ivMoonPhaseIcon.setImageDrawable(moonPicture(itemView.context, day.primaryPhase.phaseCategory, palette))
 
             val phaseNameStr = itemView.context.getString(day.primaryPhase.phaseCategory.getNameRes())
             tvMoonStageName.text = "$phaseNameStr ${day.primaryPhase.phaseCategory.getEmoji()}"
