@@ -4,12 +4,12 @@
     <string name="support_email" translatable="false">adamhainstock@tutamail.com</string>
     <string name="menu_item_share_title">Share This Project</string>
     <string name="share_chooser_title">Share WeatherAPP Libre</string>
-    <string name="share_message_body">Try WeatherAPP Libre — a private, ad-free weather and natural-light planner with official Environment Canada alerts.\n\nDownload on the Play Store: %1$s\nVisit the website: %2$s</string>
+    <string name="share_message_body">Try WeatherAPP Libre — a private, ad-free weather and natural-light planner with official alerts from Environment Canada, MeteoAlarm and the U.S. National Weather Service.\n\nDownload on the Play Store: %1$s\nVisit the website: %2$s</string>
     <string name="about_page_title">About WeatherAPP v%1$s</string>
     <string name="alerts_settings_switch_title">Severe Weather Notifications</string>
     <string name="alerts_settings_switch_desc">Receive severe weather warnings, watches, and advisories for your active city. Severe weather notifications additionally require notifications to be enabled for WeatherAPP in Android system settings.</string>
     <string name="alert_consent_title">Severe Weather Alerts</string>
-    <string name="alert_consent_message">WeatherAPP can monitor official severe weather warnings from Environment and Climate Change Canada (ECCC), MeteoAlarm (Europe), and other regional meteorological services in the background and notify you when severe weather threatens your location.\n\nBackground monitoring and notifications are optional and strictly opt-in. Would you like to enable weather alert notifications?</string>
+    <string name="alert_consent_message">WeatherAPP can monitor official severe weather warnings from Environment and Climate Change Canada (ECCC), MeteoAlarm (Europe), the U.S. National Weather Service (NWS), and other regional meteorological services in the background and notify you when severe weather threatens your location.\n\nBackground monitoring and notifications are optional and strictly opt-in. Would you like to enable weather alert notifications?</string>
     <string name="alert_consent_btn_enable">Enable Alerts</string>
     <string name="alert_consent_btn_no_thanks">No Thanks</string>
     <string name="feels_like_format">Feels like %1$s</string>
@@ -225,7 +225,7 @@
     <string name="title_solar_alarm_lead">Solar Phase Alarm Lead Time</string>
     <string name="desc_solar_alarm_lead">Minutes before Golden Hour, Sunrise, Sunset, or Blue Hour to trigger long-press alarms.</string>
     <string name="title_test_notification_system">Test Notification System</string>
-    <string name="desc_test_notification_system">Send a simulated Environment Canada (ECCC) weather warning notification for your active city.</string>
+    <string name="desc_test_notification_system">Send a simulated weather warning notification of Environment Canada (ECCC), MeteoAlarm or the U.S. National Weather Service (NWS) for your active city.</string>
 
     <string name="desc_behaviour">Configure application units and gesture control behaviour.</string>
     <string name="label_units">Units</string>
@@ -330,6 +330,7 @@
 
     <string name="source_eccc_protocol">Source: Environment and Climate Change Canada (ECCC / CAP-CP Protocol)</string>
     <string name="source_meteoalarm">Source: MeteoAlarm (EU)</string>
+    <string name="source_nws">Source: U.S. National Weather Service (NWS)</string>
     <string name="label_sunlight_duration">Sunlight duration</string>
     <string name="label_moon_phase_cycle">Moon Phase &amp; Cycle</string>
 

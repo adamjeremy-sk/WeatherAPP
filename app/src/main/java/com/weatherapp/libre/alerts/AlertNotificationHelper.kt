@@ -89,6 +89,7 @@ object AlertNotificationHelper {
         }
     }
 
+    /** Posts nothing for a quiet alert, which is only shown in the app: whoever calls this, for whatever reason. */
     fun postUnifiedAlertNotification(
         context: Context,
         alert: UnifiedAlert,
@@ -97,6 +98,7 @@ object AlertNotificationHelper {
         isTestFixture: Boolean = false,
         silent: Boolean = false
     ) {
+        if (alert.isQuiet) return
         val prefs = LocationPreferences(context)
         if (!isTestFixture && prefs.getAlertConsentState() != LocationPreferences.ALERT_CONSENT_OPT_IN) {
             return
@@ -147,6 +149,7 @@ object AlertNotificationHelper {
         val sourceStr = when (alert.source) {
             AlertSource.METEOALARM -> context.getString(R.string.source_meteoalarm)
             AlertSource.ECCC -> context.getString(R.string.source_eccc_protocol)
+            AlertSource.NWS -> context.getString(R.string.source_nws)
             else -> alert.source.name
         }
 

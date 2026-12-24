@@ -106,6 +106,8 @@ object GlobalAlertCache {
         val newIds = newAlerts.map { it.id }.toSet()
         for (alert in pool) {
             parent.putIfAbsent(alert.id, alert.id)
+            // Two alerts of the NWS in force may name the same message, so its provider gives an update the chain key itself.
+            if (alert.source == AlertSource.NWS) continue
             // MeteoGate's new alerts name what they follow, each id once. A cached copy that also names one of a message
             // that is not here would join two warnings that are both in force; ECCC's chains need those names.
             val isOldCopy = alert.source == AlertSource.METEOALARM && alert.id !in newIds

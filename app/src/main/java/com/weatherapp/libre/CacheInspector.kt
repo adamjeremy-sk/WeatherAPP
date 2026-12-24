@@ -132,8 +132,8 @@ object CacheInspector {
         val knownAlerts = mutableMapOf<String, Map<String, KnownAlert>>()
         try {
             GlobalAlertCache.clearAll(context) { key, alerts ->
-                // An expired alert is not known: a later message of its chain is news to the user.
-                val active = alerts.filter { GlobalAlertCache.isAlertActive(it.expires, Instant.now()) }
+                // An expired alert is not known, nor one that was never announced: a later message of its chain is news to the user.
+                val active = alerts.filter { !it.isQuiet && GlobalAlertCache.isAlertActive(it.expires, Instant.now()) }
                 if (active.isNotEmpty()) knownAlerts[key] = knownById(active)
                 cancelNotifications(context, key, alerts)
             }

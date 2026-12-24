@@ -11,6 +11,7 @@ import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
+import com.weatherapp.libre.alerts.utils.CountryCodeMapper
 import com.weatherapp.theme.ColorPalette
 import java.time.DateTimeException
 import java.time.Instant
@@ -53,8 +54,8 @@ data class DisplayAlert(
         }
 
         private fun hasAlertService(location: LocationItem): Boolean =
-            location.countryCode.equals("CA", ignoreCase = true) || location.country.equals("Canada", ignoreCase = true) ||
-                location.countryCode?.uppercase(Locale.US) in AlertProviderRouter.METEOALARM_COUNTRY_CODES
+            listOf(location.countryCode, CountryCodeMapper.getIsoCodeForCountryName(location.country))
+                .any { AlertProviderRouter.sourceForCountryCode(it) != null }
 
         private fun of(alert: UnifiedAlert, location: LocationItem, context: Context): DisplayAlert {
             val event = alert.eventNative.uppercase(Locale.getDefault())
@@ -73,6 +74,7 @@ data class DisplayAlert(
                 source = when (alert.source) {
                     AlertSource.METEOALARM -> context.getString(R.string.source_meteoalarm)
                     AlertSource.ECCC -> context.getString(R.string.source_eccc_protocol)
+                    AlertSource.NWS -> context.getString(R.string.source_nws)
                     else -> alert.source.name
                 },
                 times = if (issued == null || expires == null) null else context.getString(R.string.alert_label_issued_expires, issued, expires),

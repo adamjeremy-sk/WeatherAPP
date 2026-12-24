@@ -3,12 +3,12 @@
     <string name="app_name">WeatherAPP</string>
     <string name="menu_item_share_title">Partager ce projet</string>
     <string name="share_chooser_title">Partager WeatherAPP Libre</string>
-    <string name="share_message_body">Essayez WeatherAPP Libre — une application météo et de planification de lumière naturelle privée et sans publicité, avec les alertes officielles d\'Environnement Canada.\n\nTéléchargez sur le Play Store : %1$s\nVisitez le site web : %2$s</string>
+    <string name="share_message_body">Essayez WeatherAPP Libre — une application météo et de planification de lumière naturelle privée et sans publicité, avec les alertes officielles d\'Environnement Canada, de MeteoAlarm et du National Weather Service des États-Unis.\n\nTéléchargez sur le Play Store : %1$s\nVisitez le site web : %2$s</string>
     <string name="about_page_title">À propos de WeatherAPP v%1$s</string>
     <string name="alerts_settings_switch_title">Notifications de météo violente</string>
     <string name="alerts_settings_switch_desc">Recevez des avertissements, des veilles et des avis de météo violente pour votre ville active. Les notifications de météo violente nécessitent également que les notifications soient activées pour WeatherAPP dans les paramètres système d\'Android.</string>
     <string name="alert_consent_title">Alertes météo sévères</string>
-    <string name="alert_consent_message">WeatherAPP peut surveiller en arrière-plan les avertissements de temps violents officiels émis par Environnement et Changement climatique Canada (ECCC), MeteoAlarm (Europe) et d\'autres services météorologiques régionaux, et vous notifier lorsque des conditions météorologiques dangereuses menacent votre emplacement.\n\nLa surveillance en arrière-plan et les notifications sont facultatives et strictement soumises à votre consentement. Souhaitez-vous activer les notifications d\'alertes météo ?</string>
+    <string name="alert_consent_message">WeatherAPP peut surveiller en arrière-plan les avertissements de temps violents officiels émis par Environnement et Changement climatique Canada (ECCC), MeteoAlarm (Europe), le National Weather Service des États-Unis (NWS) et d\'autres services météorologiques régionaux, et vous notifier lorsque des conditions météorologiques dangereuses menacent votre emplacement.\n\nLa surveillance en arrière-plan et les notifications sont facultatives et strictement soumises à votre consentement. Souhaitez-vous activer les notifications d\'alertes météo ?</string>
     <string name="alert_consent_btn_enable">Activer les alertes</string>
     <string name="alert_consent_btn_no_thanks">Non, merci</string>
     <string name="feels_like_format">Ressenti %1$s</string>
@@ -191,7 +191,7 @@
     <string name="title_solar_alarm_lead">Délai d\'alarme de phase solaire</string>
     <string name="desc_solar_alarm_lead">Minutes avant l\'heure dorée, le lever du soleil, le coucher du soleil ou l\'heure bleue pour déclencher les alarmes par appui long.</string>
     <string name="title_test_notification_system">Tester le système de notification</string>
-    <string name="desc_test_notification_system">Envoyer une notification simulée d\'avertissement météo d\'Environnement Canada (ECCC) pour votre ville active.</string>
+    <string name="desc_test_notification_system">Envoyer une notification simulée d\'avertissement météo d\'Environnement Canada (ECCC), de MeteoAlarm ou du National Weather Service des États-Unis (NWS) pour votre ville active.</string>
     <string name="desc_behaviour">Configurer les unités de l\'application et le comportement des gestes.</string>
     <string name="label_units">Unités</string>
     <string name="label_unit_metric_full">Métrique (°C, km/h, km)</string>
@@ -283,6 +283,7 @@
     <string name="label_uv_index">Indice UV</string>
     <string name="source_eccc_protocol">Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)</string>
     <string name="source_meteoalarm">Source : MeteoAlarm (UE)</string>
+    <string name="source_nws">Source : National Weather Service des États-Unis (NWS)</string>
     <string name="label_sunlight_duration">Durée d\'ensoleillement</string>
     <string name="label_moon_phase_cycle">Phase et cycle lunaires</string>
     <string name="label_daily_high">Maximum du jour</string>

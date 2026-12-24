@@ -40,6 +40,13 @@ class AlertSyncWorker(
      */
     var providerOverride: AlertProvider? = null
 
+    /** By place, the alerts that this sync took out of the cache because they had expired. */
+    private val expiredHere = mutableMapOf<String, List<UnifiedAlert>>()
+
+    /** What the phone holds for [location] during this sync, with what expired since the last one: an update may follow that. */
+    internal fun heldAlerts(location: LocationItem): List<UnifiedAlert> =
+        GlobalAlertCache.readAlertsForLocation(appContext, location) + expiredHere[GlobalAlertCache.cacheKey(location)].orEmpty()
+
     companion object {
         private const val TAG = "AlertSyncWorker"
         const val WORK_NAME = "GlobalAlertSyncWorker"
@@ -145,7 +152,6 @@ class AlertSyncWorker(
         val fetchedPlaces = mutableSetOf<String>()
         val syncedAlerts = mutableMapOf<String, List<UnifiedAlert>>()
         val failedPlaces = mutableSetOf<String>()
-        val expiredHere = mutableMapOf<String, Map<String, AlertSeverity>>()
         var totalAttempts = 0
         var failedAttempts = 0
 
@@ -155,7 +161,7 @@ class AlertSyncWorker(
             // Expired alerts leave the cache and the notification shade whatever the fetch below returns (N-12).
             val place = GlobalAlertCache.cacheKey(loc)
             for (expired in GlobalAlertCache.removeExpiredForLocation(appContext, loc)) {
-                expiredHere[place] = expiredHere[place].orEmpty() + (expired.id to expired.severity)
+                expiredHere[place] = expiredHere[place].orEmpty() + expired
                 AlertNotificationHelper.cancelChainNotification(
                     appContext,
                     GlobalAlertCache.chainKeyOf(expired),
@@ -165,7 +171,7 @@ class AlertSyncWorker(
             val countryCode = CountryCodeResolver.resolveAndCacheCountryCode(appContext, loc, prefs)
                 ?: loc.countryCode
 
-            val provider = providerOverride ?: AlertProviderRouter.getProviderForCountryCode(countryCode)
+            val provider = providerOverride ?: AlertProviderRouter.getProviderForCountryCode(countryCode, ::heldAlerts)
             // A place shown on several tabs is handled once; when its fetch fails, its next tab tries again.
             if (provider != null && fetchedPlaces.add(place)) {
                 totalAttempts++
@@ -178,8 +184,11 @@ class AlertSyncWorker(
                     is AlertFetchResult.Success -> {
                         // Reconciled cache is the source of truth. "Previous" is what the write found, not what was
                         // cached before the fetch: an alert cleared during the fetch lost its notification and is new.
-                        val (previousAlerts, currentAlerts) = GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
-                        syncedAlerts[place] = currentAlerts
+                        val written = GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
+                        syncedAlerts[place] = written.after
+                        // What follows is about notifications: a quiet alert has none, so one that stops being quiet is new.
+                        val previousAlerts = written.before.filterNot { it.isQuiet }
+                        val currentAlerts = written.after.filterNot { it.isQuiet }
                         val previousIds = previousAlerts.map { it.id }.toSet()
                         val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
                         val previousById = previousAlerts.associateBy { it.id }
@@ -212,9 +221,11 @@ class AlertSyncWorker(
                                 (knownSeverity != null && c.severity.ordinal > knownSeverity.ordinal)
                             val isNewChain = prev == null && knownSeverity == null
                             // Removed above in this sync: the same alert goes on, such as with a block of the message that lasts longer.
-                            // So a second period of the same message comes without sound, unless it is more severe.
-                            // In this sync only: when its fetch fails, or the clean-up at its end removes the alert, the next one posts with sound.
-                            val wasToldBeforeExpiry = expiredHere[place]?.get(c.id)?.let { it.ordinal >= c.severity.ordinal } ?: false
+                            // So a second period of the same message comes without sound, unless it is more severe, and so does an update
+                            // of the NWS, which has the chain of what it follows. In this sync only: when its fetch fails, or the clean-up at its end removes the alert, the next one posts with sound.
+                            val wasToldBeforeExpiry = expiredHere[place].orEmpty().any {
+                                (it.id == c.id || GlobalAlertCache.chainKeyOf(it) == chainKey) && !it.isQuiet && it.severity.ordinal >= c.severity.ordinal
+                            }
 
                             if ((isNewChain || isEscalation) && !wasToldBeforeExpiry) {
                                 post(c, loc, silent = false)
