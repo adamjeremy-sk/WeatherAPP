@@ -34,18 +34,22 @@ class TodayCard(
         val unitSystem = locationPreferences.getUnitSystem()
 
         if (saysItsAge) showAge(timezone, moment) else showHeader(day, timezone, moment)
-        binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
-            setImageResource(WeatherCodeUtils.conditionIconRes(day.weatherCode))
-            setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).brandPrimary)
-        }
-        binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, day.weatherCode)
 
         val currentTemp = current?.temperature
+        // The code of a day is its worst weather: it belongs to the maximum of the day, not to the temperature of now
+        val weatherCode: Int?
         if (currentTemp != null && day.isToday) {
             binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(currentTemp, unitSystem)
+            weatherCode = current.weatherCode ?: day.weatherCode
         } else {
             binding.tvCurrentTemp.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
+            weatherCode = day.weatherCode
         }
+        binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
+            setImageResource(WeatherCodeUtils.conditionIconRes(weatherCode))
+            setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).brandPrimary)
+        }
+        binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, weatherCode)
 
         val apparentTemp = current?.apparentTemperature
         if (apparentTemp != null && WeatherDisplayManager.shouldShowFeelsLike(day.isToday, apparentTemp)) {
