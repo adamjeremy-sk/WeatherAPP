@@ -1,0 +1,19 @@
+<form id="message-form">
+<label>What is it about?
+<select name="kind"><option>Problem in the app</option><option>Idea for the app</option><option>Feedback on the beta</option><option>Question about privacy</option><option>Something else</option></select></label>
+<label>Your phone and Android version
+<input name="phone" autocomplete="off" placeholder="Pixel 9, Android 17"></label>
+<label>App version
+<input name="version" autocomplete="off" placeholder="0.10.0"></label>
+<label>Your message
+<textarea name="text" rows="7" required></textarea></label>
+<button class="button">Open in my e-mail app</button>
+</form>
+<script>
+document.getElementById("message-form").addEventListener("submit", function (event) {
+  event.preventDefault();
+  var f = event.target.elements;
+  var body = f.text.value + "\n\nPhone: " + f.phone.value + "\nApp version: " + f.version.value;
+  location.href = "mailto:adamhainstock@tutamail.com?subject=" + encodeURIComponent("WeatherAPP Libre: " + f.kind.value) + "&body=" + encodeURIComponent(body);
+});
+</script>

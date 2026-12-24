@@ -1,10 +1,10 @@
 # User Manual
 
-A comprehensive guide to navigating WeatherAPP Libre, managing locations, utilizing advanced astronomical tools, and customizing your experience.
+This manual explains how to manage your places, how to use the astronomical tools and how to adapt the app to your needs.
 
 ## 1. Getting Started & Locations
 
-WeatherAPP Libre is built around a strict privacy-first philosophy. **The app does not request or use your device's GPS location.** Instead, you manually select and manage the locations you care about.
+**The app does not request or use your device's GPS location.** Instead, you select and manage the places you want to follow yourself.
 
 ### Adding Your First Location
 
@@ -60,7 +60,7 @@ Open the main navigation drawer (swipe from the left edge or tap the menu icon) 
 - **ECMWF:** European Centre for Medium-Range Weather Forecasts (Highly accurate globally).
 - **CMA-GFS:** China Meteorological Administration.
 
-**Automatic Model Switching:** To ensure the highest local accuracy, the app features an automatic model switching capability. **Currently, this is exclusively available for locations in China**, where the app will automatically switch to the CMA-GFS model (note: this does not include Chinese weather alerts). No other locations currently support automatic model switching. This smart-routing feature is fully toggleable on or off in your settings, and we are actively working to expand this system to automatically route to the most accurate national forecasting infrastructure for other countries and continents.
+**Automatic Model Switching:** To ensure the highest local accuracy, the app can switch the model automatically. **Currently, this is exclusively available for locations in China**, where the app will automatically switch to the CMA-GFS model (note: this does not include Chinese weather alerts). No other locations currently support automatic model switching. This smart-routing feature is fully toggleable on or off in your settings, and we are actively working to expand this system to automatically route to the most accurate national forecasting infrastructure for other countries and continents.
 
 When you switch models manually, the app will automatically refresh the data for your current location.
 
@@ -74,7 +74,7 @@ Weather data is cached locally to save bandwidth and load instantly. If you want
 
 ## 4. Natural Light & Astronomy
 
-The app features a suite of advanced astronomical calculators that run entirely on your device.
+All the calculations on these pages are made on your phone.
 
 ### Natural Light (Golden & Blue Hour)
 
@@ -88,7 +88,7 @@ Designed for astrophotographers, this tool calculates periods of "Astronomical D
 
 ### Night Visibility Forecast
 
-This tool estimates the ambient light potential for the night. It factors in lunar illumination, moon altitude, and twilight. Crucially, it also integrates with your cached weather data to account for **cloud cover attenuation**, giving you a realistic idea of how bright the night will actually be.
+This tool estimates the ambient light potential for the night. It factors in lunar illumination, moon altitude, and twilight. It also integrates with your cached weather data to account for **cloud cover attenuation**, giving you a realistic idea of how bright the night will actually be.
 
 ### Solunar Activity
 
@@ -109,7 +109,7 @@ The Lunar Calendar provides a comprehensive, week-by-week view of lunar phases, 
 
 ### Lunar Atmospheric Phenomena
 
-WeatherAPP Libre features unique probability heuristics that estimate the likelihood of rare optical events caused by the interaction of moonlight with atmospheric conditions. These probabilities are displayed in the main **Moon Phase & Cycle** popup.
+WeatherAPP Libre estimates the likelihood of rare optical events caused by the interaction of moonlight with atmospheric conditions. These probabilities are displayed in the main **Moon Phase & Cycle** popup.
 
 - **Lunar Moonbow:** Estimates the chance of a lunar rainbow based on high illumination, low moon altitude, and specific cloud/precipitation alignments.
 - **Lunar Halo & Corona:** Calculates the probability of ice crystal or water droplet diffraction rings based on moon brightness and high-altitude/thin cloud cover.
@@ -128,7 +128,7 @@ WeatherAPP Libre integrates directly with official meteorological alert feeds. *
 
 ## 6. Settings & Customization
 
-Access the settings drawer to deeply customize the app's behavior and appearance.
+The settings in the drawer control how the app behaves and what it looks like.
 
 ### Themes and Palettes
 
@@ -150,7 +150,7 @@ Under **Settings > Cache**, you can adjust the Time-To-Live (TTL) for weather da
 
 ## 7. Pro-Tips & Hidden Gestures
 
-Master these gestures to navigate WeatherAPP Libre like a professional:
+These gestures are quicker than the menus:
 
 - **Long-Press Location Tab:** Opens the location search drawer instantly.
 - **Long-Press Menu Item (in Settings):** Sets that page as your default launch screen.

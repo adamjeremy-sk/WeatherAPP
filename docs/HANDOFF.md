@@ -56,6 +56,8 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 10:15: "Yes fix everything you found": all findings of the final audit are fixed before the next release; `solar/SolarLightingEngine.kt` may change for M8 and L3 (UNLOCK, gate R5.4), and the solunar scale is spread (L4).
 - 10:16: the MeteoGate key is free for anyone and nothing special: an old copy of it in the public git history is no concern. It still stays out of new commits and logs.
 - 12:44: the changelog draft of 0.10.0 and the wording in `website-pending.md` are approved as they stand. The roadmap page has no wording yet: propose it to him. 12:45: he does the phone checks this evening; the release is organized with him after that. The commit is prepared before, on the branch `release/0.10.0` (gate V0.10.0), and goes to `main` only after his checks, because `main` is the live website.
+- 20:16 to 20:34: the website goes into `website/`, made from Markdown and redesigned; all documents into `docs/`; the root holds the minimum. No Puppet Monkey Apps picture. Fog index 10 to 12 and the ai-tells check for the site's texts. Support address: adamhainstock@tutamail.com.
+- 20:26: 0.10.0 is published on Google Play.
 - 19:51: phone checks of 0.10.0 passed ("Pass, let's send it"): the release goes out.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*

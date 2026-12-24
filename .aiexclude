@@ -1,4 +1,4 @@
-# Files the cloud Coder must never receive (AGENTS.md rule 13)
+# Files the cloud Coder must never receive (docs/AGENTS.md rule 13)
 local.properties
 keystore.properties
 *.jks

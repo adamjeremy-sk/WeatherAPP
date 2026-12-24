@@ -1,98 +1,65 @@
 # About WeatherAPP Libre
 
-Private, ad-free weather forecasting and astronomy information.
+WeatherAPP Libre is an Android app for photographers, stargazers, anglers and everyone else whose plans depend on the sky. It combines forecasts from several weather services with precise times for the Sun and the Moon, and it does so without advertising, user accounts or access to your location.
 
 ## 1. Weather Forecasting
 
-WeatherAPP provides privacy-focused weather forecasting using multiple meteorological models.
+The app shows the current conditions, the next 36 hours and the next seven days. Beside the temperature you find the wind, the humidity, the visibility, the UV index and the air quality.
 
-Current conditions, 36-hour hourly forecast, 7-day daily forecast, AQI, UV, visibility, humidity, wind speed, wind direction, and more.
+You decide which weather model the forecast comes from:
 
-- Environment Canada GEM
-- NOAA GFS
-- NOAA GEFS
-- ECMWF
-- CMA-GFS
+- **GEM**, by Environment and Climate Change Canada
+- **GFS** and its ensemble **GEFS**, by NOAA in the United States
+- **ECMWF**, by the European Centre for Medium-Range Weather Forecasts
+- **CMA-GFS**, by the China Meteorological Administration
 
 ## 2. Sun, Moon & Astronomy
 
-Detailed solar and astronomical information for photographers, outdoor enthusiasts, and stargazers.
+Your phone calculates everything in this section itself, so it also works without a network once the app knows the place.
 
 ### 2.1 Solar Information
 
-- Sunrise and sunset
-- Golden hour
-- Blue hour
-- Solar azimuth
-- Daylight duration
+For every date the app lists sunrise, sunset and each phase of natural light, including golden hour and blue hour. It also gives the direction in which the Sun rises and sets, and the length of the day.
 
 ### 2.2 Lunar Information
 
-- Moon phases and illumination
-- Weekly lunar calendar with Stellar and Selenic viewing scores
-- 3-year special lunar events generator (eclipses, supermoons, micromoons)
-- Atmospheric phenomena probabilities (moonbows, halos, coronas, parselenes)
+The lunar calendar shows the phase, the illumination and the rising and setting times of the Moon for every day. Two scores rate each night, one for observing the stars and one for observing the Moon itself. The calendar can also list the eclipses, supermoons and micromoons of the next three years, and the app estimates the chance of a moonbow, a halo, a corona or a mock moon.
 
 ### 2.3 Advanced Astronomical Tools
 
-- True Dark Sky Window (astronomical darkness and lunar interference)
-- Night Visibility Forecast (ambient light potential)
-- Solunar Activity Forecast (major and minor activity periods)
+- **True Dark Sky** finds the hours when neither the Sun nor the Moon brightens the night.
+- **Night Visibility** estimates how much natural light is left, after allowing for the clouds in the forecast.
+- **Solunar Activity** lists the major and minor activity periods of traditional solunar theory.
 
 ## 3. Weather Alerts
 
-- Official Environment and Climate Change Canada (ECCC) alerts
-- Official MeteoAlarm (Europe) network alerts
-- Opt-in notifications
-- Per-city alert management
-- Built-in test notifications
+If you turn alerts on, the app checks your saved places for official warnings from Environment and Climate Change Canada and, in Europe, from the national services in the MeteoAlarm network. It never generates a warning of its own from a forecast.
 
 ## 4. Privacy
 
-No ads. No GPS permission. No user accounts. No behavioural analytics.
-
 ### 4.1 Privacy Principles
 
-- No GPS or location permission required
-- No advertising SDKs
-- No behavioural tracking
-- No user accounts
-- No data selling
+The app contains no advertising, no analytics and no tracking of any kind. You choose places by name, and the app never requests permission to use the location of your phone.
 
 ### 4.2 Local Storage
 
-Saved locations, preferences, and cached forecasts are stored locally on your device.
+Your saved places, your settings and the most recent forecasts are stored only on your phone.
 
 ## 5. Design & Customization
 
-- Twelve handcrafted themes
-- Twelve boutique color palettes
-- Light and dark options
-- Metric and Imperial units
-- Flexible location tabs
-- Customizable drop-down menu organization and visibility
-- 7-Day forecast placement control (inline or menu)
-- Home screen widgets with boutique theming and opacity control
+You can choose among twelve light and dark themes, metric or imperial units, and one to four tabs for your places. The menu can be rearranged to show only the pages you use, and the widgets for the home screen follow the theme you select.
 
 ## 6. Support WeatherAPP
 
-WeatherAPP is supported through direct purchases and optional community donations. The application is committed to remaining ad-free and privacy-focused.
+WeatherAPP Libre is supported by purchases on Google Play and by voluntary donations. It will remain free of advertising.
 
 ## 7. Credits
 
-WeatherAPP utilizes weather, geocoding, and air-quality information provided through Open-Meteo.
-
-- Environment Canada GEM
-- NOAA GFS
-- NOAA GEFS
-- ECMWF
-- CMA-GFS
-
-Official alerts are provided by Environment and Climate Change Canada (ECCC) and the MeteoAlarm network.
+Open-Meteo provides the forecasts, the place search and the air quality data, based on the models listed in section 1. The official alerts come from Environment and Climate Change Canada and from the MeteoAlarm network.
 
 ## 8. Open Source
 
-WeatherAPP Libre is free and open-source software. The complete source code is published under the **GNU General Public License version 3 (GPLv3)** to ensure transparency, community contribution, and long-term privacy guarantees.
+The complete source code is published under the GNU General Public License, version 3, so anyone can examine how the app works and improve it.
 
 - **Repository:** [github.com/adamjeremy-sk/WeatherAPP](https://github.com/adamjeremy-sk/WeatherAPP)
 - **License:** GNU General Public License v3.0

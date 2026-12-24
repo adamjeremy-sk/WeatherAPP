@@ -265,7 +265,7 @@ STOP AND WAIT FOR MY FINAL CONFIRMATION.
 *This is an illustrative skeleton, not a live prompt. Gate ids, files and numbers are examples; the real values come from ACTION_PLAN.md and the audits.*
 
 ```
-FIRST: read AGENTS.md in the project root before doing anything else. Its rules are binding for this entire task and override anything below if they conflict. If you cannot read it, say so and STOP.
+FIRST: read docs/AGENTS.md before doing anything else. Its rules are binding for this entire task and override anything below if they conflict. If you cannot read it, say so and STOP.
 Last verified: New task; tree clean at bec248f.
 ```
 
