@@ -1,4 +1,4 @@
-// Tests that a widget never shows the values measured on an earlier day as the present weather, but what the forecast says about this hour.
+// Tests that a widget never shows values measured over an hour ago as the present weather when the forecast says something about this hour.
 package com.weatherapp.libre
 
 import android.content.Context
@@ -54,8 +54,8 @@ class WidgetOldForecastTest {
     }
 
     @Test
-    fun aForecastOfThisMorningShowsWhatWasMeasured() =
-        assertShows(widgetWithForecastOf(Duration.ofHours(6)), "5°C", "Overcast", "H: 20°C / L: 0°C")
+    fun aForecastOfThisMorningShowsItsRowOfThisHour() =
+        assertShows(widgetWithForecastOf(Duration.ofHours(6)), "12°C", "Slight Rain", "H: 20°C / L: 0°C")
 
     @Test
     fun aForecastOfYesterdayShowsItsRowOfThisHour() =

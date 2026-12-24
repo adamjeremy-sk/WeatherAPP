@@ -68,10 +68,12 @@ class WidgetSyncWorker(
                 ExistingPeriodicWorkPolicy.KEEP,
                 request
             )
+            WidgetRedrawWorker.enqueuePeriodic(context)
         }
 
         fun cancelPeriodic(context: Context) {
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME_PERIODIC)
+            WidgetRedrawWorker.cancelPeriodic(context)
         }
 
         fun enqueueImmediate(context: Context) {
@@ -110,17 +112,6 @@ class WidgetSyncWorker(
             isAfterSync: Boolean = false
         ) = drawing.withLock { draw(context, appWidgetId, clock, isAfterSync) }
 
-        /**
-         * Temperature and weather code for [now]: those measured when the forecast was fetched, if that was today at the
-         * place, else what it says about this hour. Null when it does not reach this hour.
-         */
-        private fun presentWeather(response: WeatherResponse, now: Instant): Pair<Double?, Int?>? =
-            if (response.dateAtPlace(response.fetchedAt) == response.dateAtPlace(now)) {
-                response.current?.temperature to response.current?.weatherCode
-            } else {
-                HourlyMapper.hourAt(response, now)?.let { it.temperature to it.weatherCode }
-            }
-
         private suspend fun draw(context: Context, appWidgetId: Int, clock: java.time.Clock, isAfterSync: Boolean) {
             val now = clock.instant()
             val appWidgetManager = AppWidgetManager.getInstance(context)
@@ -144,8 +135,8 @@ class WidgetSyncWorker(
             val location = locationPreferences.getTabLocation(safeActiveTab)
             val unitSystem = locationPreferences.getUnitSystem()
 
-            val weatherResponse = weatherRepository.getLastForecast(
-                location, locationPreferences.getActiveModelForLocation(location), locationPreferences
+            val weatherResponse = weatherRepository.getWidgetForecast(
+                location, locationPreferences.getActiveModelForLocation(location), locationPreferences, now
             )
 
             val remoteViews = RemoteViews(context.packageName, layoutId)
@@ -436,6 +427,8 @@ class WidgetSyncWorker(
                 Log.e("WidgetSyncWorker", "Failed to rebuild widget $appWidgetId", e)
             }
         }
+
+        noteSyncDrew(context, Instant.now())
 
         return Result.success()
     }
