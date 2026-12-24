@@ -23,7 +23,6 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |
 |---|---|---|
-| N-60 | Add Edmonton or Calgary to the phone's world clock: it must show the same time as Regina. Then the app: the sunset of a Calgary tab must agree with https://aa.usno.navy.mil/data/RS_OneDay for UTC-6. If either is one hour early, tell the Orchestrator (decision 13) |
 | R3.2 | A corrupt alert-cache entry still reads as "no alerts", so a warning may alert a second time after it | The alternative (treat the next alerts as already known) could make a new warning silent |
 | R3.2 | An alert notification is removed by Android at the alert's expiry, without network; an already expired alert is not posted | The app's sync needs a network, so it could not clear them offline |
 | R3.2 | When a message keeps its id but its expiry changes, its notification is re-posted silently, even if you had swiped it away | Same as the existing rule for updates; the timeout must follow the new expiry |
@@ -43,6 +42,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 ## Checks for your phone (after the next release)
 | Gate | What to check |
 |---|---|
+| N-60 | Add Edmonton or Calgary to the phone's world clock: it must show the same time as Regina. Then the app: the sunset of a Calgary tab must agree with https://aa.usno.navy.mil/data/RS_OneDay for UTC-6. If either is one hour early, tell the Orchestrator (decision 13) |
 | R3.2 | Debug menu, "Short Expiry (2 Minutes)" test alert, then airplane mode: the banner and the notification both clear after 2 minutes |
 | R3.9 | Search a city: the keyboard opens, results are visible above it and fill the screen; recent places open full screen; Back closes both |
 | R3.1 | Place a 4x2 and a 2x1 widget, remove the 4x2: the 2x1 still updates within the next two hours. Restart the phone: widgets still update |
