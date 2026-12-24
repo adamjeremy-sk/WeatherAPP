@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-23 21:50. |
-| App version | **0.10.1 (VC33)** on `main` since 2026-12-23 21:05, for Adam to build and upload: R5.8 (N-62, the weather of now on the main card) and the new support address. 0.10.0 (VC32) is on Google Play since the same evening. The new texts of the information pages come with the next version. |
+| Updated | 2026-12-24 11:00. |
+| App version | **0.10.1 (VC33)**, uploaded and shipped by Adam on the evening of 2026-12-23: R5.8 (N-62, the weather of now on the main card) and the new support address. The new texts of the information pages come with the next version, 0.11.0. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
 | Tests | 1,498, 0 failures. |
 | Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
-| In work | Nothing. All agents have finished. The new website is live since 21:21, published by the workflow Pages; every old address was opened and works. |
-| Awaiting Adam | (1) Play Console: the Data safety form; the answers are in the claude.ai Project, `orchestration/PLAY_DATA_SAFETY.md`, with one open question. Privacy policy link and support address were changed by him on 2026-12-23. (2) The upload of 0.10.1. (3) Decision 13 (Alberta on phones with old zone data). |
-| Next action | N-61 and N-63. Afterwards the ideas marked "later" in ACTION_PLAN. |
+| In work | Milestone R6 (ACTION_PLAN): the gates R6.1 to R6.6 are with their Coders; prompts in `docs/milestones/R6.*-prompt.md`. The new website is live since 21:21, published by the workflow Pages; every old address was opened and works. |
+| Awaiting Adam | (1) Play Console: the Data safety form; the answers are in the claude.ai Project, `orchestration/PLAY_DATA_SAFETY.md`, with one open question. Privacy policy link and support address were changed by him on 2026-12-23. (2) How to go on with Open-Meteo, whose free service is for non-commercial use. |
+| Next action | Version 0.11.0, one release (Adam, 2026-12-24): first N-57 to N-61 and N-63, then warnings for the United States, then the new main page. Public texts (manual, changelog, privacy policy, roadmap) stay off `main` until the release, because `main` is the live website. |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. The time zone data of the workspace's JDK can be older than CI's (R5.7: Alberta), so after each push look at CI (`gh run list`), not only at the local suite. Never copy `.gradle/` into a gate copy: its configuration cache builds the original folder. |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
@@ -59,6 +59,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 20:16 to 20:34: the website goes into `website/`, made from Markdown and redesigned; all documents into `docs/`; the root holds the minimum. No Puppet Monkey Apps picture. Fog index 10 to 12 and the ai-tells check for the site's texts. Support address: adamhainstock@tutamail.com.
 - 20:26: 0.10.0 is published on Google Play.
 - 19:51: phone checks of 0.10.0 passed ("Pass, let's send it"): the release goes out.
+
+**2026-12-24 (Adam)**
+- 10:21: decision 13 is left to the Orchestrator, who chose to fix it (N-60): it concerns BC, Manitoba and the NWT as well as Alberta. Live check 10:30 from Adam's computer: Open-Meteo sends the new offsets for Calgary, Yellowknife and Inuvik (-6), Vancouver (-7) and Winnipeg (-5).
+- 10:28: N-57, N-58, N-59, N-60, N-61 and N-63 are to be done. N-59 needs `solar/SolarRiseSetSolver.kt`: his order is the UNLOCK for that gate only.
+- 10:35: the main page changes: current weather stays on top; every other page becomes a section below it, a closed row with its key fact that opens in place, one at a time; the button at the top right and the 7-day placement switch go; Organize Menu sets order and hiding, the default page is the section open at the start. Sections use the full width of the 7-day rows, and an opened one scrolls to the top.
+- 10:35: warnings of the U.S. National Weather Service: the place's coordinates are sent, as their service finds the zones; notifications for warnings and watches, advisories only in the app; English text also in French. The privacy policy and the Data safety form change with it.
+- 10:35: all of this ships together as 0.11.0.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.

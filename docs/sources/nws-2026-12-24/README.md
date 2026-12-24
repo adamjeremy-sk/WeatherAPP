@@ -11,4 +11,4 @@ What was seen in the full list, counted by event, urgency, `expires`, `ends` and
 - No alert in the list names another one of the list in `references`; an update names messages that are gone.
 - 119 of 585 VTEC events were spread over several messages, for different zones.
 - All texts are English. One message had `status` Test.
-- `point=`: 9 places inside the shape of a warning got it, 9 places just outside did not, also inside the same county. More than 4 decimals gave a redirect or an answer, never an error. Without a User-Agent the answer is 403.
+- `point=`: 9 places inside the shape of a warning got it, 9 places just outside did not, also inside the same county. A request with 5 decimals was answered too (redirects followed). Without a User-Agent the answer is 403.
