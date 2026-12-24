@@ -8,23 +8,14 @@ WeatherAPP Libre is **a private, ad-free weather and natural-light planner for p
 
 ### Production Readiness Assessment
 
-*This metric tracks our proximity to a full public release. All critical deployment blockers—including official CAP-CP alert sourcing, Open-Meteo licensing, and multi-provider alert state management—have been cleared. Core infrastructure, including the 17-module astronomical engine overhaul, R8 release optimization, and a hardened automated test suite, is fully deployed and verified.*
+*All critical deployment blockers—including official CAP-CP alert sourcing, Open-Meteo licensing, and multi-provider alert state management—have been cleared. Core infrastructure, including the 17-module astronomical engine overhaul, R8 release optimization, and a hardened automated test suite, is in place.*
 
-**Product Concept** 9.0/10
+**What the tests check**
 
-**Privacy Posture** 10/10
-
-**Feature Depth** 10/10
-
-**Visual Identity** 9.5/10
-
-**Weather Data Handling** 9.5/10
-
-**Architecture** 10/10
-
-**Astronomical Accuracy** 10/10
-
-**Alert Integrity** 10/10
+- Sunrise, sunset, moonrise and moonset agree with the U.S. Naval Observatory to within a minute at the places and dates we test.
+- Moon phases agree with the U.S. Naval Observatory, and eclipse times with NASA, to within about a minute.
+- Reading weather alerts is tested with recorded messages from Environment Canada and MeteoAlarm, and checked against the live services before a release.
+- Every change is built and tested automatically before it is released.
 
 ## 1. Phase 1: Trust, Safety & Compliance
 
@@ -91,7 +82,7 @@ Establish automated test coverage for the following edge cases:
 - Locations east and west of the International Date Line.
 - Southern Hemisphere solar noon and Arctic summer/winter extremes.
 - Malformed XML records and impossible lunar-phase sequences.
-- Topocentric lunar parallax, horizon dip, and atmospheric refraction edge cases.
+- Topocentric lunar parallax and atmospheric refraction edge cases.
 - Curate and harden unit test suite, removing diagnostic scaffolding and enforcing deterministic invariants.
 
 ## 4. Phase 4: Release Preparation & Compliance
@@ -102,7 +93,7 @@ Establish automated test coverage for the following edge cases:
 - Ensure the Google Play Data Safety declaration accurately reflects the absence of advertising, analytics, and GPS tracking SDKs.
 - Standardize website navigation, typography, and layout across Home, About, Licenses, and Roadmap pages.
 - Enable R8 code shrinking, obfuscation, and resource optimization for release builds to meet Play Console DEX optimization requirements.
-- Externalize all hardcoded UI strings to strings.xml to establish a comprehensive localization infrastructure.
+- Make the app's screens, widgets and notifications available in English and French.
 - Publish application source code under the GNU GPLv3 with explicit trademark reservation for the WeatherAPP Libre brand.
 - Implement a "Clear All Cache" control within the Data Cache settings via the new Cached Data Inspector.
 - Implement a one-tap "Delete local app data" (full factory reset of preferences) control within the application settings.
@@ -158,7 +149,7 @@ The application must not proceed to public release until the following non-negot
 - Official ECCC CAP-CP alert pipeline is fully implemented, tested end-to-end, and strictly truthful (zero synthetic alerts).
 - Modular multi-provider alert architecture deployed, supporting both ECCC (Datamart) and MeteoAlarm networks with strict coordinate-scoped state management.
 - Comprehensive automated test suite passes consistently across all architectural modules.
-- All hardcoded UI strings are externalized to strings.xml to support future localization.
+- The app's screens, widgets and notifications are available in English and French.
 - DEX code optimization and R8 obfuscation enabled for release builds.
 - Open-Meteo licensing formally resolved via GPLv3 open-source publication.
 - Astronomical calculation engines hardened via 17-module remediation and validated by automated regression tests.

@@ -154,29 +154,6 @@
       color: var(--dark);
     }
 
-    /* Grids & Cards */
-    .score-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 14px;
-    }
-    .score-tile {
-      padding: 16px;
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      background: #fafcff;
-    }
-    .score-tile strong {
-      display: block;
-      margin-bottom: 4px;
-      font-size: .95rem;
-    }
-    .score {
-      color: var(--primary);
-      font-size: 1.45rem;
-      font-weight: 850;
-    }
-
     /* Callouts & Utilities */
     .callout {
       margin: 18px 0;
@@ -344,17 +321,14 @@
         <p style="color: var(--muted); font-size: 1.08rem;">WeatherAPP Libre is <strong style="color: var(--text);">a private, ad-free weather and natural-light planner for photographers and outdoor users, featuring selectable forecast models and zero GPS tracking.</strong> To reach production readiness, we executed a massive architectural refactoring to a modular system, rebuilt the solar and lunar engines via a 17-module almanac-grade remediation, and successfully integrated official multi-provider alerts (ECCC Datamart and MeteoAlarm).</p>
 
         <h3>Production Readiness Assessment</h3>
-        <p style="font-size: 0.95rem; color: var(--muted); margin-bottom: 16px;"><em>This metric tracks our proximity to a full public release. All critical deployment blockers—including official CAP-CP alert sourcing, Open-Meteo licensing, and multi-provider alert state management—have been cleared. Core infrastructure, including the 17-module astronomical engine overhaul, R8 release optimization, and a hardened automated test suite, is fully deployed and verified.</em></p>
-        <div class="score-grid">
-          <div class="score-tile"><strong>Product Concept</strong><span class="score">9.0/10</span></div>
-          <div class="score-tile"><strong>Privacy Posture</strong><span class="score">10/10</span></div>
-          <div class="score-tile"><strong>Feature Depth</strong><span class="score">10/10</span></div>
-          <div class="score-tile"><strong>Visual Identity</strong><span class="score">9.5/10</span></div>
-          <div class="score-tile"><strong>Weather Data Handling</strong><span class="score">9.5/10</span></div>
-          <div class="score-tile"><strong>Architecture</strong><span class="score">10/10</span></div>
-          <div class="score-tile"><strong>Astronomical Accuracy</strong><span class="score">10/10</span></div>
-          <div class="score-tile"><strong>Alert Integrity</strong><span class="score">10/10</span></div>
-        </div>
+        <p style="font-size: 0.95rem; color: var(--muted); margin-bottom: 16px;"><em>All critical deployment blockers—including official CAP-CP alert sourcing, Open-Meteo licensing, and multi-provider alert state management—have been cleared. Core infrastructure, including the 17-module astronomical engine overhaul, R8 release optimization, and a hardened automated test suite, is in place.</em></p>
+        <p><strong>What the tests check</strong></p>
+        <ul>
+          <li>Sunrise, sunset, moonrise and moonset agree with the U.S. Naval Observatory to within a minute at the places and dates we test.</li>
+          <li>Moon phases agree with the U.S. Naval Observatory, and eclipse times with NASA, to within about a minute.</li>
+          <li>Reading weather alerts is tested with recorded messages from Environment Canada and MeteoAlarm, and checked against the live services before a release.</li>
+          <li>Every change is built and tested automatically before it is released.</li>
+        </ul>
       </section>
 
       <section id="phase-1">
@@ -441,7 +415,7 @@
           <li><s>Locations east and west of the International Date Line.</s></li>
           <li><s>Southern Hemisphere solar noon and Arctic summer/winter extremes.</s></li>
           <li><s>Malformed XML records and impossible lunar-phase sequences.</s></li>
-          <li><s>Topocentric lunar parallax, horizon dip, and atmospheric refraction edge cases.</s></li>
+          <li><s>Topocentric lunar parallax and atmospheric refraction edge cases.</s></li>
           <li><s>Curate and harden unit test suite, removing diagnostic scaffolding and enforcing deterministic invariants.</s></li>
         </ul>
       </section>
@@ -458,7 +432,7 @@
           <li><s>Ensure the Google Play Data Safety declaration accurately reflects the absence of advertising, analytics, and GPS tracking SDKs.</s></li>
           <li><s>Standardize website navigation, typography, and layout across Home, About, Licenses, and Roadmap pages.</s></li>
           <li><s>Enable R8 code shrinking, obfuscation, and resource optimization for release builds to meet Play Console DEX optimization requirements.</s></li>
-          <li><s>Externalize all hardcoded UI strings to <code>strings.xml</code> to establish a comprehensive localization infrastructure.</s></li>
+          <li><s>Make the app's screens, widgets and notifications available in English and French.</s></li>
           <li><s>Publish application source code under the GNU GPLv3 with explicit trademark reservation for the WeatherAPP Libre brand.</s></li>
           <li><s>Implement a "Clear All Cache" control within the Data Cache settings via the new Cached Data Inspector.</s></li>
           <li><s>Implement a one-tap "Delete local app data" (full factory reset of preferences) control within the application settings.</s></li>
@@ -530,7 +504,7 @@
             <li><s>Official ECCC CAP-CP alert pipeline is fully implemented, tested end-to-end, and strictly truthful (zero synthetic alerts).</s></li>
             <li><s>Modular multi-provider alert architecture deployed, supporting both ECCC (Datamart) and MeteoAlarm networks with strict coordinate-scoped state management.</s></li>
             <li><s>Comprehensive automated test suite passes consistently across all architectural modules.</s></li>
-            <li><s>All hardcoded UI strings are externalized to <code>strings.xml</code> to support future localization.</s></li>
+            <li><s>The app's screens, widgets and notifications are available in English and French.</s></li>
             <li><s>DEX code optimization and R8 obfuscation enabled for release builds.</s></li>
             <li><s>Open-Meteo licensing formally resolved via GPLv3 open-source publication.</s></li>
             <li><s>Astronomical calculation engines hardened via 17-module remediation and validated by automated regression tests.</s></li>

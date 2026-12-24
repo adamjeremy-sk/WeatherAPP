@@ -4,7 +4,7 @@ Version history and release notes for WeatherAPP Libre, detailing added features
 
 ## About This Changelog
 
-Every public release of WeatherAPP Libre is listed below, newest first. Each entry is grouped by the type of change:
+Every public release of WeatherAPP Libre is listed below, newest first. Each entry is grouped by type of change or by topic. The types of change are:
 
 - Added — new features and capabilities.
 - Changed — adjustments to existing behaviour or layout.
