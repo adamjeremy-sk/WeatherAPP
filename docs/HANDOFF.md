@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-23 20:55. |
+| Updated | 2026-12-23 21:35. |
 | App version | **0.10.1 (VC33)** on `main` since 2026-12-23 21:05, for Adam to build and upload: R5.8 (N-62, the weather of now on the main card) and the new support address. 0.10.0 (VC32) is on Google Play since the same evening. The new texts of the information pages come with the next version. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
 | Tests | 1,498, 0 failures. |
 | Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
-| In work | Nothing. All agents have finished. |
-| Awaiting Adam | (1) GitHub, Settings, Pages: Source "GitHub Actions", custom domain kept. He approved the new site at 21:17; once the source is changed, `website` goes to `main`, never before, because the old source publishes the root. (2) The upload of 0.10.1. (3) Decision 13 (Alberta on phones with old zone data). |
-| Next action | Merge `website`, watch the workflow Pages, open every old address. Then N-61 and N-63. Afterwards the ideas marked "later" in ACTION_PLAN. |
+| In work | Nothing. All agents have finished. The new website is live since 21:21, published by the workflow Pages; every old address was opened and works. |
+| Awaiting Adam | (1) Play Console: the privacy policy link still leads to an old Google Sites page (September, no alerts, no IP addresses, another contact); it should be https://www.weatherapplibre.ca/privacypolicy.html. Support address there: the new one. Data safety says "no data collected": to be checked against Google's definitions. (2) His word on the corrections of the privacy policy, branch `privacy-draft` (Draft, fog 13.0). (3) GitHub, Settings, Pages: "Enforce HTTPS" is off. (4) The upload of 0.10.1. (5) Decision 13 (Alberta on phones with old zone data). |
+| Next action | The privacy policy once he agrees; then N-61 and N-63. Afterwards the ideas marked "later" in ACTION_PLAN. |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. The time zone data of the workspace's JDK can be older than CI's (R5.7: Alberta), so after each push look at CI (`gh run list`), not only at the local suite. Never copy `.gradle/` into a gate copy: its configuration cache builds the original folder. |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
