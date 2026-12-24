@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <dimen name="day_cell_height_placeholder">84dp</dimen>
+    <!-- Above the row of a section of the main page, and above the first row of a group -->
+    <dimen name="section_gap">4dp</dimen>
+    <dimen name="section_group_gap">20dp</dimen>
 </resources>

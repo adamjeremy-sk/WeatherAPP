@@ -40,7 +40,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         idle()
     }
 
-    private fun forecastHeader() = main.findViewById<View>(R.id.tvForecastHeaderTitle).visibility
+    private fun sevenDayRow() = main.mainSections.isShown(InlineSubTab.SEVEN_DAY)
 
     @Test
     fun opensWithItsRowsAndColours() {
@@ -67,15 +67,15 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         assertTrue(preferences.getSevenDayAsMenuItem())
         assertEquals(true, preferences.getMenuEnabledFlags()[InlineSubTab.SEVEN_DAY])
         assertEquals("Displayed as a dedicated page in the dropdown menu.", dialog.textOf(R.id.tvSevenDayPlacementDesc))
-        assertEquals(View.GONE, forecastHeader())
+        assertTrue(sevenDayRow())
 
         show(InlineSubTab.SEVEN_DAY)
         dialog.check(R.id.switchSevenDayPlacement).isChecked = false
         idle()
         assertFalse(preferences.getSevenDayAsMenuItem())
         assertEquals(false, preferences.getMenuEnabledFlags()[InlineSubTab.SEVEN_DAY])
-        assertEquals(InlineSubTab.CURRENT, current())
-        assertEquals(View.VISIBLE, forecastHeader())
+        assertEquals(InlineSubTab.SEVEN_DAY, current())
+        assertTrue(sevenDayRow())
     }
 
     @Test
@@ -91,7 +91,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
     }
 
     @Test
-    fun turningOffTheShownPageSavesAndGoesBackToTheDefault() {
+    fun turningOffTheOpenSectionSavesAndClosesIt() {
         show(InlineSubTab.SOLUNAR)
         val dialog = openScreen()
 
@@ -137,8 +137,8 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         assertEquals(InlineSubTab.entries.associateWith { true }, preferences.getMenuEnabledFlags())
         assertEquals(InlineSubTab.CURRENT, preferences.getDefaultLaunchSubTab())
         assertFalse(preferences.getSevenDayAsMenuItem())
-        assertEquals(InlineSubTab.CURRENT, current())
-        assertEquals(View.VISIBLE, forecastHeader())
+        assertEquals(InlineSubTab.SEVEN_DAY, current())
+        assertTrue(sevenDayRow())
         assertTrue(ShadowToast.showedToast("Reset to default settings"))
         assertFalse(dialog.isShowing)
         assertNotSame(dialog, latest())

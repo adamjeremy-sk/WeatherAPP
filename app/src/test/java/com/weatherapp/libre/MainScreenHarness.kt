@@ -3,7 +3,9 @@ package com.weatherapp.libre
 
 import android.app.Application
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import org.junit.Assert.assertTrue
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -99,6 +102,16 @@ fun LocationPreferences.storeForecastFile(place: LocationItem, json: String, fet
 /** A forecast of 0 minutes ago is fresh: of the date that it is at the place, whenever the test runs. */
 fun minutesAgo(minutes: Long): Instant = Instant.now().minus(minutes, ChronoUnit.MINUTES)
 
+private val PAGE_IDS = mapOf(
+    InlineSubTab.HOURLY to R.id.layoutInlineHourlyContainer,
+    InlineSubTab.SEVEN_DAY to R.id.layoutInlineSevenDayContainer,
+    InlineSubTab.NATURAL_LIGHT to R.id.layoutInlineGoldenHourContainer,
+    InlineSubTab.LUNAR_CALENDAR to R.id.layoutInlineLunarCalendarContainer,
+    InlineSubTab.NIGHT_VISIBILITY to R.id.layoutInlineNightVisibilityContainer,
+    InlineSubTab.DARK_SKY to R.id.layoutInlineDarkSkyContainer,
+    InlineSubTab.SOLUNAR to R.id.layoutInlineSolunarContainer
+)
+
 /** The main screen with Edmonton, Montreal and Sydney on its tabs. Call [open] after the forecasts are stored, and [close] at the end. */
 class MainScreenHarness {
     val app: Application = RuntimeEnvironment.getApplication()
@@ -125,6 +138,11 @@ class MainScreenHarness {
         if (state == null) controller.setup() else controller.setup(state)
         idle()
         return main
+    }
+
+    /** Whether the page glides or jumps to a place, as the user sets it for the whole phone. */
+    fun setAnimations(areOn: Boolean) {
+        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, if (areOn) 1f else 0f)
     }
 
     /** What a turn of the phone does: this activity ends and a new one starts from its saved state. */
@@ -163,6 +181,23 @@ class MainScreenHarness {
     }
 
     fun text(id: Int): String = main.findViewById<TextView>(id).text.toString()
+
+    /** The page of a section, by its view id. */
+    fun page(section: InlineSubTab): View = main.findViewById(PAGE_IDS.getValue(section))
+
+    /** The row of a section: the view just above its page. */
+    fun row(section: InlineSubTab): View = (page(section).parent as ViewGroup).let { it.getChildAt(it.indexOfChild(page(section)) - 1) }
+
+    /** What the user taps of the row, and what a screen reader reads. */
+    fun button(section: InlineSubTab): View = row(section).findViewById(R.id.layoutSectionButton)
+
+    fun tap(section: InlineSubTab) {
+        assertTrue("$section has no row", row(section).visibility == View.VISIBLE && button(section).performClick())
+        idle()
+    }
+
+    /** The sections whose page is on the screen. */
+    fun openPages(): List<InlineSubTab> = PAGE_IDS.keys.filter { page(it).visibility == View.VISIBLE }
 
     /** The texts of every row of the list [id]. */
     fun rowsOf(id: Int): List<List<String>> {

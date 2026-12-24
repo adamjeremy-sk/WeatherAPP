@@ -12,7 +12,6 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.appcompat.widget.PopupMenu
 import androidx.core.view.GravityCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
@@ -36,6 +35,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var settingsDialogManager: SettingsDialogManager
     lateinit var locationDialogManager: LocationDialogManager
     lateinit var astronomyManager: AstronomyDisplayManager
+    lateinit var mainSections: MainSections
     lateinit var weatherDisplayManager: WeatherDisplayManager
     lateinit var appUpdateManager: AppUpdateManager
     lateinit var easterEggManager: EasterEggManager
@@ -44,8 +44,9 @@ class MainActivity : AppCompatActivity() {
     companion object {
         const val EXTRA_REOPEN_THEME_SETTINGS = "extra_reopen_theme_settings"
 
-        fun shouldInterceptBack(menuDepth: Int, drawerOpen: Boolean, subTab: InlineSubTab): Boolean =
-            menuDepth > 0 || drawerOpen || subTab != InlineSubTab.CURRENT
+        /** Back closes a menu, the drawer or a section, but not the section that the app starts with: then the app closes. */
+        fun shouldInterceptBack(menuDepth: Int, drawerOpen: Boolean, subTab: InlineSubTab, startSection: InlineSubTab): Boolean =
+            menuDepth > 0 || drawerOpen || (subTab != InlineSubTab.CURRENT && subTab != startSection)
 
         fun shouldReloadAfterTabEdit(pressedIndex: Int, activeIndex: Int): Boolean =
             pressedIndex == activeIndex
@@ -107,17 +108,13 @@ class MainActivity : AppCompatActivity() {
                 val menuDepth = settingsDialogManager.getMenuStackDepth()
                 val drawerOpen = binding.drawerLayout.isDrawerOpen(GravityCompat.START)
                 val subTab = astronomyManager.activeInlineSubTab
-                if (shouldInterceptBack(menuDepth, drawerOpen, subTab)) {
+                if (shouldInterceptBack(menuDepth, drawerOpen, subTab, mainSections.startSection())) {
                     if (menuDepth > 0) {
                         settingsDialogManager.popTopMenu()
                     } else if (drawerOpen) {
                         binding.drawerLayout.closeDrawer(GravityCompat.START)
                     } else {
-                        astronomyManager.switchInlineSubTab(
-                            InlineSubTab.CURRENT,
-                            weatherDisplayManager.currentLocation,
-                            weatherDisplayManager.locationTimezone
-                        )
+                        mainSections.close()
                     }
                 } else {
                     isEnabled = false
@@ -181,11 +178,8 @@ class MainActivity : AppCompatActivity() {
 
         val subTabName = intent.getStringExtra(WeatherWidgetProvider.EXTRA_WIDGET_SUBTAB)
         InlineSubTab.entries.firstOrNull { it.name == subTabName }?.let { subTab ->
-            astronomyManager.switchInlineSubTab(
-                subTab,
-                weatherDisplayManager.currentLocation,
-                weatherDisplayManager.locationTimezone
-            )
+            // The current weather is always there, at the top.
+            if (subTab == InlineSubTab.CURRENT) mainSections.goToTop() else mainSections.openAndScroll(subTab)
         }
 
         intent.removeExtra(WeatherWidgetProvider.EXTRA_WIDGET_TAB_INDEX)
@@ -268,11 +262,6 @@ class MainActivity : AppCompatActivity() {
         findViewById<android.view.View>(R.id.btnDismissHighEffect)?.setOnClickListener { easterEggManager.stopShimmerEffect() }
         findViewById<android.view.View>(R.id.btnDismissLowEffect)?.setOnClickListener { easterEggManager.stopSnowEffect() }
 
-        // Sub-Tab Navigation Button (Weather ▾ / Golden Hour ▾)
-        binding.btnInlineMenu.setOnClickListener { view ->
-            showInlineMenu(view)
-        }
-
         // Date Controls for Inline Golden Hour View
         findViewById<android.view.View>(R.id.btnInlinePrevDay)?.setOnClickListener {
             astronomyManager.inlineGoldenDate = astronomyManager.inlineGoldenDate.minusDays(1)
@@ -303,9 +292,7 @@ class MainActivity : AppCompatActivity() {
         val unitSystem = locationPreferences.getUnitSystem()
         val forecastAdapter = DayForecastAdapter(unitSystem)
         val metricGridAdapter = MetricGridAdapter()
-        binding.rvForecast.layoutManager = LinearLayoutManager(this)
-        binding.rvForecast.adapter = forecastAdapter
-        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvSevenDayMenu)?.apply {
+        findViewById<androidx.recyclerview.widget.RecyclerView>(R.id.rvForecast)?.apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = forecastAdapter
         }
@@ -326,6 +313,10 @@ class MainActivity : AppCompatActivity() {
         hourlyDisplayManager.setupRecyclerView()
         weatherDisplayManager.hourlyDisplayManager = hourlyDisplayManager
         astronomyManager.hourlyDisplayManager = hourlyDisplayManager
+        mainSections = MainSections(this, binding, locationPreferences) { section ->
+            astronomyManager.switchInlineSubTab(section, weatherDisplayManager.currentLocation, weatherDisplayManager.locationTimezone)
+        }
+        astronomyManager.sections = mainSections
         themeManager.hourlyForecastAdapter = hourlyDisplayManager.hourlyAdapter
 
         // Pass initial palette to adapters
@@ -333,61 +324,6 @@ class MainActivity : AppCompatActivity() {
         forecastAdapter.setPalette(currentPalette)
         solarAdapter.setPalette(currentPalette)
         hourlyDisplayManager.setPalette(currentPalette)
-    }
-
-    private fun showInlineMenu(anchorView: View) {
-        val popup = androidx.appcompat.widget.PopupMenu(this, anchorView)
-        popup.menu.setGroupDividerEnabled(true)
-
-        val showSevenDayInMenu = locationPreferences.getSevenDayAsMenuItem()
-        val order = locationPreferences.getMenuOrder()
-        val enabledFlags = locationPreferences.getMenuEnabledFlags()
-
-        var currentGroupId = 0
-        var orderIndex = 0
-
-        for (itemKey in order) {
-            if (itemKey == "SEPARATOR") {
-                currentGroupId++
-                continue
-            }
-
-            val subTab = try {
-                InlineSubTab.valueOf(itemKey)
-            } catch (e: Exception) {
-                continue
-            }
-
-            if (subTab == InlineSubTab.SEVEN_DAY && !showSevenDayInMenu) {
-                continue
-            }
-
-            if (enabledFlags[subTab] == true) {
-                val label = when (subTab) {
-                    InlineSubTab.CURRENT -> getString(R.string.subtab_current_weather)
-                    InlineSubTab.HOURLY -> getString(R.string.subtab_hourly_dropdown)
-                    InlineSubTab.SEVEN_DAY -> getString(R.string.title_seven_day_forecast)
-                    InlineSubTab.NATURAL_LIGHT -> getString(R.string.subtab_natural_light_dropdown)
-                    InlineSubTab.DARK_SKY -> getString(R.string.subtab_dark_sky_dropdown)
-                    InlineSubTab.NIGHT_VISIBILITY -> getString(R.string.subtab_night_vis_dropdown)
-                    InlineSubTab.SOLUNAR -> getString(R.string.subtab_solunar_dropdown)
-                    InlineSubTab.LUNAR_CALENDAR -> getString(R.string.title_lunar_calendar)
-                }
-                popup.menu.add(currentGroupId, subTab.ordinal, orderIndex, label)
-                orderIndex++
-            }
-        }
-
-        popup.setOnMenuItemClickListener { item ->
-            val selectedSubTab = InlineSubTab.entries.getOrNull(item.itemId) ?: InlineSubTab.CURRENT
-            astronomyManager.switchInlineSubTab(
-                selectedSubTab,
-                weatherDisplayManager.currentLocation,
-                weatherDisplayManager.locationTimezone
-            )
-            true
-        }
-        popup.show()
     }
 
     fun loadTabData(position: Int) {

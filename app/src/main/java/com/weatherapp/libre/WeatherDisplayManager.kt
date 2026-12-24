@@ -87,7 +87,7 @@ class WeatherDisplayManager(
     /** Once a minute: the time in the header, the hour that is "now", and the day, which may have changed at the place. A test gives another day as [now]. */
     internal fun followTheClock(now: Instant) {
         updateAlertBanner()
-        if (locationTimezone != null) astronomyManager.updateInlineGoldenHourDisplay(currentLocation, now)
+        if (astronomyManager.activeInlineSubTab == InlineSubTab.NATURAL_LIGHT) astronomyManager.updateInlineGoldenHourDisplay(currentLocation, now)
         val response = currentResponse ?: return
 
         if (!isShownRight(response, now)) {

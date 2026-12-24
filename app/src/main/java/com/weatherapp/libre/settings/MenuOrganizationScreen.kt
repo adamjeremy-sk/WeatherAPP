@@ -114,15 +114,15 @@ class MenuOrganizationScreen(
             onItemReordered = {
                 locationPreferences.saveMenuEnabledFlags(enabledFlags)
                 locationPreferences.saveMenuOrder(orgItems)
+                showOnMainPage()
             },
             onDefaultChanged = { newDefault ->
                 defaultLaunchSubTab = newDefault
                 locationPreferences.saveDefaultLaunchSubTab(newDefault)
                 locationPreferences.saveMenuEnabledFlags(enabledFlags)
+                showOnMainPage()
             },
-            onToggleDisabledActiveTab = {
-                checkActiveTabValidity()
-            }
+            onToggleDisabledActiveTab = {}
         )
     }
 
@@ -147,10 +147,7 @@ class MenuOrganizationScreen(
             locationPreferences.saveMenuEnabledFlags(flags)
 
             adapter.updateSevenDayPlacement(isChecked)
-            checkActiveTabValidity()
-            if (activity is MainActivity) {
-                activity.astronomyManager.updateSevenDayForecastVisibility()
-            }
+            showOnMainPage()
         }
     }
 
@@ -161,6 +158,7 @@ class MenuOrganizationScreen(
             if (count > 0) {
                 currentOrder.removeAt(currentOrder.lastIndexOf("SEPARATOR"))
                 locationPreferences.saveMenuOrder(currentOrder)
+                showOnMainPage()
                 adapter.updateItems(locationPreferences.getMenuOrder())
                 dialogBinding.tvSeparatorCount.text = locationPreferences.getMenuOrder().count { it == "SEPARATOR" }.toString()
             }
@@ -172,6 +170,7 @@ class MenuOrganizationScreen(
             if (count < 6) {
                 currentOrder.add("SEPARATOR")
                 locationPreferences.saveMenuOrder(currentOrder)
+                showOnMainPage()
                 adapter.updateItems(locationPreferences.getMenuOrder())
                 dialogBinding.tvSeparatorCount.text = locationPreferences.getMenuOrder().count { it == "SEPARATOR" }.toString()
             }
@@ -186,10 +185,7 @@ class MenuOrganizationScreen(
             locationPreferences.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
             locationPreferences.saveSevenDayAsMenuItem(false)
 
-            checkActiveTabValidity()
-            if (activity is MainActivity) {
-                activity.astronomyManager.updateSevenDayForecastVisibility()
-            }
+            showOnMainPage()
 
             Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_reset_default_settings), Toast.LENGTH_SHORT).show()
             dialog.dismiss()
@@ -220,22 +216,8 @@ class MenuOrganizationScreen(
         touchHelper.attachToRecyclerView(dialogBinding.rvMenuOrgItems)
     }
 
-    private fun checkActiveTabValidity() {
-        if (activity is MainActivity) {
-            val activeTab = activity.astronomyManager.activeInlineSubTab
-            val showSevenDay = locationPreferences.getSevenDayAsMenuItem()
-            val enabledFlags = locationPreferences.getMenuEnabledFlags()
-            val isTabEnabled = enabledFlags[activeTab] ?: true
-            val isSevenDayInvalid = (activeTab == InlineSubTab.SEVEN_DAY && !showSevenDay)
-
-            if (!isTabEnabled || isSevenDayInvalid) {
-                val defaultTab = locationPreferences.getDefaultLaunchSubTab()
-                activity.astronomyManager.switchInlineSubTab(
-                    defaultTab,
-                    activity.weatherDisplayManager.currentLocation,
-                    activity.weatherDisplayManager.locationTimezone
-                )
-            }
-        }
+    /** The main page follows at once. */
+    private fun showOnMainPage() {
+        (activity as? MainActivity)?.mainSections?.arrange()
     }
 }
