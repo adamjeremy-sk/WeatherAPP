@@ -48,7 +48,10 @@ class BundledPagesTest {
             [Not a link] (about.html)
         """.trimIndent()
         assertEquals(
-            listOf("2: about.html", "2: about.md", "2: #top", "3: //example.org/x", "3: http://example.org/", "3: https://", "4: roadmap.html"),
+            listOf(
+                "1: mailto:someone@example.org", "2: about.html", "2: about.md", "2: #top",
+                "3: //example.org/x", "3: http://example.org/", "3: https://", "4: roadmap.html"
+            ),
             BundledPages.wrongLinks(markdown)
         )
     }
@@ -61,7 +64,7 @@ class BundledPagesTest {
 
     private fun assertNoProblems(problems: List<String>) {
         if (problems.isNotEmpty()) {
-            fail(problems.joinToString("\n") + "\nThe app and website/build.py both show app/src/main/assets/pages/*.md: whole addresses only, no HTML.")
+            fail(problems.joinToString("\n") + "\nThe app and website/build.py both show app/src/main/assets/pages/*.md: links to https:// only, no HTML.")
         }
     }
 }
@@ -73,7 +76,7 @@ private object BundledPages {
 
     // The address of "[text](address)" or "![text](address)", and of a definition "[name]: address".
     private val LINK = Regex("""(?:]\(\s*|^ {0,3}\[[^]\n]+]:\s*)<?([^\s<>)]*)""", RegexOption.MULTILINE)
-    private val WHOLE_ADDRESS = Regex("""https://[^\s/]+\S*|mailto:\S+@\S+""")
+    private val WHOLE_ADDRESS = Regex("""https://[^\s/]+\S*""")
     private val HTML = Regex("""<(?:/?[A-Za-z][A-Za-z0-9-]*(?:\s[^<>]*)?/?|[!?][^>]*)>""")
 
     fun unmatched(pages: List<String>, buildScript: String): List<String> {
@@ -83,7 +86,7 @@ private object BundledPages {
             (named - pages.toSet()).map { "BUNDLED_PAGES of build.py names $it, which has no file" }
     }
 
-    /** The app opens a link in the browser, so only a whole address leads anywhere from there. */
+    /** The app opens a link in the browser, and its renderer knows `https://` only: it shows any other link as raw Markdown. */
     fun wrongLinks(markdown: String): List<String> =
         LINK.findAll(markdown).map { it.groups[1]!! }.filterNot { WHOLE_ADDRESS.matches(it.value) }
             .map { "${lineOf(markdown, it.range.first)}: ${it.value}" }.toList()

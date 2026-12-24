@@ -12,7 +12,16 @@ Every public release of WeatherAPP Libre is listed below, newest first. Each ent
 
 Version numbers are followed by a VC## suffix denoting the internal Android version code for that release.
 
-## 0.10.0VC32 Latest
+## 0.10.1VC33 Latest
+
+Released December 23, 2026
+
+### Fixed & Improved
+
+- Fixed the main page showing the worst weather of the day beside the current temperature. It now shows the weather of the moment, as the widgets already did.
+- The support address is now adamhainstock@tutamail.com.
+
+## 0.10.0VC32
 
 Released December 23, 2026
 
