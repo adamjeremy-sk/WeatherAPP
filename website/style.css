@@ -48,13 +48,13 @@ p { margin: 0 0 1em; }
 .opening h1 { font-size: clamp(2.9rem, 6.2vw, 5.4rem); font-weight: 850; letter-spacing: -.035em; line-height: .97; max-width: 7.6em; }
 .opening p { max-width: 34rem; margin: 1.3rem 0 0; font-size: 1.15rem; line-height: 1.5; }
 .get { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.4rem; }
-.opening .get { font-size: 1rem; }
+.opening .get { font-size: 1rem; max-width: none; }
 .button { display: inline-block; padding: .75rem 1.4rem .65rem; background: var(--sun); color: #0e1a33 !important; font-weight: 800; font-size: 1.15rem; text-decoration: none; border-radius: 4px; }
 .button:hover { background: #ffe07c; }
 #stage, #reading { position: relative; }
 #stage[hidden], #reading[hidden] { display: none; }
 .home-page .sky #stage { grid-column: 1 / -1; background: linear-gradient(transparent 80%, var(--ground) 80%); }
-#chart { display: block; width: 100%; height: clamp(15rem, 36vh, 26rem); overflow: visible; }
+#chart { display: block; width: 100%; height: clamp(15rem, 36svh, 26rem); overflow: visible; }
 .home-page .bands i:nth-child(2) { height: 3.5rem; }
 .home-page .bands i:nth-child(3) { height: 3rem; }
 .home-page .bands i:nth-child(4) { height: 2.5rem; }
@@ -92,9 +92,10 @@ p { margin: 0 0 1em; }
   .home-page .sky nav { grid-column: 2 / 4; }
   .home-page .sky .opening { grid-column: 2; grid-row: 2; }
   .home-page .sky #reading { grid-column: 3; grid-row: 2; background: none; box-shadow: none; clip-path: none; padding: clamp(1rem, 4vh, 3rem) 0 0 2rem; font-size: 1.05rem; }
-  .home-page .sky #stage { grid-row: 3; margin-top: .4rem; }
+  .home-page .sky #stage { grid-row: 3; margin-top: 1.2rem; }
 }
 @media (max-width: 40rem) {
+  .home-page .sky #stage { margin-top: 1.5rem; }
   .sky nav { gap: .2rem 1rem; font-size: 1rem; }
   .sky nav ul { gap: 0 1rem; }
   .depth-name { font-size: 11px; }
@@ -149,6 +150,7 @@ tbody tr:last-child > * { border-bottom: 1px solid var(--rule); }
 .text > h2:first-child { margin-top: 0; padding-top: 0; border: 0; }
 .text h3 { font-size: 1.3rem; margin: 2rem 0 .5rem; }
 .text h4 { font-size: 1.12rem; margin: 1.5rem 0 .4rem; font-weight: 800; }
+.text { overflow-wrap: anywhere; min-width: 0; }
 .text .term { font-weight: 800; margin: 1.6rem 0 .1rem; }
 .text ul, .text ol { padding-left: 1.3rem; margin: 0 0 1.2rem; }
 .text li { margin: .35rem 0; }

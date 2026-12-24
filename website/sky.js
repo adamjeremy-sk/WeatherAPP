@@ -170,7 +170,7 @@
     make("path", { d: line, "class": "path under", "clip-path": "url(#below)" });
     [[-6, "Civil twilight ends"], [-12, "Nautical twilight ends"], [-18, "Night begins"]].forEach(function (t) {
       make("line", { x1: 0, x2: W, y1: y(t[0]), y2: y(t[0]), "class": "depth" });
-      make("text", { x: W - Math.max(20, (W - 1184) / 2), y: y(t[0]) - 5, "text-anchor": "end", "class": "depth-name" }, svg, t[1] + ", " + -t[0] + "° down");
+      make("text", { x: W - Math.max(20, (W - 1184) / 2), y: y(t[0]) + 13, "text-anchor": "end", "class": "depth-name" }, svg, t[1] + ", " + -t[0] + "° down");
     });
     svg.appendChild(sunUnder = make("circle", { r: 7, "class": "sun-under", "clip-path": "url(#below)" }));
     var stops = [], last = null;
@@ -246,8 +246,14 @@
     place = PLACES.filter(function (p) { return p.id === picker.value; })[0];
     live = true; showDay(); show(day.now);
   });
-  var width = 0;
-  function fit() { if (svg.clientWidth === width) return; width = svg.clientWidth; var at = live ? null : +slider.value; showDay(); show(at === null ? day.now : at); }
+  var size = "";
+  function fit() {
+    var fresh = svg.clientWidth + "x" + svg.clientHeight;
+    if (fresh === size) return;
+    size = fresh;
+    var at = live ? null : +slider.value; 
+    showDay(); show(at === null ? day.now : at);
+  }
   window.addEventListener("resize", fit);
   setInterval(function () { if (live) { showDay(); show(day.now); } }, 60000);
   stage.hidden = document.getElementById("reading").hidden = false;
