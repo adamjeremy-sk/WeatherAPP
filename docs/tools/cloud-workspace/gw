@@ -1,0 +1,4 @@
+#!/bin/bash
+# one build at a time; runs the wrapper of the current folder
+export ANDROID_HOME=/home/claude/android-sdk ANDROID_SDK_ROOT=/home/claude/android-sdk
+exec flock /home/claude/gw.lock ./gradlew --max-workers=1 --console=plain "$@"
