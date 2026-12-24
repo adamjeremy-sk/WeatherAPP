@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-23 19:55. |
-| App version | **0.10.0 (VC32)** on `main` since 2026-12-23 (changelog and website with it); Adam builds, signs and uploads it. Before it: 0.9.0 (VC31), Beta on Google Play since 2026-12-15. |
+| Updated | 2026-12-23 20:55. |
+| App version | **0.10.0 (VC32)**, published on Google Play on 2026-12-23. On `main` for 0.10.1: R5.8 (N-62, the weather of now on the main card), the new support address, the new texts of the information pages. |
 | Repo | `main` on GitHub is the truth; every finished gate is pushed at once, and CI builds, tests and checks the formatting of each push. The branches `wip/*` are merged or outdated: Adam may delete them all. Adam's folder needs a `git pull`. |
-| Tests | 1,485 on `main`, 0 failures (718 when this session began). |
+| Tests | 1,498, 0 failures. |
 | Done this session | All of R3, R2 and R4, and R5 (what the final audit of 2026-12-23 found). Reviews: `docs/milestones/R2-review.md`, `R3-review.md`, `R4-review.md`. Audit: `docs/audits/AUDIT_2026-12-23.md`. |
 | In work | Nothing. All agents have finished. |
-| Awaiting Adam | The upload of 0.10.0 to Google Play. Decision 13 (Alberta on phones with old zone data). The three wordings he left to the Orchestrator (20:08) are done. |
-| Next action | N-61, then what users of 0.10.0 report; afterwards the ideas marked "later" in ACTION_PLAN (N-29, N-57 to N-60, OkHttp 5, Material 1.14). |
+| Awaiting Adam | (1) GitHub, Settings, Pages: Source "GitHub Actions", custom domain kept; only then does the branch `website` go to `main`, because the old source publishes the root. (2) His word on the new site. (3) Decision 13 (Alberta on phones with old zone data). (4) The privacy policy has a fog index of 13.4; rewriting it needs his approval. |
+| Next action | Merge `website`, watch the workflow Pages, open every old address. Then 0.10.1: N-61, N-63, version and changelog. Afterwards the ideas marked "later" in ACTION_PLAN. |
 | Workspace setup (cloud) | As on 2026-12-15 (clone; SDK platform 37.0 r02 and build-tools 36.0.0 from dl.google.com, SHA-1 checked, each with a `package.xml` written from Google's repository entry; `METEOGATE_API_KEY=placeholder`; Robolectric jar and Maven Central through Google's mirror; `/home/claude/gw` = `flock` + `./gradlew`; gate copies by `git clone`; changes back by a patch and `git apply --3way`). With 8 GB: one build at a time, `--max-workers=1`, and end old Kotlin compiler daemons when "daemon disappeared" comes up. The time zone data of the workspace's JDK can be older than CI's (R5.7: Alberta), so after each push look at CI (`gh run list`), not only at the local suite. Never copy `.gradle/` into a gate copy: its configuration cache builds the original folder. |
 | Live checks | ECCC: as R1.6 (survey CAP files with independent code). MeteoGate: `docs/tools/meteogate-live-check/`. Open-Meteo: recorded answers in `docs/sources/open-meteo-2026-12-16/`; the workspace's address is often refused (429). Astronomy: `docs/sources/r2-reference/oracle/` against USNO, NASA and JPL. |
 
