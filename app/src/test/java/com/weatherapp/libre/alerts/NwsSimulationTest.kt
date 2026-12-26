@@ -5,6 +5,7 @@ import com.google.gson.JsonObject
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.NwsSyncRig.Companion.DULUTH
 import com.weatherapp.libre.alerts.NwsSyncRig.Companion.NEWARK
+import com.weatherapp.libre.alerts.workers.KnownAlert
 import org.junit.Assert.fail
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -30,6 +31,7 @@ import kotlin.random.Random
  * - The cache was cleared, and the sync after it fails, or gets an empty answer by mistake: with nothing held, an empty answer is believed.
  * - The cache was cleared after such an end had passed and before the next sync: what has expired does not count as known.
  * - The first sync after notifications were allowed again announces every warning (MissedNotifications).
+ * - The cache was cleared, and another sync runs before the one that the clear asked for: nothing says to it what the user knows.
  * And one that is played as a rule: when the cache was cleared and the message listed then says that the warning will run out, the phone takes it for
  * one that it never announced. Unless it is an emergency, it is in the app only from then on, and it sounds again if it goes on after all.
  *
@@ -37,6 +39,8 @@ import kotlin.random.Random
  * - A valid list that lacks a warning by mistake ends it, and it rings again when it is listed again. So does every warning after two empty lists in
  *   a row, such as an hour of them: the second one is believed.
  * - Of two messages at one place that name the same old one, one goes on with its notification; the other one is new and rings.
+ * - When a Flash Flood Warning has split like that into an emergency and a part of lower severity, the cache is cleared, and then the other part rises
+ *   too, it stays silent while the first emergency is in force: both name the old message, which is known at the highest severity of the two.
  * - A correction that names no earlier message is a new alert, and rings again.
  * - Without an expiry, as for a warning until further notice, the notification has no timeout and the banner no end: a phone without a network
  *   keeps both until a sync is answered.
@@ -119,6 +123,12 @@ class NwsSimulationTest {
     /** What the phone shows: a message of an event, until the minute that the phone knows as its end; with a notification when it [isLoud]. */
     private class Shown(val event: Event, val message: Message, val until: Long?, val isLoud: Boolean)
 
+    /**
+     * What a clear of the cache hands on to the sync that it asks for, until that one has run: [known] for the phone, and [shown], the same for the
+     * model. A sync of which every fetch failed runs once more ([isRetry]).
+     */
+    private class Clear(var known: Map<String, Map<String, KnownAlert>>, val shown: List<Shown>, var isRetry: Boolean = false)
+
     private enum class Answer { TRUE, EMPTY, NONE, STATUS, NONSENSE }
 
     private class Run(private val seed: Int) {
@@ -139,6 +149,7 @@ class NwsSimulationTest {
         private val mayRepeat = mutableSetOf<Event>()
         private var isAllowed = true
         private var isMissed = false
+        private var clear: Clear? = null
 
         fun play(): String? {
             repeat(random.nextInt(3)) { issue() }
@@ -146,10 +157,22 @@ class NwsSimulationTest {
                 if (number > 0) letPass(if (random.nextInt(6) == 0) random.nextLong(60, 8 * 60) else 15L)
                 if (random.nextInt(12) == 0) startPhone()
                 if (random.nextInt(10) == 0) switchNotifications()
-                val isCleared = random.nextInt(10) == 0
-                sync(isCleared)?.let { return "$it (seed $seed, at $now min)" }
+                if (clear == null && random.nextInt(8) == 0) clearCache()
+                // The sync of the clear runs now, or after another one: right after it or at a later time.
+                val isOfTheClear = clear != null && random.nextBoolean()
+                sync(isOfTheClear)?.let { return "$it (seed $seed, at $now min)" }
+                if (clear != null && random.nextBoolean()) sync(true)?.let { return "$it (seed $seed, at $now min)" }
             }
             return null
+        }
+
+        private fun clearCache() {
+            history += "  the cache is cleared"
+            val isOver = { it: Shown -> it.until != null && it.until <= now }
+            clear = Clear(phone.clearCache(), shown.values.flatten().filter { it.isLoud && !isOver(it) })
+            // Until a sync shows it again, and unless that is the one of the clear.
+            mayRepeat += told.keys
+            shown = places.associateWith { emptyList() }
         }
 
         private fun letPass(minutes: Long) {
@@ -160,6 +183,8 @@ class NwsSimulationTest {
             }
             now = end
             phone.pass(minutes)
+            // As the rig does with the stored times.
+            clear?.apply { known = known.mapValues { (_, alerts) -> alerts.mapValues { (_, it) -> it.copy(expiresAt = it.expiresAt?.minus(minutes * 60)) } } }
         }
 
         private fun startPhone() {
@@ -285,12 +310,9 @@ class NwsSimulationTest {
             return Outcome(null, failures, failures)
         }
 
-        private fun sync(isCleared: Boolean): String? {
-            val known = if (isCleared) phone.clearCache() else emptyMap()
-            if (isCleared) {
-                mayRepeat += shown.values.flatten().filter { it.until != null && it.until <= now }.map { it.event }
-                shown = places.associateWith { emptyList() }
-            }
+        /** [isOfTheClear]: the one that the [clear] asked for, which gets what the user knew then. */
+        private fun sync(isOfTheClear: Boolean): String? {
+            val handedOn = if (isOfTheClear) clear else null
             val answers = places.associateWith { randomAnswers() }
             val listings = places.associateWith { listing(it) }
             val queues = answers.mapValues { ArrayDeque(it.value) }
@@ -313,10 +335,18 @@ class NwsSimulationTest {
                     true -> inForce(place).map { Shown(it, it.last, untilWhen(it.last), isLoud(it, before.getValue(place))) }
                 }
             }
-            phone.sync(known)
-            history += "sync $now${if (isCleared) " after a clear" else ""}, ${answers.map { "${it.key.name} ${it.value}" }} -> ${places.joinToString(" | ") { phone.state(it) }}"
+            phone.sync(handedOn?.known.orEmpty())
+            history += "sync $now${if (isOfTheClear) " of the clear" else ""}, ${answers.map { "${it.key.name} ${it.value}" }} -> ${places.joinToString(" | ") { phone.state(it) }}"
             if (!isAllowed) isMissed = true
-            return check(isEveryFetchFailed = outcomes.values.sumOf { it.failures } == outcomes.values.sumOf { it.attempts })
+            val isEveryFetchFailed = outcomes.values.sumOf { it.failures } == outcomes.values.sumOf { it.attempts }
+            if (handedOn != null) {
+                if (isEveryFetchFailed && !handedOn.isRetry) handedOn.isRetry = true else clear = null
+            }
+            // What the cache held counts more than what was known before the clear, which is there for the rest.
+            val heldEvents = before.values.flatten().filter { it.isLoud }.map { it.event }.toSet()
+            val knownLevels = handedOn?.shown.orEmpty().filter { (it.until == null || it.until > now) && it.event !in heldEvents }
+                .associate { it.event to it.message.kind.level }
+            return check(isEveryFetchFailed, knownLevels)
         }
 
         /**
@@ -335,7 +365,8 @@ class NwsSimulationTest {
         /** What the phone knows as the end of [message] when it is listed now: none when the code says so, or when the message's own time has passed. */
         private fun untilWhen(message: Message): Long? = message.ends ?: message.expires.takeIf { !message.kind.hasCode && it > now }
 
-        private fun check(isEveryFetchFailed: Boolean): String? {
+        /** [knownLevels] are those that the sync of a clear compares with, for events that the cache did not hold. */
+        private fun check(isEveryFetchFailed: Boolean, knownLevels: Map<Event, Int>): String? {
             val isAnnouncing = isAllowed && isMissed
             var notifications = 0
             for (place in places) {
@@ -364,10 +395,11 @@ class NwsSimulationTest {
                         continue
                     }
                     if (phone.notificationOf(alert, place) == null) return "no notification: ${alert.id} in ${place.name}"
-                    val before = told[event]
+                    val known = knownLevels[event]
+                    val before = known ?: told[event]
                     val isNews = isAnnouncing || before == null || kind.level > before
                     if (isNews && sounds != 1) return "sound: $sounds for ${alert.id} in ${place.name}"
-                    if (!isNews && sounds > (if (event in mayRepeat) 1 else 0)) return "silence: $sounds sounds for ${alert.id} in ${place.name}"
+                    if (!isNews && sounds > (if (event in mayRepeat && known == null) 1 else 0)) return "silence: $sounds sounds for ${alert.id} in ${place.name}"
                     hear(event, kind)
                 }
             }
@@ -380,8 +412,9 @@ class NwsSimulationTest {
     }
 
     private companion object {
-        // 3000 seeds from 1 on were played for gate R6.6. Of these, 7, 19 and 28 find a rise to an emergency that makes no sound.
-        val SEEDS = (1..12) + 19 + 28
+        // The seeds from 3301 to 3600 and from 3601 to 4600 were played for gate R6.6, and 3000 before the sync of a clear could come later. 28 finds a
+        // rise to an emergency that makes no sound; 3319 and 3346 find one that makes two, in another sync and in that of the clear.
+        val SEEDS = (1..12) + 19 + 28 + 3319 + 3346
         /** The level of an emergency. */
         const val EMERGENCY = 5
         const val SYNCS = 30

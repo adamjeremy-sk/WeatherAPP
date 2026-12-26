@@ -4,6 +4,7 @@ package com.weatherapp.libre.alerts
 import com.google.gson.JsonObject
 import com.weatherapp.libre.alerts.NwsSyncRig.Companion.DULUTH
 import com.weatherapp.libre.alerts.NwsSyncRig.Companion.NEWARK
+import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -328,6 +329,21 @@ class NwsSyncTest {
         assertEquals("a stays, b2 silent", phone.syncListing(broken, blizzard("b2", follows = listOf("b"))))
         assertEquals("a stays, b2 stays", phone.syncListing(broken))
         assertEquals("a stays", phone.syncListing(storm("a")))
+    }
+
+    /** No listing has it, so it would end at once, and an empty listing would be asked for again because of it. */
+    @Test
+    fun aMadeUpAlertOfTheTestMenuStaysAndIsNotAskedFor() {
+        phone.syncListing(storm("t"))
+        val madeUp = phone.shownAt(DULUTH).single().copy(isTest = true)
+        phone = NwsSyncRig()
+        GlobalAlertCache.writeAlertsForLocation(phone.context, DULUTH, listOf(madeUp))
+
+        phone.syncListing()
+        assertEquals(listOf("t"), phone.shownAt(DULUTH).map { it.id })
+        assertEquals(0, phone.waits)
+        phone.syncListing(blizzard("b"))
+        assertEquals(setOf("b", "t"), phone.shownAt(DULUTH).map { it.id }.toSet())
     }
 
     @Test

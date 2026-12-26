@@ -344,11 +344,19 @@ class KnownAlertSyncTest {
 
     @Test
     fun aKnownRiseWithANewExpiryKeepsItsSound() {
-        // Cached at the new severity already, so only the known severity makes it sound; the changed expiry must not silence it.
+        // It rises and gets a new expiry in one message: the silent post for the new expiry must not replace the one with sound.
+        GlobalAlertCache.writeAlertsForLocation(context, toronto, listOf(alert("known-1", AlertSeverity.YELLOW)))
+        val risen = alert("known-1", AlertSeverity.RED).copy(expires = "2099-06-01T00:00:00Z")
+        assertEquals(false to 1, syncKnowing(risen, "known-1" to AlertSeverity.YELLOW))
+    }
+
+    @Test
+    fun aRiseThatASyncSinceTheClearHasCachedIsSilentAlsoWithANewExpiry() {
+        // That sync has announced it: what was known before the clear makes no second sound.
         val cached = alert("known-1", AlertSeverity.RED)
         GlobalAlertCache.writeAlertsForLocation(context, toronto, listOf(cached))
         val extended = cached.copy(expires = "2099-06-01T00:00:00Z")
-        assertEquals(false to 1, syncKnowing(extended, "known-1" to AlertSeverity.YELLOW))
+        assertEquals(true to 0, syncKnowing(extended, "known-1" to AlertSeverity.YELLOW))
     }
 
     @Test

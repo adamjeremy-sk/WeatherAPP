@@ -197,6 +197,19 @@ class NwsRecordedTest {
         assertEquals("Tornado Warning RED", severityOf("tornado_whole_life", 0, null))
     }
 
+    /** The parameters are lists, and a message can have more than one of them. */
+    @Test
+    fun theHighestThreatCountsWhereverItStands() {
+        fun nameWith(vararg threats: Pair<String, List<String>>): String {
+            val alert = NwsRecordings.alerts("tornado_whole_life")[0]
+            for ((parameter, words) in threats) alert.parameters().add(parameter, JsonArray().apply { words.forEach(::add) })
+            return alertsIn(NwsRecordings.answerWith(listOf(alert)), Instant.parse("2026-12-24T05:55:00Z")).single().eventNative
+        }
+        assertEquals("TORNADO EMERGENCY", nameWith("tornadoDamageThreat" to listOf("CONSIDERABLE", "CATASTROPHIC")))
+        assertEquals("TORNADO EMERGENCY", nameWith("thunderstormDamageThreat" to listOf("CONSIDERABLE"), "tornadoDamageThreat" to listOf("CATASTROPHIC")))
+        assertEquals("Tornado Warning", nameWith("tornadoDamageThreat" to listOf("CONSIDERABLE", "CONSIDERABLE")))
+    }
+
     /** The word for another kind of storm, and one that is not the highest, change nothing. No other event has a highest threat. */
     @Test
     fun onlyTheHighestThreatOfTheEventItselfCounts() {
