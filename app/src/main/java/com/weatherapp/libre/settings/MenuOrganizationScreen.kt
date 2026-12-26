@@ -1,4 +1,4 @@
-// The menu organization screen: the order, the separators and the pages of the dropdown menu, and the default page.
+// The menu organization screen: the order of the sections of the main page, their separators, what is hidden, and the start section.
 package com.weatherapp.libre.settings
 
 import android.app.Dialog
@@ -15,7 +15,9 @@ import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.MenuOrganizationAdapter
 import com.weatherapp.libre.R
+import com.weatherapp.libre.SECTION_SEPARATOR
 import com.weatherapp.libre.databinding.DialogMenuOrganizationScreenBinding
+import com.weatherapp.libre.organizableItems
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 
@@ -24,6 +26,8 @@ class MenuOrganizationScreen(
     private val locationPreferences: LocationPreferences,
     private val trackDialog: (Dialog) -> Unit
 ) {
+
+    private val menu = locationPreferences.menu
 
     fun show() {
         if (activity.isFinishing || activity.isDestroyed) return
@@ -37,21 +41,10 @@ class MenuOrganizationScreen(
         dialogBinding.btnBack.setOnClickListener { dialog.dismiss() }
         styleCards(dialogBinding, palette)
 
-        // Saved state
-        val orgItems = locationPreferences.getMenuOrder().toMutableList()
-        val showSevenDay = locationPreferences.getSevenDayAsMenuItem()
-
-        val enabledFlags = locationPreferences.getMenuEnabledFlags().toMutableMap()
-
-        // Adapter - create first so it can be updated
-        val adapter = createAdapter(orgItems, enabledFlags, palette, showSevenDay)
-
-        setUpSevenDaySwitch(dialogBinding, showSevenDay, adapter)
-
-        // Stepper
-        val initialSepCount = orgItems.count { it == "SEPARATOR" }
-        dialogBinding.tvSeparatorCount.text = initialSepCount.toString()
-
+        val items = organizableItems(menu.getMenuOrder()).toMutableList()
+        val flags = menu.getMenuEnabledFlags().toMutableMap()
+        var touchHelper: ItemTouchHelper? = null
+        val adapter = createAdapter(items, flags, palette) { row -> touchHelper?.startDrag(row) }
         setUpStepper(dialogBinding, adapter)
 
         dialogBinding.rvMenuOrgItems.layoutManager = LinearLayoutManager(activity)
@@ -60,7 +53,7 @@ class MenuOrganizationScreen(
         dialogBinding.rvMenuOrgItems.setHasFixedSize(false)
 
         setUpResetButton(dialog, dialogBinding)
-        enableDragging(dialogBinding, adapter)
+        touchHelper = dragHelper(adapter).also { it.attachToRecyclerView(dialogBinding.rvMenuOrgItems) }
 
         trackDialog(dialog)
         dialog.show()
@@ -82,12 +75,6 @@ class MenuOrganizationScreen(
     }
 
     private fun styleCards(dialogBinding: DialogMenuOrganizationScreenBinding, palette: ColorPalette) {
-        // Palette theming for cards
-        dialogBinding.cardSevenDayPlacement.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
-        dialogBinding.cardSevenDayPlacement.strokeColor = palette.dividerColor
-        dialogBinding.tvSevenDayPlacementTitle.setTextColor(palette.textPrimary)
-        dialogBinding.tvSevenDayPlacementDesc.setTextColor(palette.textSecondary)
-
         dialogBinding.cardSeparatorStepper.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
         dialogBinding.cardSeparatorStepper.strokeColor = palette.dividerColor
         dialogBinding.tvNumSeparatorsTitle.setTextColor(palette.textPrimary)
@@ -97,94 +84,55 @@ class MenuOrganizationScreen(
     }
 
     private fun createAdapter(
-        orgItems: MutableList<String>,
-        enabledFlags: MutableMap<InlineSubTab, Boolean>,
+        items: MutableList<String>,
+        flags: MutableMap<InlineSubTab, Boolean>,
         palette: ColorPalette,
-        showSevenDay: Boolean
-    ): MenuOrganizationAdapter {
-        var defaultLaunchSubTab = locationPreferences.getDefaultLaunchSubTab()
-
-        return MenuOrganizationAdapter(
-            context = activity,
-            items = orgItems,
-            enabledFlags = enabledFlags,
-            defaultSubTab = defaultLaunchSubTab,
-            palette = palette,
-            showSevenDayInMenu = showSevenDay,
-            onItemReordered = {
-                locationPreferences.saveMenuEnabledFlags(enabledFlags)
-                locationPreferences.saveMenuOrder(orgItems)
-                showOnMainPage()
-            },
-            onDefaultChanged = { newDefault ->
-                defaultLaunchSubTab = newDefault
-                locationPreferences.saveDefaultLaunchSubTab(newDefault)
-                locationPreferences.saveMenuEnabledFlags(enabledFlags)
-                showOnMainPage()
-            },
-            onToggleDisabledActiveTab = {}
-        )
-    }
-
-    // 7-Day Placement Toggle Card
-    private fun setUpSevenDaySwitch(
-        dialogBinding: DialogMenuOrganizationScreenBinding,
-        showSevenDay: Boolean,
-        adapter: MenuOrganizationAdapter
-    ) {
-        dialogBinding.switchSevenDayPlacement.isChecked = showSevenDay
-        dialogBinding.tvSevenDayPlacementDesc.text = activity.getString(
-            if (showSevenDay) R.string.desc_seven_day_placement_menu else R.string.desc_seven_day_placement_inline
-        )
-
-        dialogBinding.switchSevenDayPlacement.setOnCheckedChangeListener { _, isChecked: Boolean ->
-            locationPreferences.saveSevenDayAsMenuItem(isChecked)
-            dialogBinding.tvSevenDayPlacementDesc.text = activity.getString(
-                if (isChecked) R.string.desc_seven_day_placement_menu else R.string.desc_seven_day_placement_inline
-            )
-            val flags = locationPreferences.getMenuEnabledFlags().toMutableMap()
-            flags[InlineSubTab.SEVEN_DAY] = isChecked
-            locationPreferences.saveMenuEnabledFlags(flags)
-
-            adapter.updateSevenDayPlacement(isChecked)
+        startDrag: (RecyclerView.ViewHolder) -> Unit
+    ) = MenuOrganizationAdapter(
+        context = activity,
+        items = items,
+        enabledFlags = flags,
+        defaultSubTab = menu.getDefaultLaunchSubTab(),
+        palette = palette,
+        onItemReordered = {
+            menu.saveMenuEnabledFlags(flags)
+            saveOrder(items)
+        },
+        onDefaultChanged = { newDefault ->
+            menu.saveDefaultLaunchSubTab(newDefault)
+            menu.saveMenuEnabledFlags(flags)
             showOnMainPage()
-        }
+        },
+        startDrag = startDrag
+    )
+
+    /** The current weather is no row, but it has its place in the saved order. */
+    private fun saveOrder(items: List<String>) {
+        menu.saveMenuOrder(listOf(InlineSubTab.CURRENT.name) + items)
+        showOnMainPage()
     }
 
     private fun setUpStepper(dialogBinding: DialogMenuOrganizationScreenBinding, adapter: MenuOrganizationAdapter) {
-        dialogBinding.btnMinusSeparators.setOnClickListener {
-            val currentOrder = locationPreferences.getMenuOrder().toMutableList()
-            val count = currentOrder.count { it == "SEPARATOR" }
-            if (count > 0) {
-                currentOrder.removeAt(currentOrder.lastIndexOf("SEPARATOR"))
-                locationPreferences.saveMenuOrder(currentOrder)
-                showOnMainPage()
-                adapter.updateItems(locationPreferences.getMenuOrder())
-                dialogBinding.tvSeparatorCount.text = locationPreferences.getMenuOrder().count { it == "SEPARATOR" }.toString()
-            }
+        fun count() = adapter.getItemList().count { it == SECTION_SEPARATOR }
+        fun change(items: List<String>) {
+            saveOrder(items)
+            adapter.updateItems(items)
+            dialogBinding.tvSeparatorCount.text = count().toString()
         }
-
+        dialogBinding.tvSeparatorCount.text = count().toString()
+        dialogBinding.btnMinusSeparators.setOnClickListener {
+            val items = adapter.getItemList()
+            if (count() > 0) change(items.filterIndexed { place, _ -> place != items.lastIndexOf(SECTION_SEPARATOR) })
+        }
         dialogBinding.btnPlusSeparators.setOnClickListener {
-            val currentOrder = locationPreferences.getMenuOrder().toMutableList()
-            val count = currentOrder.count { it == "SEPARATOR" }
-            if (count < 6) {
-                currentOrder.add("SEPARATOR")
-                locationPreferences.saveMenuOrder(currentOrder)
-                showOnMainPage()
-                adapter.updateItems(locationPreferences.getMenuOrder())
-                dialogBinding.tvSeparatorCount.text = locationPreferences.getMenuOrder().count { it == "SEPARATOR" }.toString()
-            }
+            if (count() < MAX_SEPARATORS) change(adapter.getItemList() + SECTION_SEPARATOR)
         }
     }
 
     private fun setUpResetButton(dialog: Dialog, dialogBinding: DialogMenuOrganizationScreenBinding) {
         // Reset to Default button
         dialogBinding.btnResetDefaults.setOnClickListener {
-            locationPreferences.saveMenuOrder(LocationPreferences.DEFAULT_MENU_ORDER)
-            locationPreferences.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { true })
-            locationPreferences.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
-            locationPreferences.saveSevenDayAsMenuItem(false)
-
+            menu.reset()
             showOnMainPage()
 
             Toast.makeText(activity.applicationContext, activity.getString(R.string.toast_reset_default_settings), Toast.LENGTH_SHORT).show()
@@ -193,10 +141,13 @@ class MenuOrganizationScreen(
         }
     }
 
-    private fun enableDragging(dialogBinding: DialogMenuOrganizationScreenBinding, adapter: MenuOrganizationAdapter) {
-        val touchHelper = ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
+    /** Only the handle starts a drag: a long press on the row chooses the start section. */
+    private fun dragHelper(adapter: MenuOrganizationAdapter) =
+        ItemTouchHelper(object : ItemTouchHelper.SimpleCallback(
             ItemTouchHelper.UP or ItemTouchHelper.DOWN, 0
         ) {
+            override fun isLongPressDragEnabled(): Boolean = false
+
             override fun onMove(
                 recyclerView: RecyclerView,
                 viewHolder: RecyclerView.ViewHolder,
@@ -213,11 +164,12 @@ class MenuOrganizationScreen(
             override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {}
         })
 
-        touchHelper.attachToRecyclerView(dialogBinding.rvMenuOrgItems)
-    }
-
     /** The main page follows at once. */
     private fun showOnMainPage() {
         (activity as? MainActivity)?.mainSections?.arrange()
+    }
+
+    private companion object {
+        const val MAX_SEPARATORS = 6
     }
 }

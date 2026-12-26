@@ -199,6 +199,12 @@ class MainScreenHarness {
     /** The sections whose page is on the screen. */
     fun openPages(): List<InlineSubTab> = PAGE_IDS.keys.filter { page(it).visibility == View.VISIBLE }
 
+    /** The sections that have a row, in their order on the screen. */
+    fun shownRows(): List<InlineSubTab> {
+        val list = main.findViewById<ViewGroup>(R.id.layoutSections)
+        return PAGE_IDS.keys.filter { row(it).visibility == View.VISIBLE }.sortedBy { list.indexOfChild(row(it)) }
+    }
+
     /** The texts of every row of the list [id]. */
     fun rowsOf(id: Int): List<List<String>> {
         val adapter = main.findViewById<RecyclerView>(id).adapter ?: return emptyList()

@@ -313,7 +313,7 @@ class MainActivity : AppCompatActivity() {
         hourlyDisplayManager.setupRecyclerView()
         weatherDisplayManager.hourlyDisplayManager = hourlyDisplayManager
         astronomyManager.hourlyDisplayManager = hourlyDisplayManager
-        mainSections = MainSections(this, binding, locationPreferences) { section ->
+        mainSections = MainSections(this, binding, locationPreferences.menu) { section ->
             astronomyManager.switchInlineSubTab(section, weatherDisplayManager.currentLocation, weatherDisplayManager.locationTimezone)
         }
         astronomyManager.sections = mainSections

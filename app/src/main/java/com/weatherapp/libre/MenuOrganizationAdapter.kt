@@ -1,25 +1,30 @@
+// The rows of Organize Menu: a section with its switch and the mark of the start section, or a separator.
 package com.weatherapp.libre
 
 import com.weatherapp.theme.ColorPalette
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemMenuOrganizationRowBinding
 
+/** [defaultSubTab] is the start section, [InlineSubTab.CURRENT] for none. [startDrag] is asked for when a finger touches the handle of a row. */
 class MenuOrganizationAdapter(
     private val context: Context,
     private val items: MutableList<String>,
     private val enabledFlags: MutableMap<InlineSubTab, Boolean>,
     private var defaultSubTab: InlineSubTab,
     private val palette: ColorPalette,
-    private var showSevenDayInMenu: Boolean,
     private val onItemReordered: () -> Unit,
     private val onDefaultChanged: (InlineSubTab) -> Unit,
-    private val onToggleDisabledActiveTab: () -> Unit
+    private val startDrag: (RecyclerView.ViewHolder) -> Unit
 ) : RecyclerView.Adapter<MenuOrganizationAdapter.ViewHolder>() {
 
     companion object {
@@ -51,7 +56,7 @@ class MenuOrganizationAdapter(
     }
 
     override fun getItemViewType(position: Int): Int {
-        return if (items[position] == "SEPARATOR") VIEW_TYPE_SEPARATOR else VIEW_TYPE_TAB
+        return if (items[position] == SECTION_SEPARATOR) VIEW_TYPE_SEPARATOR else VIEW_TYPE_TAB
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -69,33 +74,6 @@ class MenuOrganizationAdapter(
 
     override fun getItemCount(): Int = items.size
 
-    fun getItemLabel(subTabKey: String): String {
-        return if (subTabKey == "SEPARATOR") {
-            context.getString(R.string.label_separator)
-        } else {
-            try {
-                when (InlineSubTab.valueOf(subTabKey)) {
-                    InlineSubTab.CURRENT -> context.getString(R.string.subtab_current_weather)
-                    InlineSubTab.HOURLY -> context.getString(R.string.subtab_hourly_dropdown)
-                    InlineSubTab.SEVEN_DAY -> context.getString(R.string.title_seven_day_forecast)
-                    InlineSubTab.NATURAL_LIGHT -> context.getString(R.string.subtab_natural_light_dropdown)
-                    InlineSubTab.DARK_SKY -> context.getString(R.string.subtab_dark_sky_dropdown)
-                    InlineSubTab.NIGHT_VISIBILITY -> context.getString(R.string.subtab_night_vis_dropdown)
-                    InlineSubTab.SOLUNAR -> context.getString(R.string.subtab_solunar_dropdown)
-                    InlineSubTab.LUNAR_CALENDAR -> context.getString(R.string.title_lunar_calendar)
-                }
-            } catch (e: Exception) {
-                subTabKey
-            }
-        }
-    }
-
-    fun updateSevenDayPlacement(showInMenu: Boolean) {
-        this.showSevenDayInMenu = showInMenu
-        this.enabledFlags[InlineSubTab.SEVEN_DAY] = showInMenu
-        notifyDataSetChanged()
-    }
-
     inner class ViewHolder(
         private val binding: ItemMenuOrganizationRowBinding
     ) : RecyclerView.ViewHolder(binding.root) {
@@ -104,78 +82,75 @@ class MenuOrganizationAdapter(
             binding.cardOrgRow.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
             binding.cardOrgRow.strokeColor = palette.dividerColor
             binding.ivDragHandle.setColorFilter(palette.brandPrimary)
+            dragByTheHandle()
 
             if (viewType == VIEW_TYPE_SEPARATOR) {
                 binding.tvOrgItemName.text = context.getString(R.string.label_separator)
                 binding.tvOrgItemName.setTextColor(palette.textSecondary)
                 binding.tvDefaultBadge.visibility = View.GONE
                 binding.switchOrgItemEnabled.visibility = View.GONE
-                binding.cardOrgRow.setOnClickListener(null)
-                binding.cardOrgRow.setOnLongClickListener(null)
             } else {
-                val subTab = try { InlineSubTab.valueOf(itemKey) } catch (e: Exception) { InlineSubTab.CURRENT }
-                val isDefault = (subTab == defaultSubTab)
-                val label = getItemLabel(itemKey)
-
-                binding.tvOrgItemName.text = label
-                binding.tvDefaultBadge.visibility = if (isDefault) View.VISIBLE else View.GONE
-                binding.tvDefaultBadge.setTextColor(palette.brandPrimary)
-                binding.switchOrgItemEnabled.visibility = View.VISIBLE
-                binding.switchOrgItemEnabled.setOnCheckedChangeListener(null)
-
-                val isSevenDayInline = (subTab == InlineSubTab.SEVEN_DAY && !showSevenDayInMenu)
-
-                if (isSevenDayInline) {
-                    binding.tvOrgItemName.setTextColor(palette.textSecondary)
-                    binding.cardOrgRow.alpha = 0.5f
-                    binding.switchOrgItemEnabled.isChecked = false
-                    binding.switchOrgItemEnabled.isEnabled = false
-
-                    binding.cardOrgRow.setOnClickListener(null)
-                    binding.cardOrgRow.setOnLongClickListener(null)
-                } else {
-                    binding.tvOrgItemName.setTextColor(palette.textPrimary)
-                    binding.cardOrgRow.alpha = 1.0f
-
-                    if (isDefault) {
-                        binding.switchOrgItemEnabled.isChecked = true
-                        binding.switchOrgItemEnabled.isEnabled = false
-                    } else {
-                        binding.switchOrgItemEnabled.isEnabled = true
-                        binding.switchOrgItemEnabled.isChecked = enabledFlags[subTab] ?: true
-                        binding.switchOrgItemEnabled.setOnCheckedChangeListener { _, isChecked ->
-                            enabledFlags[subTab] = isChecked
-                            onItemReordered()
-                            if (isChecked == false) {
-                                onToggleDisabledActiveTab()
-                            }
-                        }
-                    }
-
-                    binding.cardOrgRow.setOnClickListener {
-                        if (isDefault) {
-                            Toast.makeText(context, R.string.toast_cannot_disable_default, Toast.LENGTH_SHORT).show()
-                        } else {
-                            binding.switchOrgItemEnabled.toggle()
-                        }
-                    }
-
-                    binding.cardOrgRow.setOnLongClickListener {
-                        if (!isDefault) {
-                            defaultSubTab = subTab
-                            enabledFlags[subTab] = true
-                            notifyDataSetChanged()
-                            onDefaultChanged(subTab)
-                            Toast.makeText(
-                                context,
-                                context.getString(R.string.toast_default_set, label),
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        true
-                    }
-                }
+                bindSection(InlineSubTab.valueOf(itemKey))
             }
         }
+
+        /** The touch ends here, so that a slow drag is no long press on the row. */
+        @SuppressLint("ClickableViewAccessibility") // a tap on the handle does nothing
+        private fun dragByTheHandle() = binding.ivDragHandle.setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) startDrag(this)
+            true
+        }
+
+        private fun bindSection(section: InlineSubTab) {
+            binding.tvOrgItemName.setText(section.nameRes())
+            binding.tvOrgItemName.setTextColor(palette.textPrimary)
+            binding.tvDefaultBadge.visibility = if (section == defaultSubTab) View.VISIBLE else View.GONE
+            binding.tvDefaultBadge.setTextColor(palette.brandPrimary)
+
+            binding.switchOrgItemEnabled.setOnCheckedChangeListener(null)
+            binding.switchOrgItemEnabled.isChecked = isShown(section)
+            binding.switchOrgItemEnabled.setOnCheckedChangeListener { _, isChecked ->
+                enabledFlags[section] = isChecked
+                describe(section)
+                onItemReordered()
+            }
+
+            binding.cardOrgRow.setOnClickListener { binding.switchOrgItemEnabled.toggle() }
+            binding.cardOrgRow.setOnLongClickListener {
+                chooseOrNot(section)
+                true
+            }
+            describe(section)
+        }
+
+        private fun isShown(section: InlineSubTab): Boolean = enabledFlags[section] != false
+
+        /** A screen reader gets the row as one button: name, start section or not, shown or hidden, and what a tap and a long press do. */
+        private fun describe(section: InlineSubTab) {
+            val row = binding.cardOrgRow
+            val isStart = section == defaultSubTab
+            val name = context.getString(section.nameRes())
+            row.contentDescription = if (isStart) context.getString(R.string.cd_menu_row_start_section, name) else name
+            ViewCompat.setStateDescription(row, context.getString(if (isShown(section)) R.string.cd_menu_row_shown else R.string.cd_menu_row_hidden))
+            val tap = if (isShown(section)) R.string.cd_menu_row_action_hide else R.string.cd_menu_row_action_show
+            val longPress = if (isStart) R.string.cd_menu_row_action_unchoose else R.string.cd_menu_row_action_choose
+            ViewCompat.replaceAccessibilityAction(row, AccessibilityActionCompat.ACTION_CLICK, context.getString(tap), null)
+            ViewCompat.replaceAccessibilityAction(row, AccessibilityActionCompat.ACTION_LONG_CLICK, context.getString(longPress), null)
+        }
+    }
+
+    /** A long press: [section] becomes the start section and is shown; when it is that already, there is none any more. */
+    private fun chooseOrNot(section: InlineSubTab) {
+        val isChosen = section != defaultSubTab
+        defaultSubTab = if (isChosen) section else InlineSubTab.CURRENT
+        if (isChosen) enabledFlags[section] = true
+        notifyDataSetChanged()
+        onDefaultChanged(defaultSubTab)
+        val message = if (isChosen) {
+            context.getString(R.string.toast_default_set, context.getString(section.nameRes()))
+        } else {
+            context.getString(R.string.toast_default_cleared)
+        }
+        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
     }
 }

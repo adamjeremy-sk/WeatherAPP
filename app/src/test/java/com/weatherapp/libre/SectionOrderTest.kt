@@ -1,4 +1,4 @@
-// Tests which sections the main page shows for a saved menu order, in which order and in which groups.
+// Tests which sections the main page shows for a saved menu order, in which order and groups, and which rows Organize Menu has.
 package com.weatherapp.libre
 
 import org.junit.Assert.assertEquals
@@ -16,7 +16,7 @@ class SectionOrderTest {
                 listOf(InlineSubTab.NATURAL_LIGHT, InlineSubTab.LUNAR_CALENDAR, InlineSubTab.NIGHT_VISIBILITY, InlineSubTab.DARK_SKY),
                 listOf(InlineSubTab.SOLUNAR)
             ),
-            sectionGroups(LocationPreferences.DEFAULT_MENU_ORDER) { true }
+            sectionGroups(MenuPreferences.DEFAULT_MENU_ORDER) { true }
         )
     }
 
@@ -37,5 +37,13 @@ class SectionOrderTest {
     @Test
     fun aNameThatIsNoSectionOrComesTwiceIsSkipped() {
         assertEquals(listOf(listOf(InlineSubTab.HOURLY, InlineSubTab.SOLUNAR)), groups("HOURLY", "TIDES", "hourly", "SOLUNAR", "HOURLY"))
+    }
+
+    @Test
+    fun organizeMenuHasTheSectionsOnceAndEverySeparator() {
+        assertEquals(
+            listOf("SOLUNAR", "SEPARATOR", "SEPARATOR", "HOURLY", "SEPARATOR"),
+            organizableItems(listOf("SOLUNAR", "TIDES", "SEPARATOR", "CURRENT", "SEPARATOR", "HOURLY", "SOLUNAR", "SEPARATOR"))
+        )
     }
 }

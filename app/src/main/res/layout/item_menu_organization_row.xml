@@ -18,13 +18,16 @@
         android:layout_height="wrap_content"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="12dp">
+        android:paddingVertical="12dp"
+        android:paddingEnd="12dp">
 
+        <!-- A finger on it drags the row; it is wide enough for one. -->
         <ImageView
             android:id="@+id/ivDragHandle"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
             android:contentDescription="@string/cd_drag_handle"
+            android:padding="12dp"
             android:src="@drawable/ic_drag_indicator"
             app:tint="@color/brand_primary" />
 
@@ -32,7 +35,6 @@
             android:id="@+id/tvOrgItemName"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:textColor="@color/text_primary"
             android:textSize="15sp"
@@ -57,7 +59,8 @@
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/switchOrgItemEnabled"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:importantForAccessibility="no" />
 
     </LinearLayout>
 

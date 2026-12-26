@@ -18,7 +18,7 @@ class OpeningCostTest {
     private fun openings(start: InlineSubTab?): List<Double> {
         val screen = MainScreenHarness()
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
-        if (start != null) screen.preferences.saveDefaultLaunchSubTab(start)
+        if (start != null) screen.preferences.menu.saveDefaultLaunchSubTab(start)
         val times = (0 until WARM_UP + COUNTED).map { number ->
             if (number > 0) screen.controller.pause().stop().destroy()
             val before = System.nanoTime()

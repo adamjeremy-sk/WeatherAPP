@@ -41,6 +41,10 @@ data class SolarPhase(
  * All others belong to the date's solar noon, up to a day before or after it, so they can fall outside those midnights:
  * [sunriseBeforeNoon] begins and [sunsetAfterNoon] ends the daylight around that noon. Either is null when the Sun is
  * below the horizon at noon, or up since the noon before or until the noon after.
+ *
+ * Golden and blue hour are the time in which the Sun is between their two altitudes. Where it does not pass both, the
+ * noon or the lower transit (hour angle 180°) divides the morning's from the evening's: one ends at the instant the other
+ * begins, also from one date to the next. They are null only on a side of the noon on which the Sun is never between them.
  */
 data class SolarLightingResult(
     val solarNoon: SolarEvent?,

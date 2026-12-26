@@ -100,11 +100,23 @@ class SolarPhaseContinuityTest {
         }
     }
 
-    /** Reykjavik, 2026-06-20 00:01: the Sun set at 00:03:25 (golden/evenings/evenings.txt), so it is still daytime. */
+    /**
+     * Reykjavik, 2026-06-20 00:01: the Sun sets at 00:03:25 (golden/evenings/evenings.txt) and is at -0.744 degrees by the
+     * independent model of golden/golden-blue-hours/README.md. So it is still up, but in the evening's golden hour, which
+     * is narrower than daytime.
+     */
     @Test
-    fun currentPhase_isDaytimeWhileTheSunIsUpAfterMidnight() {
+    fun currentPhase_isGoldenHourWhileTheSunIsUpAndLowAfterMidnight() {
         val now = Instant.parse("2026-06-20T00:01:00Z")
         val phase = SolarLightingEngine.currentSolarPhase(ZoneId.of("Atlantic/Reykjavik"), Observer(64.1466, -21.9426), now)
+        assertEquals(SolarPhaseKind.GOLDEN_HOUR_EVENING, phase!!.kind)
+    }
+
+    /** Ottawa in Sydney's zone, 2026-06-20 00:01: it is 10:01 in Ottawa and the Sun is at 47.069 degrees by the same model. */
+    @Test
+    fun currentPhase_isDaytimeWhileTheSunIsHighAfterMidnight() {
+        val now = Instant.parse("2026-06-19T14:01:00Z")
+        val phase = SolarLightingEngine.currentSolarPhase(ZoneId.of("Australia/Sydney"), Observer(45.4215, -75.6972), now)
         assertEquals(SolarPhaseKind.DAYTIME, phase!!.kind)
     }
 

@@ -1,8 +1,9 @@
-// Draws the real main page to look at: closed, with Natural Light open and with Hourly open, light and dark. Runs only when MAIN_PAGE_PICTURES names a folder.
+// Draws the real main page (closed, Natural Light open, Hourly open) and Organize Menu to look at, light and dark. Runs only when MAIN_PAGE_PICTURES names a folder.
 package com.weatherapp.libre
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.view.View
 import org.junit.After
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -13,6 +14,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.io.File
 import java.time.Duration
 
@@ -38,18 +40,27 @@ class MainPagePictureTest {
         RuntimeEnvironment.setFontScale(1f)
     }
 
-    /** The screen as it is [open], in the light and in the dark theme. */
-    private fun draw(name: String, open: InlineSubTab?) {
+    private fun mainPage(open: InlineSubTab?): View {
+        if (open != null) screen.tap(open)
+        return screen.main.binding.root
+    }
+
+    private fun organizeMenu(): View {
+        screen.main.settingsDialogManager.showMenuOrganizationScreen()
+        return ShadowDialog.getLatestDialog().window!!.decorView
+    }
+
+    /** What [show] brings to the screen, in the light and in the dark theme; [start] is the section of the start. */
+    private fun draw(name: String, start: InlineSubTab = InlineSubTab.CURRENT, show: () -> View) {
         for ((theme, mode) in listOf("light" to LocationPreferences.THEME_LIGHT, "dark" to LocationPreferences.THEME_DARK)) {
             screen.preferences.saveThemeMode(mode)
-            screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
+            screen.preferences.menu.saveDefaultLaunchSubTab(start)
             screen.open()
-            if (open != null) screen.tap(open)
+            val view = show()
             repeat(20) {
                 shadowOf(screen.app.mainLooper).idleFor(Duration.ofMillis(100))
                 Thread.sleep(50) // what is worked out off the main thread
             }
-            val view = screen.main.binding.root
             val picture = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(picture))
             File(folder, "$name-$theme.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
@@ -60,18 +71,35 @@ class MainPagePictureTest {
     /** On a tall screen, so that the whole page is in the picture. */
     @Test
     @Config(qualifiers = "en-w400dp-h1350dp-xhdpi")
-    fun allClosed() = draw("main-closed", null)
+    fun allClosed() = draw("main-closed") { mainPage(null) }
 
     @Test
-    fun naturalLightOpen() = draw("main-natural-light", InlineSubTab.NATURAL_LIGHT)
+    fun naturalLightOpen() = draw("main-natural-light") { mainPage(InlineSubTab.NATURAL_LIGHT) }
 
     @Test
-    fun hourlyOpen() = draw("main-hourly", InlineSubTab.HOURLY)
+    fun hourlyOpen() = draw("main-hourly") { mainPage(InlineSubTab.HOURLY) }
 
     @Test
-    @Config(qualifiers = "fr-w360dp-h1700dp-xhdpi")
+    @Config(qualifiers = "fr-w360dp-h2500dp-xhdpi")
     fun largestLettersInFrench() {
         RuntimeEnvironment.setFontScale(2f)
-        draw("main-closed-french-letters-x2", null)
+        draw("main-closed-french-letters-x2") { mainPage(null) }
+    }
+
+    /** The 7 days are the start section, and Solunar is hidden. */
+    private fun drawOrganizeMenu(name: String) {
+        screen.preferences.menu.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it != InlineSubTab.SOLUNAR })
+        draw(name, InlineSubTab.SEVEN_DAY, ::organizeMenu)
+    }
+
+    @Test
+    @Config(qualifiers = "en-w400dp-h1000dp-xhdpi")
+    fun organizeMenuOpen() = drawOrganizeMenu("organize-menu")
+
+    @Test
+    @Config(qualifiers = "fr-w360dp-h2500dp-xhdpi")
+    fun organizeMenuWithTheLargestLettersInFrench() {
+        RuntimeEnvironment.setFontScale(2f)
+        drawOrganizeMenu("organize-menu-french-letters-x2")
     }
 }

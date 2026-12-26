@@ -19,7 +19,7 @@ import com.weatherapp.theme.ColorPalette
 class MainSections(
     private val activity: AppCompatActivity,
     binding: ActivityMainBinding,
-    private val preferences: LocationPreferences,
+    private val menu: MenuPreferences,
     private val switchTo: (InlineSubTab) -> Unit
 ) {
 
@@ -50,7 +50,8 @@ class MainSections(
 
     /** Puts the rows and pages in the order of Organize Menu, and hides what is hidden there. An open page that is hidden closes. */
     fun arrange() {
-        val shown = sectionGroups(preferences.getMenuOrder(), ::isChosen)
+        val flags = menu.getMenuEnabledFlags()
+        val shown = sectionGroups(menu.getMenuOrder()) { flags[it] != false }
         if (shown != groups) {
             groups = shown
             list.removeAllViews()
@@ -62,9 +63,6 @@ class MainSections(
         }
         if (open != InlineSubTab.CURRENT && !isShown(open)) close()
     }
-
-    private fun isChosen(section: InlineSubTab): Boolean =
-        preferences.getMenuEnabledFlags()[section] != false || (section == InlineSubTab.SEVEN_DAY && !preferences.getSevenDayAsMenuItem())
 
     private fun add(section: InlineSubTab, isShown: Boolean, startsNewGroup: Boolean) {
         val (row, page) = sections.getValue(section).let { it.row.root to it.page }
@@ -78,7 +76,7 @@ class MainSections(
     fun isShown(section: InlineSubTab): Boolean = groups.orEmpty().any { section in it }
 
     /** The section that is open when the app starts; [InlineSubTab.CURRENT], so none, when it is hidden. */
-    fun startSection(): InlineSubTab = preferences.getDefaultLaunchSubTab().takeIf(::isShown) ?: InlineSubTab.CURRENT
+    fun startSection(): InlineSubTab = menu.getDefaultLaunchSubTab().takeIf(::isShown) ?: InlineSubTab.CURRENT
 
     /** Opens [section] and closes the one that is open. */
     fun openAndScroll(section: InlineSubTab) {

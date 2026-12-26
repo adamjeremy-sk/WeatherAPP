@@ -35,6 +35,7 @@ class MainSectionsTest {
         screen = MainScreenHarness()
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
         screen.preferences.storeForecast(montreal, montrealZone, minutesAgo(0), -7.5)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.CURRENT) // all closed at the start
     }
 
     @After
@@ -105,19 +106,14 @@ class MainSectionsTest {
 
     // Order
 
-    private fun shownRows(): List<InlineSubTab> {
-        val list = screen.main.findViewById<ViewGroup>(R.id.layoutSections)
-        return allSections.filter { screen.row(it).visibility == View.VISIBLE }.sortedBy { list.indexOfChild(screen.row(it)) }
-    }
-
     private fun gapAbove(section: InlineSubTab): Int = (screen.row(section).layoutParams as ViewGroup.MarginLayoutParams).topMargin
 
     @Test
     fun theOrderAndTheHiddenOnesAreThoseOfTheMenu() {
-        screen.preferences.saveMenuOrder(
+        screen.preferences.menu.saveMenuOrder(
             listOf("SOLUNAR", "SEPARATOR", "CURRENT", "LUNAR_CALENDAR", "DARK_SKY", "HOURLY", "NATURAL_LIGHT", "SEPARATOR", "SEVEN_DAY", "NIGHT_VISIBILITY")
         )
-        screen.preferences.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it !in setOf(InlineSubTab.CURRENT, InlineSubTab.DARK_SKY) })
+        screen.preferences.menu.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it !in setOf(InlineSubTab.CURRENT, InlineSubTab.DARK_SKY) })
         screen.open()
 
         assertEquals(
@@ -125,14 +121,14 @@ class MainSectionsTest {
                 InlineSubTab.SOLUNAR, InlineSubTab.LUNAR_CALENDAR, InlineSubTab.HOURLY, InlineSubTab.NATURAL_LIGHT,
                 InlineSubTab.SEVEN_DAY, InlineSubTab.NIGHT_VISIBILITY
             ),
-            shownRows()
+            screen.shownRows()
         )
         assertOpen(InlineSubTab.CURRENT) // hidden in the old menu, but always there
         val wide = setOf(InlineSubTab.LUNAR_CALENDAR, InlineSubTab.SEVEN_DAY)
-        for (section in shownRows()) {
+        for (section in screen.shownRows()) {
             assertEquals("$section begins a group", section in wide, gapAbove(section) > 2 * gapAbove(InlineSubTab.SOLUNAR))
         }
-        for (section in shownRows()) {
+        for (section in screen.shownRows()) {
             screen.tap(section)
             assertOpen(section)
         }
@@ -142,23 +138,23 @@ class MainSectionsTest {
     fun theOpenSectionStaysOpenInANewOrderAndClosesWhenItIsHidden() {
         screen.open()
         screen.tap(InlineSubTab.HOURLY)
-        screen.preferences.saveMenuOrder(LocationPreferences.DEFAULT_MENU_ORDER.reversed())
+        screen.preferences.menu.saveMenuOrder(MenuPreferences.DEFAULT_MENU_ORDER.reversed())
         screen.main.mainSections.arrange()
         assertOpen(InlineSubTab.HOURLY)
-        assertEquals(InlineSubTab.SOLUNAR, shownRows().first())
-        assertEquals(InlineSubTab.HOURLY, shownRows().last())
+        assertEquals(InlineSubTab.SOLUNAR, screen.shownRows().first())
+        assertEquals(InlineSubTab.HOURLY, screen.shownRows().last())
 
-        screen.preferences.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it != InlineSubTab.HOURLY })
+        screen.preferences.menu.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it != InlineSubTab.HOURLY })
         screen.main.mainSections.arrange()
         assertOpen(InlineSubTab.CURRENT)
-        assertFalse(InlineSubTab.HOURLY in shownRows())
+        assertFalse(InlineSubTab.HOURLY in screen.shownRows())
     }
 
     // The section of the start
 
     @Test
     fun aFreshStartOpensTheChosenSectionAndATurnKeepsIt() {
-        screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.NATURAL_LIGHT)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.NATURAL_LIGHT)
         screen.preferences.saveInlineSubTab(InlineSubTab.SOLUNAR.ordinal) // open when the app was closed the last time
         screen.open()
         assertOpen(InlineSubTab.NATURAL_LIGHT)
@@ -179,8 +175,8 @@ class MainSectionsTest {
 
     @Test
     fun aChosenSectionThatIsHiddenLeavesAllClosed() {
-        screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.SOLUNAR)
-        screen.preferences.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it != InlineSubTab.SOLUNAR })
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SOLUNAR)
+        screen.preferences.menu.saveMenuEnabledFlags(InlineSubTab.entries.associateWith { it != InlineSubTab.SOLUNAR })
         screen.open()
         assertOpen(InlineSubTab.CURRENT)
         screen.tap(InlineSubTab.HOURLY)
@@ -192,7 +188,7 @@ class MainSectionsTest {
 
     @Test
     fun backClosesTheMenusThenTheDrawerThenTheSectionThenTheApp() {
-        screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
         screen.open()
         screen.tap(InlineSubTab.SOLUNAR)
         screen.main.binding.drawerLayout.openDrawer(GravityCompat.START, false)
@@ -218,7 +214,7 @@ class MainSectionsTest {
 
     @Test
     fun backWithTheSectionOfTheStartClosesTheApp() {
-        screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
         screen.open()
         assertOpen(InlineSubTab.SEVEN_DAY)
         back()

@@ -104,11 +104,16 @@ class NaturalLightRowsTest {
         assertEquals("the rest is today's own list", ownRows(coruna, "2026-06-21", "2026-06-21T00:10"), rows.drop(1))
     }
 
+    /**
+     * The Sun sinks only to -2.063 degrees in this night, so the evening's golden hour lasts to its lower transit. Source of
+     * the golden hour's times: the independent model of golden/golden-blue-hours/README.md.
+     */
     @Test
     fun nome_afterMidnight_startsWithTheDaytimeOfTheDayBefore() {
         val rows = shown(nome, "2026-06-21", "2026-06-21T00:10")
         assertAddedRow("Daytime", "04:19:13", "01:47:32", rows.first())
-        assertEquals("the rest is today's own list", ownRows(nome, "2026-06-21", "2026-06-21T00:10"), rows.drop(1))
+        assertAddedRow("Golden Hour", "23:43:50", "03:03:26", rows[1])
+        assertEquals("the rest is today's own list", ownRows(nome, "2026-06-21", "2026-06-21T00:10"), rows.drop(2))
     }
 
     /** At 00:10 on 2026-07-29 the Sun is still up, and below 6 degrees since 22:56: two phases of the evening are current. */

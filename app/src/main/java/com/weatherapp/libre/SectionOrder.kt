@@ -1,4 +1,4 @@
-// Works out from the saved menu order which sections the main page shows, in which order and in which groups.
+// Works out from the saved menu order which sections the main page shows, in which order and groups, and which rows Organize Menu has.
 package com.weatherapp.libre
 
 /** What the saved menu order holds between two groups. */
@@ -20,4 +20,10 @@ fun sectionGroups(order: List<String>, isShown: (InlineSubTab) -> Boolean): List
         if (done.add(section) && isShown(section)) groups.last().add(section)
     }
     return groups.filter { it.isNotEmpty() }
+}
+
+/** The rows of Organize Menu: every separator and, once each, the sections. The current weather can be neither moved nor hidden. */
+fun organizableItems(order: List<String>): List<String> {
+    val sections = (InlineSubTab.entries - InlineSubTab.CURRENT).map { it.name }.toMutableSet()
+    return order.filter { it == SECTION_SEPARATOR || sections.remove(it) }
 }

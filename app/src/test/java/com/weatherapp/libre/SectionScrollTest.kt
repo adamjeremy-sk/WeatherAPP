@@ -14,6 +14,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
@@ -30,6 +31,7 @@ class SectionScrollTest {
         screen = MainScreenHarness()
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
         screen.preferences.storeForecast(montreal, montrealZone, minutesAgo(0), -7.5)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.CURRENT) // all closed at the start
         screen.setAnimations(false)
     }
 
@@ -83,7 +85,7 @@ class SectionScrollTest {
     /** The lunar calendar comes a moment after it is opened, and only then the page is long enough. */
     @Test
     fun aListThatComesLaterStillBringsItsRowToTheTop() {
-        screen.preferences.saveMenuOrder(LocationPreferences.DEFAULT_MENU_ORDER - "LUNAR_CALENDAR" + "LUNAR_CALENDAR") // the last one
+        screen.preferences.menu.saveMenuOrder(MenuPreferences.DEFAULT_MENU_ORDER - "LUNAR_CALENDAR" + "LUNAR_CALENDAR") // the last one
         screen.open()
         screen.tap(InlineSubTab.LUNAR_CALENDAR)
         assertTrue("Too short yet: ${distance(InlineSubTab.LUNAR_CALENDAR)}", distance(InlineSubTab.LUNAR_CALENDAR) > 0)
@@ -151,16 +153,25 @@ class SectionScrollTest {
 
     @Test
     fun aFreshStartShowsTheTopOfThePage() {
-        screen.preferences.saveDefaultLaunchSubTab(InlineSubTab.HOURLY)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.HOURLY)
         screen.open()
         assertEquals(listOf(InlineSubTab.HOURLY), screen.openPages())
         assertEquals(0, scroll.scrollY)
     }
 
-    /** The positions in the frames of half a second. */
-    private fun frames(): List<Int> = (0 until 30).map {
+    /** The positions in the next frames, of half a second if [count] is not given. A longer step of the clock would be one frame. */
+    private fun frames(count: Int = 30): List<Int> = (0 until count).map {
         shadowOf(screen.app.mainLooper).idleFor(Duration.ofMillis(17))
         scroll.scrollY
+    }
+
+    /**
+     * From here on a frame comes only when a test moves the clock. Otherwise every idle() moves it until no frame is asked
+     * for, half a second at a tap, and the whole glide is over before the test looks.
+     */
+    private fun holdTheFrames() {
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+        ShadowChoreographer.setPaused(true)
     }
 
     /** With animations on the page glides from where the row was tapped, and ends at the same place. */
@@ -174,8 +185,14 @@ class SectionScrollTest {
 
         scroll.scrollTo(0, distance(InlineSubTab.NATURAL_LIGHT) + scroll.scrollY - 400) // below the 36 hours, on the screen
         screen.idle()
+        val before = scroll.scrollY
+        val finger = distance(InlineSubTab.NATURAL_LIGHT) // as near to 400 as the end of the page allows
+        assertTrue("On the screen: $finger", finger in 300..scroll.height)
+        holdTheFrames()
         screen.tap(InlineSubTab.NATURAL_LIGHT)
-        assertTrue("The hours have closed, the row is under the finger: ${distance(InlineSubTab.NATURAL_LIGHT)}", distance(InlineSubTab.NATURAL_LIGHT) in 300..400)
+        frames(1) // the one that lays the page out
+        assertTrue("The page is shorter: ${scroll.scrollY} after $before", scroll.scrollY < before)
+        assertEquals("The hours have closed, the row is under the finger", finger, distance(InlineSubTab.NATURAL_LIGHT))
         val positions = frames()
         assertAtTop(InlineSubTab.NATURAL_LIGHT)
         assertEquals("Only forwards", positions.sorted(), positions)
@@ -186,8 +203,9 @@ class SectionScrollTest {
     private fun startAGlide() {
         screen.setAnimations(true)
         screen.open()
+        holdTheFrames()
         screen.tap(InlineSubTab.HOURLY)
-        shadowOf(screen.app.mainLooper).idleFor(Duration.ofMillis(100))
+        frames(6)
         assertTrue("On its way: ${scroll.scrollY}", scroll.scrollY > 0 && distance(InlineSubTab.HOURLY) > 0)
     }
 

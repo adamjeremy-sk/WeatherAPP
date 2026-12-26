@@ -384,7 +384,7 @@ object SolarLightingEngine {
     fun solarPhasesOfDate(date: LocalDate, zoneId: ZoneId, observer: Observer, nowInstant: Instant): List<SolarPhaseDetail> {
         val phases = calculateChronologicalSolarPhases(date, zoneId, observer, nowInstant = nowInstant)
         val kinds = phases.map { it.kind }.toSet()
-        return phases.map { phase ->
+        val rows = phases.map { phase ->
             when (phase.kind) {
                 SolarPhaseKind.NIGHT_MORNING -> when {
                     SolarPhaseKind.ASTRONOMICAL_TWILIGHT_MORNING in kinds -> phase
@@ -405,6 +405,12 @@ object SolarLightingEngine {
                 else -> phase
             }
         }
+
+        // Where the Sun turns between -4° and -6°, the night row became the civil twilight, in which the blue hour begins
+        val blueHour = rows.indexOfFirst { it.kind == SolarPhaseKind.BLUE_HOUR_EVENING }
+        val civilTwilight = rows.indexOfFirst { it.kind == SolarPhaseKind.CIVIL_TWILIGHT_EVENING }
+        if (blueHour < 0 || civilTwilight < blueHour) return rows
+        return rows.toMutableList().apply { add(blueHour, removeAt(civilTwilight)) }.mapIndexed { index, row -> row.copy(stepIndex = index + 1) }
     }
 
     /**
