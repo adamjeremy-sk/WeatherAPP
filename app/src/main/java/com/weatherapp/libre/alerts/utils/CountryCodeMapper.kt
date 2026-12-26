@@ -52,6 +52,13 @@ object CountryCodeMapper {
         "united states" to "US",
         "united states of america" to "US",
         "usa" to "US",
+        "puerto rico" to "PR",
+        "guam" to "GU",
+        "u.s. virgin islands" to "VI",
+        "us virgin islands" to "VI",
+        "united states virgin islands" to "VI",
+        "american samoa" to "AS",
+        "northern mariana islands" to "MP",
         "australia" to "AU",
         "new zealand" to "NZ"
     )

@@ -10,7 +10,10 @@ import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.models.isEmergency
+import com.weatherapp.libre.alerts.models.level
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
+import com.weatherapp.libre.alerts.utils.CountryCodeMapper
 import com.weatherapp.theme.ColorPalette
 import java.time.DateTimeException
 import java.time.Instant
@@ -27,6 +30,7 @@ data class DisplayAlert(
     val description: String?,
     val area: String?,
     val severity: AlertSeverity,
+    val isEmergency: Boolean,
     val source: String,
     /** When it was issued and when it expires; null when one of the two cannot be told. */
     val times: String?,
@@ -43,18 +47,18 @@ data class DisplayAlert(
     companion object {
         private const val TAG = "DisplayAlert"
 
-        /** The warnings of [location] in force at [moment] that were not dismissed, the most severe first and of those the latest; none without the user's consent. */
+        /** The warnings of [location] in force at [moment] that were not dismissed, the most serious first and of those the latest; none without the user's consent. */
         fun activeAt(context: Context, preferences: LocationPreferences, location: LocationItem, moment: Instant): List<DisplayAlert> {
             if (preferences.getAlertConsentState() != LocationPreferences.ALERT_CONSENT_OPT_IN || !hasAlertService(location)) return emptyList()
             return GlobalAlertCache.readAlertsForLocation(context, location, moment)
                 .filter { !preferences.isAlertDismissed(it.id, location) }
-                .sortedWith(compareByDescending<UnifiedAlert> { it.severity }.thenByDescending { AlertTime.parseOrNull(it.sent) ?: Instant.MIN })
+                .sortedWith(compareByDescending<UnifiedAlert> { it.level }.thenByDescending { AlertTime.parseOrNull(it.sent) ?: Instant.MIN })
                 .map { of(it, location, context) }
         }
 
         private fun hasAlertService(location: LocationItem): Boolean =
-            location.countryCode.equals("CA", ignoreCase = true) || location.country.equals("Canada", ignoreCase = true) ||
-                location.countryCode?.uppercase(Locale.US) in AlertProviderRouter.METEOALARM_COUNTRY_CODES
+            listOf(location.countryCode, CountryCodeMapper.getIsoCodeForCountryName(location.country))
+                .any { AlertProviderRouter.sourceForCountryCode(it) != null }
 
         private fun of(alert: UnifiedAlert, location: LocationItem, context: Context): DisplayAlert {
             val event = alert.eventNative.uppercase(Locale.getDefault())
@@ -70,9 +74,11 @@ data class DisplayAlert(
                 description = alert.description,
                 area = (alert.areaDesc ?: location.displayName).takeIf { it.isNotBlank() }?.let { context.getString(R.string.alert_label_area, it) },
                 severity = alert.severity,
+                isEmergency = alert.isEmergency,
                 source = when (alert.source) {
                     AlertSource.METEOALARM -> context.getString(R.string.source_meteoalarm)
                     AlertSource.ECCC -> context.getString(R.string.source_eccc_protocol)
+                    AlertSource.NWS -> context.getString(R.string.source_nws)
                     else -> alert.source.name
                 },
                 times = if (issued == null || expires == null) null else context.getString(R.string.alert_label_issued_expires, issued, expires),

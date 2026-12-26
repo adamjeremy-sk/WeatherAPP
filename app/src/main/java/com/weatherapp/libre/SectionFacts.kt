@@ -24,6 +24,8 @@ class SectionFacts(
     private var shownFor: List<Any?> = emptyList()
 
     private var job: Job? = null
+
+    /** What [job] still has to do. */
     private var underWay: Map<InlineSubTab, List<Any?>> = emptyMap()
 
     /**
@@ -55,6 +57,7 @@ class SectionFacts(
             for ((section, key) in wanted) {
                 val fact = withContext(Dispatchers.Default) { factOf(section, inputs) }
                 known[section] = Known(key, fact)
+                underWay = underWay - section
                 show(section, fact)
             }
         }

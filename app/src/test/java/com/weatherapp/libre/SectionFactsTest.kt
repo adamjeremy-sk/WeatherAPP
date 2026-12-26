@@ -28,12 +28,16 @@ class SectionFactsTest {
     @Volatile
     private var gate: CompletableDeferred<Unit>? = null
 
+    /** The one that waits; null is every one. */
+    @Volatile
+    private var slow: InlineSubTab? = null
+
     private val facts = SectionFacts(
         scope,
         keyOf = { section, inputs -> listOf(section, inputs.place, inputs.today) },
         factOf = { section, inputs ->
             asked.add(section)
-            gate?.await()
+            if (section == slow || slow == null) gate?.await()
             // Natural Light changes ten minutes after the start, the others never
             val changesAt = if (section == InlineSubTab.NATURAL_LIGHT && inputs.moment < start.plusSeconds(600)) start.plusSeconds(600) else null
             SectionFact("${inputs.place.name} $section", "", changesAt)
@@ -79,6 +83,19 @@ class SectionFactsTest {
         gate!!.complete(Unit)
         awaitFactsOf(edmonton)
         assertEquals(sections, asked.toList())
+    }
+
+    /** Of one round some facts are there while others are still worked out. */
+    @Test
+    fun aFactThatIsOverDoesNotWaitForTheRestOfItsRound() {
+        gate = CompletableDeferred()
+        slow = InlineSubTab.SOLUNAR
+        facts.update(inputs(edmonton))
+        idleMainLooperUntil { InlineSubTab.SOLUNAR in asked }
+        facts.update(inputs(edmonton, afterMinutes = 10))
+        idleMainLooperUntil { asked.count { it == InlineSubTab.NATURAL_LIGHT } == 2 }
+        gate!!.complete(Unit)
+        awaitFactsOf(edmonton)
     }
 
     @Test

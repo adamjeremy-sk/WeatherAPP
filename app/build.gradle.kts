@@ -211,4 +211,7 @@ tasks.withType<Test>().configureEach {
     inputs.files(
         rootProject.file("docs/sources/r2-reference/leap-seconds.list")
     ).withPropertyName("leapSeconds")
+    inputs.files(
+        rootProject.fileTree("docs/sources/nws-2026-12-24")
+    ).withPropertyName("nwsRecordings")
 }

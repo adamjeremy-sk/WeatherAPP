@@ -19,6 +19,7 @@ import androidx.work.WorkManager
 import androidx.work.testing.TestListenableWorkerBuilder
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.libre.alerts.GlobalAlertTestHarness
+import com.weatherapp.libre.alerts.NwsTestHarness
 import com.weatherapp.libre.alerts.models.AlertFetchResult
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
@@ -44,6 +45,7 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
 
     private val eccc = GlobalAlertTestHarness.EcccTestFixture.entries
     private val global = GlobalAlertTestHarness.GlobalTestFixture.entries
+    private val nws = NwsTestHarness.Fixture.entries
 
     private fun openScreen() = open { showWeatherAlertsSettingsScreen() }
 
@@ -251,7 +253,7 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         assertTrue(dialog.findViewById<View>(R.id.cardTestAlert).visibility == View.VISIBLE)
         val menu = dialog.testMenu()
         val titles = (0 until menu.adapter.count).map { (menu.adapter.getItem(it) as android.view.MenuItem).title.toString() }
-        assertEquals((eccc.map { it.displayName } + global.map { it.displayName }) + "──────────────", titles)
+        assertEquals(eccc.map { it.displayName } + global.map { it.displayName } + nws.map { it.displayName } + "──────────────", titles)
     }
 
     @Test
@@ -279,6 +281,17 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
         ))
 
         openScreen().pickAndAwait(eccc.size, "Injected & Dispatched: ${global[0].displayName}")
+    }
+
+    @Test
+    fun anAmericanTestAlertIsInjectedWhereThereIsAnAmericanTab() {
+        val dialog = openScreen()
+        dialog.pickAndAwait(eccc.size + global.size, "Failed to inject ${nws[0].displayName}")
+        preferences.saveTabLocation(0, LocationPreferences.DEFAULT_EDMONTON.copy(
+            name = "Duluth", country = "United States", countryCode = "US", latitude = 46.7867, longitude = -92.1005
+        ))
+
+        dialog.pickAndAwait(eccc.size + global.size, "Injected & Dispatched: ${nws[0].displayName}")
     }
 
     @Test

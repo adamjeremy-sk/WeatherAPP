@@ -29,7 +29,7 @@ internal object MissedNotifications {
 
     /**
      * At the end of a sync that began with the mark: posts with sound every active cached alert of the current tabs that
-     * was not dismissed, those that are new in this sync too, which has posted them silently. They are not logged, which
+     * is not quiet and was not dismissed, those that are new in this sync too, which has posted them silently. They are not logged, which
      * the sync that cached them did. At the end, so that what has ended stays silent. The mark goes, unless nothing was
      * announced and [everyFetchFailed]: after a clear of the cache, the warnings may still be missing from it.
      *
@@ -47,7 +47,7 @@ internal object MissedNotifications {
         var hasAnnounced = false
         for (loc in places) {
             for (alert in GlobalAlertCache.readAlertsForLocation(context, loc)) {
-                if (prefs.isAlertDismissed(alert.id, loc)) continue
+                if (alert.isQuiet || prefs.isAlertDismissed(alert.id, loc)) continue
                 AlertNotificationHelper.postUnifiedAlertNotification(context, alert, loc, isTestFixture = alert.isTest)
                 hasAnnounced = true
             }

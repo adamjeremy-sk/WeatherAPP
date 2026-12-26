@@ -35,9 +35,16 @@ class AlertProviderRouterTest {
         assertEquals(AlertSource.ECCC, providerCan?.source)
     }
 
+    // The ISO 3166-1 codes of the United States and of its territories that have one of their own.
+    @Test
+    fun testUnitedStatesAndTerritoriesReturnNwsProvider() {
+        for (code in listOf("US", "us", " US ", "PR", "GU", "VI", "AS", "MP")) {
+            assertEquals(code, AlertSource.NWS, AlertProviderRouter.getProviderForCountryCode(code)?.source)
+        }
+    }
+
     @Test
     fun testUnsupportedCountryCodeReturnsNull() {
-        assertNull(AlertProviderRouter.getProviderForCountryCode("US"))
         assertNull(AlertProviderRouter.getProviderForCountryCode("AU"))
         assertNull(AlertProviderRouter.getProviderForCountryCode(null))
         assertNull(AlertProviderRouter.getProviderForCountryCode(""))

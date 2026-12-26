@@ -20,7 +20,9 @@ data class UnifiedAlert(
     val references: List<String> = emptyList(),
     val sent: String? = null,
     val isTest: Boolean = false,
-    val chainKey: String? = null
+    val chainKey: String? = null,
+    /** Shown in the app only and never as a notification, such as an advisory of the NWS; false in entries older than the field. */
+    val isQuiet: Boolean = false
 )
 
 @Keep

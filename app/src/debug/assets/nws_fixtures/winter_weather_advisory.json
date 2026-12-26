@@ -1,0 +1,101 @@
+{
+ "@context": [
+  "https://geojson.org/geojson-ld/geojson-context.jsonld",
+  {
+   "@version": "1.1",
+   "wx": "https://api.weather.gov/ontology#",
+   "@vocab": "https://api.weather.gov/ontology#"
+  }
+ ],
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.64b8a9f880c8f369915c09edad0f183281c5ec47.002.1",
+   "type": "Feature",
+   "geometry": null,
+   "properties": {
+    "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.64b8a9f880c8f369915c09edad0f183281c5ec47.002.1",
+    "@type": "wx:Alert",
+    "id": "urn:oid:2.49.0.1.840.0.64b8a9f880c8f369915c09edad0f183281c5ec47.002.1",
+    "areaDesc": "Municipality of Skagway",
+    "geocode": {
+     "SAME": [
+      "002230"
+     ],
+     "UGC": [
+      "AKZ318"
+     ]
+    },
+    "affectedZones": [
+     "https://api.weather.gov/zones/forecast/AKZ318"
+    ],
+    "references": [
+     {
+      "@id": "https://api.weather.gov/alerts/urn:oid:2.49.0.1.840.0.570ad5a0d971306fc89da9301c13592e95ea1952.001.1",
+      "identifier": "urn:oid:2.49.0.1.840.0.570ad5a0d971306fc89da9301c13592e95ea1952.001.1",
+      "sender": "w-nws.webmaster@noaa.gov",
+      "sent": "2026-12-24T04:23:00-09:00"
+     }
+    ],
+    "sent": "2026-12-24T05:43:00-09:00",
+    "effective": "2026-12-24T05:43:00-09:00",
+    "onset": "2026-12-24T05:43:00-09:00",
+    "expires": "2026-12-24T09:00:00-09:00",
+    "ends": "2026-12-24T09:00:00-09:00",
+    "status": "Actual",
+    "messageType": "Update",
+    "category": "Met",
+    "severity": "Moderate",
+    "certainty": "Likely",
+    "urgency": "Expected",
+    "event": "Winter Weather Advisory",
+    "sender": "w-nws.webmaster@noaa.gov",
+    "senderName": "NWS Juneau AK",
+    "headline": "Winter Weather Advisory issued December 24 at 5:43AM AKST until December 24 at 9:00AM AKST by NWS Juneau AK",
+    "description": "...SHOWERS CONTINUE BRINGING SNOW TO THE KLONDIKE HIGHWAY THROUGH\nTHURSDAY MORNING...\n\n.Snow showers moving in behind a front continue to bring moderate\nsnowfall to the Klondike Highway, with potential for brief heavier\nsnowfall rates as showers pass through. The highest accumulations are\nexpected along the higher elevations of the Klondike highway, though\namounts will vary due to the nature of showers and if showers train\nover a certain location.\n\n* WHAT...Snow. Additional snow accumulations around two inches.\n\n* WHERE...Klondike Highway past Milepost 8.\n\n* WHEN...Until 9 AM AKST this morning.\n\n* IMPACTS...Plan on slippery road conditions.\n\n* ADDITIONAL DETAILS...Snow showers will bring variable snow\naccumulations along the highway through the morning. Skagway has\nchanged over to rain as of 1 am last night.",
+    "instruction": "Slow down and use caution while traveling. For the latest road\nconditions where available call 511 or visit 511.alaska.gov.",
+    "response": "Execute",
+    "note": null,
+    "parameters": {
+     "AWIPSidentifier": [
+      "WSWAJK"
+     ],
+     "WMOidentifier": [
+      "WWAK47 PAJK 241443"
+     ],
+     "NWSheadline": [
+      "WINTER WEATHER ADVISORY REMAINS IN EFFECT UNTIL 9 AM AKST THIS MORNING"
+     ],
+     "BLOCKCHANNEL": [
+      "EAS",
+      "NWEM",
+      "CMAS"
+     ],
+     "VTEC": [
+      "/O.CON.PAJK.WW.Y.0053.000000T0000Z-261224T1800Z/"
+     ],
+     "eventEndingTime": [
+      "2026-12-24T09:00:00-09:00"
+     ],
+     "expiredReferences": [
+      "w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.d12fd47fc32dfc12eb74ab8d2225b91a42a11b6f.002.1,2026-12-23T20:44:00-09:00 w-nws.webmaster@noaa.gov,urn:oid:2.49.0.1.840.0.9cf2f5c50099aa7757411c489992f4fdd8716649.001.2,2026-12-23T14:56:00-09:00"
+     ]
+    },
+    "scope": "Public",
+    "code": "IPAWSv1.0",
+    "language": "en-US",
+    "web": "http://www.weather.gov",
+    "eventCode": {
+     "SAME": [
+      "NWS"
+     ],
+     "NationalWeatherService": [
+      "WWY"
+     ]
+    }
+   }
+  }
+ ],
+ "title": "Current watches, warnings, and advisories",
+ "updated": "2026-12-24T16:47:22+00:00"
+}

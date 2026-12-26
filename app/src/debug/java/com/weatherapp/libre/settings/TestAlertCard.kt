@@ -39,6 +39,8 @@ internal fun setUpTestAlertCard(
             popup.menu.add(1, itemId, itemId, globalFixtures[i].displayName)
         }
 
+        addNwsTestAlertItems(popup.menu, activity, locationPreferences)
+
         popup.setOnMenuItemClickListener { menuItem ->
             val itemId = menuItem.itemId
             val currentLoc = if (activity is MainActivity) activity.weatherDisplayManager.currentLocation else locationPreferences.getSavedLocation()
