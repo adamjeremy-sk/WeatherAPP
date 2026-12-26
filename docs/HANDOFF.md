@@ -4,12 +4,12 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-26 11:05, new chat at work. |
+| Updated | 2026-12-26 16:40, chat of 2026-12-26 at work. |
 | App version | **0.10.1 (VC33)** on Google Play since the evening of 2026-12-23. Next: **0.11.0 (VC34)**, everything of milestone R6 in one release (Adam, 2026-12-24). |
-| Repo | `main` on GitHub is the truth. The last code change on it is a6aeef2 (R6.5); after it come documents only. On it since 0.10.1: R6.1 to R6.5. Two unfinished gates are on branches: `wip/r6.6-us-warnings` and `wip/r6.7-main-page`; they are not for `main` as they are. The older branches `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder was brought up to date on 2026-12-24, 14:55. |
-| Tests | 1,553 on `main` with R6.1 to R6.5 together (2026-12-24), 0 failures; the same in a new workspace on 2026-12-26 (1 skipped). |
-| In work | Since 2026-12-26, 10:50: R6.6 fix 2 (prompt `R6.6-fix2-prompt.md`) and R6.7 parts A and B (prompt `R6.7-resume-prompt.md`), one Opus coder each, in `/home/claude/copies/`. If their chat is gone, begin again from the `wip/` branches with the same prompts. **`docs/milestones/R6-handover.md` holds the state, the design and the open points of every unfinished gate: read it before anything else in R6.** |
-| Next action | (1) and (2), readback, workspace and baseline: done 2026-12-26. (3) R6.6 fix 2: audit, then a new second reader. (4) R6.7 parts A and B: audit, second reader for B; then C and D; pictures to Adam. (5) R6.8, times by the phone's 12/24-hour setting; prompt ready. (6) R6.9, final read, texts for Adam's approval, release. (3) and (4) can go in parallel. |
+| Repo | `main` on GitHub is the truth. The last code change on it is c12a5ef (R6.6, CI green). On it since 0.10.1: R6.1 to R6.6. One unfinished gate is on a branch, `wip/r6.7-main-page`; it is not for `main` as it is. The branches `wip/r6.6-us-warnings`, `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder is at 28006bc (2026-12-24) and gets everything after R6.7. |
+| Tests | 1,670 on `main` with R6.1 to R6.6 together (2026-12-26), 0 failures, 1 skipped. One test is unstable (N-67, goes with R6.8). |
+| In work | R6.7: parts A, B and C are written (1,667 tests on its own base); fix 3 and part D with the Coder (prompt `R6.7-resume-prompt.md`; what was asked after it stands in the section R6.7 of the handover); the second reader passed A and B with notes and reads the migration and part C again. **`docs/milestones/R6-handover.md` holds the state, the design and the open points of every unfinished gate: read it before anything else in R6.** |
+| Next action | (1) R6.7: audit of part D, the reader's verdict, one commit on `main`; it merges with R6.6 without a conflict. (2) R6.8, times by the phone's 12/24-hour setting, with N-67; prompt ready, Sonnet coder. (3) R6.9, final read, texts for Adam's approval, release. (4) Adam's folder and the copies in the claude.ai Project. |
 | Awaiting Adam | Nothing that blocks. Later: approval of the texts of 0.11.0 (`docs/milestones/release-0.11.0-draft.md`) and the phone checks. Open: Open-Meteo, whose free service is for non-commercial use (options at the end of `R6-handover.md`); the Data safety form in the Play Console (`orchestration/PLAY_DATA_SAFETY.md` in the Project). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
@@ -58,6 +58,10 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-26 — R6.6 closed, R6.7 nearly
+- Two coders and two second readers on one build slot. The server process restarted twice and the workspace once; the agents went on by themselves, but a measurement that ran in the background was lost.
+- The second reader of R6.6 found a double sound that 0.10.1 has too, for Canada and Europe: after a cleared cache, when another sync runs before the one that the clear asked for. An old test had that sound as its expected value. Lesson: a test written from the code can hold a fault in place; ask what the user hears.
+- Pictures again found what tests did not: 88 % and 89 % of the same Moon under each other.
 ### 2026-12-24 — R6 started
 - Six fixes, warnings for the United States and a new main page, up to seven gates at once on one build slot: the slot was the limit, not the coders. The server process restarted once; the coders went on from their copies.
 - Mistakes of the Orchestrator, found by coders, readers or recordings: a contrast rule that made the full moon look like an eclipse; a VTEC code read as "over" that means "about to end"; a tornado emergency that would have been silent. Lesson: look at a picture before a rule about looks goes out, and follow one recorded event from its first message to its last.
@@ -67,8 +71,3 @@ All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, e
 - European alerts (R3.16) took eight fixes and six readings; a random simulation found what readers did not, and it is a permanent test. Lesson: for code with many states, write the simulation first.
 - The final audit by a fresh reader (R4.13) found 2 serious and 12 medium faults, most of them older than the programme: the hourly forecast was read as UTC, a tab could show another place's warning. Lesson: test data for an outside service comes from a recorded answer, never from what the author believes; and before a release a fresh reader follows the main paths from start to end.
 - Coders that keep their context made fix rounds cheap; second readers with their own simulation found the most.
-### 2026-12-14/15 — Milestone R1 with Claude subagents
-- Adam dropped Gemini; new setup, twelve questions answered (decisions above). Built the app in the cloud for the first time.
-- Looking at the live Environment Canada server showed defects that the November audit had missed: tornado and thunderstorm warnings never read, no alerts for Alberta, alerts lost over midnight UTC, ended alerts shown as active (R1.6, R1.7).
-- The second readers earned their place: one measured a backup leftover with Android's own backup code; the other failed R1.6, because the Orchestrator's office table was wrong for Gatineau and Îles-de-la-Madeleine (its survey had read only 7-digit location codes). Lesson: state how a survey counts, and let the second reader repeat it with his own parser.
-- Statcounter is off the live website since 2026-12-15 00:03.
