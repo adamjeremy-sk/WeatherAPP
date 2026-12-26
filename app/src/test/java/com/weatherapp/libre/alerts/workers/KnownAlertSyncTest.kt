@@ -344,11 +344,19 @@ class KnownAlertSyncTest {
 
     @Test
     fun aKnownRiseWithANewExpiryKeepsItsSound() {
-        // Cached at the new severity already, so only the known severity makes it sound; the changed expiry must not silence it.
+        // It rises and gets a new expiry in one message: the silent post for the new expiry must not replace the one with sound.
+        GlobalAlertCache.writeAlertsForLocation(context, toronto, listOf(alert("known-1", AlertSeverity.YELLOW)))
+        val risen = alert("known-1", AlertSeverity.RED).copy(expires = "2099-06-01T00:00:00Z")
+        assertEquals(false to 1, syncKnowing(risen, "known-1" to AlertSeverity.YELLOW))
+    }
+
+    @Test
+    fun aRiseThatASyncSinceTheClearHasCachedIsSilentAlsoWithANewExpiry() {
+        // That sync has announced it: what was known before the clear makes no second sound.
         val cached = alert("known-1", AlertSeverity.RED)
         GlobalAlertCache.writeAlertsForLocation(context, toronto, listOf(cached))
         val extended = cached.copy(expires = "2099-06-01T00:00:00Z")
-        assertEquals(false to 1, syncKnowing(extended, "known-1" to AlertSeverity.YELLOW))
+        assertEquals(true to 0, syncKnowing(extended, "known-1" to AlertSeverity.YELLOW))
     }
 
     @Test
@@ -457,6 +465,22 @@ class KnownAlertSyncTest {
 
         val ottawaSucceeds = ScriptedProvider(failure, failure, AlertFetchResult.Success(emptyList()))
         assertEquals(ListenableWorker.Result.success(), sync(ottawaSucceeds, Data.EMPTY))
+    }
+
+    /** An entry of the sync's input without the mark reads as no emergency. */
+    @Test
+    fun anEmergencyKeepsItsMarkOnTheWayToTheSync() {
+        val known = mapOf(
+            "P" to mapOf("urn:a" to KnownAlert(AlertSeverity.RED, 1_800_000_000, isEmergency = true), "b" to KnownAlert(AlertSeverity.RED, null, isEmergency = true)),
+            "Q" to mapOf("urn:a" to KnownAlert(AlertSeverity.RED, null))
+        )
+        val input = KnownAlerts.toInput(known)
+
+        assertEquals(
+            listOf("PLACE:P", "RED!:1800000000:urn:a", "RED!::b", "PLACE:Q", "RED::urn:a"),
+            input.getStringArray(KnownAlerts.KEY)!!.toList()
+        )
+        assertEquals(known, KnownAlerts.fromInput(input))
     }
 
     @Test

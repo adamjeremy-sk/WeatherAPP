@@ -243,8 +243,8 @@ class AlertConsentDialogTest {
         assertNotNull(
             root.viewShowing(
                 "WeatherAPP peut surveiller en arrière-plan les avertissements de temps violents officiels émis par " +
-                    "Environnement et Changement climatique Canada (ECCC), MeteoAlarm (Europe) et d'autres services " +
-                    "météorologiques régionaux, et vous notifier lorsque des conditions météorologiques dangereuses " +
+                    "Environnement et Changement climatique Canada (ECCC), MeteoAlarm (Europe), le National Weather Service des " +
+                    "États-Unis (NWS) et d'autres services météorologiques régionaux, et vous notifier lorsque des conditions météorologiques dangereuses " +
                     "menacent votre emplacement.\n\nLa surveillance en arrière-plan et les notifications sont facultatives " +
                     "et strictement soumises à votre consentement. Souhaitez-vous activer les notifications d'alertes météo ?"
             )
