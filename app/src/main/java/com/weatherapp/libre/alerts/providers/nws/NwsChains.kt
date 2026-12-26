@@ -3,6 +3,7 @@ package com.weatherapp.libre.alerts.providers.nws
 
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.models.isEmergency
 import com.weatherapp.libre.alerts.models.level
 
 /**
@@ -35,12 +36,13 @@ internal object NwsChains {
     }
 
     /**
-     * [new] with the chain of [old]. One that is running out is quiet when the user was not told of it before: its own text says that the danger
-     * has passed. That holds while the same message is listed; a later one that says that the warning goes on is announced.
+     * [new] with the chain of [old]. One that is running out is quiet when the phone holds nothing of it that was announced: its own text says that
+     * the danger has passed. That holds while the same message is listed; a later one that says that the warning goes on is announced. An
+     * emergency is never quiet: the sync knows whether the user was told of it before the cache was cleared.
      */
     private fun goingOnFrom(new: NwsAlert, old: UnifiedAlert?): UnifiedAlert = new.alert.copy(
         chainKey = GlobalAlertCache.chainKeyOf(old ?: new.alert),
-        isQuiet = new.alert.isQuiet || (new.isRunningOut && (old == null || old.isQuiet))
+        isQuiet = new.alert.isQuiet || (new.isRunningOut && !new.alert.isEmergency && (old == null || old.isQuiet))
     )
 
     /** Whether [new] is an update of [old]. A warning is never one of a watch: it is news, and has to be heard. */

@@ -17,8 +17,8 @@ import kotlin.random.Random
  * The rules, checked after every sync:
  * - in force: after an answer, the phone shows the last message of every event in force at the place, and nothing else.
  * - kept: after a failure it shows what it showed, without what has reached the end that the phone knew.
- * - quiet: advisories and statements have no notification, nor has a warning that the phone first sees in the message that it will run out; every
- *   other alert that is shown has one, and there is no other.
+ * - quiet: advisories and statements have no notification, nor has a warning that the phone first sees in the message that it will run out, unless
+ *   it is an emergency; every other alert that is shown has one, and there is no other.
  * - silence: an event that was announced makes no second sound, unless it is more serious now than when it was last shown or was quiet in between.
  *   A tornado or flash flood emergency is more serious than any other warning, also when the same event was one before.
  * - sound: an event that was never announced makes one sound when it is shown.
@@ -31,7 +31,7 @@ import kotlin.random.Random
  * - The cache was cleared after such an end had passed and before the next sync: what has expired does not count as known.
  * - The first sync after notifications were allowed again announces every warning (MissedNotifications).
  * And one that is played as a rule: when the cache was cleared and the message listed then says that the warning will run out, the phone takes it for
- * one that it never announced. It is in the app only, a rise to an emergency in that same message too, and it sounds again if it goes on after all.
+ * one that it never announced. Unless it is an emergency, it is in the app only from then on, and it sounds again if it goes on after all.
  *
  * Accepted limits that are not played:
  * - A valid list that lacks a warning by mistake ends it, and it rings again when it is listed again. So does every warning after two empty lists in
@@ -319,9 +319,12 @@ class NwsSimulationTest {
             return check(isEveryFetchFailed = outcomes.values.sumOf { it.failures } == outcomes.values.sumOf { it.attempts })
         }
 
-        /** A message that the event will run out is announced no more; it only goes on with a notification that was there [before] this sync. */
-        private fun isLoud(event: Event, before: List<Shown>): Boolean =
-            event.last.kind.isLoud && (event.last.action != "EXP" || before.any { it.event == event && it.isLoud })
+        /**
+         * A message that the event will run out is announced no more, unless it is an emergency; it only goes on with a notification that was there
+         * [before] this sync.
+         */
+        private fun isLoud(event: Event, before: List<Shown>): Boolean = event.last.kind.isLoud &&
+            (event.last.action != "EXP" || event.last.kind.level == EMERGENCY || before.any { it.event == event && it.isLoud })
 
         /** The user knows [event] now as [kind]. */
         private fun hear(event: Event, kind: Kind) {

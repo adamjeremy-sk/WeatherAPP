@@ -57,10 +57,22 @@ class NwsEmergencyTest : MainScreenSettingsTestBase() {
 
     private fun countText(count: Int) = if (language == "en") "🚨 $count ACTIVE WEATHER ALERTS" else "🚨 $count ALERTES MÉTÉO EN VIGUEUR"
 
-    private fun message(file: String, index: Int, id: String, follows: List<String>, isWorst: Boolean, ends: Long = 600): JsonObject = NwsRecordings.message(
-        file, index, id, sent = phone.time(0), expires = phone.time(ends), ends = phone.time(ends), follows = follows,
-        action = if (follows.isEmpty()) "NEW" else "CON", threat = if (isWorst) "CATASTROPHIC" else null
+    private fun message(
+        file: String,
+        index: Int,
+        id: String,
+        follows: List<String>,
+        isWorst: Boolean,
+        ends: Long = 600,
+        action: String = if (follows.isEmpty()) "NEW" else "CON"
+    ): JsonObject = NwsRecordings.message(
+        file, index, id, sent = phone.time(0), expires = phone.time(ends), ends = phone.time(ends), follows = follows, action = action,
+        threat = if (isWorst) "CATASTROPHIC" else null
     )
+
+    /** An emergency in the message that the warning will be allowed to expire (the code EXP). */
+    private fun tornadoRunningOut(id: String, vararg follows: String) =
+        message("tornado_whole_life", 0, id, follows.toList(), true, action = "EXP")
 
     private fun tornado(id: String, vararg follows: String, ends: Long = 600) = message("tornado_whole_life", 0, id, follows.toList(), false, ends)
 
@@ -156,6 +168,19 @@ class NwsEmergencyTest : MainScreenSettingsTestBase() {
             listOf(
                 soundsOf(tornado("w1")), soundsOf(tornado("a", "w1"), worstTornado("b", "w1")),
                 soundsAfterAClear(worstTornado("a2", "a", "w1"), worstTornado("b2", "b", "w1"))
+            )
+        },
+        way("the phone first sees it in the message that it will run out", 1, 0) {
+            listOf(soundsOf(tornadoRunningOut("w2", "w1")), soundsOf(tornadoRunningOut("w2", "w1")))
+        },
+        way("the cache was cleared before it, and it comes in the message that the warning will run out", 1, 1, 0) {
+            listOf(
+                soundsOf(tornado("w1")), soundsAfterAClear(tornadoRunningOut("w2", "w1")), soundsOf(tornadoRunningOut("w2", "w1"))
+            )
+        },
+        way("the cache is cleared after it, and then the emergency will run out", 1, 0, 0) {
+            listOf(
+                soundsOf(worstTornado("w1")), soundsAfterAClear(tornadoRunningOut("w2", "w1")), soundsOf(tornadoRunningOut("w2", "w1"))
             )
         },
         way("it falls: the notification and the banner are those of the warning again", 1, 0, title = "Tornado Warning") {

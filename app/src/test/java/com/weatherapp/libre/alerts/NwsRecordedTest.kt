@@ -191,10 +191,7 @@ class NwsRecordedTest {
         }
         assertEquals("FLASH FLOOD EMERGENCY RED", severityOf("storm_with_shape", 3, "CATASTROPHIC"))
         assertEquals("Flash Flood Warning ORANGE", severityOf("storm_with_shape", 3, "CONSIDERABLE"))
-        assertEquals(
-            "SEVERE THUNDERSTORM WARNING REMAINS IN EFFECT UNTIL NOON EST FOR EAST CENTRAL ONTARIO COUNTY RED",
-            severityOf("storm_with_shape", 1, "DESTRUCTIVE")
-        )
+        assertEquals("Severe Thunderstorm Warning RED", severityOf("storm_with_shape", 1, "DESTRUCTIVE"))
         assertEquals("Severe Thunderstorm Warning ORANGE", severityOf("storm_with_shape", 1, "CONSIDERABLE"))
         assertEquals("TORNADO EMERGENCY RED", severityOf("tornado_whole_life", 0, "CATASTROPHIC"))
         assertEquals("Tornado Warning RED", severityOf("tornado_whole_life", 0, null))
@@ -211,25 +208,6 @@ class NwsRecordedTest {
         assertEquals("Severe Thunderstorm Warning ORANGE", nameWith("storm_with_shape", 1, "thunderstormDamageThreat", "CATASTROPHIC"))
         assertEquals("Flood Warning ORANGE", nameWith("no_end", 0, "flashFloodDamageThreat", "CATASTROPHIC"))
         assertEquals("Winter Storm Warning ORANGE", nameWith("point_duluth", 0, "tornadoDamageThreat", "CATASTROPHIC"))
-    }
-
-    /** The headline as it was recorded; the first message of a warning often has none. */
-    @Test
-    fun aDestructiveThunderstormHasTheHeadlineOfTheOfficeForItsName() {
-        fun nameWith(threat: String, change: (JsonObject) -> Unit = {}): String {
-            val alert = NwsRecordings.alerts("storm_with_shape")[1]
-            alert.parameters().add("thunderstormDamageThreat", JsonArray().apply { add(threat) })
-            change(alert.parameters())
-            return alertsIn(NwsRecordings.answerWith(listOf(alert))).single().eventNative
-        }
-
-        assertEquals("SEVERE THUNDERSTORM WARNING REMAINS IN EFFECT UNTIL NOON EST FOR EAST CENTRAL ONTARIO COUNTY", nameWith("DESTRUCTIVE"))
-        assertEquals("Severe Thunderstorm Warning", nameWith("CONSIDERABLE"))
-        assertEquals("Severe Thunderstorm Warning", nameWith("DESTRUCTIVE") { it.remove("NWSheadline") })
-        for (other in listOf(" ", "TORNADO EMERGENCY", "FLASH FLOOD EMERGENCY", "TORNADO WATCH")) {
-            val name = nameWith("DESTRUCTIVE") { it.add("NWSheadline", JsonArray().apply { add(other) }) }
-            assertEquals("'$other' would read as another event", "Severe Thunderstorm Warning", name)
-        }
     }
 
     /** A message can have several codes. What another one of them says is over neither ends the message nor makes it a warning. */

@@ -102,16 +102,9 @@ internal object NwsAlertReader {
         return message.damageThreats.any { it.trim().equals(highest, ignoreCase = true) }
     }
 
-    /**
-     * The event, or at the highest damage threat what the service calls it then. It has no such name for a thunderstorm: there it is the headline
-     * of the office, unless that would read as an event of another kind, which the cache tells by its name.
-     */
-    private fun nameOf(message: NwsMessage): String {
-        if (!isHighestThreat(message)) return message.event
-        return NWS_EMERGENCIES[message.event.trim().lowercase(Locale.US)]
-            ?: message.officeHeadline?.takeIf { it !in NWS_EMERGENCIES.values && !isWatch(it) }
-            ?: message.event
-    }
+    /** The event, or at the highest damage threat what the service calls it then; it has no such name for a thunderstorm. */
+    private fun nameOf(message: NwsMessage): String =
+        NWS_EMERGENCIES[message.event.trim().lowercase(Locale.US)]?.takeIf { isHighestThreat(message) } ?: message.event
 
     private fun severityOf(message: NwsMessage): AlertSeverity {
         if (isHighestThreat(message)) return AlertSeverity.RED

@@ -44,13 +44,14 @@ No answer changes. In the note for "Location > Approximate location": coordinate
 **Section 5**:
 - "Official weather alerts are supported for locations in Canada, through Environment and Climate Change Canada (ECCC), in the United States and its territories, through the National Weather Service (NWS), and in the European countries of the MeteoAlarm network."
 - After "You get one notification per alert": "For the United States this applies to warnings and watches. Advisories and statements are shown in the app without a notification, and the texts are in English."
+- "your phone alerts again only if the severity increases" (line 126) gets: "or if a U.S. warning becomes a tornado emergency or a flash flood emergency".
 - Testing Alerts: "a test ECCC, MeteoAlarm or NWS alert".
 
 ## 5. Other pages
 - **Roadmap** 1.3: "For Australia, we are examining the warnings of the Bureau of Meteorology." The sentence on the United States goes to 2.1: "Official warnings cover Canada, through Environment and Climate Change Canada, the United States, through the National Weather Service, and the European countries in the MeteoAlarm network." Section 3: "recorded messages from Environment Canada, MeteoAlarm and the National Weather Service".
 - **About** section 3: "from Environment and Climate Change Canada, from the National Weather Service in the United States and, in Europe, from the national services in the MeteoAlarm network". Section 7: the same three.
-- **Licences** section 3: the NWS among the named services, and a new 3.3: "United States alerts are fetched from the National Weather Service (api.weather.gov). Source: NOAA / National Weather Service. License: public domain. The National Weather Service does not endorse this app."
-- **Website, start page**: a row "U.S. National Weather Service | The coordinates of your places in the United States | Only with alerts on and a place there"; "by Environment Canada, by the U.S. National Weather Service or by one of Europe's national weather services"; "Each warning produces a single notification" stays true. New screenshots of the main page and the pages that look different.
+- **Licences** section 3: the NWS among the named services, and a new 3.3: "United States alerts are fetched from the National Weather Service (api.weather.gov). Source: NOAA / National Weather Service. License: public domain. The National Weather Service does not endorse this app." Line 43 says that the app does not alter severity: true for Canada and Europe; for the United States it needs "A U.S. warning with the highest damage threat is shown in red."
+- **Website, start page**: a row "U.S. National Weather Service | The coordinates of your places in the United States | Only with alerts on and a place there"; "by Environment Canada, by the U.S. National Weather Service or by one of Europe's national weather services"; "Each warning produces a single notification" stays true; "sounds again only when the severity increases" (`website/home.html` line 77) becomes "sounds again only when it becomes more serious". New screenshots of the main page and the pages that look different.
 - **README**: the NWS among the features and under Data Attribution.
 - **Google Play listing**: Adam changes it himself if it names Canada and Europe.
 
