@@ -353,10 +353,14 @@ class MainSectionsTest {
         screen.preferences.saveCacheTtlMinutes(100_000)
         screen.open()
         screen.tap(InlineSubTab.NATURAL_LIGHT)
+        val fact = screen.row(InlineSubTab.NATURAL_LIGHT).findViewById<TextView>(R.id.tvSectionFact)
+        idleMainLooperUntil { fact.text.isNotEmpty() }
         val time = screen.rowsOf(R.id.rvInlineSolarPhases).single { it[0] == "Sunset" }[1]
         val sunset = LocalTime.parse(time).atDate(LocalDate.now(edmontonZone)).atZone(edmontonZone).toInstant()
         screen.main.weatherDisplayManager.followTheClock(sunset.minusSeconds(8 * 60))
         assertFalse("${framedPhases()}", "Sunset" in framedPhases())
+        // A fact that is over draws the page as well: this one must be in place, so that it does not
+        idleMainLooperUntil { fact.text.startsWith("Golden Hour until") }
         screen.main.weatherDisplayManager.followTheClock(sunset.minusSeconds(2 * 60))
         assertTrue("${framedPhases()}", "Sunset" in framedPhases())
     }

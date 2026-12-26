@@ -13,6 +13,9 @@ class MenuPreferences(private val prefs: SharedPreferences) {
             "SEPARATOR", "SOLUNAR"
         )
 
+        /** The page that was open, by its place in [InlineSubTab]: for a screen that Android restores. */
+        const val KEY_OPEN_PAGE = "app_inline_sub_tab_index"
+
         /** Version 0.11.0, the first one with sections. */
         private const val FIRST_VERSION_WITH_SECTIONS = 34
 
@@ -77,9 +80,9 @@ class MenuPreferences(private val prefs: SharedPreferences) {
         if ((savedStart() ?: InlineSubTab.CURRENT) == InlineSubTab.CURRENT) {
             editor.putString(KEY_START, (if (wereInSight) InlineSubTab.SEVEN_DAY else InlineSubTab.CURRENT).name)
             // Android may restore the screen as it was, with the page that was open, instead of starting a new one
-            val wasOpen = prefs.getInt(LocationPreferences.KEY_OPEN_PAGE, InlineSubTab.CURRENT.ordinal)
+            val wasOpen = prefs.getInt(KEY_OPEN_PAGE, InlineSubTab.CURRENT.ordinal)
             if (wereInSight && wasOpen == InlineSubTab.CURRENT.ordinal) {
-                editor.putInt(LocationPreferences.KEY_OPEN_PAGE, InlineSubTab.SEVEN_DAY.ordinal)
+                editor.putInt(KEY_OPEN_PAGE, InlineSubTab.SEVEN_DAY.ordinal)
             }
         }
     }

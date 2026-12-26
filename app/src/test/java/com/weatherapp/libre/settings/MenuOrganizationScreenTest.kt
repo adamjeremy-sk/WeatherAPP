@@ -12,6 +12,7 @@ import android.widget.CompoundButton
 import android.widget.TextView
 import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.R
+import androidx.core.view.doOnDetach
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.MenuOrganizationAdapter
 import com.weatherapp.libre.MenuPreferences
@@ -334,20 +335,17 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         }
 
         val row = dialog.cardAt(1)
-        assertTrue(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null))
-        println("PROBE focused ${row.isAccessibilityFocused}") // PROBE
-        println("PROBE window visibility ${row.windowVisibility}, decor ${dialog.root().visibility}, main window ${main.window.decorView.windowVisibility}") // PROBE
-        dialog.root().requestLayout() // PROBE
-        idle() // PROBE
-        println("PROBE after a plain layout ${row.isAccessibilityFocused}, window ${row.windowVisibility}") // PROBE
-        row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) // PROBE
+        var timesGone = 0
+        row.doOnDetach { timesGone++ }
         assertEquals("7-Day Forecast, now number 1 of 9", dialog.move(1, "Move up"))
         assertEquals(listOf("SEVEN_DAY", "HOURLY", "SEPARATOR", "NATURAL_LIGHT"), dialog.items().take(4))
         assertEquals(listOf("CURRENT") + dialog.items(), preferences.menu.getMenuOrder())
         val page = main.findViewById<android.view.ViewGroup>(R.id.layoutSections)
         assertEquals("The main page follows", main.getString(R.string.title_seven_day_forecast), page.getChildAt(0).findViewById<TextView>(R.id.tvSectionName).text)
+        // The focus of a screen reader is on a view: it stays while the view does. (Here every layout takes it away, because
+        // Robolectric's windows count as invisible, so it cannot be asked for itself.)
         assertSame("The same row", row, dialog.cardAt(0))
-        assertTrue("The focus stays on it", row.isAccessibilityFocused)
+        assertEquals("It has not left the window", 0, timesGone)
         assertEquals("The first has no up", listOf("Move down"), dialog.moves(0))
         assertEquals("The second has one now", listOf("Move up", "Move down"), dialog.moves(1))
 

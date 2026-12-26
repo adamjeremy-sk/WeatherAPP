@@ -8,6 +8,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import java.lang.management.ManagementFactory
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-w360dp-h740dp")
@@ -17,10 +18,13 @@ class OpeningCostTest {
     private lateinit var screen: MainScreenHarness
     private var isOpen = false
 
+    private val threads = ManagementFactory.getThreadMXBean()
+
+    /** The time that the processor gave this thread, which is the main thread: what else the computer does at the same time does not count. */
     private fun millis(work: () -> Unit): Double {
-        val before = System.nanoTime()
+        val before = threads.currentThreadCpuTime
         work()
-        return (System.nanoTime() - before) / 1e6
+        return (threads.currentThreadCpuTime - before) / 1e6
     }
 
     /** The work of the main thread from the start of the activity over a stored fresh forecast, with what comes back from other threads. */
@@ -49,18 +53,10 @@ class OpeningCostTest {
         val lines = times.map { (start, of) -> "start page %-14s median %6.1f ms, fastest %6.1f of %d".format(start, of.median(), of.min(), of.size) }
 
         val response = screen.main.weatherDisplayManager.currentResponse!!
-        val days = screen.main.repository.processDailyForecast(response, edmonton.latitude, edmonton.longitude, "EEE")
         val list = List(COUNTED) {
             millis { screen.main.repository.processDailyForecast(response, edmonton.latitude, edmonton.longitude, "EEE") }
         }.median()
-        val moons = List(COUNTED) {
-            var isDone = false
-            millis {
-                DayMoons { isDone = true }.load(days.map { it.dateString }.map(java.time.LocalDate::parse), edmonton, edmontonZone)
-                while (!isDone) screen.idle()
-            }
-        }.median()
-        file!!.writeText((lines + "the 7-day list %.1f ms on the main thread, its moons %.1f ms beside it".format(list, moons)).joinToString("\n", postfix = "\n"))
+        file!!.writeText((lines + "working out the 7-day list %.1f ms".format(list)).joinToString("\n", postfix = "\n"))
         screen.close()
     }
 
