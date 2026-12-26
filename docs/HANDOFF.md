@@ -4,12 +4,12 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-24 14:45, for a new chat. |
+| Updated | 2026-12-26 11:05, new chat at work. |
 | App version | **0.10.1 (VC33)** on Google Play since the evening of 2026-12-23. Next: **0.11.0 (VC34)**, everything of milestone R6 in one release (Adam, 2026-12-24). |
 | Repo | `main` on GitHub is the truth. The last code change on it is a6aeef2 (R6.5); after it come documents only. On it since 0.10.1: R6.1 to R6.5. Two unfinished gates are on branches: `wip/r6.6-us-warnings` and `wip/r6.7-main-page`; they are not for `main` as they are. The older branches `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder was brought up to date on 2026-12-24, 14:55. |
-| Tests | 1,553 on `main` with R6.1 to R6.5 together (2026-12-24), 0 failures. |
-| In work | Nothing runs. **`docs/milestones/R6-handover.md` holds the state, the design and the open points of every unfinished gate: read it before anything else in R6.** |
-| Next action | (1) State readback to Adam. (2) Workspace: clone, then `docs/tools/cloud-workspace/setup.sh` (tried in an empty folder), then a baseline run. (3) R6.6 fix 2 with an Opus coder and a second reader. (4) R6.7 parts A to D, second reader for B; pictures to Adam. (5) R6.8, times by the phone's 12/24-hour setting; prompt ready. (6) R6.9, final read, texts for Adam's approval, release. (3) and (4) can go in parallel. |
+| Tests | 1,553 on `main` with R6.1 to R6.5 together (2026-12-24), 0 failures; the same in a new workspace on 2026-12-26 (1 skipped). |
+| In work | Since 2026-12-26, 10:50: R6.6 fix 2 (prompt `R6.6-fix2-prompt.md`) and R6.7 parts A and B (prompt `R6.7-resume-prompt.md`), one Opus coder each, in `/home/claude/copies/`. If their chat is gone, begin again from the `wip/` branches with the same prompts. **`docs/milestones/R6-handover.md` holds the state, the design and the open points of every unfinished gate: read it before anything else in R6.** |
+| Next action | (1) and (2), readback, workspace and baseline: done 2026-12-26. (3) R6.6 fix 2: audit, then a new second reader. (4) R6.7 parts A and B: audit, second reader for B; then C and D; pictures to Adam. (5) R6.8, times by the phone's 12/24-hour setting; prompt ready. (6) R6.9, final read, texts for Adam's approval, release. (3) and (4) can go in parallel. |
 | Awaiting Adam | Nothing that blocks. Later: approval of the texts of 0.11.0 (`docs/milestones/release-0.11.0-draft.md`) and the phone checks. Open: Open-Meteo, whose free service is for non-commercial use (options at the end of `R6-handover.md`); the Data safety form in the Play Console (`orchestration/PLAY_DATA_SAFETY.md` in the Project). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
@@ -46,6 +46,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 10:35: all of this ships together as 0.11.0.
 - 13:11: "You do what you need to do. You go ahead": his yes to change one expected value in the protected `EveningPastMidnightGoldenTest` (Reykjavik at 00:01 in June: the evening's golden hour is current beside the daytime), for R6.5 only.
 - 14:22: every time in the app follows the phone's 12/24-hour setting (N-64, gate R6.8).
+
+**2026-12-26 (Adam)**
+- 10:39: about six subagents for the rest of 0.11.0, two at a time and at times three.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
