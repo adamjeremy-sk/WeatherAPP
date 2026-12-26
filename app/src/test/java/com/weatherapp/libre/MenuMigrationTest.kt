@@ -4,6 +4,7 @@ package com.weatherapp.libre
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.SharedPreferences
+import android.os.Bundle
 import android.view.View
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -41,7 +42,7 @@ class MenuMigrationTest {
     private class Saved(val asMenuItem: Boolean? = null, val default: String? = null, val flags: String? = null, val order: String? = null)
 
     private fun write(saved: Saved, version: Int?) = file.edit().apply {
-        listOf(MENU_ITEM, DEFAULT, FLAGS, ORDER, VERSION).forEach(::remove)
+        listOf(MENU_ITEM, DEFAULT, FLAGS, ORDER, OPEN_PAGE, VERSION).forEach(::remove)
         saved.asMenuItem?.let { putBoolean(MENU_ITEM, it) }
         saved.default?.let { putString(DEFAULT, it) }
         saved.flags?.let { putString(FLAGS, it) }
@@ -55,7 +56,7 @@ class MenuMigrationTest {
     private fun hidden(): Set<String> =
         file.getString(FLAGS, null).orEmpty().split(",").filter { it.endsWith(":false") }.map { it.substringBefore(":") }.toSet()
 
-    private fun menuSettings(): Map<String, Any?> = listOf(MENU_ITEM, DEFAULT, FLAGS, ORDER).associateWith { file.all[it] }
+    private fun menuSettings(): Map<String, Any?> = listOf(MENU_ITEM, DEFAULT, FLAGS, ORDER, OPEN_PAGE).associateWith { file.all[it] }
 
     /**
      * [before], updated from 0.9.0 and from 0.10.1, is saved as [default] and [hidden], with the order untouched, and the
@@ -294,12 +295,43 @@ class MenuMigrationTest {
         }
     }
 
+    // The screen that Android restores after the update instead of starting a new one
+
+    /** What a restored screen shows whose version 33 had [before] and [openPage] as the page that was open; null is none saved. */
+    private fun restored(before: Saved, openPage: InlineSubTab?): List<InlineSubTab> {
+        screen.open()
+        val state = Bundle()
+        screen.controller.pause().stop().saveInstanceState(state).destroy()
+        write(before, version = 33)
+        openPage?.let { file.edit().putInt(OPEN_PAGE, it.ordinal).commit() }
+        update()
+        screen.open(state)
+        return screen.openPages()
+    }
+
+    @Test
+    fun aRestoredScreenShowsTheSevenDaysThatWereUnderTheWeather() {
+        for (openPage in listOf(null, InlineSubTab.CURRENT)) {
+            assertEquals("$openPage was open", listOf(InlineSubTab.SEVEN_DAY), restored(Saved(default = "CURRENT", flags = flags("SEVEN_DAY")), openPage))
+            screen.controller.pause().stop().destroy()
+        }
+        assertEquals("Another page was open", listOf(InlineSubTab.HOURLY), restored(Saved(), InlineSubTab.HOURLY))
+    }
+
+    @Test
+    fun aRestoredScreenOfWhoHadAMenuItemStaysAsItWas() {
+        assertEquals(emptyList<InlineSubTab>(), restored(Saved(asMenuItem = true), InlineSubTab.CURRENT))
+        screen.controller.pause().stop().destroy()
+        assertEquals("With another start section", emptyList<InlineSubTab>(), restored(Saved(default = "SOLUNAR"), InlineSubTab.CURRENT))
+    }
+
     private companion object {
         const val FILE = "weather_location_prefs"
         const val MENU_ITEM = "app_seven_day_as_menu_item"
         const val DEFAULT = "app_default_launch_sub_tab"
         const val FLAGS = "app_menu_enabled_json"
         const val ORDER = "app_menu_order_json"
+        const val OPEN_PAGE = "app_inline_sub_tab_index"
         const val VERSION = "app_last_run_version_code"
 
         /** The rows in the order of today. */

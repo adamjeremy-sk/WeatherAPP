@@ -23,7 +23,7 @@ class MainSections(
     private val switchTo: (InlineSubTab) -> Unit
 ) {
 
-    private class Section(val row: ItemSectionRowBinding, val page: View)
+    private class Section(val row: ItemSectionRowBinding, val page: View, var fact: SectionFact? = null)
 
     private val list: LinearLayout = binding.root.findViewById(R.id.layoutSections)
     private val sections: Map<InlineSubTab, Section> =
@@ -115,11 +115,20 @@ class MainSections(
         sections.keys.forEach(::drawRow)
     }
 
+    /** Null takes the fact away; its line stays free, so that nothing moves. */
+    fun setFact(section: InlineSubTab, fact: SectionFact?) {
+        sections.getValue(section).fact = fact
+        drawRow(section)
+    }
+
     private fun drawRow(section: InlineSubTab) {
-        val row = sections.getValue(section).row
+        val (row, fact) = sections.getValue(section).let { it.row to it.fact }
         val isOpen = section == open
         row.ivSectionArrow.rotation = if (isOpen) 180f else 0f
-        ExpandCollapseHelper.setupExpandableAccessibility(row.layoutSectionButton, activity.getString(section.nameRes()), isOpen)
+        row.tvSectionFact.text = fact?.text
+        row.tvSectionFact.visibility = if (fact != null) View.VISIBLE else View.INVISIBLE
+        val spoken = listOfNotNull(activity.getString(section.nameRes()), fact?.spoken).joinToString(", ")
+        ExpandCollapseHelper.setupExpandableAccessibility(row.layoutSectionButton, spoken, isOpen)
 
         val colours = palette ?: return
         row.cardSection.setCardBackgroundColor(if (isOpen) colours.surfaceCardSecondary else colours.surfaceCard)
@@ -127,6 +136,7 @@ class MainSections(
         row.ivSectionIcon.imageTintList = ColorStateList.valueOf(colours.brandPrimary)
         row.ivSectionArrow.imageTintList = ColorStateList.valueOf(colours.textSecondary)
         row.tvSectionName.setTextColor(colours.textPrimary)
+        row.tvSectionFact.setTextColor(colours.textSecondary)
     }
 
     /** A screen reader calls the row a button. */

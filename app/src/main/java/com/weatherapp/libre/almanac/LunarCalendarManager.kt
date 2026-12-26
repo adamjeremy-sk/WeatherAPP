@@ -28,6 +28,10 @@ object LunarCalendarManager {
         }
     }
 
+    /** The Moon of [date] as its row in the week has it. */
+    fun getDay(date: LocalDate, location: LocationItem, zoneId: ZoneId): MoonAlmanacDay? =
+        MoonAlmanacManager.getMoonAlmanac(date, 1, location, zoneId).firstOrNull()
+
     /**
      * Aggregates a full month of Moon Almanac data for the specified year, month, and location.
      */

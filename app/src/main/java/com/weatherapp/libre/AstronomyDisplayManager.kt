@@ -66,6 +66,7 @@ class AstronomyDisplayManager(
 
     /** The rows and pages of the main screen. */
     var sections: MainSections? = null
+    var fillSevenDays: () -> Unit = {}
 
     val darkSkyManager = DarkSkyManager()
     val nightVisibilityManager = NightVisibilityManager()
@@ -160,13 +161,6 @@ class AstronomyDisplayManager(
         else -> 120L
     }
 
-    fun formatInstant(instant: Instant?, zoneId: ZoneId, is24Hour: Boolean = false): String {
-        if (instant == null) return "——"
-        val zdt = AstroDisplayTime.nearestMinute(instant).atZone(zoneId)
-        val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-        return zdt.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
-    }
-
     /** Without a [timezone] the pages wait: a time in the phone's zone would be wrong for the place. */
     fun setLocation(location: LocationItem, timezone: String?) {
         if (timezone == null || location != currentLocationItem || timezone != locationTimezoneStr) {
@@ -184,6 +178,7 @@ class AstronomyDisplayManager(
         setLocation(location, timezone)
         sections?.show(subTab)
         if (subTab == InlineSubTab.HOURLY) hourlyDisplayManager?.rebuildHourlyList()
+        if (subTab == InlineSubTab.SEVEN_DAY) fillSevenDays()
         updateActivePage()
     }
 
@@ -205,7 +200,7 @@ class AstronomyDisplayManager(
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = darkSkyManager.nightsFrom(nowInstant, 7, zoneId, location)
+            val summaries = darkSkyManager.nightsFrom(AstroDisplayTime.momentOfTheMinute(nowInstant), 7, zoneId, location)
             val allWindows = summaries.flatMap { it.windows }
 
             darkSkyAdapter.submitList(allWindows, isMultiNight = true, zoneId = zoneId)
@@ -235,7 +230,7 @@ class AstronomyDisplayManager(
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = nightVisibilityManager.nightsFrom(nowInstant, 1, zoneId, location, currentHourlyCloudCoverMap)
+            val summaries = nightVisibilityManager.nightsFrom(AstroDisplayTime.momentOfTheMinute(nowInstant), 1, zoneId, location, currentHourlyCloudCoverMap)
             val allPeriods = summaries.flatMap { it.periods }
 
             nightVisAdapter.submitList(allPeriods, isMultiNight = false, zoneId = zoneId, today = nowInstant.atZone(zoneId).toLocalDate())
@@ -486,7 +481,7 @@ class AstronomyDisplayManager(
         }
 
         val observer = buildObserver(location)
-        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, nowInstant))
+        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, AstroDisplayTime.momentOfTheMinute(nowInstant)))
     }
 
     fun promptSetSolarAlarm(item: SolarPhaseDetail, now: Instant = Instant.now()) {

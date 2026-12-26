@@ -5,8 +5,11 @@ import android.app.Dialog
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.CompoundButton
+import android.widget.TextView
 import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.R
 import androidx.recyclerview.widget.RecyclerView
@@ -15,6 +18,7 @@ import com.weatherapp.libre.MenuPreferences
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotSame
+import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -90,6 +94,10 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
     @Test
     fun theStepperAddsAndRemovesSeparatorsUpToSix() {
         val dialog = openScreen()
+        val before = dialog.items()
+        dialog.press(R.id.btnMinusSeparators)
+        assertEquals("The last one goes", before.filterIndexed { place, _ -> place != before.lastIndexOf("SEPARATOR") }, dialog.items())
+        dialog.press(R.id.btnPlusSeparators)
 
         repeat(7) { dialog.press(R.id.btnPlusSeparators) }
         assertEquals("6" to 6, dialog.separators())
@@ -287,7 +295,80 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         val switch = dialog.row("SOLUNAR").findViewById<View>(R.id.switchOrgItemEnabled)
         assertEquals("The row is one button", View.IMPORTANT_FOR_ACCESSIBILITY_NO, switch.importantForAccessibility)
         val separator = dialog.node("SEPARATOR")
-        assertFalse("A separator does nothing", separator.isClickable || separator.isLongClickable)
+        assertFalse("It has nothing to turn on or to choose", separator.isClickable || separator.isLongClickable)
+        assertTrue("It is reached as one row", dialog.card("SEPARATOR").isScreenReaderFocusable)
+        assertEquals("Separator", separator.contentDescription.toString())
+    }
+
+    /** The moves that a screen reader offers for the row at [place]. */
+    private fun Dialog.moves(place: Int, up: String = "Move up", down: String = "Move down"): List<String> =
+        cardAt(place).createAccessibilityNodeInfo().actionList.mapNotNull { it.label?.toString() }.filter { it in listOf(up, down) }
+
+    private fun Dialog.cardAt(place: Int): View = list().findViewHolderForAdapterPosition(place)!!.itemView.findViewById(R.id.cardOrgRow)
+
+    /** Moves the row at [place] as a screen reader does, and gives back what is said then. */
+    private fun Dialog.move(place: Int, label: String): String {
+        val accessibility = shadowOf(main.getSystemService(AccessibilityManager::class.java))
+        val before = accessibility.sentAccessibilityEvents.size
+        val card = cardAt(place)
+        val action = card.createAccessibilityNodeInfo().actionList.single { it.label?.toString() == label }
+        assertTrue(card.performAccessibilityAction(action.id, null))
+        idle()
+        return accessibility.sentAccessibilityEvents.drop(before).filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }.joinToString { it.text.joinToString() }
+    }
+
+    private fun withAScreenReader() = shadowOf(main.getSystemService(AccessibilityManager::class.java)).run {
+        setEnabled(true)
+        setTouchExplorationEnabled(true)
+    }
+
+    /** A screen reader cannot drag the handle. */
+    @Test
+    fun aScreenReaderMovesRowsAndSeparators() {
+        withAScreenReader()
+        val dialog = openScreen()
+        val last = dialog.items().lastIndex
+        assertEquals(listOf("HOURLY", "SEVEN_DAY", "SEPARATOR", "NATURAL_LIGHT"), dialog.items().take(4))
+        for (place in 0..last) {
+            assertEquals("Row $place", listOfNotNull("Move up".takeIf { place > 0 }, "Move down".takeIf { place < last }), dialog.moves(place))
+        }
+
+        val row = dialog.cardAt(1)
+        assertTrue(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null))
+        println("PROBE focused ${row.isAccessibilityFocused}") // PROBE
+        println("PROBE window visibility ${row.windowVisibility}, decor ${dialog.root().visibility}, main window ${main.window.decorView.windowVisibility}") // PROBE
+        dialog.root().requestLayout() // PROBE
+        idle() // PROBE
+        println("PROBE after a plain layout ${row.isAccessibilityFocused}, window ${row.windowVisibility}") // PROBE
+        row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null) // PROBE
+        assertEquals("7-Day Forecast, now number 1 of 9", dialog.move(1, "Move up"))
+        assertEquals(listOf("SEVEN_DAY", "HOURLY", "SEPARATOR", "NATURAL_LIGHT"), dialog.items().take(4))
+        assertEquals(listOf("CURRENT") + dialog.items(), preferences.menu.getMenuOrder())
+        val page = main.findViewById<android.view.ViewGroup>(R.id.layoutSections)
+        assertEquals("The main page follows", main.getString(R.string.title_seven_day_forecast), page.getChildAt(0).findViewById<TextView>(R.id.tvSectionName).text)
+        assertSame("The same row", row, dialog.cardAt(0))
+        assertTrue("The focus stays on it", row.isAccessibilityFocused)
+        assertEquals("The first has no up", listOf("Move down"), dialog.moves(0))
+        assertEquals("The second has one now", listOf("Move up", "Move down"), dialog.moves(1))
+
+        assertEquals("Separator, now number 4 of 9", dialog.move(2, "Move down"))
+        assertEquals(listOf("SEVEN_DAY", "HOURLY", "NATURAL_LIGHT", "SEPARATOR"), dialog.items().take(4))
+
+        assertEquals("Solunar Activity, now number 8 of 9", dialog.move(last, "Move up"))
+        assertEquals("The new last one", listOf("Move up"), dialog.moves(last))
+        assertEquals("It is no choice", InlineSubTab.SEVEN_DAY, atTheStart())
+        dialog.press(R.id.btnPlusSeparators)
+        assertEquals("With a row after it", listOf("Move up", "Move down"), dialog.moves(last))
+    }
+
+    @Test
+    @Config(qualifiers = "+fr")
+    fun aScreenReaderMovesRowsInFrench() {
+        withAScreenReader()
+        val dialog = openScreen()
+        assertEquals("Prévisions sur 7 jours, maintenant en position 3 sur 9", dialog.move(1, "Déplacer vers le bas"))
+        assertEquals("Séparateur, maintenant en position 1 sur 9", dialog.run { move(1, "Déplacer vers le haut") })
+        assertEquals(listOf("SEPARATOR", "HOURLY", "SEVEN_DAY"), dialog.items().take(3))
     }
 
     /** What a screen reader does with the two actions, not a finger. */

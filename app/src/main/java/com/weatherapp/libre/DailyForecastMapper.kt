@@ -105,7 +105,8 @@ fun WeatherRepository.processDailyForecast(
     latitude: Double,
     longitude: Double,
     datePattern: String,
-    clock: Clock = Clock.systemUTC()
+    clock: Clock = Clock.systemUTC(),
+    withSun: Boolean = true
 ): List<DayForecast> {
     val daily = response.daily ?: return emptyList()
     val times = daily.time ?: return emptyList()
@@ -151,7 +152,7 @@ fun WeatherRepository.processDailyForecast(
 
         val dayDate = parsedDate ?: nowLocal
         val elevation = response.elevation ?: 0.0
-        val solarSummary = calculateSolarSummary(latitude, longitude, elevation, dayDate, response.placeZone().id)
+        val solarSummary = if (withSun) calculateSolarSummary(latitude, longitude, elevation, dayDate, response.placeZone().id) else null
 
         resultList.add(
             DayForecast(

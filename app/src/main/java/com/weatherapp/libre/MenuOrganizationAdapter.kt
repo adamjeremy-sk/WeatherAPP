@@ -10,6 +10,7 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.annotation.StringRes
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.recyclerview.widget.RecyclerView
@@ -30,6 +31,9 @@ class MenuOrganizationAdapter(
     companion object {
         const val VIEW_TYPE_TAB = 0
         const val VIEW_TYPE_SEPARATOR = 1
+
+        /** With it a row keeps its view, and with that the focus of a screen reader. */
+        private val MOVES_CHANGED = Any()
     }
 
     fun getItemList(): List<String> = items
@@ -52,6 +56,7 @@ class MenuOrganizationAdapter(
             }
         }
         notifyItemMoved(fromPosition, toPosition)
+        notifyItemRangeChanged(0, itemCount, MOVES_CHANGED)
         onItemReordered()
     }
 
@@ -70,9 +75,17 @@ class MenuOrganizationAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(items[position], getItemViewType(position))
+        holder.offerMoves(position)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
+        if (payloads.isEmpty()) onBindViewHolder(holder, position) else holder.offerMoves(position)
     }
 
     override fun getItemCount(): Int = items.size
+
+    private fun nameOf(itemKey: String): String =
+        context.getString(if (itemKey == SECTION_SEPARATOR) R.string.label_separator else InlineSubTab.valueOf(itemKey).nameRes())
 
     inner class ViewHolder(
         private val binding: ItemMenuOrganizationRowBinding
@@ -85,7 +98,9 @@ class MenuOrganizationAdapter(
             dragByTheHandle()
 
             if (viewType == VIEW_TYPE_SEPARATOR) {
-                binding.tvOrgItemName.text = context.getString(R.string.label_separator)
+                binding.tvOrgItemName.text = nameOf(itemKey)
+                binding.cardOrgRow.contentDescription = nameOf(itemKey)
+                binding.cardOrgRow.isScreenReaderFocusable = true // it has no tap, but it can be moved
                 binding.tvOrgItemName.setTextColor(palette.textSecondary)
                 binding.tvDefaultBadge.visibility = View.GONE
                 binding.switchOrgItemEnabled.visibility = View.GONE
@@ -99,6 +114,30 @@ class MenuOrganizationAdapter(
         private fun dragByTheHandle() = binding.ivDragHandle.setOnTouchListener { _, event ->
             if (event.actionMasked == MotionEvent.ACTION_DOWN) startDrag(this)
             true
+        }
+
+        private val moves = mutableListOf<Int>()
+
+        /** For a screen reader, which cannot drag: up and down by one row, as far as there is one. */
+        fun offerMoves(position: Int) {
+            moves.forEach { ViewCompat.removeAccessibilityAction(binding.cardOrgRow, it) }
+            moves.clear()
+            if (position > 0) offerMove(R.string.cd_menu_row_action_up, -1)
+            if (position < items.lastIndex) offerMove(R.string.cd_menu_row_action_down, +1)
+        }
+
+        private fun offerMove(@StringRes label: Int, by: Int) {
+            moves += ViewCompat.addAccessibilityAction(binding.cardOrgRow, context.getString(label)) { row, _ ->
+                val from = bindingAdapterPosition
+                val isPossible = from != RecyclerView.NO_POSITION && from + by in items.indices
+                if (isPossible) {
+                    moveItem(from, from + by)
+                    val place = from + by + 1
+                    @Suppress("DEPRECATION") // from Android 16 on; nothing else says it once and leaves the focus where it is
+                    row.announceForAccessibility(context.getString(R.string.cd_menu_row_moved, nameOf(items[from + by]), place, items.size))
+                }
+                isPossible
+            }
         }
 
         private fun bindSection(section: InlineSubTab) {

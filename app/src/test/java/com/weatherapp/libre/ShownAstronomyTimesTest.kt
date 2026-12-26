@@ -138,9 +138,11 @@ class ShownAstronomyTimesTest {
 
     @Test
     fun mainCard_showsTheNearestMinute() {
-        val manager = newManager(newActivity())
-        assertEquals("05:15", manager.formatInstant(local("2026-06-21T05:14:40"), toronto, true))
-        assertEquals("9:00 PM", manager.formatInstant(local("2026-06-21T20:59:40"), toronto, false))
+        val activity = newActivity()
+        ShadowSettings.set24HourTimeFormat(true)
+        assertEquals("05:15", timeOfDay(activity, local("2026-06-21T05:14:40"), toronto))
+        ShadowSettings.set24HourTimeFormat(false)
+        assertEquals("9:00 PM", timeOfDay(activity, local("2026-06-21T20:59:40"), toronto))
     }
 
     @Test

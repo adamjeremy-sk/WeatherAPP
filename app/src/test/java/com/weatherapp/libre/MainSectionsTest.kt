@@ -9,6 +9,9 @@ import android.widget.Button
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.view.GravityCompat
+import androidx.recyclerview.widget.RecyclerView
+import com.google.android.material.card.MaterialCardView
+import com.weatherapp.theme.BoutiqueThemeEngine
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -20,6 +23,8 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
+import java.time.LocalTime
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-w360dp-h740dp-xhdpi")
@@ -62,6 +67,8 @@ class MainSectionsTest {
         for (other in allSections) {
             val state = if (other == section) "expanded" else "collapsed"
             assertTrue("$other: ${screen.button(other).contentDescription}", screen.button(other).contentDescription.endsWith(", $state"))
+            val arrow = screen.row(other).findViewById<View>(R.id.ivSectionArrow)
+            assertEquals("The arrow of $other, $state", if (other == section) 180f else 0f, arrow.rotation, 0f)
         }
     }
 
@@ -283,7 +290,8 @@ class MainSectionsTest {
             assertEquals(Button::class.java.name, node.className)
             assertFalse("The card is no second button", screen.row(section).isClickable || screen.row(section).isFocusable)
             assertTrue("$section", node.isHeading && node.isClickable && row.isFocusable)
-            assertEquals("${screen.main.getString(section.nameRes())}, collapsed", row.contentDescription)
+            val spoken = row.contentDescription // its fact between the two: KeyFactsOnScreenTest
+            assertTrue("$spoken", spoken.startsWith("${screen.main.getString(section.nameRes())}, ") && spoken.endsWith(", collapsed"))
             assertTrue("$section is ${row.height} high", row.height >= 48 * screen.main.resources.displayMetrics.density)
             val pictures = row.withDescendants().filterIsInstance<ImageView>()
             assertEquals(2, pictures.size)
@@ -296,8 +304,61 @@ class MainSectionsTest {
     fun aRowSpeaksFrench() {
         screen.open()
         screen.tap(InlineSubTab.NATURAL_LIGHT)
-        assertEquals("Lumière naturelle, développé", screen.button(InlineSubTab.NATURAL_LIGHT).contentDescription)
-        assertEquals("Prévisions sur 7 jours, réduit", screen.button(InlineSubTab.SEVEN_DAY).contentDescription)
+        for ((section, name, state) in listOf(
+            Triple(InlineSubTab.NATURAL_LIGHT, "Lumière naturelle, ", ", développé"),
+            Triple(InlineSubTab.SEVEN_DAY, "Prévisions sur 7 jours, ", ", réduit")
+        )) {
+            val spoken = screen.button(section).contentDescription
+            assertTrue("$spoken", spoken.startsWith(name) && spoken.endsWith(state))
+        }
+    }
+
+    // The theme and the clock
+
+    @Test
+    fun theRowsTakeTheColoursOfANewTheme() {
+        screen.open()
+        screen.tap(InlineSubTab.SOLUNAR)
+        for (mode in listOf(LocationPreferences.THEME_CREMA, LocationPreferences.THEME_JADE)) {
+            screen.preferences.saveThemeMode(mode)
+            screen.main.themeManager.applyTheme(mode)
+            val palette = BoutiqueThemeEngine.getThemePalette(mode)
+            for (section in allSections) {
+                val row = screen.row(section)
+                val card = row.findViewById<MaterialCardView>(R.id.cardSection)
+                val background = if (section == InlineSubTab.SOLUNAR) palette.surfaceCardSecondary else palette.surfaceCard
+                assertEquals("$section in theme $mode", background, card.cardBackgroundColor.defaultColor)
+                assertEquals(palette.dividerColor, card.strokeColorStateList!!.defaultColor)
+                assertEquals(palette.textPrimary, row.findViewById<TextView>(R.id.tvSectionName).currentTextColor)
+                assertEquals(palette.textSecondary, row.findViewById<TextView>(R.id.tvSectionFact).currentTextColor)
+                assertEquals(palette.brandPrimary, row.findViewById<ImageView>(R.id.ivSectionIcon).imageTintList!!.defaultColor)
+                assertEquals(palette.textSecondary, row.findViewById<ImageView>(R.id.ivSectionArrow).imageTintList!!.defaultColor)
+            }
+        }
+    }
+
+    /** The names of the rows of Natural Light with the frame of what is now. */
+    private fun framedPhases(): List<String> {
+        val list = screen.main.findViewById<RecyclerView>(R.id.rvInlineSolarPhases)
+        val holders = (0 until list.adapter!!.itemCount).map { place ->
+            list.adapter!!.createViewHolder(list, 0).also { list.adapter!!.bindViewHolder(it, place) }.itemView
+        }
+        val widest = holders.maxOf { it.findViewById<MaterialCardView>(R.id.cardPhase).strokeWidth }
+        return holders.filter { it.findViewById<MaterialCardView>(R.id.cardPhase).strokeWidth == widest }.map { it.allTexts().first() }
+    }
+
+    /** From three minutes before it on sunset is framed, while the fact of the row stays: so the page has a clock of its own. */
+    @Test
+    fun anOpenNaturalLightFollowsTheClock() {
+        screen.preferences.saveCacheTtlMinutes(100_000)
+        screen.open()
+        screen.tap(InlineSubTab.NATURAL_LIGHT)
+        val time = screen.rowsOf(R.id.rvInlineSolarPhases).single { it[0] == "Sunset" }[1]
+        val sunset = LocalTime.parse(time).atDate(LocalDate.now(edmontonZone)).atZone(edmontonZone).toInstant()
+        screen.main.weatherDisplayManager.followTheClock(sunset.minusSeconds(8 * 60))
+        assertFalse("${framedPhases()}", "Sunset" in framedPhases())
+        screen.main.weatherDisplayManager.followTheClock(sunset.minusSeconds(2 * 60))
+        assertTrue("${framedPhases()}", "Sunset" in framedPhases())
     }
 
     // Large letters

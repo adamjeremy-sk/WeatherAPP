@@ -51,6 +51,7 @@ class MenuOrganizationScreen(
         dialogBinding.rvMenuOrgItems.adapter = adapter
         dialogBinding.rvMenuOrgItems.isNestedScrollingEnabled = false
         dialogBinding.rvMenuOrgItems.setHasFixedSize(false)
+        dialogBinding.rvMenuOrgItems.isFocusable = false // else it takes the first focus, and the page scrolls down to it; its rows keep theirs
 
         setUpResetButton(dialog, dialogBinding)
         touchHelper = dragHelper(adapter).also { it.attachToRecyclerView(dialogBinding.rvMenuOrgItems) }

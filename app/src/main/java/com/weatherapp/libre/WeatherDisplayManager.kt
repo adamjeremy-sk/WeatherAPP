@@ -3,6 +3,7 @@ package com.weatherapp.libre
 
 import com.weatherapp.theme.BoutiqueThemeEngine
 import android.content.res.ColorStateList
+import android.text.format.DateFormat
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -43,6 +44,7 @@ class WeatherDisplayManager(
     var alertBannerManager: AlertBannerManager? = null
     var metricGridAdapter: MetricGridAdapter? = null
     var hourlyDisplayManager: HourlyDisplayManager? = null
+    var facts: SectionFacts? = null
 
     private val card = TodayCard(activity, binding, locationPreferences, astronomyManager)
 
@@ -77,6 +79,7 @@ class WeatherDisplayManager(
             }
         })
         setupHeroCardClickListener()
+        astronomyManager.fillSevenDays = { fillSevenDays(Instant.now()) }
     }
 
     fun cleanup() {
@@ -97,6 +100,17 @@ class WeatherDisplayManager(
         }
         hourlyDisplayManager?.rebuildHourlyList()
         if (isShownAsPresent) shownDay?.let { card.showHeader(it, locationTimezone, now) }
+        if (astronomyManager.activeInlineSubTab in updateFacts(now)) astronomyManager.updateActivePage(now)
+    }
+
+    /** The sections whose fact is over by the time alone. */
+    private fun updateFacts(now: Instant): Set<InlineSubTab> {
+        val response = currentResponse
+        val zoneId = zoneNamed(locationTimezone)
+        val inputs = if (response == null || zoneId == null) null else {
+            FactInputs(currentLocation, zoneId, response, locationPreferences.getUnitSystem(), DateFormat.is24HourFormat(activity), now)
+        }
+        return facts?.update(inputs).orEmpty()
     }
 
     /** When the app comes to the front. A load that is under way is left alone. */
@@ -223,8 +237,21 @@ class WeatherDisplayManager(
 
         forecastAdapter?.setUnitSystem(locationPreferences.getUnitSystem())
         forecastAdapter?.setLocation(currentLocation, locationTimezone)
-        forecastAdapter?.submitList(response?.let { daysFrom(it, now) }.orEmpty())
+        daysShownFrom = null
+        if (astronomyManager.activeInlineSubTab == InlineSubTab.SEVEN_DAY) fillSevenDays(now) else forecastAdapter?.submitList(emptyList())
         hourlyDisplayManager?.updateHourlyData(response, locationTimezone)
+        updateFacts(now)
+    }
+
+    /** The forecast in the 7-day list; null while the list is empty, because its section is closed. */
+    private var daysShownFrom: WeatherResponse? = null
+
+    /** The Sun of eight days takes its time, so only when the section is open. Opened again, the list is as it was left. */
+    private fun fillSevenDays(now: Instant) {
+        val response = currentResponse
+        if (response != null && response === daysShownFrom) return
+        daysShownFrom = response
+        forecastAdapter?.submitList(response?.let { daysFrom(it, now) }.orEmpty())
     }
 
     private fun momentOfTheCard(response: WeatherResponse?, now: Instant): Instant =

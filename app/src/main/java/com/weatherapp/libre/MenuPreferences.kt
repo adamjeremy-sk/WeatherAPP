@@ -65,6 +65,7 @@ class MenuPreferences(private val prefs: SharedPreferences) {
      * start sees them again, and whoever saw the current weather alone does too.
      *
      * [editor] must save the version code in the same write: then the change is made as a whole or not at all, and never again.
+     * Only an older version in between, which Android installs by adb alone, makes it run a second time.
      */
     fun moveToSections(lastVersion: Int, currentVersion: Int, editor: SharedPreferences.Editor) {
         if (lastVersion !in 0 until FIRST_VERSION_WITH_SECTIONS || currentVersion < FIRST_VERSION_WITH_SECTIONS) return
@@ -75,6 +76,11 @@ class MenuPreferences(private val prefs: SharedPreferences) {
         }
         if ((savedStart() ?: InlineSubTab.CURRENT) == InlineSubTab.CURRENT) {
             editor.putString(KEY_START, (if (wereInSight) InlineSubTab.SEVEN_DAY else InlineSubTab.CURRENT).name)
+            // Android may restore the screen as it was, with the page that was open, instead of starting a new one
+            val wasOpen = prefs.getInt(LocationPreferences.KEY_OPEN_PAGE, InlineSubTab.CURRENT.ordinal)
+            if (wereInSight && wasOpen == InlineSubTab.CURRENT.ordinal) {
+                editor.putInt(LocationPreferences.KEY_OPEN_PAGE, InlineSubTab.SEVEN_DAY.ordinal)
+            }
         }
     }
 }

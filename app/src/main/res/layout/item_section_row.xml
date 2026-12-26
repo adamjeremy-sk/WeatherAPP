@@ -54,6 +54,24 @@
                 android:textStyle="bold"
                 tools:text="Natural Light" />
 
+            <!-- Its height is set: a text that shrinks to fit does not grow again in a line that shrinks with it. -->
+            <TextView
+                android:id="@+id/tvSectionFact"
+                android:layout_width="match_parent"
+                android:layout_height="20sp"
+                android:ellipsize="end"
+                android:gravity="center_vertical"
+                android:maxLines="1"
+                android:textColor="@color/text_secondary"
+                android:textSize="13sp"
+                android:visibility="invisible"
+                app:autoSizeMaxTextSize="13sp"
+                app:autoSizeMinTextSize="9sp"
+                app:autoSizeStepGranularity="1sp"
+                app:autoSizeTextType="uniform"
+                tools:text="Daytime until 16:19"
+                tools:visibility="visible" />
+
         </LinearLayout>
 
         <ImageView

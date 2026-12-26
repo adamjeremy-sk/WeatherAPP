@@ -117,6 +117,7 @@ class LocationPreferences(val context: Context) {
         const val ALERT_CONSENT_OPT_OUT = 0
         const val ALERT_CONSENT_OPT_IN = 1
 
+        const val KEY_OPEN_PAGE = "app_inline_sub_tab_index"
         private const val KEY_FIRST_LAUNCH = "is_first_launch"
         private const val KEY_STARTUP_MODE = "app_startup_mode"
 
@@ -294,9 +295,9 @@ class LocationPreferences(val context: Context) {
 
     /** The number of the page that was open, by its place in [InlineSubTab]; a number without a page is the first page. */
     fun getSavedInlineSubTab(): Int =
-        prefs.getInt("app_inline_sub_tab_index", 0).takeIf { it in InlineSubTab.entries.indices } ?: 0
+        prefs.getInt(KEY_OPEN_PAGE, 0).takeIf { it in InlineSubTab.entries.indices } ?: 0
 
-    fun saveInlineSubTab(index: Int) = prefs.edit().putInt("app_inline_sub_tab_index", index).apply()
+    fun saveInlineSubTab(index: Int) = prefs.edit().putInt(KEY_OPEN_PAGE, index).apply()
 
     private fun SharedPreferences.Editor.putDouble(key: String, value: Double): SharedPreferences.Editor {
         return putLong(key, java.lang.Double.doubleToRawLongBits(value))

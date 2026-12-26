@@ -35,6 +35,8 @@ Prompts: `R6.6-prompt.md`, `R6.6-reader-prompt.md`. Recordings: `docs/sources/nw
 8. The simulation's comment names these limits: a valid list that lacks a warning by mistake ends it, and it rings again; two messages at one place that name the same old one, the second rings; a correction that names nothing rings again; an hour of empty lists; and what fix 1 made untrue is reworded (without an expiry the notification has no timeout, so a phone without a network keeps it).
 9. Then 3,000 seeds, `spotlessApply`, `:app:assembleDebug`, the full suite, `spotlessCheck`, `:app:assembleRelease`.
 
+**2026-12-26:** fix 2 is written, all nine points. Fix 3 on top of it: an emergency is never quiet, not even when the phone first sees it in an `EXP`; the title for DESTRUCTIVE is the event's name (the office's headline was long and did not say what had risen), so the last sentence of point 1 no longer holds. 1,658 tests. The second reading has the prompt `R6.6-reader2-prompt.md`.
+
 **Traps:** an update names messages whose own time was over only in `parameters.expiredReferences`. `catch (e: Exception)` is at its limit of 73. `AlertSyncWorker` has 304 lines. The place search gives no country name for territories. No User-Agent → 403.
 **Public texts:** the most important one is `privacypolicy.md` line 7, "sent only to Open-Meteo". All proposals are in `release-0.11.0-draft.md`.
 

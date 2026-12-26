@@ -31,30 +31,36 @@
             android:src="@drawable/ic_drag_indicator"
             app:tint="@color/brand_primary" />
 
-        <TextView
-            android:id="@+id/tvOrgItemName"
+        <com.weatherapp.libre.SideOrBelowLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:textColor="@color/text_primary"
-            android:textSize="15sp"
-            android:textStyle="bold"
-            tools:text="Current Weather" />
-
-        <TextView
-            android:id="@+id/tvDefaultBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:background="@drawable/bg_metric_card"
-            android:paddingHorizontal="8dp"
-            android:paddingVertical="3dp"
-            android:text="@string/badge_default"
-            android:textColor="@color/brand_primary"
-            android:textSize="11sp"
-            android:textStyle="bold"
-            android:visibility="gone"
-            tools:visibility="visible" />
+            android:layout_weight="1">
+
+            <TextView
+                android:id="@+id/tvOrgItemName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/text_primary"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="Hourly Forecast" />
+
+            <TextView
+                android:id="@+id/tvDefaultBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_metric_card"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="3dp"
+                android:text="@string/badge_default"
+                android:textColor="@color/brand_primary"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+        </com.weatherapp.libre.SideOrBelowLayout>
 
         <com.google.android.material.switchmaterial.SwitchMaterial
             android:id="@+id/switchOrgItemEnabled"

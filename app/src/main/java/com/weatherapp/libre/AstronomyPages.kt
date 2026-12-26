@@ -6,6 +6,7 @@ import android.view.View
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.almanac.LunarDayAdapter
+import java.time.Instant
 import java.time.ZoneId
 
 /** The pages that hide their list and show a text when there is nothing to list. */
@@ -42,10 +43,10 @@ fun Activity.emptyAstronomyPages(isWaiting: Boolean) {
 }
 
 /** Draws the page that is open; the weather pages are not of the astronomy manager. */
-fun AstronomyDisplayManager.updateActivePage() = when (activeInlineSubTab) {
-    InlineSubTab.NATURAL_LIGHT -> updateInlineGoldenHourDisplay()
-    InlineSubTab.DARK_SKY -> updateDarkSkyDisplay()
-    InlineSubTab.NIGHT_VISIBILITY -> updateNightVisDisplay()
+fun AstronomyDisplayManager.updateActivePage(now: Instant = Instant.now()) = when (activeInlineSubTab) {
+    InlineSubTab.NATURAL_LIGHT -> updateInlineGoldenHourDisplay(nowInstant = now)
+    InlineSubTab.DARK_SKY -> updateDarkSkyDisplay(nowInstant = now)
+    InlineSubTab.NIGHT_VISIBILITY -> updateNightVisDisplay(nowInstant = now)
     InlineSubTab.SOLUNAR -> updateSolunarDisplay()
     InlineSubTab.LUNAR_CALENDAR -> updateInlineLunarCalendarDisplay()
     InlineSubTab.CURRENT, InlineSubTab.HOURLY, InlineSubTab.SEVEN_DAY -> Unit

@@ -317,6 +317,8 @@ class MainActivity : AppCompatActivity() {
             astronomyManager.switchInlineSubTab(section, weatherDisplayManager.currentLocation, weatherDisplayManager.locationTimezone)
         }
         astronomyManager.sections = mainSections
+        val factSource = astronomyManager.run { SectionFactSource(this@MainActivity, repository, darkSkyManager, nightVisibilityManager, solunarManager) }
+        weatherDisplayManager.facts = SectionFacts(lifecycleScope, factSource::keyOf, factSource::factOf, mainSections::setFact)
         themeManager.hourlyForecastAdapter = hourlyDisplayManager.hourlyAdapter
 
         // Pass initial palette to adapters

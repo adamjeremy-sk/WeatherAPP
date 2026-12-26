@@ -80,7 +80,7 @@ abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
         val row = header.getChildAt(0) as LinearLayout
         assertEquals(palette().surfaceCard, header.cardBackgroundColor.defaultColor)
         assertEquals(palette().dividerColor, header.strokeColorStateList!!.defaultColor)
-        assertEquals(getAaaTitleColor(palette().surfaceCard), (row.getChildAt(1) as TextView).currentTextColor)
+        assertEquals(getAaaTitleColor(palette().surfaceCard), row.withDescendants().filterIsInstance<TextView>().first().currentTextColor)
         assertEquals(1, row.withDescendants().filterIsInstance<ImageButton>().size)
     }
 

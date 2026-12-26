@@ -44,6 +44,9 @@
     <string name="cd_menu_row_action_show">show it</string>
     <string name="cd_menu_row_action_choose">open it when the app starts</string>
     <string name="cd_menu_row_action_unchoose">start with all sections closed</string>
+    <string name="cd_menu_row_action_up">Move up</string>
+    <string name="cd_menu_row_action_down">Move down</string>
+    <string name="cd_menu_row_moved">%1$s, now number %2$d of %3$d</string>
     <string name="btn_reset_default">Reset to Default</string>
     <string name="label_num_separators">Number of Separators</string>
     <string name="label_show_seven_day_menu">Show 7-Day Forecast in Menu</string>
@@ -747,4 +750,22 @@
         <item>W</item>
         <item>NW</item>
     </string-array>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">at %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • %3$d%% precip.</string>
+    <string name="cd_fact_next_hour_precipitation">at %1$s, %2$s, chance of precipitation %3$d%%</string>
+    <string name="fact_tomorrow">Tomorrow: %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">tomorrow, high %1$s, low %2$s</string>
+    <string name="fact_light_until">%1$s until %2$s</string>
+    <string name="fact_light_event">%1$s at %2$s</string>
+    <string name="fact_dark_sky">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">from %1$s to %2$s, quality: %3$s</string>
+    <string name="fact_night">%1$s • %2$s – %3$s</string>
+    <string name="cd_fact_night">darkest from %2$s to %3$s: %1$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">rating %1$d out of 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$d%%</string>
+    <string name="cd_fact_moon">%1$s, %2$d%% illuminated</string>
 </resources>
