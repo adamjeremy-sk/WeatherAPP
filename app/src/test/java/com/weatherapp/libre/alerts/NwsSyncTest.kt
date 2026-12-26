@@ -186,6 +186,45 @@ class NwsSyncTest {
         assertEquals("both silent", phone.syncListing(storm("both", follows = listOf("advisory", "warning"))))
     }
 
+    /** The recorded Local Area Emergency is of the highest severity and quiet all the same: the notification counts first. */
+    @Test
+    fun anUpdateFollowsTheAnnouncedAlertAlsoWhenAQuietOneIsMoreSevere() {
+        assertEquals("missing in the app only, warning sound", phone.syncListing(message("emergency_without_code", "missing"), storm("warning")))
+
+        assertEquals("both silent", phone.syncListing(storm("both", follows = listOf("missing", "warning"))))
+    }
+
+    /** With the emergency the update has nothing new to say; with the other warning it would. */
+    @Test
+    fun anUpdateOfAnEmergencyAndAnotherWarningFollowsTheEmergency() {
+        fun emergency(id: String, vararg follows: String) = message("tornado_whole_life", id, follows = follows.toList(), threat = "CATASTROPHIC")
+        phone.syncListing(blizzard("a"), emergency("b"))
+
+        assertEquals("c silent", phone.syncListing(emergency("c", "a", "b")))
+    }
+
+    /** Whatever their order in the list: the notification goes on with the announced one, and of two such with the more severe one. */
+    @Test
+    fun ofTwoUpdatesTheMoreImportantOneGoesOnWithTheNotification() {
+        fun gale(id: String) = message("several_references", id, follows = listOf("w1"))
+        fun missing(id: String) = message("emergency_without_code", id, follows = listOf("w1"))
+        phone.syncListing(storm("w1"))
+        assertEquals("a sound, b silent", phone.syncListing(gale("a"), storm("b", follows = listOf("w1"))))
+
+        phone = NwsSyncRig()
+        phone.syncListing(storm("w1"))
+        assertEquals("a in the app only, b silent", phone.syncListing(missing("a"), storm("b", follows = listOf("w1"))))
+    }
+
+    /** Nobody was told of the advisory, which is as severe as the warning that follows it. */
+    @Test
+    fun aWarningThatFollowsAnAdvisoryExpiredSinceTheLastSyncSounds() {
+        assertEquals("a in the app only", phone.syncListing(message("message_expired_event_goes_on", "a", ends = 10)))
+        phone.pass(15)
+
+        assertEquals("w sound", phone.syncListing(message("message_expired_event_goes_on", "w", follows = listOf("a")).also(::makeAWarning)))
+    }
+
     @Test
     fun theWarningOutlastsItsMessage() {
         phone.syncListing(storm("w", ends = 600, expires = 30))

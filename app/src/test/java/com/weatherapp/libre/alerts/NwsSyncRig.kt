@@ -16,6 +16,7 @@ import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.providers.AlertProvider
 import com.weatherapp.libre.alerts.providers.nws.NwsProvider
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.alerts.workers.KnownAlert
@@ -133,11 +134,11 @@ internal class NwsSyncRig(private val places: List<LocationItem> = listOf(DULUTH
         return known
     }
 
-    /** One run of the worker; the result is [state]. */
-    fun sync(known: Map<String, Map<String, KnownAlert>> = emptyMap()): String {
+    /** One run of the worker, with another service than the NWS when there is an [other]; the result is [state]. */
+    fun sync(known: Map<String, Map<String, KnownAlert>> = emptyMap(), other: AlertProvider? = null): String {
         RecordingNotificationManager.posts.clear()
         val worker = TestListenableWorkerBuilder.from(context, AlertSyncWorker::class.java).setInputData(KnownAlerts.toInput(known)).build()
-        worker.providerOverride = NwsProvider(worker::heldAlerts, client, waitBeforeAskingAgain = { waits++ })
+        worker.providerOverride = other ?: NwsProvider(worker::heldAlerts, client, waitBeforeAskingAgain = { waits++ })
         runBlocking { worker.doWork() }
         return state()
     }
@@ -156,6 +157,9 @@ internal class NwsSyncRig(private val places: List<LocationItem> = listOf(DULUTH
 
     fun notificationOf(alert: UnifiedAlert, place: LocationItem): Notification? =
         idOf(alert, place).let { id -> manager.activeNotifications.firstOrNull { it.id == id }?.notification }
+
+    /** How many sounds the last sync made, for whatever alert. */
+    fun soundCount(): Int = RecordingNotificationManager.posts.count { (_, withSound) -> withSound }
 
     fun notificationCount(): Int = manager.activeNotifications.size
 

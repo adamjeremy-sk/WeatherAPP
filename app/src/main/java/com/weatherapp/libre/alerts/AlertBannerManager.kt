@@ -113,11 +113,16 @@ class AlertBannerManager(
         bannerBinding.tvAlertSource.text = alert.source
     }
 
+    /** How many there are; an emergency among them is named above that. */
     private fun showSummary(alerts: List<DisplayAlert>) {
-        bannerBinding.tvAlertHeaderTitle.text = activity.getString(R.string.alert_banner_count, alerts.size)
-        bannerBinding.tvAlertHeadline.text = activity.getString(R.string.alert_banner_tap_details)
-        bannerBinding.tvAlertInstructions.text = ""
-        bannerBinding.tvAlertInstructions.visibility = View.GONE
+        val emergencies = alerts.filter { it.isEmergency }.map { it.title }.distinct()
+        val count = activity.getString(R.string.alert_banner_count, alerts.size)
+        val tapDetails = activity.getString(R.string.alert_banner_tap_details)
+        val hasEmergency = emergencies.isNotEmpty()
+        bannerBinding.tvAlertHeaderTitle.text = if (hasEmergency) emergencies.joinToString("\n") else count
+        bannerBinding.tvAlertHeadline.text = if (hasEmergency) count else tapDetails
+        bannerBinding.tvAlertInstructions.text = if (hasEmergency) tapDetails else ""
+        bannerBinding.tvAlertInstructions.visibility = if (hasEmergency) View.VISIBLE else View.GONE
         bannerBinding.tvAlertDetails.visibility = View.GONE
         bannerBinding.tvAlertSource.text =
             alerts.map { it.source }.distinct().singleOrNull() ?: activity.getString(R.string.alert_banner_multiple_sources)

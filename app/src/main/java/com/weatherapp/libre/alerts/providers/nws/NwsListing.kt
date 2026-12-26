@@ -30,6 +30,8 @@ internal data class NwsMessage(
     val ends: String?,
     val vtec: List<NwsVtec>,
     val damageThreats: List<String>,
+    /** The line in capitals that the office puts above its text, which only some messages have. */
+    val officeHeadline: String?,
     val names: List<String>
 )
 
@@ -72,6 +74,7 @@ internal class NwsListing(val messages: List<NwsMessage>, val isComplete: Boolea
                 ends = properties.text("ends"),
                 vtec = parameters.texts("VTEC").mapNotNull(NwsVtec::parseOrNull),
                 damageThreats = parameters.keySet().filter { it.endsWith("DamageThreat") }.flatMap { parameters.texts(it) },
+                officeHeadline = parameters.texts("NWSheadline").firstOrNull()?.trim()?.takeIf { it.isNotEmpty() },
                 names = (referencedIds(properties) + expiredIds(parameters)).distinct()
             )
         }

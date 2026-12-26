@@ -1,6 +1,7 @@
 // Tests how the app reads the answers of the U.S. National Weather Service that were recorded on 2026-12-24.
 package com.weatherapp.libre.alerts
 
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
@@ -131,7 +132,8 @@ class NwsRecordedTest {
 
         val last = NwsRecordings.answerWith(listOf(NwsRecordings.alerts("tornado_whole_life").last()))
         val warning = alertsIn(last, Instant.parse("2026-12-24T06:22:00Z")).single()
-        assertEquals(listOf("RED", false, "2026-12-24T01:30:00-05:00"), listOf(warning.severity.name, warning.isQuiet, warning.expires))
+        assertEquals(listOf("RED", "2026-12-24T01:30:00-05:00"), listOf(warning.severity.name, warning.expires))
+        assertEquals("The phone holds nothing before it, so it is not announced any more", true, warning.isQuiet)
         assertEquals("Its message is listed until 01:32", emptyList<UnifiedAlert>(), alertsIn(last, Instant.parse("2026-12-24T06:30:00Z")))
     }
 
@@ -176,20 +178,98 @@ class NwsRecordedTest {
         for (event in listOf("911 Telephone Outage", "Child Abduction Emergency", "Blue Alert")) assertEquals(event, true, isQuietAs(event))
     }
 
-    /** No recorded message has either word, so they are put into recorded ones here. */
+    /**
+     * No recorded message has either word, so they are put into recorded ones here. The names of the two emergencies are the service's own
+     * (https://www.weather.gov/impacts/understanding); for a thunderstorm it has none.
+     */
     @Test
-    fun theHighestDamageThreatOfAnEventIsRed() {
+    fun theHighestDamageThreatOfAnEventIsRedAndHasItsOwnName() {
         fun severityOf(file: String, index: Int, threat: String?): String {
             val now = NwsRecordings.RECORDED_AT
             val alert = NwsRecordings.message(file, index, id = "a", sent = now, expires = now.plusSeconds(3600), ends = now.plusSeconds(3600), threat = threat)
             return alertsIn(NwsRecordings.answerWith(listOf(alert))).single().let { "${it.eventNative} ${it.severity}" }
         }
-        assertEquals("Flash Flood Warning RED", severityOf("storm_with_shape", 3, "CATASTROPHIC"))
+        assertEquals("FLASH FLOOD EMERGENCY RED", severityOf("storm_with_shape", 3, "CATASTROPHIC"))
         assertEquals("Flash Flood Warning ORANGE", severityOf("storm_with_shape", 3, "CONSIDERABLE"))
-        assertEquals("Severe Thunderstorm Warning RED", severityOf("storm_with_shape", 1, "DESTRUCTIVE"))
+        assertEquals(
+            "SEVERE THUNDERSTORM WARNING REMAINS IN EFFECT UNTIL NOON EST FOR EAST CENTRAL ONTARIO COUNTY RED",
+            severityOf("storm_with_shape", 1, "DESTRUCTIVE")
+        )
         assertEquals("Severe Thunderstorm Warning ORANGE", severityOf("storm_with_shape", 1, "CONSIDERABLE"))
-        assertEquals("Tornado Warning RED", severityOf("tornado_whole_life", 0, "CATASTROPHIC"))
+        assertEquals("TORNADO EMERGENCY RED", severityOf("tornado_whole_life", 0, "CATASTROPHIC"))
         assertEquals("Tornado Warning RED", severityOf("tornado_whole_life", 0, null))
+    }
+
+    /** The word for another kind of storm, and one that is not the highest, change nothing. No other event has a highest threat. */
+    @Test
+    fun onlyTheHighestThreatOfTheEventItselfCounts() {
+        fun nameWith(file: String, index: Int, parameter: String, threat: String): String {
+            val alert = NwsRecordings.alerts(file)[index].also { it.parameters().add(parameter, JsonArray().apply { add(threat) }) }
+            return alertsIn(NwsRecordings.answerWith(listOf(alert)), Instant.parse("2026-12-24T05:55:00Z")).single().let { "${it.eventNative} ${it.severity}" }
+        }
+        assertEquals("Tornado Warning RED", nameWith("tornado_whole_life", 0, "tornadoDamageThreat", "DESTRUCTIVE"))
+        assertEquals("Severe Thunderstorm Warning ORANGE", nameWith("storm_with_shape", 1, "thunderstormDamageThreat", "CATASTROPHIC"))
+        assertEquals("Flood Warning ORANGE", nameWith("no_end", 0, "flashFloodDamageThreat", "CATASTROPHIC"))
+        assertEquals("Winter Storm Warning ORANGE", nameWith("point_duluth", 0, "tornadoDamageThreat", "CATASTROPHIC"))
+    }
+
+    /** The headline as it was recorded; the first message of a warning often has none. */
+    @Test
+    fun aDestructiveThunderstormHasTheHeadlineOfTheOfficeForItsName() {
+        fun nameWith(threat: String, change: (JsonObject) -> Unit = {}): String {
+            val alert = NwsRecordings.alerts("storm_with_shape")[1]
+            alert.parameters().add("thunderstormDamageThreat", JsonArray().apply { add(threat) })
+            change(alert.parameters())
+            return alertsIn(NwsRecordings.answerWith(listOf(alert))).single().eventNative
+        }
+
+        assertEquals("SEVERE THUNDERSTORM WARNING REMAINS IN EFFECT UNTIL NOON EST FOR EAST CENTRAL ONTARIO COUNTY", nameWith("DESTRUCTIVE"))
+        assertEquals("Severe Thunderstorm Warning", nameWith("CONSIDERABLE"))
+        assertEquals("Severe Thunderstorm Warning", nameWith("DESTRUCTIVE") { it.remove("NWSheadline") })
+        for (other in listOf(" ", "TORNADO EMERGENCY", "FLASH FLOOD EMERGENCY", "TORNADO WATCH")) {
+            val name = nameWith("DESTRUCTIVE") { it.add("NWSheadline", JsonArray().apply { add(other) }) }
+            assertEquals("'$other' would read as another event", "Severe Thunderstorm Warning", name)
+        }
+    }
+
+    /** A message can have several codes. What another one of them says is over neither ends the message nor makes it a warning. */
+    @Test
+    fun ofSeveralCodesThoseThatGoOnCount() {
+        fun summaryWith(vararg codes: String): String {
+            val alert = NwsRecordings.alerts("message_expired_event_goes_on")[1]
+            alert.parameters().add("VTEC", JsonArray().apply { codes.forEach(::add) })
+            return alertsIn(NwsRecordings.answerWith(listOf(alert))).joinToString { if (it.isQuiet) "quiet" else "announced" }
+        }
+        val advisory = "/O.CON.KSEW.CF.Y.0035.261224T1700Z-261224T2300Z/"
+        fun warning(action: String) = "/O.$action.KSEW.CF.W.0035.261224T1700Z-261224T2300Z/"
+        fun watch(action: String) = "/O.$action.KSEW.CF.A.0035.261224T1700Z-261224T2300Z/"
+
+        assertEquals("quiet", summaryWith(advisory))
+        for (over in listOf("CAN", "UPG")) {
+            assertEquals("quiet", summaryWith(warning(over), advisory))
+            assertEquals("quiet", summaryWith(advisory, watch(over)))
+            assertEquals("announced", summaryWith(warning(over), watch("CON")))
+            assertEquals("All of it is over", "", summaryWith(warning(over), watch(over)))
+        }
+        assertEquals("announced", summaryWith(advisory, warning("CON")))
+    }
+
+    /** The phone sees each for the first time here: a warning that is about to run out is not announced any more, unless another part goes on. */
+    @Test
+    fun aWarningThatIsFirstSeenAsItRunsOutIsQuiet() {
+        fun isQuietWith(vararg codes: String): Boolean {
+            val alert = NwsRecordings.alerts("point_duluth")[0]
+            alert.parameters().add("VTEC", JsonArray().apply { codes.forEach(::add) })
+            return alertsIn(NwsRecordings.answerWith(listOf(alert))).single().isQuiet
+        }
+        fun code(action: String, significance: Char) = "/O.$action.KDLH.WS.$significance.0009.000000T0000Z-261224T1800Z/"
+
+        assertEquals(true, isQuietWith(code("EXP", 'W')))
+        assertEquals(true, isQuietWith(code("EXP", 'A')))
+        assertEquals("Only the advisory goes on", true, isQuietWith(code("EXP", 'W'), code("CON", 'Y')))
+        assertEquals(false, isQuietWith(code("EXP", 'W'), code("CON", 'A')))
+        assertEquals("The other one is over", true, isQuietWith(code("EXP", 'W'), code("CAN", 'A')))
+        assertEquals(false, isQuietWith(code("CON", 'W')))
     }
 
     /** The High Surf Advisory of Guam ends at 18:00 UTC, its message is replaced by 19:45. */

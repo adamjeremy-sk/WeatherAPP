@@ -16,13 +16,19 @@ import java.util.concurrent.TimeUnit
 
 internal class NwsClient(private val httpClient: OkHttpClient) {
 
-    /** What the service lists for a place now; throws an [IOException] for any answer but a list of alerts. */
-    suspend fun listing(latitude: Double, longitude: Double): NwsListing {
+    /**
+     * What the service lists for a place now; throws an [IOException] for any answer but a list of alerts. With [isFresh], caches on the way are
+     * asked not to give an answer that they kept.
+     */
+    suspend fun listing(latitude: Double, longitude: Double, isFresh: Boolean = false): NwsListing {
         // Four decimals are what the service works with; more lead to a redirect.
         val address = String.format(Locale.US, "https://$HOST/alerts/active?point=%.4f,%.4f", latitude, longitude)
-        val request = Request.Builder().url(address).header("Accept", "application/geo+json").header("User-Agent", USER_AGENT).build()
+        val request = Request.Builder().url(address).header("Accept", "application/geo+json").header("User-Agent", USER_AGENT)
+            .apply { if (isFresh) header("Cache-Control", "no-cache") }.build()
         return httpClient.newCall(request).await { response ->
             if (response.code != 200) throw HttpStatusException(response.code)
+            // Reads no further than one byte over the limit.
+            if (response.body?.source()?.request(MAX_BYTES + 1) == true) throw IOException("The answer is too long")
             NwsListing.parse(response.body?.string().orEmpty())
         }
     }
@@ -39,6 +45,9 @@ internal class NwsClient(private val httpClient: OkHttpClient) {
 
     companion object {
         private const val HOST = "api.weather.gov"
+
+        /** No list for one place comes near it; the reader of CAP files has the same limit. */
+        internal const val MAX_BYTES = 5L * 1024 * 1024
 
         /** The service refuses requests that do not say who asks; it wants a name and a way to reach the makers. */
         private const val USER_AGENT = "WeatherAPP-Libre/${BuildConfig.VERSION_NAME} (https://www.weatherapplibre.ca)"

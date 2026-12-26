@@ -16,7 +16,6 @@ import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.errorName
 import com.weatherapp.libre.alerts.models.AlertFetchResult
-import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.AlertProvider
 import com.weatherapp.libre.alerts.routing.AlertProviderRouter
@@ -111,11 +110,6 @@ class AlertSyncWorker(
             Log.d(TAG, "Enqueued catch-up global alert sync worker.")
         }
 
-        /** Whether the user would read something else in [now] than in [before]: after a change of the phone's language. */
-        private fun hasOtherTexts(now: UnifiedAlert, before: UnifiedAlert): Boolean =
-            now.eventNative != before.eventNative || now.headline != before.headline || now.description != before.description ||
-                now.instruction != before.instruction || now.areaDesc != before.areaDesc
-
         /** Lets one sync run at a time in this process: a second one waits, then sees what the first one cached. */
         private val syncMutex = Mutex()
     }
@@ -187,47 +181,12 @@ class AlertSyncWorker(
                         val written = GlobalAlertCache.writeAlertsForLocation(appContext, loc, result.alerts)
                         syncedAlerts[place] = written.after
                         // What follows is about notifications: a quiet alert has none, so one that stops being quiet is new.
-                        val previousAlerts = written.before.filterNot { it.isQuiet }
                         val currentAlerts = written.after.filterNot { it.isQuiet }
-                        val previousIds = previousAlerts.map { it.id }.toSet()
-                        val previousByKey = previousAlerts.associateBy { GlobalAlertCache.chainKeyOf(it) }
-                        val previousById = previousAlerts.associateBy { it.id }
                         val currentChainKeys = currentAlerts.map { GlobalAlertCache.chainKeyOf(it) }.toSet()
-
-                        // The highest severity the user was told for the alert's chain at this place before the cache
-                        // was cleared; null when not known (N-8).
-                        fun knownSeverityOf(alert: UnifiedAlert): AlertSeverity? =
-                            (alert.references + alert.id + GlobalAlertCache.chainKeyOf(alert)).mapNotNull { knownHere[it]?.severity }.maxOrNull()
-
-                        // A known alert is posted even when a sync after the clear has cached it already: the clear
-                        // cancelled its notification.
-                        // So is one that took over the chain of another, with whose notification it would else be left.
-                        fun takesOver(alert: UnifiedAlert): Boolean =
-                            previousByKey[GlobalAlertCache.chainKeyOf(alert)]?.let { it.id != alert.id } ?: false
-                        // And one that is more severe now than it was cached under the same id.
-                        fun hasRisen(alert: UnifiedAlert): Boolean =
-                            previousById[alert.id]?.let { alert.severity.ordinal > it.severity.ordinal } ?: false
-                        val alertsToPost = currentAlerts.filter {
-                            !previousIds.contains(it.id) || takesOver(it) || hasRisen(it) || knownSeverityOf(it) != null
-                        }
+                        val told = ToldAlerts(written.before, expiredHere[place].orEmpty(), knownHere)
+                        val (alertsToPost, otherAlerts) = currentAlerts.partition(told::isToPost)
                         for (c in alertsToPost) {
-                            val chainKey = GlobalAlertCache.chainKeyOf(c)
-                            val prev = previousByKey[chainKey]
-                            val knownSeverity = knownSeverityOf(c)
-
-                            // An alert that was cached itself has been announced at its own severity too.
-                            val told = listOfNotNull(prev, previousById[c.id]).maxOfOrNull { it.severity.ordinal }
-                            val isEscalation = (prev != null && told != null && c.severity.ordinal > told) ||
-                                (knownSeverity != null && c.severity.ordinal > knownSeverity.ordinal)
-                            val isNewChain = prev == null && knownSeverity == null
-                            // Removed above in this sync: the same alert goes on, such as with a block of the message that lasts longer.
-                            // So a second period of the same message comes without sound, unless it is more severe, and so does an update
-                            // of the NWS, which has the chain of what it follows. In this sync only: when its fetch fails, or the clean-up at its end removes the alert, the next one posts with sound.
-                            val wasToldBeforeExpiry = expiredHere[place].orEmpty().any {
-                                (it.id == c.id || GlobalAlertCache.chainKeyOf(it) == chainKey) && !it.isQuiet && it.severity.ordinal >= c.severity.ordinal
-                            }
-
-                            if ((isNewChain || isEscalation) && !wasToldBeforeExpiry) {
+                            if (told.isNews(c)) {
                                 post(c, loc, silent = false)
 
                                 val alertTimestamp = c.sent?.let { sentStr ->
@@ -255,16 +214,14 @@ class AlertSyncWorker(
 
                         // The same message with another expiry, so that the notification's timeout follows it, or in another
                         // language: re-post it silently. For new words alone, one that was swiped away stays away.
-                        for (c in currentAlerts) {
-                            val prev = previousById[c.id] ?: continue
-                            // A known alert was posted above, perhaps with sound: a silent post would replace that one.
-                            if (takesOver(c) || hasRisen(c) || knownSeverityOf(c) != null) continue
-                            val isReworded = hasOtherTexts(c, prev) &&
+                        // Not those that were posted above, perhaps with sound: a silent post would replace that one.
+                        for (c in otherAlerts) {
+                            val isReworded = told.hasOtherTexts(c) &&
                                 AlertNotificationHelper.isShown(appContext, GlobalAlertCache.chainKeyOf(c), loc)
-                            if (c.expires != prev.expires || isReworded) post(c, loc, silent = true)
+                            if (told.hasOtherExpiry(c) || isReworded) post(c, loc, silent = true)
                         }
 
-                        for (key in previousByKey.keys) {
+                        for (key in told.chainKeys) {
                             if (!currentChainKeys.contains(key)) {
                                 AlertNotificationHelper.cancelChainNotification(
                                     appContext,

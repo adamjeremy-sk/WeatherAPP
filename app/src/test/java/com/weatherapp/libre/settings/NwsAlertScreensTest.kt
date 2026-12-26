@@ -61,9 +61,9 @@ class NwsAlertScreensTest : MainScreenSettingsTestBase() {
 
     private val banner: View get() = main.findViewById(R.id.layoutAlertBanner)
 
+    /** Read at once: with idle() in between, the clock of the main screen could set the banner to its own place when a minute begins. */
     private fun bannerTexts(place: LocationItem = DULUTH): String {
         main.alertBannerManager.updateAlertBanner(place)
-        idle()
         assertEquals(View.VISIBLE, banner.visibility)
         return banner.withDescendants().filterIsInstance<TextView>().filter { it.visibility == View.VISIBLE }.joinToString("\n") { it.text }
     }
@@ -71,7 +71,6 @@ class NwsAlertScreensTest : MainScreenSettingsTestBase() {
     private fun detailsTexts(): String {
         bannerTexts()
         banner.performClick()
-        idle()
         return latest().texts().joinToString("\n")
     }
 
@@ -119,6 +118,16 @@ class NwsAlertScreensTest : MainScreenSettingsTestBase() {
         assertHolds(bannerTexts(), "🚨 WINTER WEATHER ADVISORY", "Area: Municipality of Skagway", "Source: U.S. National Weather Service (NWS)")
         assertHolds(detailsTexts(), "🚨 WINTER WEATHER ADVISORY", "* WHAT...Snow. Additional snow accumulations around two inches.")
     }
+
+    @Test
+    @Config(qualifiers = "en")
+    fun theSettingSaysThatAdvisoriesAreShownInTheAppOnly() =
+        assertHolds(app.getString(R.string.alerts_settings_switch_desc), "Advisories of the United States are shown in the app only.")
+
+    @Test
+    @Config(qualifiers = "fr")
+    fun theFrenchSettingSaysItToo() =
+        assertHolds(app.getString(R.string.alerts_settings_switch_desc), "Les avis des États-Unis sont affichés dans l'application seulement.")
 
     @Test
     @Config(qualifiers = "en")

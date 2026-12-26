@@ -32,9 +32,11 @@ class NwsQuietAlertsTest {
     )
 
     /** The recorded Winter Storm Warning, severe. */
-    private fun warning(id: String, follows: List<String> = emptyList(), significance: Char? = null): JsonObject = NwsRecordings.message(
-        "point_duluth", id = id, sent = phone.time(0), expires = phone.time(600), ends = phone.time(600), follows = follows, significance = significance
-    )
+    private fun warning(id: String, follows: List<String> = emptyList(), significance: Char? = null, action: String? = null): JsonObject =
+        NwsRecordings.message(
+            "point_duluth", id = id, sent = phone.time(0), expires = phone.time(600), ends = phone.time(600), follows = follows, action = action,
+            significance = significance
+        )
 
     private fun log() = AlertLogRepository.getAllEntries(phone.context).map { it.alertEvent }
 
@@ -97,6 +99,27 @@ class NwsQuietAlertsTest {
 
         assertEquals("w2 in the app only", phone.syncListing(warning("w2", follows = listOf("w1"), significance = 'Y')))
         assertEquals("w3 sound", phone.syncListing(warning("w3", follows = listOf("w2"))))
+    }
+
+    /** The code EXP: its own text says that the danger has passed. The warning is shown, and a later message that it goes on is news. */
+    @Test
+    fun aWarningThatIsFirstSeenAsItRunsOutStaysSilentUntilItGoesOn() {
+        fun last() = warning("w2", follows = listOf("w1"), action = "EXP")
+        assertEquals("w2 in the app only", phone.syncListing(last()))
+        assertEquals("Also while the same message is listed", "w2 in the app only", phone.syncListing(last()))
+        assertEquals("And in the message that repeats it", "w3 in the app only", phone.syncListing(warning("w3", follows = listOf("w1", "w2"), action = "EXP")))
+
+        assertEquals("w4 sound", phone.syncListing(warning("w4", follows = listOf("w1", "w2", "w3"), action = "CON")))
+        assertEquals("Now the user knows it", "w5 silent", phone.syncListing(warning("w5", follows = listOf("w4"), action = "EXP")))
+        assertEquals("w5 stays", phone.syncListing(warning("w5", follows = listOf("w4"), action = "EXP")))
+        assertEquals(1, log().size)
+    }
+
+    @Test
+    fun anAdvisoryThatRunsOutAsAWarningIsQuiet() {
+        phone.syncListing(advisory("a1"))
+
+        assertEquals("w in the app only", phone.syncListing(warning("w", follows = listOf("a1"), action = "EXP")))
     }
 
     /** The user was never told of the advisory, so clearing the cache does not make the warning that follows it a known one. */

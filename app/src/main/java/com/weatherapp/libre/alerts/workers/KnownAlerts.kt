@@ -4,10 +4,16 @@ package com.weatherapp.libre.alerts.workers
 import androidx.work.Data
 import androidx.work.workDataOf
 import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.levelOf
 import java.time.Instant
 
-/** An alert the user was told about: its [severity], and its expiry in epoch seconds, null when it has none that can be read. */
-data class KnownAlert(val severity: AlertSeverity, val expiresAt: Long?) {
+/**
+ * An alert the user was told about: its [severity], its expiry in epoch seconds, null when it has none that can be read, and whether it was
+ * an emergency of the U.S. National Weather Service.
+ */
+data class KnownAlert(val severity: AlertSeverity, val expiresAt: Long?, val isEmergency: Boolean = false) {
+    internal val level: Int get() = levelOf(severity, isEmergency)
+
     fun isActive(now: Instant): Boolean = expiresAt == null || expiresAt > now.epochSecond
 }
 
@@ -20,6 +26,9 @@ internal object KnownAlerts {
 
     private const val PLACE = "PLACE:"
 
+    /** Follows the severity of an emergency, as in "RED!:expiry:id". */
+    private const val EMERGENCY = "!"
+
     /**
      * [known], by place and then by alert id, as input data: "PLACE:cacheKey", then a "SEVERITY:expiry:id" for each
      * alert known there, and so on. When not all fit in [MAX_BYTES], the last alerts of every place are dropped.
@@ -29,7 +38,9 @@ internal object KnownAlerts {
         var bytes = 0
         val entries = known
             .flatMap { (place, alerts) ->
-                alerts.entries.mapIndexed { i, (id, alert) -> Triple(i, place, "${alert.severity.name}:${alert.expiresAt ?: ""}:$id") }
+                alerts.entries.mapIndexed { i, (id, alert) ->
+                    Triple(i, place, "${alert.severity.name}${if (alert.isEmergency) EMERGENCY else ""}:${alert.expiresAt ?: ""}:$id")
+                }
             }
             .sortedBy { (i, _, _) -> i }
             .takeWhile { (_, place, entry) ->
@@ -65,8 +76,8 @@ internal object KnownAlerts {
         // At most three parts, so an id keeps its own colons.
         val parts = entry.split(':', limit = 3)
         if (parts.size < 3 || parts[2].isEmpty()) return null
-        val severity = AlertSeverity.entries.find { it.name == parts[0] } ?: return null
+        val severity = AlertSeverity.entries.find { it.name == parts[0].removeSuffix(EMERGENCY) } ?: return null
         val expiresAt = if (parts[1].isEmpty()) null else parts[1].toLongOrNull() ?: return null
-        return parts[2] to KnownAlert(severity, expiresAt)
+        return parts[2] to KnownAlert(severity, expiresAt, isEmergency = parts[0].endsWith(EMERGENCY))
     }
 }

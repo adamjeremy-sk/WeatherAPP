@@ -5,15 +5,16 @@ import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.NWS_EMERGENCIES
 import com.weatherapp.libre.alerts.models.UnifiedAlert
 import java.time.Instant
 import java.util.Locale
 
 /**
- * An [alert] in force. [isWarning]: it says that the danger is there or about to be, which a watch only holds possible. [isHighestThreat]: the
- * service expects the highest damage that it names for the event.
+ * An [alert] in force. [isWarning]: it says that the danger is there or about to be, which a watch only holds possible. [isRunningOut]: every
+ * warning and watch in it will be allowed to expire.
  */
-internal class NwsAlert(val alert: UnifiedAlert, val isWarning: Boolean, val isHighestThreat: Boolean)
+internal class NwsAlert(val alert: UnifiedAlert, val isWarning: Boolean, val isRunningOut: Boolean)
 
 internal object NwsAlertReader {
 
@@ -34,7 +35,7 @@ internal object NwsAlertReader {
             locationLat = location.latitude,
             locationLon = location.longitude,
             severity = severityOf(message),
-            eventNative = message.event,
+            eventNative = nameOf(message),
             headline = message.headline,
             description = message.description?.let(::joinWrappedLines),
             instruction = message.instruction?.let(::joinWrappedLines),
@@ -46,7 +47,12 @@ internal object NwsAlertReader {
             sent = message.sent,
             isQuiet = !isWarning && !isWatch(message)
         )
-        return NwsAlert(alert, isWarning, isHighestThreat(message))
+        return NwsAlert(alert, isWarning, isRunningOut(message))
+    }
+
+    private fun isRunningOut(message: NwsMessage): Boolean {
+        val announced = codesOf(message).filter { it.significance == NwsVtec.WARNING || it.significance == NwsVtec.WATCH }
+        return announced.isNotEmpty() && announced.all { it.isRunningOut }
     }
 
     /** The codes of what goes on: a message may also say that another event is over. */
@@ -94,6 +100,17 @@ internal object NwsAlertReader {
     private fun isHighestThreat(message: NwsMessage): Boolean {
         val highest = HIGHEST_THREATS[message.event.trim().lowercase(Locale.US)] ?: return false
         return message.damageThreats.any { it.trim().equals(highest, ignoreCase = true) }
+    }
+
+    /**
+     * The event, or at the highest damage threat what the service calls it then. It has no such name for a thunderstorm: there it is the headline
+     * of the office, unless that would read as an event of another kind, which the cache tells by its name.
+     */
+    private fun nameOf(message: NwsMessage): String {
+        if (!isHighestThreat(message)) return message.event
+        return NWS_EMERGENCIES[message.event.trim().lowercase(Locale.US)]
+            ?: message.officeHeadline?.takeIf { it !in NWS_EMERGENCIES.values && !isWatch(it) }
+            ?: message.event
     }
 
     private fun severityOf(message: NwsMessage): AlertSeverity {

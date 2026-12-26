@@ -1,6 +1,8 @@
 // Plays a recorded Tornado Warning on the phone, message by message, from its first to its end.
 package com.weatherapp.libre.alerts
 
+import android.app.Notification
+import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.weatherapp.libre.LocationItem
 import org.junit.After
@@ -106,6 +108,31 @@ class NwsTornadoLifeTest {
         assertEquals("01:31, and its message is listed until 01:32", emptyList<String>(), syncListing(at0122))
         assertEquals(0, phone.notificationCount())
         assertEquals("One entry in the Alert Log", 1, AlertLogRepository.getAllEntries(phone.context).size)
+    }
+
+    /**
+     * As it was sent, but with the highest damage threat at 01:03, which no recording has. The name is the service's own
+     * (https://www.weather.gov/impacts/understanding).
+     */
+    @Test
+    fun whereItRisesToTheHighestThreatTheEmergencySoundsAndIsNamed() {
+        fun title() = phone.notificationOf(phone.shownAt(camden).single(), camden)!!.extras.getCharSequence(Notification.EXTRA_TITLE).toString()
+        fun banner() = DisplayAlert.activeAt(phone.context, phone.preferences, camden, Instant.now()).single().title
+        assertEquals(listOf("sound"), syncListing(issued))
+        assertEquals("🚨 Tornado Warning" to "🚨 TORNADO WARNING", title() to banner())
+
+        waitUntil(11)
+        assertEquals(listOf("sound"), syncListing(cancelledForGates, withThreat(at0103, "CATASTROPHIC")))
+        assertEquals("🚨 TORNADO EMERGENCY" to "🚨 TORNADO EMERGENCY", title() to banner())
+
+        waitUntil(18)
+        assertEquals("As it was sent, without the threat", listOf("silent"), syncListing(at0110))
+        assertEquals("🚨 Tornado Warning" to "🚨 TORNADO WARNING", title() to banner())
+        assertEquals(listOf("Tornado Warning", "TORNADO EMERGENCY"), AlertLogRepository.getAllEntries(phone.context).map { it.alertEvent }.reversed())
+    }
+
+    private fun withThreat(message: JsonObject, threat: String) = message.apply {
+        getAsJsonObject("properties").getAsJsonObject("parameters").add("tornadoDamageThreat", JsonArray().apply { add(threat) })
     }
 
     /** Without a sync at the end: the phone knows it from every message. */

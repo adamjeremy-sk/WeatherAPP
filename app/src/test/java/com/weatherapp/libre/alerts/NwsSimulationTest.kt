@@ -17,10 +17,12 @@ import kotlin.random.Random
  * The rules, checked after every sync:
  * - in force: after an answer, the phone shows the last message of every event in force at the place, and nothing else.
  * - kept: after a failure it shows what it showed, without what has reached the end that the phone knew.
- * - quiet: advisories and statements have no notification; every other alert that is shown has one, and there is no other.
- * - silence: an event that was announced makes no second sound, unless it is more severe now, has come to the highest damage threat or was an
- *   advisory in between.
+ * - quiet: advisories and statements have no notification, nor has a warning that the phone first sees in the message that it will run out; every
+ *   other alert that is shown has one, and there is no other.
+ * - silence: an event that was announced makes no second sound, unless it is more serious now than when it was last shown or was quiet in between.
+ *   A tornado or flash flood emergency is more serious than any other warning, also when the same event was one before.
  * - sound: an event that was never announced makes one sound when it is shown.
+ * - name: an emergency has its own name, and nothing else has.
  *
  * Accepted limits, played here ([Run.mayRepeat]). Each is an event in force that the phone had to let go; it sounds once more when it is shown again:
  * - An event without an end and a code reaches the time of its message, or one is extended just before its end, and the sync after that fails.
@@ -28,13 +30,19 @@ import kotlin.random.Random
  * - The cache was cleared, and the sync after it fails, or gets an empty answer by mistake: with nothing held, an empty answer is believed.
  * - The cache was cleared after such an end had passed and before the next sync: what has expired does not count as known.
  * - The first sync after notifications were allowed again announces every warning (MissedNotifications).
+ * And one that is played as a rule: when the cache was cleared and the message listed then says that the warning will run out, the phone takes it for
+ * one that it never announced. It is in the app only, a rise to an emergency in that same message too, and it sounds again if it goes on after all.
  *
- * And one the other way: a Tornado Warning that rises to the highest damage threat a second time, after the threat had fallen, or right after the
- * cache was cleared, does not sound for it: its severity is the highest anyway ([Told]).
- *
- * Not played: two empty answers in a row by mistake, which are believed and end every warning; an alert that cannot be read, which has tests of its
- * own; a warning that names the watch it replaces, right after the cache was cleared: it is taken for an update and stays silent, as only the ids of
- * what was cleared are known. No recorded warning names its watch.
+ * Accepted limits that are not played:
+ * - A valid list that lacks a warning by mistake ends it, and it rings again when it is listed again. So does every warning after two empty lists in
+ *   a row, such as an hour of them: the second one is believed.
+ * - Of two messages at one place that name the same old one, one goes on with its notification; the other one is new and rings.
+ * - A correction that names no earlier message is a new alert, and rings again.
+ * - Without an expiry, as for a warning until further notice, the notification has no timeout and the banner no end: a phone without a network
+ *   keeps both until a sync is answered.
+ * - A warning that names the watch it replaces, right after the cache was cleared, is taken for an update and stays silent, as only the ids of what
+ *   was cleared are known. No recorded warning names its watch.
+ * An alert that cannot be read has tests of its own.
  */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], shadows = [NwsSyncRig.RecordingNotificationManager::class])
@@ -51,11 +59,11 @@ class NwsSimulationTest {
         )
     }
 
-    /** A recorded alert that the made-up ones are like. [severity] goes from 1 to 4; an [isLoud] one is announced. */
+    /** A recorded alert that the made-up ones are like. [level] is its severity, from 1 to 4, or [EMERGENCY]; an [isLoud] one is announced. */
     private enum class Kind(
         val file: String,
         val index: Int,
-        val severity: Int,
+        val level: Int,
         val isLoud: Boolean,
         val hasEnd: Boolean = true,
         val hasCode: Boolean = true,
@@ -73,15 +81,27 @@ class NwsSimulationTest {
         FREEZE("point_valdosta", 1, 3, true),
         TORNADO("tornado_whole_life", 0, 4, true),
         STORM_CELL("storm_with_shape", 1, 3, true),
+        FLASH_FLOOD("storm_with_shape", 3, 3, true),
         MISSING_PERSON("emergency_without_code", 0, 4, false, hasEnd = false, hasCode = false),
 
         // Recorded messages with a word that no recording has (NwsRecordings.message).
-        WORST_TORNADO("tornado_whole_life", 0, 4, true, threat = "CATASTROPHIC"),
+        WORST_TORNADO("tornado_whole_life", 0, 5, true, threat = "CATASTROPHIC"),
+        WORST_FLASH_FLOOD("storm_with_shape", 3, 5, true, threat = "CATASTROPHIC"),
         WORST_STORM_CELL("storm_with_shape", 1, 4, true, threat = "DESTRUCTIVE"),
         CIVIL_EMERGENCY("emergency_without_code", 0, 4, true, hasEnd = false, hasCode = false, event = "Civil Emergency Message"),
         EVACUATION("emergency_without_code", 0, 4, true, hasEnd = false, hasCode = false, event = "Evacuation Immediate");
 
-        val isWorst: Boolean get() = threat != null
+        /** The same event with the highest damage threat, or without it; null when it names no threat. */
+        val counterpart: Kind?
+            get() = when (this) {
+                TORNADO -> WORST_TORNADO
+                WORST_TORNADO -> TORNADO
+                FLASH_FLOOD -> WORST_FLASH_FLOOD
+                WORST_FLASH_FLOOD -> FLASH_FLOOD
+                STORM_CELL -> WORST_STORM_CELL
+                WORST_STORM_CELL -> STORM_CELL
+                else -> null
+            }
     }
 
     /** [action] is that of its code, null for the recorded one. */
@@ -96,11 +116,8 @@ class NwsSimulationTest {
         fun isInForce(at: Long): Boolean = goneAt == null && last.ends.let { it == null || it > at }
     }
 
-    /** What the phone shows: a message of an event, until the minute that the phone knows as its end. */
-    private class Shown(val event: Event, val message: Message, val until: Long?)
-
-    /** What the user knows of an event: the severity it was last shown with, and whether it has had the highest damage threat since it was first told. */
-    private class Told(val severity: Int, val wasWorst: Boolean)
+    /** What the phone shows: a message of an event, until the minute that the phone knows as its end; with a notification when it [isLoud]. */
+    private class Shown(val event: Event, val message: Message, val until: Long?, val isLoud: Boolean)
 
     private enum class Answer { TRUE, EMPTY, NONE, STATUS, NONSENSE }
 
@@ -117,8 +134,8 @@ class NwsSimulationTest {
 
         private var shown = places.associateWith { emptyList<Shown>() }
 
-        /** Every event that was announced; one that is quiet now is not in it. */
-        private val told = mutableMapOf<Event, Told>()
+        /** The level that every announced event was last shown with; one that is quiet now is not in it. */
+        private val told = mutableMapOf<Event, Int>()
         private val mayRepeat = mutableSetOf<Event>()
         private var isAllowed = true
         private var isMissed = false
@@ -180,7 +197,13 @@ class NwsSimulationTest {
             return Message("m${++messageCount}", kind, now, now + random.nextLong(5, 400), ends, follows, action)
         }
 
-        private fun issue(kind: Kind = Kind.entries.filter { it != Kind.FREEZE }.random(random), place: LocationItem = places.random(random)) {
+        /** Often one that can have the highest damage threat, so that some rise to it, fall, and rise again within a run. */
+        private fun randomKind(): Kind {
+            val hasThreat = random.nextInt(3) == 0
+            return Kind.entries.filter { it != Kind.FREEZE && (it.counterpart != null || !hasThreat) }.random(random)
+        }
+
+        private fun issue(kind: Kind = randomKind(), place: LocationItem = places.random(random)) {
             if (inForce(place).size > 3) return
             val event = Event(place, newMessage(kind)).also { events += it }
             history += "  $now ${place.name}: ${describe(event.last)}"
@@ -191,9 +214,9 @@ class NwsSimulationTest {
 
         private fun update(event: Event) {
             val kinds = Kind.entries.filter { it != Kind.WATCH && it != Kind.FREEZE && it.hasEnd == event.last.kind.hasEnd }
-            val worst = mapOf(Kind.TORNADO to Kind.WORST_TORNADO, Kind.STORM_CELL to Kind.WORST_STORM_CELL)[event.last.kind]
+            val counterpart = event.last.kind.counterpart
             val kind = when {
-                worst != null && random.nextInt(3) == 0 -> worst
+                counterpart != null && random.nextBoolean() -> counterpart
                 event.last.kind == Kind.WATCH || random.nextBoolean() -> event.last.kind
                 else -> kinds.random(random)
             }
@@ -266,11 +289,6 @@ class NwsSimulationTest {
             val known = if (isCleared) phone.clearCache() else emptyMap()
             if (isCleared) {
                 mayRepeat += shown.values.flatten().filter { it.until != null && it.until <= now }.map { it.event }
-                // Of what is known then, the severity counts and no more.
-                for (event in told.keys.toList()) {
-                    val message = shown.values.flatten().firstOrNull { it.event == event }?.message ?: continue
-                    told[event] = Told(message.kind.severity, wasWorst = message.kind.isWorst)
-                }
                 shown = places.associateWith { emptyList() }
             }
             val answers = places.associateWith { randomAnswers() }
@@ -287,29 +305,34 @@ class NwsSimulationTest {
             }
             val held = places.associateWith { place -> shown.getValue(place).filter { it.until == null || it.until > now } }
             val outcomes = places.associateWith { outcomeOf(it, answers.getValue(it), listings[it] == NOTHING, held.getValue(it).isNotEmpty()) }
+            val before = shown
             shown = places.associateWith { place ->
                 when (outcomes.getValue(place).isTrue) {
                     null -> held.getValue(place)
                     false -> emptyList()
-                    true -> inForce(place).map { Shown(it, it.last, untilWhen(it.last)) }
+                    true -> inForce(place).map { Shown(it, it.last, untilWhen(it.last), isLoud(it, before.getValue(place))) }
                 }
             }
             phone.sync(known)
             history += "sync $now${if (isCleared) " after a clear" else ""}, ${answers.map { "${it.key.name} ${it.value}" }} -> ${places.joinToString(" | ") { phone.state(it) }}"
             if (!isAllowed) isMissed = true
-            return check(isCleared, isEveryFetchFailed = outcomes.values.sumOf { it.failures } == outcomes.values.sumOf { it.attempts })
+            return check(isEveryFetchFailed = outcomes.values.sumOf { it.failures } == outcomes.values.sumOf { it.attempts })
         }
 
-        /** [event] is known now as [kind]. After a gap it counts as a new one, which knows nothing of a threat before it. */
+        /** A message that the event will run out is announced no more; it only goes on with a notification that was there [before] this sync. */
+        private fun isLoud(event: Event, before: List<Shown>): Boolean =
+            event.last.kind.isLoud && (event.last.action != "EXP" || before.any { it.event == event && it.isLoud })
+
+        /** The user knows [event] now as [kind]. */
         private fun hear(event: Event, kind: Kind) {
-            told[event] = Told(kind.severity, kind.isWorst || (told[event]?.wasWorst == true && event !in mayRepeat))
+            told[event] = kind.level
             mayRepeat -= event
         }
 
         /** What the phone knows as the end of [message] when it is listed now: none when the code says so, or when the message's own time has passed. */
         private fun untilWhen(message: Message): Long? = message.ends ?: message.expires.takeIf { !message.kind.hasCode && it > now }
 
-        private fun check(isCleared: Boolean, isEveryFetchFailed: Boolean): String? {
+        private fun check(isEveryFetchFailed: Boolean): String? {
             val isAnnouncing = isAllowed && isMissed
             var notifications = 0
             for (place in places) {
@@ -323,7 +346,10 @@ class NwsSimulationTest {
                     val kind = expected.getValue(alert.id).message.kind
                     val sounds = phone.postsOf(alert, place).count { it }
                     if (phone.notificationOf(alert, place) != null) notifications++
-                    if (!kind.isLoud) {
+                    if ((alert.eventNative in setOf("TORNADO EMERGENCY", "FLASH FLOOD EMERGENCY")) != (kind.level == EMERGENCY)) {
+                        return "name: ${alert.eventNative} for ${alert.id} in ${place.name}"
+                    }
+                    if (!expected.getValue(alert.id).isLoud) {
                         if (sounds > 0 || phone.notificationOf(alert, place) != null) return "quiet: ${alert.id} in ${place.name}"
                         told -= event
                         mayRepeat -= event
@@ -336,8 +362,7 @@ class NwsSimulationTest {
                     }
                     if (phone.notificationOf(alert, place) == null) return "no notification: ${alert.id} in ${place.name}"
                     val before = told[event]
-                    val isRiseToWorst = before != null && kind.isWorst && !before.wasWorst && !isCleared
-                    val isNews = isAnnouncing || before == null || kind.severity > before.severity || isRiseToWorst
+                    val isNews = isAnnouncing || before == null || kind.level > before
                     if (isNews && sounds != 1) return "sound: $sounds for ${alert.id} in ${place.name}"
                     if (!isNews && sounds > (if (event in mayRepeat) 1 else 0)) return "silence: $sounds sounds for ${alert.id} in ${place.name}"
                     hear(event, kind)
@@ -352,8 +377,10 @@ class NwsSimulationTest {
     }
 
     private companion object {
-        // 3000 seeds from 1 on were played for gate R6.6. 41 finds a rise of a Tornado Warning to the highest damage threat that makes no sound.
-        val SEEDS = (1..12) + 41
+        // 3000 seeds from 1 on were played for gate R6.6. Of these, 7, 19 and 28 find a rise to an emergency that makes no sound.
+        val SEEDS = (1..12) + 19 + 28
+        /** The level of an emergency. */
+        const val EMERGENCY = 5
         const val SYNCS = 30
         const val SHOWN = 4
 

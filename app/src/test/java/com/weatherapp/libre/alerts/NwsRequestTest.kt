@@ -4,6 +4,9 @@ package com.weatherapp.libre.alerts
 import com.weatherapp.libre.BuildConfig
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.AlertFetchResult
+import com.weatherapp.libre.alerts.models.AlertSeverity
+import com.weatherapp.libre.alerts.models.AlertSource
+import com.weatherapp.libre.alerts.models.UnifiedAlert
 import com.weatherapp.libre.alerts.providers.nws.NwsClient
 import com.weatherapp.libre.alerts.providers.nws.NwsProvider
 import com.weatherapp.libre.net.sharedHttpClient
@@ -18,6 +21,8 @@ import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import okio.ForwardingSource
+import okio.Source
+import okio.Timeout
 import okio.buffer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -70,6 +75,56 @@ class NwsRequestTest {
         val request = requests.single()
         assertEquals("application/geo+json", request.header("Accept"))
         assertEquals("WeatherAPP-Libre/${BuildConfig.VERSION_NAME} (https://www.weatherapplibre.ca)", request.header("User-Agent"))
+    }
+
+    /** The caches of the service may keep an answer for 5 seconds ("max-age=5, s-maxage=5", seen 2026-12-24), a wrong one too. */
+    @Test
+    fun anEmptyListIsAskedForAgainAfterAPauseAndPastTheCaches() {
+        val pauses = mutableListOf<Long>()
+        val held = UnifiedAlert(
+            id = "w", source = AlertSource.NWS, locationLat = 46.7867, locationLon = -92.1005, severity = AlertSeverity.ORANGE,
+            eventNative = "Winter Storm Warning", headline = null, description = null, instruction = null, onset = null, expires = null, areaDesc = null
+        )
+        val client = clientAnswering { NwsRecordings.answer("point_anchorage").toResponseBody() }
+        val provider = NwsProvider(heldAlerts = { listOf(held) }, httpClient = client, waitBeforeAskingAgain = { pauses += it })
+
+        val result = runBlocking { provider.fetchAlertsForLocation(LocationItem(name = "Place", latitude = 46.7867, longitude = -92.1005)) }
+
+        assertEquals(listOf("Cancel"), (result as AlertFetchResult.Success).alerts.map { it.msgType })
+        assertEquals(listOf(12_000L), pauses)
+        assertEquals(listOf(null, "no-cache"), requests.map { it.header("Cache-Control") })
+        assertEquals("Else it is the same request", 1, requests.map { it.newBuilder().removeHeader("Cache-Control").build().headers to it.url }.toSet().size)
+    }
+
+    /** One that never ends would fill the memory of the phone. */
+    @Test
+    fun anAnswerThatIsTooLongIsAFailureAndIsNotReadToItsEnd() {
+        val limit = 5L * 1024 * 1024
+        var given = 0L
+        val endless = object : Source {
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                if (given > 2 * limit) throw AssertionError("Read on after $given bytes")
+                sink.write(ByteArray(byteCount.toInt()) { ' '.code.toByte() })
+                given += byteCount
+                return byteCount
+            }
+            override fun timeout() = Timeout.NONE
+            override fun close() = Unit
+        }
+        val result = fetch(clientAnswering { endless.buffer().asResponseBody() })
+
+        assertTrue("$result", (result as AlertFetchResult.Failure).cause is IOException)
+        assertTrue("$given bytes", given in limit + 1..limit + 64 * 1024)
+    }
+
+    @Test
+    fun anAnswerOfTheGreatestLengthIsRead() {
+        val limit = 5 * 1024 * 1024
+        val whole = NwsRecordings.answer("point_anchorage")
+        assertEquals("ASCII only", whole.length, whole.toByteArray().size)
+
+        assertEquals(AlertFetchResult.Success(emptyList()), fetch(clientAnswering { whole.padEnd(limit).toResponseBody() }))
+        assertTrue(failureOf(whole.padEnd(limit + 1)) is IOException)
     }
 
     /** What sets the name is the request itself, so the client that the app's services share has nothing to add to those of others. */

@@ -13,6 +13,8 @@ internal data class NwsVtec(val action: String, val significance: Char, val hasN
      */
     val isOver: Boolean get() = action in OVER
 
+    val isRunningOut: Boolean get() = action == "EXP"
+
     companion object {
         const val WARNING = 'W'
         const val WATCH = 'A'

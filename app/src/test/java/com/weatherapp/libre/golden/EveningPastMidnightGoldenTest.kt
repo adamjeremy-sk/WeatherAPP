@@ -166,7 +166,10 @@ class EveningPastMidnightGoldenTest {
         assertNone(misses)
     }
 
-    /** At 00:01 the Sun of the day before is still up while its sunset is later than 00:01: then its daytime is current. */
+    /**
+     * At 00:01 the Sun of the day before is still up while its sunset is later than 00:01: then its daytime is current. It is
+     * at -0.722 to -0.792 degrees on these dates (the model of golden-blue-hours/README.md), so the golden hour is current too.
+     */
     @Test
     fun reykjavik_currentPhase_atOneMinutePastMidnightAndAtNoon() {
         for (day in days.filter { it.city == "reykjavik" && it.date.dayOfMonth in 18..24 }) {
@@ -176,7 +179,7 @@ class EveningPastMidnightGoldenTest {
             val yesterday = previous(day)!!
             val afterMidnight = day.date.atTime(LocalTime.of(0, 1)).atZone(day.zone).toInstant()
             assertTrue("${day.name}: the Sun is up at 00:01", yesterday.sunset!!.isAfter(afterMidnight))
-            assertEquals("${day.name} 00:01, list of the day before", listOf(SolarPhaseKind.DAYTIME), current(yesterday, afterMidnight))
+            assertEquals("${day.name} 00:01, list of the day before", listOf(SolarPhaseKind.DAYTIME, SolarPhaseKind.GOLDEN_HOUR_EVENING), current(yesterday, afterMidnight))
             assertEquals("${day.name} 00:01, own list", emptyList<SolarPhaseKind>(), current(day, afterMidnight))
 
             val noon = day.date.atTime(LocalTime.NOON).atZone(day.zone).toInstant()

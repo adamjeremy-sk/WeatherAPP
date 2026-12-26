@@ -459,6 +459,22 @@ class KnownAlertSyncTest {
         assertEquals(ListenableWorker.Result.success(), sync(ottawaSucceeds, Data.EMPTY))
     }
 
+    /** An entry of the sync's input without the mark reads as no emergency. */
+    @Test
+    fun anEmergencyKeepsItsMarkOnTheWayToTheSync() {
+        val known = mapOf(
+            "P" to mapOf("urn:a" to KnownAlert(AlertSeverity.RED, 1_800_000_000, isEmergency = true), "b" to KnownAlert(AlertSeverity.RED, null, isEmergency = true)),
+            "Q" to mapOf("urn:a" to KnownAlert(AlertSeverity.RED, null))
+        )
+        val input = KnownAlerts.toInput(known)
+
+        assertEquals(
+            listOf("PLACE:P", "RED!:1800000000:urn:a", "RED!::b", "PLACE:Q", "RED::urn:a"),
+            input.getStringArray(KnownAlerts.KEY)!!.toList()
+        )
+        assertEquals(known, KnownAlerts.fromInput(input))
+    }
+
     @Test
     fun malformedKnownEntriesAreIgnored() {
         val valid = knownInput(toronto, "known-1" to AlertSeverity.ORANGE).getStringArray(KnownAlerts.KEY)!!

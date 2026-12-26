@@ -1,0 +1,6 @@
+#!/bin/bash
+# like gw, but ends idle Kotlin compiler daemons first (8 GB machine); only this workspace's own builds run here
+exec 9>/home/claude/gw.lock; flock 9
+pkill -f KotlinCompileDaemon; sleep 1
+export ANDROID_HOME=/home/claude/android-sdk ANDROID_SDK_ROOT=/home/claude/android-sdk
+exec ./gradlew --max-workers=1 --console=plain "$@"

@@ -18,13 +18,13 @@ import java.time.Clock
  *
  * [heldAlerts] gives the alerts that the phone holds for a place, those that expired in this sync too: a listing says only what
  * is in force, so what has ended is what is held and not listed ([NwsChains]). [waitBeforeAskingAgain] is the pause before an
- * empty listing is asked for once more.
+ * empty listing is asked for once more; it gets its milliseconds.
  */
 class NwsProvider(
     private val heldAlerts: (LocationItem) -> List<UnifiedAlert>,
     httpClient: OkHttpClient = NwsClient.newHttpClient(),
     private val clock: Clock = Clock.systemUTC(),
-    private val waitBeforeAskingAgain: suspend () -> Unit = { delay(5_000) }
+    private val waitBeforeAskingAgain: suspend (Long) -> Unit = { delay(it) }
 ) : AlertProvider {
 
     override val source: AlertSource = AlertSource.NWS
@@ -35,8 +35,8 @@ class NwsProvider(
         var listing = client.listing(location.latitude, location.longitude)
         // One empty answer by mistake would end every warning, and the next listing would announce them all again.
         if (listing.isEmpty && held(location).any { GlobalAlertCache.isAlertActive(it.expires, clock.instant()) }) {
-            waitBeforeAskingAgain()
-            listing = client.listing(location.latitude, location.longitude)
+            waitBeforeAskingAgain(PAUSE_MILLIS)
+            listing = client.listing(location.latitude, location.longitude, isFresh = true)
         }
         val now = clock.instant()
         val inForce = listing.messages.mapNotNull { NwsAlertReader.read(it, location, now) }
@@ -53,4 +53,9 @@ class NwsProvider(
 
     /** Without the made-up alerts of the test menu, which no listing has. */
     private fun held(location: LocationItem): List<UnifiedAlert> = heldAlerts(location).filter { it.source == AlertSource.NWS && !it.isTest }
+
+    private companion object {
+        /** Well over the 5 seconds for which the caches of the service may keep an answer ("max-age=5, s-maxage=5", seen 2026-12-24). */
+        const val PAUSE_MILLIS = 12_000L
+    }
 }

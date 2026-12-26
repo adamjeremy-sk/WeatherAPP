@@ -7,6 +7,7 @@ import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.UnifiedAlert
+import com.weatherapp.libre.alerts.models.isEmergency
 import com.weatherapp.libre.alerts.providers.EcccFolderMemo
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.alerts.workers.KnownAlert
@@ -152,17 +153,18 @@ object CacheInspector {
 
     /**
      * The id, chain key and references of each of [alerts]. One that occurs more than once gets the highest severity and,
-     * at that severity, the latest expiry; what is left out can only make an alert sound again.
+     * at that severity, the latest expiry; what is left out can only make an alert sound again. So it counts as an
+     * emergency only when all of that severity are: two warnings may name the same one, and the other can still rise.
      */
     private fun knownById(alerts: List<UnifiedAlert>): Map<String, KnownAlert> {
         fun known(alert: UnifiedAlert) =
-            KnownAlert(alert.severity, AlertTime.parseOrNull(alert.expires)?.epochSecond)
+            KnownAlert(alert.severity, AlertTime.parseOrNull(alert.expires)?.epochSecond, alert.isEmergency)
         // References last: they are the first to be dropped when there are too many for the sync's input.
         val pairs = alerts.map { it.id to known(it) } +
             alerts.map { GlobalAlertCache.chainKeyOf(it) to known(it) } +
             alerts.flatMap { alert -> alert.references.map { it to known(alert) } }
         return pairs.groupBy({ it.first }, { it.second })
-            .mapValues { (_, same) -> same.maxWith(compareBy({ it.severity }, { it.expiresAt ?: Long.MAX_VALUE })) }
+            .mapValues { (_, same) -> same.maxWith(compareBy({ it.severity }, { !it.isEmergency }, { it.expiresAt ?: Long.MAX_VALUE })) }
     }
 
     /** Cancels the notifications of the [alerts] cached under [cacheKey]; a failure is logged and does not stop the clear. */
