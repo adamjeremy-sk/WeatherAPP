@@ -16,3 +16,42 @@ Asked by Adam 2026-12-27 16:42. Tried live from his computer the same day, 16:43
 | GeoNames | City list for a search on the phone: 3.4 MB (over 15,000 people) to 11 MB (over 1,000), zipped; names in other languages come extra | CC BY 4.0 |
 
 Result: the five models cannot be fetched by a phone; official forecasts of four services can. City search and the 30-year averages can leave Open-Meteo at once. Air quality outside Canada and what was forecast in the past have no direct replacement (the second can be kept by the app itself from its first day on).
+
+## Second round, 16:48 to 16:56 (after Adam's decision: 0.12.0 goes directly to the sources)
+| Source | What a phone gets in one request | Limits seen or stated |
+|---|---|---|
+| **FMI, Finland** `opendata.fmi.fi/wfs`, stored query `ecmwf::forecast::surface::point::multipointcoverage` | **The ECMWF model for any place**: Regina, Sydney, Jakarta, São Paulo each 241 hourly rows (10 days), 7 to 8 KB, 0.7 s: temperature, pressure, humidity, wind, rain. Empty: clouds, gusts, dew point, weather symbol | CC BY 4.0. Old slides (2017): 20,000 requests a day and 600 in 5 minutes per key; keys are no longer needed; today's limit NOT found |
+| **dynamical.org**, a non-profit lab (USA), `api.dynamical.org/v1/forecasts` | GFS, GEFS, ECMWF ensemble, ICON-EU, HRDPS and others from their own copies. GFS for Regina: 14 variables, 145 steps, 8 days, 3.6 KB, 3.1 s. Has past runs too | CC BY 4.0; a beta. Headers: 3,600 work units an hour, 7,200 (second window); that one request cost 2,030. So about one full forecast an hour per client. Another middleman, not a weather service |
+| Environment Canada GeoMet `RAQDPS.*` | Air quality model for North America: one value a request (PM2.5 at Regina: works); three requests make an index | under 86,400 requests a day for the whole application, otherwise contact them; profit-making use is allowed (their FAQ) |
+| ECMWF charts `eccharts.ecmwf.int/wms/?token=public` | Lists air-composition layers for the world; whether it gives values for a place is NOT tried | |
+| SMHI (Sweden) | Nordic area, point forecast, 5 KB | |
+| INMET (Brazil) by city code | 5 days by half-days, 260 KB because pictures come along | no terms read |
+| IPMA (Portugal) by city | daily, 0.3 KB | no terms read |
+| JMA (Japan), HKO (Hong Kong), WMO worldweather | official city forecasts, daily | no terms read |
+| BMKG (Indonesia) | the address tried moved (301); NOT tried further | |
+| NASA POWER | no fixed limit; they watch the use | open data |
+
+## Where 0.12.0 stands, piece by piece
+| Piece | Candidate | Confidence |
+|---|---|---|
+| ECMWF | FMI, worldwide | good; clouds and symbol must come from elsewhere (MET Norway has clouds) |
+| World forecast | MET Norway | good; ask them first (their terms want a proxy for busy apps; 20 requests a second for all users) |
+| Canada, United States | Environment Canada city pages, NWS | good |
+| Extra detail | DWD MOSMIX stations | good where a station is near |
+| GFS, GEFS | dynamical.org only | weak: tight limit, a beta, a middleman |
+| GEM as a model | none in one request; Environment Canada's own forecast takes its place | |
+| CMA-GFS | none | |
+| City search | GeoNames list in the app | good |
+| 30-year averages | NASA POWER; United States ACIS | good |
+| Forecast of yesterday | kept by the app itself | good, from the first day on |
+| Air quality | North America GeoMet; Europe and the world open | open |
+| UV index | MET Norway (clear sky); real one open | open |
+| Visibility | NWS, DWD | gaps |
+
+## Open questions for the next round
+1. Letters to MET Norway and FMI: a sold app that asks directly from the phones, expected use.
+2. FMI: today's limit; are the 241 hours real or filled in between; how old is the run.
+3. Air quality for Europe and the world; UV with clouds.
+4. BMKG, INMET, AEMET: terms, because the app now speaks Indonesian, Portuguese and Spanish.
+5. The weather symbol: every service names it differently; one table for all.
+6. What users lose who chose GEM, GFS, GEFS or CMA-GFS, and how the app tells them.
