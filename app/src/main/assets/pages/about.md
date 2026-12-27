@@ -33,7 +33,7 @@ The lunar calendar shows the phase, the illumination and the rising and setting 
 
 ## 3. Weather Alerts
 
-If you turn alerts on, the app checks your saved places for official warnings from Environment and Climate Change Canada and, in Europe, from the national services in the MeteoAlarm network. It never generates a warning of its own from a forecast.
+If you turn alerts on, the app checks your saved places for official warnings from Environment and Climate Change Canada, from the National Weather Service in the United States and, in Europe, from the national services in the MeteoAlarm network. It never generates a warning of its own from a forecast.
 
 ## 4. Privacy
 
@@ -47,7 +47,7 @@ Your saved places, your settings and the most recent forecasts are stored only o
 
 ## 5. Design & Customization
 
-You can choose among twelve light and dark themes, metric or imperial units, and one to four tabs for your places. The menu can be rearranged to show only the pages you use, and the widgets for the home screen follow the theme you select.
+You can choose among twelve light and dark themes, metric or imperial units, and one to four tabs for your places. The sections of the main page can be rearranged, and you can hide those you do not use. The widgets for the home screen follow the theme you select.
 
 ## 6. Support WeatherAPP
 
@@ -55,7 +55,7 @@ WeatherAPP Libre is supported by purchases on Google Play and by voluntary donat
 
 ## 7. Credits
 
-Open-Meteo provides the forecasts, the place search and the air quality data, based on the models listed in section 1. The official alerts come from Environment and Climate Change Canada and from the MeteoAlarm network.
+Open-Meteo provides the forecasts, the place search and the air quality data, based on the models listed in section 1. The official alerts come from Environment and Climate Change Canada, from the National Weather Service in the United States and from the MeteoAlarm network.
 
 ## 8. Open Source
 

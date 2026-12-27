@@ -14,6 +14,7 @@ advertising, analytics, or tracking of any kind.
 - Golden Hour and Blue Hour windows; 13-phase Natural Light view
 - True Dark Sky, Night Visibility, and Solunar Activity pages
 - Official Environment Canada CAP-CP severe weather alerts (opt-in)
+- Official U.S. National Weather Service warnings and watches (opt-in)
 - Official MeteoAlarm (EUMETNET) severe weather alerts for European locations (opt-in)
 - Twelve themes, including ten boutique palettes (6 Light Themes and 6 Dark Themes)
 - Planned: Community extensions (themes and forecast providers) via the catalog at
@@ -40,7 +41,8 @@ Note: European alerts work without a key within MeteoGate's free allowance (50 r
 
 Weather data via Open-Meteo (CC BY 4.0). Severe weather alerts via
 Environment and Climate Change Canada (Open Government Licence - Canada).
-European severe weather alerts via MeteoAlarm / EUMETNET (MeteoGate API).
+United States severe weather alerts via the National Weather Service
+(public domain). European severe weather alerts via MeteoAlarm / EUMETNET (MeteoGate API).
 Full attribution appears in the in-app Licenses & Sources screen.
 
 ## Extensions

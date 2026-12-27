@@ -12,7 +12,36 @@ Every public release of WeatherAPP Libre is listed below, newest first. Each ent
 
 Version numbers are followed by a VC## suffix denoting the internal Android version code for that release.
 
-## 0.10.1VC33 Latest
+## 0.11.0VC34 Latest
+
+Released RELEASEDAY
+
+### Main page
+
+- Everything is on one page now. The current weather stays on top. The hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below it. Tap one to open it, and tap it again to close it.
+- Each closed section already shows its key fact, such as the next hour or tonight's dark sky window.
+- The lists are wider, and an open section has the whole screen.
+- **Menu Organization** in the settings sets the order of the sections, which ones are hidden, and which one is open when the app starts. Your old settings are kept.
+- With a screen reader you can move the sections too.
+
+### Alerts
+
+- Official warnings for the United States and its territories, from the National Weather Service. You are notified of warnings and watches. Advisories and statements appear in the app only. The texts are in English.
+- When a tornado or flash flood warning becomes an emergency, your phone sounds again and says so.
+- Fixed: after you had cleared the alert cache, a warning that became more severe could sound twice.
+
+### Sun and Moon
+
+- Golden hour and blue hour are shown in the far north, also on days when the Sun stays in their range for hours.
+- The moons of the lunar calendar are easy to see in every theme.
+
+### Times, places and widgets
+
+- Every time in the app and its widgets follows your phone's 12-hour or 24-hour setting.
+- British Columbia, Alberta, Manitoba and the Northwest Territories no longer change their clocks. The app shows the right time there, also on a phone that has not received the new rules.
+- Without a network, widgets go on with the hours of the last forecast.
+
+## 0.10.1VC33
 
 Released December 23, 2026
 
