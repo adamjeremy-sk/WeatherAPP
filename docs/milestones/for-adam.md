@@ -85,6 +85,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R6.7 | How the start feels: opening costs about 5 % more work on the main thread. Open and close each section; it comes to the top without a jerk. Turn the phone with a section open |
 | R6.7 | With TalkBack: a row says its name, its fact, and open or closed. In Organize Menu "Move up" (menu of actions): the focus stays on the row |
 | R6.6 | Add a tab for a place in the United States with a warning today (map: https://www.weather.gov): banner and notification within 15 minutes; a place with an advisory only: banner, no notification |
+| R6.9a | With a section open: tap the notification of a warning, and change to a tab with a warning; the banner is on the screen. Leave a settings screen open while a warning arrives (debug menu), close it: the page goes to the banner once. Scroll fast while one arrives |
 | R6.8 | Switch the phone between 12 and 24 hours: every page, the alert details and the widgets follow |
 | R6.3 | See N-60 above: Calgary against https://aa.usno.navy.mil/data/RS_OneDay for UTC-6 |
 | R6.4 | Airplane mode for a few hours: the widget goes on with the hours |
