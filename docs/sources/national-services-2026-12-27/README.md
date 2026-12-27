@@ -31,7 +31,7 @@ Result: the five models cannot be fetched by a phone; official forecasts of four
 | BMKG (Indonesia) | the address tried moved (301); NOT tried further | |
 | NASA POWER | no fixed limit; they watch the use | open data |
 
-## Where 0.12.0 stands, piece by piece
+## Where 0.12.0 stood at 16:56 (replaced by the third round below)
 | Piece | Candidate | Confidence |
 |---|---|---|
 | ECMWF | FMI, worldwide | good; clouds and symbol must come from elsewhere (MET Norway has clouds) |
