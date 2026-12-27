@@ -22,7 +22,8 @@ data class ColorPalette(
     val alertModerate: Int = Color.parseColor("#92400E"),
     val alertMinor: Int = Color.parseColor("#0369A1"),
     val precipitation: Int = Color.parseColor("#0288D1"),
-    val precipitationBg: Int = Color.parseColor("#E1F5FE")
+    val precipitationBg: Int = Color.parseColor("#E1F5FE"),
+    val globe: GlobeColors
 ) {
     val background: Int get() = backgroundLight
     val brandPrimary: Int get() = primary

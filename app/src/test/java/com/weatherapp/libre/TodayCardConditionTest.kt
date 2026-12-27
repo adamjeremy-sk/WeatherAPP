@@ -54,10 +54,14 @@ class TodayCardConditionTest {
         )
     }
 
+    /** The screen goes by the real hour: a moon once the Sun is down in Edmonton (`NightAtPlaceTest` holds that rule). */
+    private fun mainlyClearNow(): Int =
+        if (isNightAt(edmonton, Instant.now())) R.drawable.ic_condition_mainly_clear_night else R.drawable.ic_condition_mainly_clear
+
     @Test
     fun besideTheTemperatureOfNowIsTheWeatherOfNow() {
         openWithForecastOf(minutesAgo(0))
-        assertCardShows("-13.8°C", "Mainly Clear", R.drawable.ic_condition_mainly_clear)
+        assertCardShows("-13.8°C", "Mainly Clear", mainlyClearNow())
     }
 
     @Test
@@ -91,7 +95,7 @@ class TodayCardConditionTest {
         screen.awaitFailedLoad()
         assertTrue(screen.line(InlineSubTab.CURRENT), screen.line(InlineSubTab.CURRENT).startsWith("Forecast from "))
         assertEquals(View.VISIBLE, screen.main.binding.layoutError.visibility)
-        assertCardShows("-13.8°C", "Mainly Clear", R.drawable.ic_condition_mainly_clear)
+        assertCardShows("-13.8°C", "Mainly Clear", mainlyClearNow())
     }
 
     private companion object {
