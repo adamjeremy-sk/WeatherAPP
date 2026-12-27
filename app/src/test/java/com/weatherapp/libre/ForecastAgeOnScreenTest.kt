@@ -195,7 +195,7 @@ class ForecastAgeOnScreenTest {
         val before = screen.rowsOf(R.id.rvForecast)
         assertTrue("${before[0]}", "Today" in before[0] && dayOf(today) in before[0])
 
-        val tomorrow = today.plus(Duration.ofDays(1))
+        val tomorrow = today.atZone(edmontonZone).plusDays(1).toInstant() // a day can have 23 or 25 hours
         screen.main.weatherDisplayManager.followTheClock(tomorrow)
         screen.idle()
 

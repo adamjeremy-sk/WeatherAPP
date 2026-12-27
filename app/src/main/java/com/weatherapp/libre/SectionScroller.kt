@@ -27,6 +27,9 @@ class SectionScroller(private val scroll: NestedScrollView) {
     private var glide: ValueAnimator? = null
     private var glideEnd = 0
 
+    /** On its way to the top of the page, which no change of the page ends. */
+    private var isGoingToTop = false
+
     init {
         scroll.getChildAt(0).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> afterLayout() }
     }
@@ -51,12 +54,27 @@ class SectionScroller(private val scroll: NestedScrollView) {
     fun letGo() {
         held = null
         glide?.cancel()
+        isGoingToTop = false
     }
 
     fun goToTop() {
         letGo()
         scroll.scrollTo(0, 0)
     }
+
+    /** As [goToTop], but the page glides as it does to a row. */
+    fun glideToTop() {
+        if (isGoingToTop) return
+        letGo()
+        scroll.smoothScrollBy(0, 0) // ends a scroll that goes on after the finger was lifted
+        if (scroll.scrollY == 0 || ExpandCollapseHelper.isReducedMotionEnabled(scroll.context)) return scroll.scrollTo(0, 0)
+        isGoingToTop = true
+        putAt = scroll.scrollY
+        glideTo(0)
+    }
+
+    /** Whether there was a glide to the top to stop. */
+    fun stopOnTheWayToTheTop(): Boolean = isGoingToTop.also { if (it) letGo() }
 
     /** Whether the page under [row] is what fills the window: the row is at the top, above it, or as near as it gets. */
     fun isAtTop(row: View): Boolean = (held === row && isWherePut()) || (topOf(row) > 0 && scroll.scrollY >= topOf(row))
@@ -96,8 +114,14 @@ class SectionScroller(private val scroll: NestedScrollView) {
         glide = ValueAnimator.ofInt(scroll.scrollY, end).apply {
             duration = ExpandCollapseHelper.EXPAND_COLLAPSE_DURATION_MS
             interpolator = ExpandCollapseHelper.FAST_OUT_SLOW_IN_INTERPOLATOR
-            addUpdateListener { if (isWherePut()) put(it.animatedValue as Int) else letGo() }
-            doOnEnd { glide = null }
+            addUpdateListener {
+                val position = it.animatedValue as Int
+                if (isGoingToTop) put(minOf(position, scroll.scrollY)) else if (isWherePut()) put(position) else letGo()
+            }
+            doOnEnd {
+                glide = null
+                isGoingToTop = false
+            }
             start()
         }
     }

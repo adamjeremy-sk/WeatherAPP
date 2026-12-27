@@ -6,6 +6,7 @@ import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.KeyEvent
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -20,6 +21,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.alerts.AlertConsentDialog
+import com.weatherapp.libre.alerts.BannerInSight
 import com.weatherapp.libre.alerts.NotificationPermission
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import java.time.LocalDate
@@ -43,6 +45,7 @@ class MainActivity : AppCompatActivity() {
     lateinit var appUpdateManager: AppUpdateManager
     lateinit var easterEggManager: EasterEggManager
     lateinit var alertBannerManager: AlertBannerManager
+    private lateinit var bannerInSight: BannerInSight
 
     /** The phone's clock setting with which this screen was written. */
     private var writtenWith24Hours = false
@@ -106,6 +109,8 @@ class MainActivity : AppCompatActivity() {
         WidgetSyncWorker.notifyWidgetsInvalidated(this)
 
         setupUI()
+        bannerInSight = BannerInSight(this, binding, mainSections.scroller)
+        alertBannerManager.onUpdated = bannerInSight::onBanner
         val isFreshLaunch = (savedInstanceState == null)
         // The page that a version with the menu saved says little: it did not save the one of a fresh start
         astronomyManager.applyInitialLaunchState(isFreshLaunch || isFirstWithSections)
@@ -195,15 +200,23 @@ class MainActivity : AppCompatActivity() {
         return handled
     }
 
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = super.dispatchTouchEvent(event).also { bannerInSight.onTouch(event) }
+
+    /** A tap on the notification of a warning: its place, and the top of the page, where the banner is. */
     fun handleNotificationIntent(intent: Intent?) {
         val locationKey = intent?.getStringExtra("EXTRA_LOCATION_KEY") ?: return
         intent.removeExtra("EXTRA_LOCATION_KEY")
 
         val tabIndex = (0 until locationPreferences.getTabCount()).firstOrNull {
             com.weatherapp.libre.alerts.cache.GlobalAlertCache.cacheKey(locationPreferences.getTabLocation(it)).equals(locationKey, ignoreCase = true)
-        } ?: return
-        locationPreferences.saveActiveTabIndex(tabIndex)
-        binding.tabLayoutLocations.getTabAt(tabIndex)?.select()
+        }
+        if (tabIndex != null) {
+            locationPreferences.saveActiveTabIndex(tabIndex)
+            binding.tabLayoutLocations.getTabAt(tabIndex)?.select()
+        }
+        settingsDialogManager.closeScreens()
+        binding.drawerLayout.closeDrawer(GravityCompat.START, false)
+        bannerInSight.goThere()
     }
 
     override fun onResume() {
