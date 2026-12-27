@@ -18,6 +18,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,6 +30,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import kotlin.math.abs
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -69,6 +71,9 @@ class MoonTransitTest {
         runBlocking { SolunarManager().calculateSolunarForecast(listOf(date), city.zone, city.location) }.single()
 
     private fun shown(instant: Instant, zone: ZoneId) = AstroDisplayTime.nearestMinute(instant).atZone(zone)
+
+    @Before
+    fun with24Hours() = ShadowSettings.set24HourTimeFormat(true)
 
     @Test
     fun transit_matchesNavalObservatory() {

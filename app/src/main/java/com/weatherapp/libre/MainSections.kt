@@ -2,15 +2,19 @@
 package com.weatherapp.libre
 
 import android.content.res.ColorStateList
+import android.text.format.DateFormat
+import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.os.bundleOf
 import androidx.core.view.AccessibilityDelegateCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import androidx.core.widget.TextViewCompat
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.databinding.ItemSectionRowBinding
 import com.weatherapp.theme.ColorPalette
@@ -43,9 +47,18 @@ class MainSections(
         val row = ItemSectionRowBinding.inflate(activity.layoutInflater, list, false)
         row.ivSectionIcon.setImageResource(section.iconRes())
         row.tvSectionName.setText(section.nameRes())
+        if (activity.resources.configuration.fontScale > 1f && !DateFormat.is24HourFormat(activity)) wrapFact(row.tvSectionFact)
         row.layoutSectionButton.setOnClickListener { if (section == open) close() else openAndScroll(section) }
         ViewCompat.setAccessibilityDelegate(row.layoutSectionButton, ButtonRole)
         return row
+    }
+
+    /** A range with AM and PM can be too long for one line of enlarged letters: the line may then be two or more. */
+    private fun wrapFact(fact: TextView) {
+        TextViewCompat.setAutoSizeTextTypeWithDefaults(fact, TextViewCompat.AUTO_SIZE_TEXT_TYPE_NONE)
+        fact.setTextSize(TypedValue.COMPLEX_UNIT_SP, FACT_SP)
+        fact.maxLines = Int.MAX_VALUE
+        fact.layoutParams = fact.layoutParams.apply { height = ViewGroup.LayoutParams.WRAP_CONTENT }
     }
 
     /** Puts the rows and pages in the order of Organize Menu, and hides what is hidden there. An open page that is hidden closes. */
@@ -150,6 +163,7 @@ class MainSections(
     private companion object {
         const val STATE = "main_sections"
         const val IS_AT_TOP = "is_at_top"
+        const val FACT_SP = 13f
 
         val PAGES: Map<InlineSubTab, Int> = mapOf(
             InlineSubTab.HOURLY to R.id.layoutInlineHourlyContainer,

@@ -13,10 +13,16 @@ import java.time.ZoneId
  * today's list already has a current twilight. In a zone about 12 hours off the place's own, both lists can have the same
  * noon: a row that is on both is shown once.
  */
-fun naturalLightRows(date: LocalDate, zoneId: ZoneId, observer: Observer, nowInstant: Instant): List<SolarPhaseDetail> {
+fun naturalLightRows(
+    date: LocalDate,
+    zoneId: ZoneId,
+    observer: Observer,
+    nowInstant: Instant,
+    is24Hour: Boolean
+): List<SolarPhaseDetail> {
     fun phasesOf(day: LocalDate) =
         SolarLightingEngine.solarPhasesOfDate(day, zoneId, observer, nowInstant)
-            .map { SolarPhaseText.withShownMinutes(it, zoneId) }
+            .map { SolarPhaseText.withShownMinutes(it, zoneId, is24Hour) }
 
     val phases = phasesOf(date)
     val isToday = date == nowInstant.atZone(zoneId).toLocalDate()

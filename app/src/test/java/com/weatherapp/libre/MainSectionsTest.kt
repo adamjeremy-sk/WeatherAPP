@@ -24,6 +24,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.LocalTime
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-w360dp-h740dp-xhdpi")
@@ -36,6 +37,7 @@ class MainSectionsTest {
 
     @Before
     fun setUp() {
+        ShadowSettings.set24HourTimeFormat(true)
         screen = MainScreenHarness()
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
         screen.preferences.storeForecast(montreal, montrealZone, minutesAgo(0), -7.5)

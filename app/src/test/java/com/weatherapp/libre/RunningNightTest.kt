@@ -18,6 +18,7 @@ import com.weatherapp.libre.golden.UsnoRiseSet
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +35,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import org.robolectric.shadows.ShadowSettings
 
 /** Calgary, the night from Wednesday 11 to Thursday 12 November 2026, three days after new moon. */
 @RunWith(RobolectricTestRunner::class)
@@ -113,6 +115,9 @@ class RunningNightTest {
         DarkSkyManager().calculateDarkSkyWindows(listOf(WEDNESDAY), zone, calgary).single().windows
             .single { !now.isBefore(it.startUtc) && now.isBefore(it.endUtc) }
     }
+
+    @Before
+    fun with24Hours() = ShadowSettings.set24HourTimeFormat(true)
 
     @Test
     fun nightVisibility_atOneOClockStartsWithTheRunningPeriodAndThenTheComingNight() {

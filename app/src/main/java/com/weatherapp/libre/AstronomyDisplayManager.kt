@@ -481,7 +481,7 @@ class AstronomyDisplayManager(
         }
 
         val observer = buildObserver(location)
-        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, AstroDisplayTime.momentOfTheMinute(nowInstant)))
+        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, AstroDisplayTime.momentOfTheMinute(nowInstant), android.text.format.DateFormat.is24HourFormat(activity)))
     }
 
     fun promptSetSolarAlarm(item: SolarPhaseDetail, now: Instant = Instant.now()) {
@@ -500,7 +500,7 @@ class AstronomyDisplayManager(
         val alarmZdt = ZonedDateTime.ofInstant(alarmInstant, zoneId)
         val phaseZdt = ZonedDateTime.ofInstant(AstroDisplayTime.nearestMinute(startInstant), zoneId)
 
-        val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
+        val formatter = timeFormatter(activity)
         val alarmFormatted = alarmZdt.format(formatter)
         val phaseFormatted = phaseZdt.format(formatter)
         // The clock app reads hour and minute in the phone's zone

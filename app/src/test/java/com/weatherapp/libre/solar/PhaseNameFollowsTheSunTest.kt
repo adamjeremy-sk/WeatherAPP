@@ -23,7 +23,7 @@ class PhaseNameFollowsTheSunTest {
 
         fun altitude(instant: Instant): Double = SolarPositionEngine.computeTopocentric(instant, observer).trueAltitudeDegrees
         fun at(localTime: String): Instant = LocalDateTime.parse(localTime).atZone(zone).toInstant()
-        fun list(date: LocalDate, now: Instant = LONG_AGO): List<SolarPhaseDetail> = naturalLightRows(date, zone, observer, now)
+        fun list(date: LocalDate, now: Instant = LONG_AGO): List<SolarPhaseDetail> = naturalLightRows(date, zone, observer, now, is24Hour = true)
         fun current(now: Instant): SolarPhaseDetail? = SolarLightingEngine.currentSolarPhase(zone, observer, now)
     }
 

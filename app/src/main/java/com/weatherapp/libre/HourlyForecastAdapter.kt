@@ -1,7 +1,6 @@
 package com.weatherapp.libre
 
 import com.weatherapp.theme.ColorPalette
-import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -137,7 +136,6 @@ class HourlyForecastAdapter(
         fun bind(item: HourlyListItem.HourRow) {
             val forecast = item.forecast
             val context = binding.root.context
-            val is24Hour = DateFormat.is24HourFormat(context)
 
             val zoneId = try {
                 if (!locationTimezone.isNullOrEmpty()) ZoneId.of(locationTimezone) else ZoneId.systemDefault()
@@ -148,8 +146,7 @@ class HourlyForecastAdapter(
             val timeText = if (item.isCurrentHour) {
                 context.getString(R.string.label_now)
             } else {
-                val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-                forecast.time.atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+                forecast.time.atZone(zoneId).format(timeFormatter(context))
             }
             binding.tvHourlyTime.text = timeText
 

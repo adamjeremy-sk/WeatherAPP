@@ -4,6 +4,7 @@ import com.weatherapp.theme.ColorPalette
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemDarkSkyWindowBinding
 import java.time.ZoneId
@@ -36,6 +37,9 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
             parent,
             false
         )
+        if (parent.context.hasLargeLetters) {
+            stackUnder(binding.tvWindowQuality.parent as LinearLayout, binding.tvWindowTimeRange.parent as LinearLayout)
+        }
         return ViewHolder(binding)
     }
 
@@ -50,12 +54,11 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: DarkSkyWindow) {
-            val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
-            val startLocal = shownStart.format(formatter)
-            val endLocal = AstroDisplayTime.nearestMinute(item.endUtc).atZone(zoneId).format(formatter)
-
             val context = binding.root.context
+            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
+            val startLocal = unbroken(timeOfDay(context, item.startUtc, zoneId))
+            val endLocal = unbroken(timeOfDay(context, item.endUtc, zoneId))
+
             binding.tvWindowTimeRange.text = "$startLocal – $endLocal"
             binding.tvWindowMoonStatus.text = item.getLocalizedMoonStatus(context)
             binding.tvWindowQuality.text = item.getLocalizedQualityLabel(context)

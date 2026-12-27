@@ -59,9 +59,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
             val dateFmt = DateTimeFormatter.ofPattern(binding.root.context.getString(R.string.date_pattern_short), Locale.getDefault())
             val dateStr = item.date.atStartOfDay(zoneId).format(dateFmt).uppercase(Locale.getDefault())
 
-            val timeFmt = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-
-            fun shown(instant: Instant): String = AstroDisplayTime.nearestMinute(instant).atZone(zoneId).format(timeFmt)
+            fun shown(instant: Instant): String = unbroken(timeOfDay(binding.root.context, instant, zoneId))
 
             val context = binding.root.context
             val illumPct = (item.illumination * 100).roundToInt()

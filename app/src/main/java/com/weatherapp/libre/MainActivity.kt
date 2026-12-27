@@ -4,6 +4,7 @@ import com.weatherapp.theme.BoutiqueThemeEngine
 import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -43,6 +44,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var easterEggManager: EasterEggManager
     lateinit var alertBannerManager: AlertBannerManager
 
+    /** The phone's clock setting with which this screen was written. */
+    private var writtenWith24Hours = false
+
     companion object {
         const val EXTRA_REOPEN_THEME_SETTINGS = "extra_reopen_theme_settings"
 
@@ -61,6 +65,7 @@ class MainActivity : AppCompatActivity() {
         AppCompatDelegate.setDefaultNightMode(ThemeManager.nightModeFor(savedTheme))
 
         super.onCreate(savedInstanceState)
+        writtenWith24Hours = DateFormat.is24HourFormat(this)
         enableEdgeToEdge()
 
         binding = ActivityMainBinding.inflate(layoutInflater)
@@ -203,6 +208,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Unlike another language, another 12/24-hour setting does not make Android build the screen again, so it is done here.
+        if (DateFormat.is24HourFormat(this) != writtenWith24Hours) return recreate()
         updateStickyTabsPosition()
         weatherDisplayManager.updateAlertBanner()
         NotificationPermission.onAppInFront(this)

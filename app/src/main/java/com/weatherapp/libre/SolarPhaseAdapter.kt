@@ -31,6 +31,7 @@ class SolarPhaseAdapter(
             parent,
             false
         )
+        if (parent.context.hasLargeLetters) stackRange(binding)
         return ViewHolder(binding)
     }
 

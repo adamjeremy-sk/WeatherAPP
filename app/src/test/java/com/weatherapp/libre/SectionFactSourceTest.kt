@@ -61,7 +61,7 @@ class SectionFactSourceTest {
     // Natural Light
 
     private fun rows(date: String, place: LocationItem = edmonton, zoneId: ZoneId = mountainTime): List<SolarPhaseDetail> = naturalLightRows(
-        LocalDate.parse(date), zoneId, Observer(place.latitude, place.longitude, place.elevationMeters), at("2000-01-01T00:00", zoneId)
+        LocalDate.parse(date), zoneId, Observer(place.latitude, place.longitude, place.elevationMeters), at("2000-01-01T00:00", zoneId), is24Hour = true
     )
 
     private fun endOf(kind: SolarPhaseKind, date: String): String = rows(date).single { it.kind == kind }.timeRangeText.substringAfter(" – ")

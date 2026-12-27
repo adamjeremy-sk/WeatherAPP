@@ -660,8 +660,6 @@
     <string name="alert_banner_multiple_sources">Multiple alert sources</string>
     <string name="alert_details_title">Active Weather Alerts</string>
     <string name="cd_dismiss_alert">Dismiss: %1$s</string>
-    <!-- Date and time of an alert; the alert log and the "Issued" time leave out the last " z", the zone\'s short name -->
-    <string name="alert_time_pattern">EEE, MMM d • h:mm a z</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Red</string>
@@ -696,7 +694,6 @@
     <string name="widget_labeled_value">%1$s: %2$s</string>
     <string name="date_pattern_short">EEE, MMM d</string>
     <string name="date_pattern_short_year">EEE, MMM d, yyyy</string>
-    <string name="date_pattern_short_time">EEE, MMM d • h:mm a</string>
     <string name="aqi_good">Good</string>
     <string name="aqi_moderate">Moderate</string>
     <string name="aqi_sensitive">Sensitive</string>

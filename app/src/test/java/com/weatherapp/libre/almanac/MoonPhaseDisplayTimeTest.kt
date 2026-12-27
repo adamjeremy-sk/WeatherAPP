@@ -25,6 +25,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.TimeZone
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -53,6 +54,7 @@ class MoonPhaseDisplayTimeTest {
     @Before
     fun saveZone() {
         savedZone = TimeZone.getDefault()
+        ShadowSettings.set24HourTimeFormat(true)
     }
 
     @After

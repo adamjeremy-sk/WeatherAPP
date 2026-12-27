@@ -111,6 +111,7 @@ class MainScreenPlaceChangeTest {
 
     @Test
     fun anOldStoredForecastOfTheNewPlaceIsShownWithItsTime() {
+        ShadowSettings.set24HourTimeFormat(false)
         val fetched = minutesAgo(5 * 60)
         screen.preferences.storeForecast(montreal, montrealZone, fetched, -7.5)
         screen.open()

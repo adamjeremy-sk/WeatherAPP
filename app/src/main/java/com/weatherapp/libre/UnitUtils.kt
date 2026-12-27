@@ -3,7 +3,6 @@ package com.weatherapp.libre
 import android.content.Context
 import java.time.ZonedDateTime
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 object UnitUtils {
@@ -150,8 +149,6 @@ object UnitUtils {
             java.time.ZoneId.systemDefault()
         }
         val now = java.time.ZonedDateTime.ofInstant(nowInstant, zoneId)
-        val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-        val formatter = java.time.format.DateTimeFormatter.ofPattern(pattern, java.util.Locale.getDefault())
-        return now.format(formatter)
+        return now.format(timeFormatter(is24Hour))
     }
 }
