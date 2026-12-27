@@ -4,6 +4,7 @@ package com.weatherapp.libre
 import android.content.Context
 import androidx.work.Configuration
 import androidx.work.ListenableWorker
+import androidx.work.WorkManager
 import androidx.work.Worker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
@@ -24,6 +25,14 @@ fun initializeWorkManagerWithoutWidgetSync(context: Context) {
     WorkManagerTestInitHelper.initializeTestWorkManager(
         context, Configuration.Builder().setExecutor { }.setWorkerFactory(factory).build()
     )
+}
+
+/**
+ * Placing a widget asks for a sync, unless one was placed in the 10 seconds before. That sync never ends here, and while it
+ * is there a widget without a forecast says that it is loading.
+ */
+fun endTheSyncOfANewWidget(context: Context) {
+    WorkManager.getInstance(context).cancelUniqueWork(WidgetSyncWorker.WORK_NAME_IMMEDIATE).result.get()
 }
 
 private class DoNothingWorker(context: Context, params: WorkerParameters) : Worker(context, params) {

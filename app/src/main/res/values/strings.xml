@@ -25,21 +25,25 @@
     <string name="gusts_secondary_format">Gusts: %1$s</string>
     <string name="title_theme">Theme</string>
     <string name="subtab_current_weather">Current Weather</string>
-    <string name="subtab_seven_day">7-Day Forecast</string>
     <string name="title_seven_day_forecast">7-Day Forecast</string>
-    <string name="title_seven_day_placement">7-Day Forecast Placement</string>
-    <string name="desc_seven_day_placement_inline">Displayed inline below Current Weather and Hourly Forecast.</string>
-    <string name="desc_seven_day_placement_menu">Displayed as a dedicated page in the dropdown menu.</string>
     <string name="title_organize_menu">Menu Organization</string>
-    <string name="desc_organize_menu">Reorder items, toggle visibility, and set default launch page.</string>
-    <string name="organize_menu_explanation">Drag rows to reorder the menu. Use the switch to show or hide an item. Long-press a row to make it the default page on launch.</string>
+    <string name="desc_organize_menu">Reorder the sections of the main page, hide some, and choose the one that is open at the start.</string>
+    <string name="organize_menu_explanation">Drag the handle of a row to move its section on the main page. Use the switch to show or hide it. Long-press a row to have its section open when the app starts; long-press it again to start with all sections closed.</string>
     <string name="badge_default">Default</string>
-    <string name="toast_cannot_disable_default">Default launch page cannot be hidden.</string>
-    <string name="toast_default_set">Default launch page set to %1$s</string>
+    <string name="toast_default_set">Open when the app starts: %1$s</string>
+    <string name="toast_default_cleared">All sections are closed when the app starts</string>
+    <string name="cd_menu_row_start_section">%1$s, start section</string>
+    <string name="cd_menu_row_shown">shown</string>
+    <string name="cd_menu_row_hidden">hidden</string>
+    <string name="cd_menu_row_action_hide">hide it</string>
+    <string name="cd_menu_row_action_show">show it</string>
+    <string name="cd_menu_row_action_choose">open it when the app starts</string>
+    <string name="cd_menu_row_action_unchoose">start with all sections closed</string>
+    <string name="cd_menu_row_action_up">Move up</string>
+    <string name="cd_menu_row_action_down">Move down</string>
+    <string name="cd_menu_row_moved">%1$s, now number %2$d of %3$d</string>
     <string name="btn_reset_default">Reset to Default</string>
     <string name="label_num_separators">Number of Separators</string>
-    <string name="label_show_seven_day_menu">Show 7-Day Forecast in Menu</string>
-    <string name="desc_show_seven_day_menu">Display 7-Day Forecast as a dropdown menu item</string>
     <string name="label_separator">Separator</string>
     <string name="title_settings">System</string>
     <string name="title_system">System</string>
@@ -71,11 +75,6 @@
     <string name="alert_log_clear_confirm">Clear all alert log entries?</string>
 
     <!-- Sub-Tab Navigation Titles -->
-    <string name="subtab_current">Current Weather</string>
-    <string name="subtab_hourly">Hourly Forecast</string>
-    <string name="subtab_natural_light">Natural Light</string>
-    <string name="subtab_dark_sky">True Dark Sky</string>
-    <string name="subtab_night_vis">Night Visibility</string>
     <string name="subtab_solunar">Solunar Activity</string>
 
     <!-- Dropdown Options -->
@@ -84,11 +83,6 @@
     <string name="option_today">Today</string>
     <string name="option_tomorrow">Tomorrow</string>
     <string name="option_next_7_days">Next 7 Days</string>
-
-    <!-- Section Titles -->
-    <string name="title_dark_sky">True Dark Sky Window</string>
-    <string name="title_night_vis">Night Visibility Forecast</string>
-    <string name="title_solunar">Solunar Activity Forecast</string>
 
     <!-- Classification & Rating Labels -->
     <string name="quality_excellent">Excellent</string>
@@ -334,8 +328,6 @@
     <string name="label_sunlight_duration">Sunlight duration</string>
     <string name="label_moon_phase_cycle">Moon Phase &amp; Cycle</string>
 
-    <string name="label_daily_high">Daily High</string>
-    <string name="label_daily_low">Daily Low</string>
     <string name="label_high">High</string>
     <string name="label_low">Low</string>
     <string name="label_air_quality">Air Quality</string>
@@ -740,4 +732,23 @@
         <item>W</item>
         <item>NW</item>
     </string-array>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">at %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • %3$d%% precip.</string>
+    <string name="cd_fact_next_hour_precipitation">at %1$s, %2$s, chance of precipitation %3$d%%</string>
+    <string name="fact_tomorrow">Tomorrow: %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">tomorrow, high %1$s, low %2$s</string>
+    <string name="fact_light_until">%1$s until %2$s</string>
+    <string name="fact_light_event">%1$s at %2$s</string>
+    <string name="fact_hours">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">from %1$s to %2$s, quality: %3$s</string>
+    <string name="cd_fact_night">darkest from %1$s to %2$s: %3$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">rating %1$d out of 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$s</string>
+    <string name="cd_fact_moon">next phase: %1$s, %2$s</string>
+    <string name="fact_moon_today">%1$s today, %2$s</string>
+    <string name="cd_fact_moon_today">next phase: %1$s today at %2$s</string>
 </resources>

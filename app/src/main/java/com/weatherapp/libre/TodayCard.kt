@@ -119,7 +119,7 @@ class TodayCard(
 
     private fun showSun(solar: SolarDaySummary?, zoneId: ZoneId) {
         fun time(instant: Instant?, noneRes: Int): String =
-            if (instant != null) astronomyManager.formatInstant(instant, zoneId, is24Hour) else activity.getString(noneRes)
+            if (instant != null) timeOfDay(activity, instant, zoneId) else activity.getString(noneRes)
 
         fun azimuth(degrees: Int?): String = degrees?.let { "$it° (${UnitUtils.getDegreesToCompass(activity, it.toDouble())})" } ?: "—"
 

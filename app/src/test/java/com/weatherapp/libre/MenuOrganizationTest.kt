@@ -67,7 +67,7 @@ class MenuOrganizationTest {
 
     @Test
     fun testMenuOrderPreferenceRoundTrip() {
-        val initialOrder = prefs.getMenuOrder()
+        val initialOrder = prefs.menu.getMenuOrder()
         assertEquals(10, initialOrder.size)
         assertEquals("CURRENT", initialOrder[0])
         assertEquals("SEPARATOR", initialOrder[3])
@@ -84,133 +84,50 @@ class MenuOrganizationTest {
             "SEPARATOR",
             "LUNAR_CALENDAR"
         )
-        prefs.saveMenuOrder(customOrder)
+        prefs.menu.saveMenuOrder(customOrder)
 
-        val retrievedOrder = prefs.getMenuOrder()
+        val retrievedOrder = prefs.menu.getMenuOrder()
         assertEquals(customOrder, retrievedOrder)
     }
 
     @Test
     fun testSeparatorCountRoundTripAndClamping() {
-        assertEquals(2, prefs.getMenuOrder().count { it == "SEPARATOR" })
+        assertEquals(2, prefs.menu.getMenuOrder().count { it == "SEPARATOR" })
     }
 
     @Test
     fun testEnabledFlagsPreferenceRoundTrip() {
-        val initialFlags = prefs.getMenuEnabledFlags()
+        val initialFlags = prefs.menu.getMenuEnabledFlags()
         assertTrue(initialFlags.values.all { it })
 
         val customFlags = initialFlags.toMutableMap()
         customFlags[InlineSubTab.SOLUNAR] = false
-        prefs.saveMenuEnabledFlags(customFlags)
+        prefs.menu.saveMenuEnabledFlags(customFlags)
 
-        val retrievedFlags = prefs.getMenuEnabledFlags()
+        val retrievedFlags = prefs.menu.getMenuEnabledFlags()
         assertFalse(retrievedFlags[InlineSubTab.SOLUNAR]!!)
         assertTrue(retrievedFlags[InlineSubTab.CURRENT]!!)
     }
 
     @Test
     fun testDefaultLaunchSubTabPreferenceRoundTrip() {
-        assertEquals(InlineSubTab.CURRENT, prefs.getDefaultLaunchSubTab())
+        assertEquals("Without a choice", InlineSubTab.SEVEN_DAY, prefs.menu.getDefaultLaunchSubTab())
 
-        prefs.saveDefaultLaunchSubTab(InlineSubTab.HOURLY)
-        assertEquals(InlineSubTab.HOURLY, prefs.getDefaultLaunchSubTab())
+        prefs.menu.saveDefaultLaunchSubTab(InlineSubTab.HOURLY)
+        assertEquals(InlineSubTab.HOURLY, prefs.menu.getDefaultLaunchSubTab())
     }
 
     @Test
     fun testLaunchResolutionFreshVsRecreation() {
-        prefs.saveDefaultLaunchSubTab(InlineSubTab.SOLUNAR)
+        prefs.menu.saveDefaultLaunchSubTab(InlineSubTab.SOLUNAR)
         prefs.saveInlineSubTab(InlineSubTab.HOURLY.ordinal)
 
         val isFreshLaunch = true
-        val freshResolved = if (isFreshLaunch) prefs.getDefaultLaunchSubTab() else InlineSubTab.entries[prefs.getSavedInlineSubTab()]
+        val freshResolved = if (isFreshLaunch) prefs.menu.getDefaultLaunchSubTab() else InlineSubTab.entries[prefs.getSavedInlineSubTab()]
         assertEquals(InlineSubTab.SOLUNAR, freshResolved)
 
         val isRecreation = false
-        val recreationResolved = if (isRecreation) prefs.getDefaultLaunchSubTab() else InlineSubTab.entries[prefs.getSavedInlineSubTab()]
+        val recreationResolved = if (isRecreation) prefs.menu.getDefaultLaunchSubTab() else InlineSubTab.entries[prefs.getSavedInlineSubTab()]
         assertEquals(InlineSubTab.HOURLY, recreationResolved)
-    }
-
-    @Test
-    fun testActiveTabValidityEdgeCase() {
-        prefs.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
-
-        fun resolveActiveTabAfterToggle(
-            activeTab: InlineSubTab,
-            showSevenDayInMenu: Boolean,
-            enabledFlags: Map<InlineSubTab, Boolean>
-        ): InlineSubTab {
-            val isEnabled = enabledFlags[activeTab] ?: true
-            val isSevenDayInvalid = (activeTab == InlineSubTab.SEVEN_DAY && !showSevenDayInMenu)
-            return if (!isEnabled || isSevenDayInvalid) {
-                prefs.getDefaultLaunchSubTab()
-            } else {
-                activeTab
-            }
-        }
-
-        // Active tab HOURLY is enabled -> stays HOURLY
-        val flags1 = mapOf(InlineSubTab.HOURLY to true)
-        assertEquals(InlineSubTab.HOURLY, resolveActiveTabAfterToggle(InlineSubTab.HOURLY, false, flags1))
-
-        // Active tab HOURLY is disabled -> bumped to DEFAULT (CURRENT)
-        val flags2 = mapOf(InlineSubTab.HOURLY to false)
-        assertEquals(InlineSubTab.CURRENT, resolveActiveTabAfterToggle(InlineSubTab.HOURLY, false, flags2))
-
-        // Active tab SEVEN_DAY with menu mode OFF -> bumped to DEFAULT (CURRENT)
-        assertEquals(InlineSubTab.CURRENT, resolveActiveTabAfterToggle(InlineSubTab.SEVEN_DAY, false, mapOf(InlineSubTab.SEVEN_DAY to true)))
-    }
-
-    @Test
-    fun testSevenDayInlineVisibilityPredicate() {
-        fun is7DayVisible(isSevenDayAsMenuItem: Boolean, subTab: InlineSubTab): Boolean {
-            val isInlineMode = !isSevenDayAsMenuItem
-            return isInlineMode && (subTab == InlineSubTab.CURRENT || subTab == InlineSubTab.HOURLY)
-        }
-
-        assertTrue(is7DayVisible(isSevenDayAsMenuItem = false, subTab = InlineSubTab.CURRENT))
-        assertTrue(is7DayVisible(isSevenDayAsMenuItem = false, subTab = InlineSubTab.HOURLY))
-        assertFalse(is7DayVisible(isSevenDayAsMenuItem = false, subTab = InlineSubTab.NATURAL_LIGHT))
-        assertFalse(is7DayVisible(isSevenDayAsMenuItem = false, subTab = InlineSubTab.SEVEN_DAY))
-
-        assertFalse(is7DayVisible(isSevenDayAsMenuItem = true, subTab = InlineSubTab.CURRENT))
-        assertFalse(is7DayVisible(isSevenDayAsMenuItem = true, subTab = InlineSubTab.HOURLY))
-        assertFalse(is7DayVisible(isSevenDayAsMenuItem = true, subTab = InlineSubTab.SEVEN_DAY))
-    }
-
-    @Test
-    fun testBuildMenuListFromOrderAndFlags() {
-        prefs.saveSevenDayAsMenuItem(true)
-        val order = listOf("HOURLY", "CURRENT", "SEPARATOR", "SEVEN_DAY", "SOLUNAR")
-        val flags = mapOf(
-            InlineSubTab.HOURLY to true,
-            InlineSubTab.CURRENT to true,
-            InlineSubTab.SEVEN_DAY to false,
-            InlineSubTab.SOLUNAR to true
-        )
-
-        fun buildVisibleMenuItems(sevenDayInMenu: Boolean, orderList: List<String>, enabledMap: Map<InlineSubTab, Boolean>): List<String> {
-            val result = mutableListOf<String>()
-            for (item in orderList) {
-                if (item == "SEPARATOR") {
-                    result.add("SEPARATOR")
-                    continue
-                }
-                val subTab = InlineSubTab.valueOf(item)
-                if (subTab == InlineSubTab.SEVEN_DAY && !sevenDayInMenu) continue
-                if (enabledMap[subTab] == true) {
-                    result.add(item)
-                }
-            }
-            return result
-        }
-
-        val visibleTabs = buildVisibleMenuItems(
-            sevenDayInMenu = prefs.getSevenDayAsMenuItem(),
-            orderList = order,
-            enabledMap = flags
-        )
-
-        assertEquals(listOf("HOURLY", "CURRENT", "SEPARATOR", "SOLUNAR"), visibleTabs)
     }
 }

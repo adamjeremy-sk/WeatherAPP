@@ -3,7 +3,9 @@ package com.weatherapp.libre
 
 import android.app.Application
 import android.os.Bundle
+import android.provider.Settings
 import android.view.View
+import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
@@ -11,12 +13,14 @@ import androidx.recyclerview.widget.RecyclerView
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
+import org.junit.Assert.assertTrue
 import org.robolectric.Robolectric
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.shadows.ShadowDialog
 import java.io.IOException
+import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
@@ -99,17 +103,38 @@ fun LocationPreferences.storeForecastFile(place: LocationItem, json: String, fet
 /** A forecast of 0 minutes ago is fresh: of the date that it is at the place, whenever the test runs. */
 fun minutesAgo(minutes: Long): Instant = Instant.now().minus(minutes, ChronoUnit.MINUTES)
 
+/** Waits for the next [unit] when this one ends within [seconds], for what must not go on into it. */
+fun keepClearOfTheEndOf(unit: ChronoUnit, seconds: Long) {
+    val now = Instant.now()
+    val left = Duration.between(now, now.truncatedTo(unit).plus(1, unit))
+    if (left.seconds < seconds) Thread.sleep(left.toMillis() + 50)
+}
+
+private val PAGE_IDS = mapOf(
+    InlineSubTab.HOURLY to R.id.layoutInlineHourlyContainer,
+    InlineSubTab.SEVEN_DAY to R.id.layoutInlineSevenDayContainer,
+    InlineSubTab.NATURAL_LIGHT to R.id.layoutInlineGoldenHourContainer,
+    InlineSubTab.LUNAR_CALENDAR to R.id.layoutInlineLunarCalendarContainer,
+    InlineSubTab.NIGHT_VISIBILITY to R.id.layoutInlineNightVisibilityContainer,
+    InlineSubTab.DARK_SKY to R.id.layoutInlineDarkSkyContainer,
+    InlineSubTab.SOLUNAR to R.id.layoutInlineSolunarContainer
+)
+
 /** The main screen with Edmonton, Montreal and Sydney on its tabs. Call [open] after the forecasts are stored, and [close] at the end. */
 class MainScreenHarness {
     val app: Application = RuntimeEnvironment.getApplication()
     val network = DeadNetwork()
     val preferences = LocationPreferences(app)
     lateinit var controller: ActivityController<MainActivity>
+
+    /** The version that [open] starts. */
+    var versionCode = BuildConfig.VERSION_CODE
     private val previousZone: TimeZone = TimeZone.getDefault()
 
     val main: MainActivity get() = controller.get()
 
     init {
+        keepClearOfTheEndOf(ChronoUnit.HOURS, seconds = 60) // a forecast of 0 minutes ago would be one of yesterday
         initializeWorkManagerWithoutWidgetSync(app)
         preferences.setFirstLaunchCompleted()
         preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_OUT)
@@ -122,9 +147,15 @@ class MainScreenHarness {
     fun open(state: Bundle? = null): MainActivity {
         controller = Robolectric.buildActivity(MainActivity::class.java)
         main.repository = WeatherRepository(OkHttpClient.Builder().addInterceptor(network).build())
+        main.versionCode = versionCode
         if (state == null) controller.setup() else controller.setup(state)
         idle()
         return main
+    }
+
+    /** Whether the page glides or jumps to a place, as the user sets it for the whole phone. */
+    fun setAnimations(areOn: Boolean) {
+        Settings.Global.putFloat(app.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, if (areOn) 1f else 0f)
     }
 
     /** What a turn of the phone does: this activity ends and a new one starts from its saved state. */
@@ -138,6 +169,12 @@ class MainScreenHarness {
         controller.pause().stop()
         idle()
         controller.start().resume()
+        idle()
+    }
+
+    /** From here on only the test moves the clock on: the screen's own tick would bring the real time back. */
+    fun holdTheClock() {
+        controller.pause()
         idle()
     }
 
@@ -163,6 +200,29 @@ class MainScreenHarness {
     }
 
     fun text(id: Int): String = main.findViewById<TextView>(id).text.toString()
+
+    /** The page of a section, by its view id. */
+    fun page(section: InlineSubTab): View = main.findViewById(PAGE_IDS.getValue(section))
+
+    /** The row of a section: the view just above its page. */
+    fun row(section: InlineSubTab): View = (page(section).parent as ViewGroup).let { it.getChildAt(it.indexOfChild(page(section)) - 1) }
+
+    /** What the user taps of the row, and what a screen reader reads. */
+    fun button(section: InlineSubTab): View = row(section).findViewById(R.id.layoutSectionButton)
+
+    fun tap(section: InlineSubTab) {
+        assertTrue("$section has no row", row(section).visibility == View.VISIBLE && button(section).performClick())
+        idle()
+    }
+
+    /** The sections whose page is on the screen. */
+    fun openPages(): List<InlineSubTab> = PAGE_IDS.keys.filter { page(it).visibility == View.VISIBLE }
+
+    /** The sections that have a row, in their order on the screen. */
+    fun shownRows(): List<InlineSubTab> {
+        val list = main.findViewById<ViewGroup>(R.id.layoutSections)
+        return PAGE_IDS.keys.filter { row(it).visibility == View.VISIBLE }.sortedBy { list.indexOfChild(row(it)) }
+    }
 
     /** The texts of every row of the list [id]. */
     fun rowsOf(id: Int): List<List<String>> {

@@ -24,21 +24,25 @@
     <string name="gusts_secondary_format">Rafales : %1$s</string>
     <string name="title_theme">Thème</string>
     <string name="subtab_current_weather">Météo actuelle</string>
-    <string name="subtab_seven_day">Prévisions sur 7 jours</string>
     <string name="title_seven_day_forecast">Prévisions sur 7 jours</string>
-    <string name="title_seven_day_placement">Emplacement des prévisions sur 7 jours</string>
-    <string name="desc_seven_day_placement_inline">Affiché en ligne sous la météo actuelle et les prévisions horaires.</string>
-    <string name="desc_seven_day_placement_menu">Affiché en tant que page dédiée dans le menu déroulant.</string>
     <string name="title_organize_menu">Organisation du menu</string>
-    <string name="desc_organize_menu">Réorganisez les éléments, basculez la visibilité et définissez la page de lancement par défaut.</string>
-    <string name="organize_menu_explanation">Faites glisser les lignes pour réorganiser le menu. Utilisez l\'interrupteur pour afficher ou masquer un élément. Appuyez longuement sur une ligne pour en faire la page par défaut au lancement.</string>
+    <string name="desc_organize_menu">Réorganisez les sections de la page principale, masquez-en et choisissez celle qui est ouverte au démarrage.</string>
+    <string name="organize_menu_explanation">Faites glisser la poignée d\'une ligne pour déplacer sa section sur la page principale. Utilisez l\'interrupteur pour l\'afficher ou la masquer. Appuyez longuement sur une ligne pour que sa section soit ouverte au démarrage ; appuyez de nouveau longuement pour que toutes les sections soient fermées.</string>
     <string name="badge_default">Par défaut</string>
-    <string name="toast_cannot_disable_default">La page de lancement par défaut ne peut pas être masquée.</string>
-    <string name="toast_default_set">Page de lancement par défaut définie sur %1$s</string>
+    <string name="toast_default_set">Section ouverte au démarrage : %1$s</string>
+    <string name="toast_default_cleared">Toutes les sections sont fermées au démarrage</string>
+    <string name="cd_menu_row_start_section">%1$s, section de départ</string>
+    <string name="cd_menu_row_shown">section affichée</string>
+    <string name="cd_menu_row_hidden">section masquée</string>
+    <string name="cd_menu_row_action_hide">masquer la section</string>
+    <string name="cd_menu_row_action_show">afficher la section</string>
+    <string name="cd_menu_row_action_choose">ouvrir la section au démarrage</string>
+    <string name="cd_menu_row_action_unchoose">garder toutes les sections fermées au démarrage</string>
+    <string name="cd_menu_row_action_up">Déplacer vers le haut</string>
+    <string name="cd_menu_row_action_down">Déplacer vers le bas</string>
+    <string name="cd_menu_row_moved">%1$s, maintenant en position %2$d sur %3$d</string>
     <string name="btn_reset_default">Réinitialiser par défaut</string>
     <string name="label_num_separators">Nombre de séparateurs</string>
-    <string name="label_show_seven_day_menu">Afficher les prévisions sur 7 jours dans le menu</string>
-    <string name="desc_show_seven_day_menu">Afficher les prévisions sur 7 jours en tant qu\'élément de menu déroulant</string>
     <string name="label_separator">Séparateur</string>
     <string name="title_settings">Système</string>
     <string name="title_system">Système</string>
@@ -68,20 +72,12 @@
     <string name="alert_log_sort">Trier</string>
     <string name="alert_log_filter">Filtrer</string>
     <string name="alert_log_clear_confirm">Effacer toutes les entrées du journal des alertes ?</string>
-    <string name="subtab_current">Météo actuelle</string>
-    <string name="subtab_hourly">Prévisions horaires</string>
-    <string name="subtab_natural_light">Lumière naturelle</string>
-    <string name="subtab_dark_sky">Ciel noir véritable</string>
-    <string name="subtab_night_vis">Visibilité nocturne</string>
     <string name="subtab_solunar">Activité solunaire</string>
     <string name="option_tonight">Ce soir</string>
     <string name="option_next_7_nights">Les 7 prochaines nuits</string>
     <string name="option_today">Aujourd\'hui</string>
     <string name="option_tomorrow">Demain</string>
     <string name="option_next_7_days">Les 7 prochains jours</string>
-    <string name="title_dark_sky">Fenêtre de ciel noir véritable</string>
-    <string name="title_night_vis">Prévisions de visibilité nocturne</string>
-    <string name="title_solunar">Prévisions d\'activité solunaire</string>
     <string name="quality_excellent">Excellent</string>
     <string name="quality_good">Bon</string>
     <string name="quality_moderate">Modéré</string>
@@ -286,8 +282,6 @@
     <string name="source_nws">Source : National Weather Service des États-Unis (NWS)</string>
     <string name="label_sunlight_duration">Durée d\'ensoleillement</string>
     <string name="label_moon_phase_cycle">Phase et cycle lunaires</string>
-    <string name="label_daily_high">Maximum du jour</string>
-    <string name="label_daily_low">Minimum du jour</string>
     <string name="label_high">Max</string>
     <string name="label_low">Min</string>
     <string name="label_air_quality">Qualité de l\'air</string>
@@ -685,4 +679,23 @@
         <item>O</item>
         <item>NO</item>
     </string-array>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">à %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • précip. %3$d %%</string>
+    <string name="cd_fact_next_hour_precipitation">à %1$s, %2$s, probabilité de précipitations %3$d %%</string>
+    <string name="fact_tomorrow">Demain : %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">demain, maximum %1$s, minimum %2$s</string>
+    <string name="fact_light_until">%1$s jusqu\'à %2$s</string>
+    <string name="fact_light_event">%1$s à %2$s</string>
+    <string name="fact_hours">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">de %1$s à %2$s, qualité : %3$s</string>
+    <string name="cd_fact_night">au plus sombre de %1$s à %2$s : %3$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">note de %1$d sur 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$s</string>
+    <string name="cd_fact_moon">prochaine phase : %1$s, %2$s</string>
+    <string name="fact_moon_today">%1$s aujourd\'hui à %2$s</string>
+    <string name="cd_fact_moon_today">prochaine phase : %1$s aujourd\'hui à %2$s</string>
 </resources>

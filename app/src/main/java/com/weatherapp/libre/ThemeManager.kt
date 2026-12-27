@@ -20,8 +20,7 @@ import com.weatherapp.libre.settings.getAaaTitleColor
 class ThemeManager(
     private val activity: AppCompatActivity,
     private val binding: ActivityMainBinding,
-    private val locationPreferences: LocationPreferences,
-    private val repository: WeatherRepository = WeatherRepository()
+    private val locationPreferences: LocationPreferences
 ) {
 
     var forecastAdapter: DayForecastAdapter? = null
@@ -123,8 +122,6 @@ class ThemeManager(
         binding.tvFeelsLike.setTextColor(palette.textSecondary)
         binding.root.findViewById<android.widget.ImageView>(R.id.ivMainConditionIcon)?.setColorFilter(palette.brandPrimary)
 
-        binding.root.findViewById<android.widget.TextView>(R.id.tvForecastHeaderTitle)?.setTextColor(palette.textPrimary)
-
         binding.root.findViewById<android.view.View>(R.id.cardHighTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempHighBg)
         binding.root.findViewById<android.view.View>(R.id.cardLowTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempLowBg)
         binding.root.findViewById<android.widget.ImageView>(R.id.ivHighTempIcon)?.setColorFilter(palette.tempHigh)
@@ -133,16 +130,6 @@ class ThemeManager(
         binding.root.findViewById<android.widget.TextView>(R.id.tvDailyLow)?.setTextColor(palette.tempLow)
 
         binding.layoutHeroSection.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-
-        binding.root.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnInlineMenu)?.apply {
-            setTextColor(palette.brandPrimary)
-            iconTint = ColorStateList.valueOf(palette.brandPrimary)
-            strokeColor = ColorStateList.valueOf(palette.dividerColor)
-            backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-            setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0)
-            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(this, ColorStateList.valueOf(palette.brandPrimary))
-            compoundDrawablePadding = (4 * density).toInt()
-        }
 
         binding.root.findViewById<android.widget.TextView>(R.id.tvInlineSelectedDate)?.setTextColor(palette.brandPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlinePrevDay)?.setColorFilter(palette.textPrimary)
@@ -182,9 +169,6 @@ class ThemeManager(
         binding.root.findViewById<android.widget.TextView>(R.id.tvMoonCyclePercentage)?.setTextColor(palette.textSecondary)
 
         // Astronomical utility sub-tabs theming
-        binding.root.findViewById<android.widget.TextView>(R.id.tvDarkSkyTitle)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvNightVisTitle)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSolunarTitle)?.setTextColor(palette.textPrimary)
         binding.root.findViewById<android.widget.TextView>(R.id.tvInlineLunarWeekTitle)?.setTextColor(palette.brandPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineLunarPrevWeek)?.setColorFilter(palette.textPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineLunarNextWeek)?.setColorFilter(palette.textPrimary)
@@ -227,6 +211,7 @@ class ThemeManager(
         inlineSolarPhaseAdapter?.setPalette(palette)
         hourlyForecastAdapter?.setPalette(palette)
         (activity as? MainActivity)?.astronomyManager?.updatePalette(palette)
+        (activity as? MainActivity)?.mainSections?.setPalette(palette)
 
         (activity as? MainActivity)?.weatherDisplayManager?.updateAlertBanner()
     }

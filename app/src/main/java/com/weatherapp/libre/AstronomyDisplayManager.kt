@@ -16,7 +16,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.libre.lunar.Observer
@@ -64,6 +63,10 @@ class AstronomyDisplayManager(
         set(value) { pickedLunarDate = value.takeIf { it != todayAtPlace() } }
     lateinit var inlineSolarPhaseAdapter: SolarPhaseAdapter
     var hourlyDisplayManager: HourlyDisplayManager? = null
+
+    /** The rows and pages of the main screen. */
+    var sections: MainSections? = null
+    var fillSevenDays: () -> Unit = {}
 
     val darkSkyManager = DarkSkyManager()
     val nightVisibilityManager = NightVisibilityManager()
@@ -158,13 +161,6 @@ class AstronomyDisplayManager(
         else -> 120L
     }
 
-    fun formatInstant(instant: Instant?, zoneId: ZoneId, is24Hour: Boolean = false): String {
-        if (instant == null) return "——"
-        val zdt = AstroDisplayTime.nearestMinute(instant).atZone(zoneId)
-        val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-        return zdt.format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
-    }
-
     /** Without a [timezone] the pages wait: a time in the phone's zone would be wrong for the place. */
     fun setLocation(location: LocationItem, timezone: String?) {
         if (timezone == null || location != currentLocationItem || timezone != locationTimezoneStr) {
@@ -176,155 +172,25 @@ class AstronomyDisplayManager(
         locationTimezoneStr = timezone
     }
 
+    /** Opens the page of [subTab] for [location] and closes the others; [InlineSubTab.CURRENT] closes all. */
     fun switchInlineSubTab(subTab: InlineSubTab, location: LocationItem, timezone: String?) {
-        activeInlineSubTab = subTab
+        openPage(subTab)
         setLocation(location, timezone)
-        locationPreferences.saveInlineSubTab(subTab.ordinal)
-
-        val weatherVis = if (subTab == InlineSubTab.CURRENT) View.VISIBLE else View.GONE
-        val hourlyVis = if (subTab == InlineSubTab.HOURLY) View.VISIBLE else View.GONE
-        val sevenDayVis = if (subTab == InlineSubTab.SEVEN_DAY) View.VISIBLE else View.GONE
-        val naturalLightVis = if (subTab == InlineSubTab.NATURAL_LIGHT) View.VISIBLE else View.GONE
-        val darkSkyVis = if (subTab == InlineSubTab.DARK_SKY) View.VISIBLE else View.GONE
-        val nightVisVis = if (subTab == InlineSubTab.NIGHT_VISIBILITY) View.VISIBLE else View.GONE
-        val solunarVis = if (subTab == InlineSubTab.SOLUNAR) View.VISIBLE else View.GONE
-        val lunarCalendarVis = if (subTab == InlineSubTab.LUNAR_CALENDAR) View.VISIBLE else View.GONE
-
-        activity.findViewById<View>(R.id.layoutWeatherDetailsContainer)?.visibility = weatherVis
-        activity.findViewById<View>(R.id.layoutHeroSection)?.visibility = weatherVis
-        activity.findViewById<View>(R.id.layoutInlineHourlyContainer)?.visibility = hourlyVis
-        activity.findViewById<View>(R.id.layoutInlineSevenDayContainer)?.visibility = sevenDayVis
-        activity.findViewById<View>(R.id.layoutInlineGoldenHourContainer)?.visibility = naturalLightVis
-        activity.findViewById<View>(R.id.layoutInlineDarkSkyContainer)?.visibility = darkSkyVis
-        activity.findViewById<View>(R.id.layoutInlineNightVisibilityContainer)?.visibility = nightVisVis
-        activity.findViewById<View>(R.id.layoutInlineSolunarContainer)?.visibility = solunarVis
-        activity.findViewById<View>(R.id.layoutInlineLunarCalendarContainer)?.visibility = lunarCalendarVis
-
-        val btnMenu = activity.findViewById<MaterialButton>(R.id.btnInlineMenu)
-        if (btnMenu != null) {
-            val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
-            val density = activity.resources.displayMetrics.density
-            btnMenu.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0)
-            androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(btnMenu, android.content.res.ColorStateList.valueOf(palette.brandPrimary))
-            btnMenu.compoundDrawablePadding = (4 * density).toInt()
-        }
-        when (subTab) {
-            InlineSubTab.CURRENT -> {
-                btnMenu?.text = activity.getString(R.string.subtab_current_weather)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-            }
-            InlineSubTab.HOURLY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_hourly_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-                hourlyDisplayManager?.rebuildHourlyList()
-            }
-            InlineSubTab.SEVEN_DAY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_seven_day)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-            }
-            InlineSubTab.NATURAL_LIGHT -> {
-                btnMenu?.text = activity.getString(R.string.subtab_natural_light_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_golden_hour)
-                updateInlineGoldenHourDisplay(location)
-            }
-            InlineSubTab.DARK_SKY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_dark_sky_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_moon_new)
-                updateDarkSkyDisplay(location)
-            }
-            InlineSubTab.NIGHT_VISIBILITY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_night_vis_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_visibility)
-                updateNightVisDisplay(location, currentHourlyCloudCoverMap)
-            }
-            InlineSubTab.SOLUNAR -> {
-                btnMenu?.text = activity.getString(R.string.subtab_solunar_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_moon_full)
-                updateSolunarDisplay(location)
-            }
-            InlineSubTab.LUNAR_CALENDAR -> {
-                btnMenu?.text = activity.getString(R.string.title_lunar_calendar)
-                btnMenu?.setIconResource(R.drawable.ic_moon)
-                updateInlineLunarCalendarDisplay(location)
-            }
-        }
-        updateSevenDayForecastVisibility(subTab)
+        sections?.show(subTab)
+        if (subTab == InlineSubTab.HOURLY) hourlyDisplayManager?.rebuildHourlyList()
+        if (subTab == InlineSubTab.SEVEN_DAY) fillSevenDays()
+        updateActivePage()
     }
 
+    /** At a new start the section that the user chose for it, after a turn of the phone the one that was open. */
     fun applyInitialLaunchState(isFreshLaunch: Boolean = false) {
-        val subTab = if (isFreshLaunch) {
-            locationPreferences.getDefaultLaunchSubTab()
-        } else {
-            activeInlineSubTab
-        }
-        activeInlineSubTab = subTab
-
-        val btnMenu = activity.findViewById<MaterialButton>(R.id.btnInlineMenu)
-
-        when (subTab) {
-            InlineSubTab.CURRENT -> {
-                btnMenu?.text = activity.getString(R.string.subtab_current_weather)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-            }
-            InlineSubTab.HOURLY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_hourly_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-            }
-            InlineSubTab.SEVEN_DAY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_seven_day)
-                btnMenu?.setIconResource(R.drawable.ic_weather)
-            }
-            InlineSubTab.NATURAL_LIGHT -> {
-                btnMenu?.text = activity.getString(R.string.subtab_natural_light_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_golden_hour)
-            }
-            InlineSubTab.DARK_SKY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_dark_sky_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_moon_new)
-            }
-            InlineSubTab.NIGHT_VISIBILITY -> {
-                btnMenu?.text = activity.getString(R.string.subtab_night_vis_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_visibility)
-            }
-            InlineSubTab.SOLUNAR -> {
-                btnMenu?.text = activity.getString(R.string.subtab_solunar_dropdown)
-                btnMenu?.setIconResource(R.drawable.ic_moon_full)
-            }
-            InlineSubTab.LUNAR_CALENDAR -> {
-                btnMenu?.text = activity.getString(R.string.title_lunar_calendar)
-                btnMenu?.setIconResource(R.drawable.ic_moon)
-                updateInlineLunarCalendarDisplay(currentLocationItem)
-            }
-        }
-
-        updateSevenDayForecastVisibility(subTab)
-
-        val weatherVis = if (subTab == InlineSubTab.CURRENT) View.VISIBLE else View.GONE
-        val hourlyVis = if (subTab == InlineSubTab.HOURLY) View.VISIBLE else View.GONE
-        val sevenDayVis = if (subTab == InlineSubTab.SEVEN_DAY) View.VISIBLE else View.GONE
-        val naturalLightVis = if (subTab == InlineSubTab.NATURAL_LIGHT) View.VISIBLE else View.GONE
-        val darkSkyVis = if (subTab == InlineSubTab.DARK_SKY) View.VISIBLE else View.GONE
-        val nightVisVis = if (subTab == InlineSubTab.NIGHT_VISIBILITY) View.VISIBLE else View.GONE
-        val solunarVis = if (subTab == InlineSubTab.SOLUNAR) View.VISIBLE else View.GONE
-        val lunarCalendarVis = if (subTab == InlineSubTab.LUNAR_CALENDAR) View.VISIBLE else View.GONE
-
-        activity.findViewById<View>(R.id.layoutWeatherDetailsContainer)?.visibility = weatherVis
-        activity.findViewById<View>(R.id.layoutHeroSection)?.visibility = weatherVis
-        activity.findViewById<View>(R.id.layoutInlineHourlyContainer)?.visibility = hourlyVis
-        activity.findViewById<View>(R.id.layoutInlineSevenDayContainer)?.visibility = sevenDayVis
-        activity.findViewById<View>(R.id.layoutInlineGoldenHourContainer)?.visibility = naturalLightVis
-        activity.findViewById<View>(R.id.layoutInlineDarkSkyContainer)?.visibility = darkSkyVis
-        activity.findViewById<View>(R.id.layoutInlineNightVisibilityContainer)?.visibility = nightVisVis
-        activity.findViewById<View>(R.id.layoutInlineSolunarContainer)?.visibility = solunarVis
-        activity.findViewById<View>(R.id.layoutInlineLunarCalendarContainer)?.visibility = lunarCalendarVis
+        if (isFreshLaunch) openPage(sections?.startSection() ?: InlineSubTab.CURRENT)
+        sections?.showAtStart(activeInlineSubTab)
     }
 
-    fun updateSevenDayForecastVisibility(subTab: InlineSubTab = activeInlineSubTab) {
-        val isInlineMode = !locationPreferences.getSevenDayAsMenuItem()
-        val isVisible = isInlineMode && (subTab == InlineSubTab.CURRENT || subTab == InlineSubTab.HOURLY)
-        val vis = if (isVisible) View.VISIBLE else View.GONE
-        activity.findViewById<View>(R.id.tvForecastHeaderTitle)?.visibility = vis
-        activity.findViewById<RecyclerView>(R.id.rvForecast)?.visibility = vis
+    private fun openPage(subTab: InlineSubTab) {
+        activeInlineSubTab = subTab
+        locationPreferences.saveInlineSubTab(subTab.ordinal)
     }
 
     fun updateDarkSkyDisplay(location: LocationItem = currentLocationItem, nowInstant: Instant = Instant.now()) {
@@ -334,7 +200,7 @@ class AstronomyDisplayManager(
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = darkSkyManager.nightsFrom(nowInstant, 7, zoneId, location)
+            val summaries = darkSkyManager.nightsFrom(AstroDisplayTime.momentOfTheMinute(nowInstant), 7, zoneId, location)
             val allWindows = summaries.flatMap { it.windows }
 
             darkSkyAdapter.submitList(allWindows, isMultiNight = true, zoneId = zoneId)
@@ -364,7 +230,7 @@ class AstronomyDisplayManager(
 
         calculationJob?.cancel()
         calculationJob = activity.lifecycleScope.launch {
-            val summaries = nightVisibilityManager.nightsFrom(nowInstant, 1, zoneId, location, currentHourlyCloudCoverMap)
+            val summaries = nightVisibilityManager.nightsFrom(AstroDisplayTime.momentOfTheMinute(nowInstant), 1, zoneId, location, currentHourlyCloudCoverMap)
             val allPeriods = summaries.flatMap { it.periods }
 
             nightVisAdapter.submitList(allPeriods, isMultiNight = false, zoneId = zoneId, today = nowInstant.atZone(zoneId).toLocalDate())
@@ -615,7 +481,7 @@ class AstronomyDisplayManager(
         }
 
         val observer = buildObserver(location)
-        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, nowInstant))
+        inlineSolarPhaseAdapter.submitList(naturalLightRows(inlineGoldenDate, zoneId, observer, AstroDisplayTime.momentOfTheMinute(nowInstant)))
     }
 
     fun promptSetSolarAlarm(item: SolarPhaseDetail, now: Instant = Instant.now()) {

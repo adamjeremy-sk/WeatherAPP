@@ -63,6 +63,7 @@ class WidgetFollowUpTest {
             it.initialLayout = R.layout.widget_layout_4x2
         })
         WidgetPreferences(context).saveActiveTab(id, tab)
+        endTheSyncOfANewWidget(context)
         runBlocking { WidgetSyncWorker.rebuildAndUpdate(context, id) }
         // Placing a widget asks for a sync of its own, which is not the one looked for here.
         WorkManager.getInstance(context).cancelAllWork()

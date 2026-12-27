@@ -54,6 +54,7 @@ class WidgetRedrawTest {
             it.provider = ComponentName(context, WeatherWidgetProvider4x2::class.java)
             it.initialLayout = R.layout.widget_layout_4x2
         })
+        endTheSyncOfANewWidget(context)
         return id
     }
 

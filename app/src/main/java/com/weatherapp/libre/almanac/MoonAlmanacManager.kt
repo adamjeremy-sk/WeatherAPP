@@ -9,6 +9,7 @@ import com.weatherapp.libre.lunar.LunarEclipseCalculator
 import com.weatherapp.libre.lunar.LunarEclipseInfo
 import com.weatherapp.libre.lunar.MoonEventType
 import com.weatherapp.libre.lunar.MoonPhaseCalculator
+import com.weatherapp.libre.lunar.MoonPhaseEvent
 import com.weatherapp.libre.lunar.MoonPhaseInfo
 import com.weatherapp.libre.lunar.MoonPhaseName
 import com.weatherapp.libre.lunar.Observer
@@ -71,6 +72,10 @@ fun MoonAlmanacDay.nextPhaseNameRes(): Int = when (nextMajorPhaseName) {
 }.getNameRes()
 
 object MoonAlmanacManager {
+
+    /** The first new moon, quarter or full moon after [moment]; two of them are at most nine days apart. */
+    fun nextMainPhase(moment: Instant): MoonPhaseEvent? =
+        MoonPhaseCalculator.phaseEventsBetween(moment, moment.plusSeconds(35 * 86400L)).firstOrNull { it.instantUtc.isAfter(moment) }
 
     fun getMoonAlmanac(
         startDate: LocalDate,
@@ -160,8 +165,7 @@ object MoonAlmanacManager {
                 ?.let { LunarCalculator.topocentricHorizontalState(it, observer) }
 
             // Next major phase event calculation
-            val futureEvents = MoonPhaseCalculator.phaseEventsBetween(phaseDayStartUtc, dayStartUtc.plusSeconds(35 * 86400L))
-            val nextEvent = futureEvents.firstOrNull { it.instantUtc.isAfter(phaseDayStartUtc) }
+            val nextEvent = nextMainPhase(phaseDayStartUtc)
             val nextPhaseName = when (nextEvent?.type) {
                 MoonPhaseName.NEW_MOON -> "New Moon"
                 MoonPhaseName.FIRST_QUARTER -> "First Quarter"
