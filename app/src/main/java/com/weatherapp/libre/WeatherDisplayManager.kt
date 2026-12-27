@@ -301,7 +301,12 @@ class WeatherDisplayManager(
 
             val dialog = MaterialAlertDialogBuilder(activity)
                 .setTitle(activity.getString(R.string.title_data_information))
-                .setMessage(activity.getString(R.string.msg_data_information, formattedDateStr, sourceModel))
+                .setMessage(
+                    listOfNotNull(
+                        activity.getString(R.string.msg_data_information, formattedDateStr, sourceModel),
+                        response?.filledFromBestMatch?.let { activity.getString(it.noteRes) }
+                    ).joinToString("\n")
+                )
                 .setPositiveButton(activity.getString(R.string.btn_ok), null)
                 .create()
 

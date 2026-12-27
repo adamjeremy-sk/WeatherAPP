@@ -16,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.IOException
@@ -25,17 +26,24 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
+import kotlin.coroutines.EmptyCoroutineContext
 
 data class CachedWeatherEntry(
     val response: WeatherResponse,
     val timestampMillis: Long
 )
 
+/** How long a forecast that is here waits for its UV index and visibility. */
+private const val UV_WAIT_MILLIS = 4_000L
+
 class WeatherRepository(
     client: OkHttpClient = sharedHttpClient.newBuilder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(15, TimeUnit.SECONDS)
-        .build()
+        .build(),
+    /** Where the wait for UV index and visibility is timed; a test puts its own clock here. */
+    private val waitContext: CoroutineContext = EmptyCoroutineContext
 ) {
 
     private val gson = Gson()
@@ -151,19 +159,33 @@ class WeatherRepository(
                 coroutineContext.ensureActive()
                 val forecastDeferred = async { fetchForecastData(latitude, longitude, model) }
                 val aqiDeferred = async { fetchAirQualityData(latitude, longitude) }
+                val uvDeferred = if (model.needsUvAndVisibility) {
+                    async { fetchBestMatch(uvAndVisibilityUrl(latitude, longitude)) }
+                } else {
+                    null
+                }
 
                 val forecastResult = forecastDeferred.await()
                 coroutineContext.ensureActive()
 
                 if (forecastResult.isFailure) {
+                    uvDeferred?.cancel()
                     return@coroutineScope forecastResult
                 }
 
                 val weatherResponse = forecastResult.getOrThrow()
 
-                val extraResponse = if (isBestMatchNeeded(weatherResponse)) {
+                val needsAll = isBestMatchNeeded(weatherResponse)
+                val extraResponse = if (needsAll) {
                     fetchBestMatchMetrics(latitude, longitude).getOrNull()
                 } else null
+                // The full answer has these two values as well; else they are waited for, but not long
+                val uvResponse: WeatherResponse? = if (needsAll) {
+                    extraResponse
+                } else {
+                    uvDeferred?.let { withContext(waitContext) { withTimeoutOrNull(UV_WAIT_MILLIS) { it.await() } } }?.getOrNull()
+                }
+                uvDeferred?.cancel()
 
                 val aqiResult = aqiDeferred.await().getOrNull()
                 coroutineContext.ensureActive()
@@ -183,8 +205,6 @@ class WeatherRepository(
                     if (curr.windSpeed == null) curr.windSpeed = extraCurr.windSpeed
                     if (curr.windDirection == null) curr.windDirection = extraCurr.windDirection
                     if (curr.windGusts == null) curr.windGusts = extraCurr.windGusts
-                    if (curr.uvIndex == null) curr.uvIndex = extraCurr.uvIndex
-                    if (curr.visibilityMeters == null) curr.visibilityMeters = extraCurr.visibilityMeters
                     if (curr.cloudCoverPct == null) curr.cloudCoverPct = extraCurr.cloudCoverPct
                 }
 
@@ -197,7 +217,7 @@ class WeatherRepository(
                     val mergedCodes = MutableList<Int?>(maxCount) { i -> d.weatherCode?.getOrNull(i) ?: exD.weatherCode?.getOrNull(i) }
                     val mergedMax = MutableList<Double?>(maxCount) { i -> d.temperatureMax?.getOrNull(i) ?: exD.temperatureMax?.getOrNull(i) }
                     val mergedMin = MutableList<Double?>(maxCount) { i -> d.temperatureMin?.getOrNull(i) ?: exD.temperatureMin?.getOrNull(i) }
-                    val mergedUv = MutableList<Double?>(maxCount) { i -> d.uvIndexMax?.getOrNull(i) ?: exD.uvIndexMax?.getOrNull(i) }
+                    val mergedUv = MutableList<Double?>(maxCount) { i -> d.uvIndexMax?.getOrNull(i) }
                     val mergedWind = MutableList<Double?>(maxCount) { i -> d.windSpeedMax?.getOrNull(i) ?: exD.windSpeedMax?.getOrNull(i) }
                     val mergedGusts = MutableList<Double?>(maxCount) { i -> d.windGustsMax?.getOrNull(i) ?: exD.windGustsMax?.getOrNull(i) }
                     val mergedWindDirs = MutableList<Double?>(maxCount) { i -> d.windDirectionDominant?.getOrNull(i) ?: exD.windDirectionDominant?.getOrNull(i) }
@@ -224,8 +244,14 @@ class WeatherRepository(
                     d.precipitationProbabilityMax = mergedPrecipProb
                 }
 
+                uvResponse?.let { weatherResponse.fillUvAndVisibility(it) }
+
                 if (weatherResponse.hourly == null && extraResponse?.hourly != null) {
                     weatherResponse.hourly = extraResponse.hourly
+                    weatherResponse.noteFilled(
+                        uv = extraResponse.hourly?.uvIndex?.any { it != null } == true,
+                        visibility = extraResponse.hourly?.visibility?.any { it != null } == true
+                    )
                 }
 
                 forecastCache[cacheKey] = CachedWeatherEntry(weatherResponse, now)
@@ -294,18 +320,20 @@ class WeatherRepository(
         return false
     }
 
-    private suspend fun fetchBestMatchMetrics(latitude: Double, longitude: Double): Result<WeatherResponse> {
-        return try {
-            val url = "https://api.open-meteo.com/v1/forecast?" +
-                "latitude=$latitude" +
-                "&longitude=$longitude" +
-                "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
-                "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
-                "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
-                "&forecast_days=8" +
-                "&timeformat=iso8601" +
-                "&timezone=auto"
+    private suspend fun fetchBestMatchMetrics(latitude: Double, longitude: Double): Result<WeatherResponse> = fetchBestMatch(
+        "https://api.open-meteo.com/v1/forecast?" +
+            "latitude=$latitude" +
+            "&longitude=$longitude" +
+            "&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m,visibility,uv_index,cloud_cover" +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,wind_speed_10m_max,wind_gusts_10m_max,wind_direction_10m_dominant,precipitation_sum,rain_sum,snowfall_sum,precipitation_probability_max" +
+            "&hourly=temperature_2m,apparent_temperature,precipitation_probability,precipitation,weather_code,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m,dew_point_2m,cloud_cover,visibility,uv_index" +
+            "&forecast_days=8" +
+            "&timeformat=iso8601" +
+            "&timezone=auto"
+    )
 
+    private suspend fun fetchBestMatch(url: String): Result<WeatherResponse> {
+        return try {
             val request = Request.Builder().url(url).get().build()
             val bodyString = executeCancellableRequest(request)
             val weatherResponse = gson.fromJson(bodyString, WeatherResponse::class.java)

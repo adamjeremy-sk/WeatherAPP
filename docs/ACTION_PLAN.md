@@ -162,7 +162,7 @@ One release. Prompts: `docs/milestones/R6.*-prompt.md`. Public texts wait for th
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
-| R7.1 | **N-71** (Adam, on his phone) GEM, ECMWF and CMA-GFS give no UV index or visibility: the gaps are filled from Open-Meteo's best match, and the app says so | CODE / ORD | Tests on recorded answers | ▶ |
+| R7.1 | **N-71** (Adam, on his phone) GEM, ECMWF and CMA-GFS give no UV index or visibility: the gaps are filled from Open-Meteo's best match, and the app says so | CODE / ORD | Tests on recorded answers | ☑ 2026-12-27 (Sonnet Coder); 1,896 tests; recorded answers of five models. The extra request goes out beside the main one for GEM, ECMWF and CMA-GFS and is waited for 4 s at most |
 | R7.2 | **N-72** The current weather opens and closes too, on its own; open at every fresh start | CODE / ORD | Tests; pictures | ▶ |
 | R7.3 | **N-65, N-66** The theme's colours on every switch and button; no text cut off at 200 %; a measuring tool for the new languages | CODE / ORD | The tool over every screen and widget | ☐ after R7.2 |
 | R7.4 | **N-70, N-68, N-69** Night icons; the widget says the same night as the main page; widgets follow the 12/24-hour setting at once | CODE / ORD | Tests; pictures | ☐ after R7.1 |

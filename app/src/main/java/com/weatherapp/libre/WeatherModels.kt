@@ -90,7 +90,10 @@ data class WeatherResponse(
     var sourceModelName: String = "",
     /** The offset that all times of this answer have; missing in files of versions up to 0.9.0. See [zoneOfTimes]. */
     @SerializedName("utc_offset_seconds")
-    val utcOffsetSeconds: Int? = null
+    val utcOffsetSeconds: Int? = null,
+    /** Set by the app when values came from best match; null when none did, and in files of versions up to 0.11.0. */
+    @SerializedName("filled_from_best_match")
+    var filledFromBestMatch: FilledFromBestMatch? = null
 )
 
 @Keep

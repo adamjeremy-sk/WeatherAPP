@@ -179,8 +179,8 @@ class WidgetSyncWorkerTest {
 
         assertTrue("Widget sync must return success", result is ListenableWorker.Result.Success)
         assertEquals(
-            "Two widgets on the same location must dedup to a single fetch (2 requests, not 4)",
-            2,
+            "Two widgets on the same location must dedup to a single fetch (3 requests of GEM, not 6)",
+            3,
             interceptor.requestCount.get()
         )
     }

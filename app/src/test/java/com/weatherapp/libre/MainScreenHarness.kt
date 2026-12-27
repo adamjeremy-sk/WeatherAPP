@@ -29,6 +29,7 @@ import java.util.Locale
 import java.util.TimeZone
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Fails every request before it leaves the app, and notes the host that was asked for. */
 class DeadNetwork : Interceptor {
@@ -39,12 +40,17 @@ class DeadNetwork : Interceptor {
     var gate: CountDownLatch? = null
 
     override fun intercept(chain: Interceptor.Chain): Response {
-        hosts.add(chain.request().url.host)
+        val url = chain.request().url
+        hosts.add(url.host)
+        if (url.host == "api.open-meteo.com" && url.queryParameter("models") != null) forecasts.incrementAndGet()
         gate?.await(20, TimeUnit.SECONDS)
         throw IOException("no network")
     }
 
-    val forecastRequests: Int get() = synchronized(hosts) { hosts.count { it == "api.open-meteo.com" } }
+    private val forecasts = AtomicInteger()
+
+    /** The requests of a model's forecast, one for each load; the one for UV index and visibility is not counted. */
+    val forecastRequests: Int get() = forecasts.get()
 }
 
 val edmonton = LocationPreferences.DEFAULT_EDMONTON

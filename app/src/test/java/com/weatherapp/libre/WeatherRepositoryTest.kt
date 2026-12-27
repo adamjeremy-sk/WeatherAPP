@@ -47,8 +47,8 @@ class WeatherRepositoryTest {
         const val LON = -79.3832
 
         // A COMPLETE forecast payload: current + daily + hourly all populated so that
-        // isBestMatchNeeded() is false and a single getWeatherForecast() issues exactly
-        // two upstream calls (forecast + air-quality). This keeps request counts stable.
+        // isBestMatchNeeded() is false and a single getWeatherForecast() of GEM issues
+        // three upstream calls (forecast, air quality, UV index and visibility).
         val CANNED_FORECAST_JSON = """
             {
               "latitude": 43.6532,
@@ -225,11 +225,11 @@ class WeatherRepositoryTest {
             assertTrue("Second concurrent call must succeed", r2.isSuccess)
         }
 
-        // A complete forecast response triggers exactly 2 upstream calls (forecast +
-        // air-quality). Both concurrent callers MUST share those 2 calls, not issue 4.
+        // A complete GEM response triggers exactly 3 upstream calls (forecast, air quality,
+        // UV index and visibility). Both concurrent callers MUST share those, not issue 6.
         assertEquals(
-            "Two concurrent identical requests must share in-flight calls (2 total, not 4)",
-            2,
+            "Two concurrent identical requests must share in-flight calls (3 total, not 6)",
+            3,
             interceptor.requestCount.get()
         )
     }

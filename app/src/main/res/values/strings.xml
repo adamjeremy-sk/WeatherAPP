@@ -404,6 +404,9 @@
     <string name="upcoming_moon_phases_label">Upcoming Moon Phases:</string>
     <string name="title_data_information">Data Information</string>
     <string name="msg_data_information">Cached: %1$s\nSource: %2$s</string>
+    <string name="note_uv_from_best_match">UV index from Open-Meteo\'s best match</string>
+    <string name="note_visibility_from_best_match">Visibility from Open-Meteo\'s best match</string>
+    <string name="note_uv_visibility_from_best_match">UV index and visibility from Open-Meteo\'s best match</string>
 
     <!-- Moon Watcher & Lunar Eclipses -->
     <string name="title_moon_watcher">Moon Watcher</string>
