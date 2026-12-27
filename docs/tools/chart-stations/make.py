@@ -3,9 +3,9 @@
 python3 -I make.py <folder with the three lists> <output file>
   eccc_stations.json       https://api.weather.gc.ca/collections/climate-stations/items?f=json&limit=10000
   eccc_ltce_stations.json  the properties of https://api.weather.gc.ca/collections/ltce-stations/items (all pages)
-  nws_all_stations.json    id -> [name, time zone, lon, lat, provider, sub-provider, elevation] from https://api.weather.gov/stations (all pages)
-Columns: kind, id, latitude, longitude, elevation in metres (empty if unknown), name, French name (R only).
-Kinds: C = Canadian station with hourly readings, U = U.S. airport station, R = area with Canadian daily records.
+  air/stations.cache.json.gz, air/metars.cache.csv.gz  https://aviationweather.gov/data/cache/ (the airports of the world, and those reporting now)
+Columns: kind, id, latitude, longitude, elevation in metres (empty if unknown), name, then the French name (R) or the country (A).
+Kinds: C = Canadian station with hourly readings, A = airport of the world that reports, R = area with Canadian daily records.
 """
 import json, re, sys
 src, out = sys.argv[1:3]
@@ -21,9 +21,12 @@ for f in eccc:
     lon, lat = g["coordinates"][:2]; place[p["CLIMATE_IDENTIFIER"]] = (lat, lon, num(p["ELEVATION"]))
     if (p["HLY_LAST_DATE"] or "")[:7] == newest[:7]:
         rows.append(("C", p["CLIMATE_IDENTIFIER"], f"{lat:.3f}", f"{lon:.3f}", num(p["ELEVATION"]), clean(p["STATION_NAME"]), ""))
-for i, v in load("nws_all_stations.json").items():
-    if re.fullmatch(r"K[A-Z]{3}|P[AFGHOP][A-Z]{2}|T[IJ][A-Z]{2}|NST[A-Z]", i):
-        rows.append(("U", i, f"{v[3]:.3f}", f"{v[2]:.3f}", num(v[6]), clean(v[0]), ""))
+import csv, gzip, io
+raw = gzip.open(f"{src}/air/metars.cache.csv.gz", "rt", encoding="utf-8", errors="replace").read()
+reporting = {r["station_id"] for r in csv.DictReader(io.StringIO(raw[raw.index("raw_text"):]))}
+for v in json.load(gzip.open(f"{src}/air/stations.cache.json.gz")):
+    if v["icaoId"] in reporting and v["lat"] is not None:
+        rows.append(("A", v["icaoId"], f"{v['lat']:.3f}", f"{v['lon']:.3f}", num(v["elev"]), clean(v["site"]), v["country"] or ""))
 seen = set()
 for a in load("eccc_ltce_stations.json"):
     if a["END_DATE"] or a["ELEMENT_NAME_E"] != "DAILY MAXIMUM TEMPERATURE" or a["VIRTUAL_CLIMATE_ID"] in seen: continue
@@ -32,4 +35,4 @@ for a in load("eccc_ltce_stations.json"):
     rows.append(("R", a["VIRTUAL_CLIMATE_ID"], f"{lat:.3f}", f"{lon:.3f}", e, clean(a["VIRTUAL_STATION_NAME_E"]), clean(a["VIRTUAL_STATION_NAME_F"])))
 rows.sort()
 open(out, "w", encoding="utf-8", newline="\n").write("".join("\t".join(r) + "\n" for r in rows))
-print({k: sum(r[0] == k for r in rows) for k in "CUR"}, "newest hourly", newest)
+print({k: sum(r[0] == k for r in rows) for k in "CAR"}, "newest hourly", newest)
