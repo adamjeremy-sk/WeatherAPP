@@ -1,0 +1,52 @@
+<h2 class="sr-only">Interactive sketch of the sky view: the Sun and the Moon on their real paths over a round horizon in Regina, with a slider for the time of day.</h2>
+<style>
+.k{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;max-width:400px;margin:0 auto 12px}
+.k button[aria-pressed=true]{background:var(--bg-accent);color:var(--text-accent)}
+.f{background:#0f172a;border-radius:12px;padding:8px 12px 14px;max-width:376px;margin:0 auto;color:#fff}
+.r{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center;font-size:13px;font-weight:500}
+.r small{display:block;font-size:11px;font-weight:400;color:#a9b6c9}
+</style>
+<div style="padding:1rem 0">
+<div class="k"><button id="bd" aria-pressed="true">Depth</button><button id="bs" aria-pressed="false">Show June 21</button></div>
+<div class="f">
+<svg id="sky" viewBox="0 0 352 268" width="100%" role="img" aria-label="The sky over Regina"></svg>
+<div class="r"><div><small>Sunrise</small><span id="sr"></span></div><div><small>Daylight</small><span id="dl"></span></div><div><small>Sunset</small><span id="ss"></span></div></div>
+</div>
+<div class="k" style="margin:14px auto 0"><label for="tm" style="font-size:14px;color:var(--text-secondary)">Time</label><input type="range" id="tm" min="0" max="1435" step="5" value="945" style="flex:1"><span id="to" style="font-size:14px;font-weight:500;min-width:72px;text-align:right"></span></div>
+<p id="ph" aria-live="polite" aria-atomic="true" style="text-align:center;font-size:13px;color:var(--text-secondary);margin:6px 0 0"></p>
+</div>
+<script>
+(function(){
+var D=Math.PI/180,LAT=50.45*D,R=142,CX=176,NS='http://www.w3.org/2000/svg',depth=true,june=false;
+var $=function(i){return document.getElementById(i)},svg=$('sky');
+function pos(ha,dec){var h=ha*D,d=dec*D,z=Math.sin(LAT)*Math.sin(d)+Math.cos(LAT)*Math.cos(d)*Math.cos(h);
+ return{w:Math.cos(d)*Math.sin(h),s:Math.sin(LAT)*Math.cos(d)*Math.cos(h)-Math.cos(LAT)*Math.sin(d),z:z,alt:Math.asin(z)/D}}
+function pr(p){var e=(depth?24:0)*D,cy=depth?168:176;return{x:CX+p.w*R,y:cy-(p.z*Math.cos(e)+p.s*Math.sin(e))*R,n:depth?1-0.32*p.s:1}}
+function el(t,a,x){var n=document.createElementNS(NS,t);for(var k in a)n.setAttribute(k,a[k]);if(x)n.textContent=x;svg.appendChild(n);return n}
+function col(a){return a>6?'#fbbf24':a>-4?'#fb923c':a>-8?'#3b82f6':a>-12?'#3b5bb5':'#334a85'}
+function path(dec,sun){for(var h=-180;h<180;h+=3){var a=pos(h,dec),b=pos(h+3,dec),m=(a.alt+b.alt)/2;if(m<(sun?-18:-5))continue;
+ var A=pr(a),B=pr(b);el('line',{x1:A.x,y1:A.y,x2:B.x,y2:B.y,stroke:sun?col(m):'#94a3b8','stroke-width':(sun?3.4:1.3)*(A.n+B.n)/2,'stroke-linecap':'round',opacity:m<-0.8?(sun?0.95:0.3):(sun?1:0.6)})}}
+function hm(m){m=((Math.round(m)%1440)+1440)%1440;var H=Math.floor(m/60),M=m%60;return(H%12||12)+':'+(M<10?'0':'')+M+(H<12?' AM':' PM')}
+function draw(){svg.textContent='';var t=+$('tm').value,dec=june?23.4:-23.3,noon=june?780:779,ha=(t-noon)/4,mdec=june?1:14,mh=ha+(june?-95:131),k=june?0.52:0.84;
+ var sun=pos(ha,dec),moon=pos(mh,mdec),S=pr(sun),M=pr(moon),cy=depth?168:176;
+ path(dec,true);path(mdec,false);
+ if(depth)el('ellipse',{cx:CX,cy:cy,rx:R,ry:R*Math.sin(24*D),fill:'#1e293b','fill-opacity':0.45,stroke:'#64748b','stroke-width':1});
+ else el('line',{x1:CX-R-14,y1:cy,x2:CX+R+14,y2:cy,stroke:'#64748b','stroke-width':1});
+ [['E',-1,0],['W',1,0]].concat(depth?[['S',0,1]]:[]).forEach(function(c){var q=pr({w:c[1]*1.1,s:c[2]*0.84,z:0});el('text',{x:q.x,y:q.y+4,'text-anchor':'middle',style:'fill:#a9b6c9;font-size:11px'},c[0])});
+ var ty=depth?cy+8:cy+34;
+ el('text',{x:CX,y:ty,'text-anchor':'middle',style:'fill:#fff;font-size:36px;font-weight:500'},'5.5°C');
+ el('text',{x:CX,y:ty+20,'text-anchor':'middle',style:'fill:#fff;font-size:14px;font-weight:500'},'Partly cloudy');
+ el('text',{x:CX,y:ty+36,'text-anchor':'middle',style:'fill:#a9b6c9;font-size:11px'},'Feels like 4.5°C');
+ if(moon.alt>-5){var r=9*M.n,g=el('g',{transform:'translate('+M.x+' '+M.y+')',opacity:moon.alt>-0.8?1:0.4});
+  var q=r*Math.abs(1-2*k),lit=june?1:0,sw=k>0.5?lit:1-lit;
+  [['circle',{r:r,fill:'#334155',stroke:'#94a3b8','stroke-width':0.6}],['path',{d:'M0 '+(-r)+' A'+r+' '+r+' 0 0 '+lit+' 0 '+r+' A'+q+' '+r+' 0 0 '+sw+' 0 '+(-r)+'Z',fill:'#f1f5f9'}]].forEach(function(n){var e=document.createElementNS(NS,n[0]);for(var a in n[1])e.setAttribute(a,n[1][a]);g.appendChild(e)})}
+ if(sun.alt>-18)el('circle',{cx:S.x,cy:S.y,r:10*S.n,fill:col(sun.alt),stroke:'#0f172a','stroke-width':2,opacity:sun.alt>-0.8?1:0.7});
+ var H=Math.acos((Math.sin(-0.833*D)-Math.sin(LAT)*Math.sin(dec*D))/(Math.cos(LAT)*Math.cos(dec*D)))/D*4,L=Math.round(2*H);
+ $('sr').textContent=hm(noon-H);$('ss').textContent=hm(noon+H);$('dl').textContent=Math.floor(L/60)+'h '+(L%60)+'m';$('to').textContent=hm(t);
+ var a=sun.alt;$('ph').textContent=a>6?'Daytime':a>-4?'Golden hour':a>-8?'Blue hour':a>-12?'Nautical twilight':a>-18?'Astronomical twilight':'Night: the Moon has the sky to itself'+(moon.alt<0?', once it rises':'');}
+$('tm').addEventListener('input',draw);
+$('bd').addEventListener('click',function(){depth=!depth;this.setAttribute('aria-pressed',depth);draw()});
+$('bs').addEventListener('click',function(){june=!june;this.setAttribute('aria-pressed',june);draw()});
+draw();
+})();
+</script>
