@@ -166,7 +166,7 @@ One release. Prompts: `docs/milestones/R6.*-prompt.md`. Public texts wait for th
 | R7.2 | **N-72** The current weather opens and closes too, on its own; open at every fresh start | CODE / ORD | Tests; pictures | ▶ |
 | R7.3 | **N-65, N-66** The theme's colours on every switch and button; no text cut off at 200 %; a measuring tool for the new languages | CODE / ORD | The tool over every screen and widget | ☐ after R7.2 |
 | R7.4 | **N-70, N-68, N-69** Night icons; the widget says the same night as the main page; widgets follow the 12/24-hour setting at once | CODE / ORD | Tests; pictures | ☐ after R7.1 |
-| R7.5 | **N-73** No English left in the code: every text the user sees comes from the string files | CODE / ORD | A rail test | ☐ |
+| R7.5 | **N-73** No English left in the code: every text the user sees comes from the string files; 70 unused texts go. **N-75** (Orchestrator, live 2026-12-27) the city search knows English names only: "Москва" finds nothing. It asks in the app's language, and Canadian places keep a province name that the warnings recognize | CODE / HIGH | Rail tests; second reader for the places | ▶ |
 | R7.6 | **N-74** German, Spanish, Indonesian, Brazilian Portuguese and Russian | CODE / HIGH (texts about warnings and consent) | Second reader per language; the measuring tool | ☐ |
 | R7.7 | Final read, texts for Adam (licences page: the UV index does not come from the Air Quality API), screenshots | DOCS + CODE | Adam's yes | ☐ |
 
