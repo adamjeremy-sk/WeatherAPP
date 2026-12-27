@@ -54,7 +54,8 @@ class TextInCodeTest {
             true,
             "tv.text = \"Loading\"", "tv.text = \"no data\"", "\"Trace\"", "\"\${h}h \${m}m\"", "\"\$kmh km/h\"", "String.format(l, \"%.1f mm\", mm)",
             "\"%02dm\"", "\"Lat: \$lat\"", "\"Élevé\"", "\"\"\"Two\nwords\"\"\"", "\"\${if (a) \"Good\" else b}\"", "\"Москва\"", "\"45% Cloud Cover\"",
-            "\"\$name in effect\""
+            "\"\$name in effect\"", "showError(\"Search failed today\")", "checkBox(\"Show it\")", "requireAnswer(\"Which place\")", "logError(\"Not found here\")",
+            "showException(\"Search failed today\")", "view.check(\"Show it\")", "dialog.error(\"Not found here\")", "MyLog.show(\"Not found here\")"
         )
     }
 
@@ -65,7 +66,8 @@ class TextInCodeTest {
             "\"tab_\${i}_name\"", "\"\$a • \$b\"", "\"——\"", "\"\$az° (\$letters)\"", "\"https://example.org/a?b=c d\"", "\"yyyy-MM-dd\"", "\"widget_theme\"",
             "Log.w(TAG, \"The file could not be read (\${e.javaClass.simpleName})\")", "throw IOException(\"HTTP Error: \$code\")",
             "// \"Good\"", "Color.parseColor(\"#FF0000\")", "@Suppress(\"UNCHECKED_CAST\")", "\"&latitude=\$latitude\"", "\"%.4f_%.4f\"", "\"🚨 \$event\"", "'x'",
-            "@SerializedName(\"countryCode\")", "private const val TAG = \"AlertSyncWorker\"", "\"GEM\""
+            "error(\"Not found here\")", "check(isThere, \"Not found here\")", "requireNotNull(place, \"No place here\")", "throw AssertionError(\"Not found here\")",
+            "throw java.io.IOException(\"Not found here\")", "@SerializedName(\"countryCode\")", "private const val TAG = \"AlertSyncWorker\"", "\"GEM\""
         )
     }
 
@@ -88,7 +90,9 @@ class TextInCodeTest {
 private object TextScanner {
 
     /** Calls whose texts only a developer reads, and notes to the compiler; what stands in their brackets is left out. */
-    private val NOT_SHOWN = Regex("""(\bLog\.[a-z]+|\w*Exception|\w*Error|@\w+|\berror|\brequire\w*|\bcheck\w*|\bRegex)\s*\($""")
+    private val NOT_SHOWN = Regex(
+        """((?<!\w)Log\.(v|d|i|w|e|wtf)|\b[A-Z]\w*Exception|@\w+|(?<![\w.])(error|check|checkNotNull|require|requireNotNull|Regex|Error|AssertionError))\s*\($"""
+    )
 
     /** A capital letter followed by small ones, or two words, in any alphabet. */
     private val WORDS = Regex("""(?<![\p{L}\d_./])\p{Lu}\p{Ll}{2,}+(?![\p{Lu}\d_./])|(?<![\p{L}\d_&=/])\p{L}{2,}:? \p{L}{2,}""")

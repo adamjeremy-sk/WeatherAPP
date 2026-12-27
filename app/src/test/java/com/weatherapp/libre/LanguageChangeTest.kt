@@ -10,6 +10,7 @@ import android.content.Intent
 import android.view.View
 import android.widget.TextView
 import com.weatherapp.libre.alerts.AlertNotificationHelper
+import com.weatherapp.libre.rails.RepoRoot
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -21,6 +22,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSettings
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -57,6 +59,32 @@ class LanguageChangeTest {
         changeLanguageTo("fr")
 
         assertEquals(setOf("Alertes météo importantes", "Veilles et bulletins météo"), channelNames().toSet())
+    }
+
+    /** Android keeps what the user set for a channel as long as it is not deleted, so nothing may delete one or make another. */
+    @Test
+    fun theChannelsStayTheSameOnes() {
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        AlertNotificationHelper.createNotificationChannels(context)
+        val ids = listOf(AlertNotificationHelper.CHANNEL_SEVERE_ID, AlertNotificationHelper.CHANNEL_DEFAULT_ID)
+        assertEquals(listOf(NotificationManager.IMPORTANCE_HIGH, NotificationManager.IMPORTANCE_DEFAULT), ids.map { manager.getNotificationChannel(it).importance })
+        // As the user can set them in the system settings
+        for (id in ids) manager.getNotificationChannel(id).apply { importance = NotificationManager.IMPORTANCE_LOW; enableVibration(false); setShowBadge(false) }
+
+        changeLanguageTo("fr")
+
+        assertEquals(ids.toSet(), manager.notificationChannels.map { it.id }.toSet())
+        for (id in ids) manager.getNotificationChannel(id).let {
+            assertEquals(id, listOf(NotificationManager.IMPORTANCE_LOW, false, false), listOf(it.importance, it.shouldVibrate(), it.canShowBadge()))
+        }
+    }
+
+    /** Robolectric gives a channel back that was deleted and made again, as Android does, so the code itself is looked at. */
+    @Test
+    fun noCodeDeletesAChannel() {
+        val sources = File(RepoRoot.find(), "app/src/main/java").walkTopDown().filter { it.extension == "kt" }.toList()
+        assertTrue("Only ${sources.size} files", sources.size >= 100)
+        assertEquals(emptyList<String>(), sources.filter { "deleteNotificationChannel" in it.readText() }.map { it.name })
     }
 
     @Test

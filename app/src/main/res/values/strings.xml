@@ -665,6 +665,7 @@
     <!-- Four ratings, for the quality of a dark sky and for a day of solunar activity: agree with a word such as "quality" or "rating" if your language has genders. -->
     <string name="rating_excellent">Excellent</string>
     <string name="rating_good">Good</string>
+    <!-- Used in two more places: for how serious a warning is in the alert log, between "Minor" and "Severe", and behind widget_solunar_label in the large widget when the rating is not known. One word that fits all, or the one for the ratings. -->
     <string name="rating_moderate">Moderate</string>
     <string name="rating_poor">Poor</string>
     <!-- The Moon at its highest and, next, at its lowest: see solunar_transit_nadir. In brackets behind two times. -->
@@ -755,17 +756,19 @@
     <string name="alert_channel_severe_desc">Warnings from official weather services</string>
     <string name="alert_channel_default_name">Weather watches and statements</string>
     <string name="alert_channel_default_desc">Watches, advisories and special weather statements from official weather services</string>
-    <!-- In the place of a date behind "Expires:". -->
-    <string name="alert_until_further_notice">Until further notice</string>
     <!-- On a line of its own above a text of the weather service: what to do. -->
     <string name="alert_label_instructions">Instructions:</string>
     <string name="alert_label_description">Description:</string>
     <!-- %1$s are names of places from the weather service, often English. -->
     <string name="alert_label_area">Area: %1$s</string>
-    <!-- %1$s is a date with a time, or alert_until_further_notice. -->
+    <!-- %1$s is a date with a time. -->
     <string name="alert_label_expires">Expires: %1$s</string>
+    <!-- A line of its own, in the place of the one before, for a warning whose end is not known yet. -->
+    <string name="alert_in_effect_until_further_notice">In effect until further notice</string>
     <!-- %1$s and %2$s are dates with times. -->
     <string name="alert_label_issued_expires">Issued: %1$s • Expires: %2$s</string>
+    <!-- The same for a warning whose end is not known yet. %1$s is a date with a time. -->
+    <string name="alert_label_issued_no_end">Issued: %1$s • In effect until further notice</string>
     <!-- %1$s is the name of a warning in the words of the weather service, often English; %2$s one or more names of places. Neither can be changed: write the sentence so that both can stay in their basic form, with a colon if need be. -->
     <string name="alert_in_effect_for">%1$s in effect for %2$s</string>
     <!-- As the text before, without the place. -->

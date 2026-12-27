@@ -70,8 +70,7 @@ data class DisplayAlert(
             val name = eventNameShown(context, alert.eventNative)
             val event = name.uppercase(Locale.getDefault())
             val issued = timeText(context, alert.sent, withZone = false)
-            // "Until further notice" is for an alert that has no expiry at all.
-            val expires = if (alert.expires == null) context.getString(R.string.alert_until_further_notice) else timeText(context, alert.expires, withZone = true)
+            val expires = timeText(context, alert.expires, withZone = true)
             return DisplayAlert(
                 id = alert.id,
                 event = name,
@@ -88,8 +87,17 @@ data class DisplayAlert(
                     AlertSource.NWS -> context.getString(R.string.source_nws)
                     else -> alert.source.name
                 },
-                times = if (issued == null || expires == null) null else context.getString(R.string.alert_label_issued_expires, issued, expires),
-                expiry = expires?.let { context.getString(R.string.alert_label_expires, it) },
+                times = when {
+                    issued == null -> null
+                    alert.expires == null -> context.getString(R.string.alert_label_issued_no_end, issued)
+                    else -> expires?.let { context.getString(R.string.alert_label_issued_expires, issued, it) }
+                },
+                // "Until further notice" is for an alert that has no expiry at all.
+                expiry = if (alert.expires == null) {
+                    context.getString(R.string.alert_in_effect_until_further_notice)
+                } else {
+                    expires?.let { context.getString(R.string.alert_label_expires, it) }
+                },
                 level = alert.level,
                 names = namesOf(alert),
                 isQuiet = alert.isQuiet

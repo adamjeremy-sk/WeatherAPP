@@ -68,6 +68,14 @@ class AlertLogScreenTest : CacheScreensTestBase() {
     }
 
     @Test
+    @Config(qualifiers = "fr")
+    fun aWarningWithoutANameHasTheAppsWordsForIt() {
+        runBlocking { AlertLogRepository.saveEntry(activity, AlertLogEntry(1, 1_767_268_800_000L, "Alma", "Weather Alert", "Moderate", false)) }
+
+        assertEquals(listOf("Alma", "Alerte météo", "Modérée"), openLog().rows().single().let { listOf(it[0], it[1], it.last()) })
+    }
+
+    @Test
     fun opensWithTheNewestEntryFirst() {
         seed()
 

@@ -116,7 +116,7 @@ class AlertTextLocaleTest {
 
         assertEquals(
             "Orage en vigueur pour Ottawa-Centre\n\nDescription :\nFortes pluies\n\nRégion : Ottawa-Centre\n" +
-                "Expire : Jusqu'à nouvel ordre\nSource : MeteoAlarm (UE)",
+                "En vigueur jusqu'à nouvel ordre\nSource : MeteoAlarm (UE)",
             notification.bigText()
         )
         assertEquals("TEST — Orage", notification.title())
@@ -212,9 +212,16 @@ class AlertTextLocaleTest {
     )
 
     @Test
+    @Config(qualifiers = "fr")
+    fun frenchBanner_withoutAnExpirySaysSoInWordsOfItsOwn() = assertEquals(
+        "Région : Ottawa-Centre\nÉmis : mar. 30 déc. • 09:30 • En vigueur jusqu'à nouvel ordre",
+        banner(alert(expires = null)).tvAlertDetails.text.toString()
+    )
+
+    @Test
     @Config(qualifiers = "en")
     fun banner_withASendTimeAndNoExpirySaysUntilFurtherNotice() = assertEquals(
-        "Area: Ottawa-Centre\nIssued: Tue, Dec 30 • 9:30 AM • Expires: Until further notice",
+        "Area: Ottawa-Centre\nIssued: Tue, Dec 30 • 9:30 AM • In effect until further notice",
         banner(alert(expires = null)).tvAlertDetails.text.toString()
     )
 

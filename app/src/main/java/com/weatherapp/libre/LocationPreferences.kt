@@ -382,44 +382,20 @@ class LocationPreferences(val context: Context) {
      * The very top-most location (index 0) is ALWAYS set to the default location.
      */
     fun getRecentLocations(): List<LocationItem> {
-        val defaultLoc = getFixedDefaultLocation()
-        val resultList = mutableListOf<LocationItem>()
-        resultList.add(defaultLoc)
-
         val json = prefs.getString(KEY_RECENT_LOCATIONS_JSON, null)
-        if (!json.isNullOrEmpty()) {
-            try {
-                val type = object : TypeToken<List<LocationItem>>() {}.type
-                val list: List<LocationItem>? = Gson().fromJson(json, type)
-                if (!list.isNullOrEmpty()) {
-                    for (item in list) {
-                        if (!item.displayName.equals(defaultLoc.displayName, ignoreCase = true) &&
-                            resultList.none { it.displayName.equals(item.displayName, ignoreCase = true) }) {
-                            resultList.add(item)
-                            if (resultList.size >= 4) break
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                Log.w("LocationPreferences", "Failed to parse recent locations JSON", e)
-            }
+        val saved: List<LocationItem>? = try {
+            json?.let { Gson().fromJson(it, object : TypeToken<List<LocationItem>>() {}.type) }
+        } catch (e: Exception) {
+            Log.w("LocationPreferences", "Failed to parse recent locations JSON", e)
+            null
         }
-
-        if (resultList.size < 4) {
-            val lastUsed = getLastUsedLocation()
-            if (!lastUsed.displayName.equals(defaultLoc.displayName, ignoreCase = true) &&
-                resultList.none { it.displayName.equals(lastUsed.displayName, ignoreCase = true) }) {
-                resultList.add(lastUsed)
-            }
-        }
-
-        return resultList.take(4)
+        return recentPlaces(getFixedDefaultLocation(), saved.orEmpty(), getLastUsedLocation())
     }
 
     fun saveRecentLocation(location: LocationItem) {
         synchronized(LOCATION_LOCK) {
             val currentList = getRecentLocations().toMutableList()
-            currentList.removeAll { it.displayName.equals(location.displayName, ignoreCase = true) }
+            currentList.removeAll { isSamePlace(it, location) }
             currentList.add(0, location)
             val trimmed = currentList.take(4)
             try {

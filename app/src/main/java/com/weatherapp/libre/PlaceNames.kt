@@ -3,7 +3,11 @@ package com.weatherapp.libre
 
 import java.util.Locale
 
-/** The app's language as the place search wants it: two letters. English when it has only a code of three. */
+/**
+ * The language of the app as the place search wants it: two letters. On a phone in a language that the app has no texts in
+ * it is the phone's: the texts are English there, but the places are searched and named in the user's language. English
+ * when the language has only a code of three letters.
+ */
 internal fun placeSearchLanguage(): String =
     // The tag, because Locale.language may still have Android's old codes, such as "in" for "id".
     Locale.getDefault().toLanguageTag().substringBefore('-').takeIf { it.length == 2 } ?: "en"
@@ -29,12 +33,19 @@ internal enum class CanadianProvince(val admin1Id: Long, val englishName: String
     NL(6354959, "Newfoundland and Labrador", "Terre-Neuve-et-Labrador")
 }
 
+/** By the number, also when the answer has no country code; a code of another country goes before the number. */
+private fun provinceOf(result: GeocodingResult): CanadianProvince? =
+    CanadianProvince.entries.find { it.admin1Id == result.admin1Id }
+        ?.takeIf { result.countryCode.isNullOrBlank() || result.countryCode.equals("CA", ignoreCase = true) }
+
 /**
  * The region to store with a found place: for a Canadian one the French name of its province on a French phone and else
  * the English one, for any other place the name as it came.
  */
 internal fun regionToStore(result: GeocodingResult): String? {
-    val province = CanadianProvince.entries.find { it.admin1Id == result.admin1Id }
-        ?.takeIf { result.countryCode.equals("CA", ignoreCase = true) } ?: return result.admin1
+    val province = provinceOf(result) ?: return result.admin1
     return if (placeSearchLanguage() == "fr") province.frenchName else province.englishName
 }
+
+/** The country code to store with a found place: "CA" for one in a Canadian province, else the code as it came. The warnings are looked for by it. */
+internal fun countryCodeToStore(result: GeocodingResult): String? = if (provinceOf(result) != null) "CA" else result.countryCode

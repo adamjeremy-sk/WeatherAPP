@@ -25,11 +25,13 @@ internal object GeocodingRecordings {
         JsonParser.parseString(answer(file)).asJsonObject.getAsJsonArray("results").map { it.asJsonObject }
 
     /** What a search gives when the service answers with [file]; [asked] gets the address of the request. */
-    fun search(file: String, query: String = "x", asked: (HttpUrl) -> Unit = {}): List<LocationItem> {
+    fun search(file: String, query: String = "x", asked: (HttpUrl) -> Unit = {}): List<LocationItem> = searchAnswering(answer(file), query, asked)
+
+    fun searchAnswering(answer: String, query: String = "x", asked: (HttpUrl) -> Unit = {}): List<LocationItem> {
         val client = OkHttpClient.Builder().addInterceptor { chain ->
             asked(chain.request().url)
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("OK")
-                .body(answer(file).toResponseBody()).build()
+                .body(answer.toResponseBody()).build()
         }.build()
         return runBlocking { WeatherRepository(client).searchLocations(query) }.getOrThrow()
     }

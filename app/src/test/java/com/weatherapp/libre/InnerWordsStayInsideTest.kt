@@ -1,7 +1,10 @@
 // Tests that the English words that the code uses as names for a value never reach the screen, also when the screen does not know one.
 package com.weatherapp.libre
 
+import android.app.Notification
+import android.app.NotificationManager
 import android.content.Context
+import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.DisplayAlert
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.alerts.models.AlertSeverity
@@ -12,6 +15,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
@@ -58,13 +62,14 @@ class InnerWordsStayInsideTest {
 
     private val ottawa = LocationItem(name = "Ottawa", admin1 = "Ontario", country = "Canada", countryCode = "CA", latitude = 45.4215, longitude = -75.6972)
 
+    private fun unnamed(source: AlertSource) = UnifiedAlert(
+        id = "1", source = source, locationLat = ottawa.latitude, locationLon = ottawa.longitude, severity = AlertSeverity.ORANGE,
+        eventNative = "Weather Alert", headline = null, description = null, instruction = null, onset = null, expires = null, areaDesc = "Ottawa sud"
+    )
+
     private fun shown(source: AlertSource): DisplayAlert {
         val preferences = LocationPreferences(context).apply { saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN) }
-        val alert = UnifiedAlert(
-            id = "1", source = source, locationLat = ottawa.latitude, locationLon = ottawa.longitude, severity = AlertSeverity.ORANGE,
-            eventNative = "Weather Alert", headline = null, description = null, instruction = null, onset = null, expires = null, areaDesc = "Ottawa sud"
-        )
-        GlobalAlertCache.writeAlertsForLocation(context, ottawa, listOf(alert))
+        GlobalAlertCache.writeAlertsForLocation(context, ottawa, listOf(unnamed(source)))
         return DisplayAlert.activeAt(context, preferences, ottawa, now).single()
     }
 
@@ -74,6 +79,19 @@ class InnerWordsStayInsideTest {
         assertEquals("Alerte météo", alert.event)
         assertEquals("🚨 ALERTE MÉTÉO", alert.title)
         assertEquals("Alerte météo en vigueur pour Ottawa, Ontario", alert.headline)
+    }
+
+    @Test
+    fun itsNotificationHasTheWordsToo() {
+        shadowOf(RuntimeEnvironment.getApplication()).grantPermissions(android.Manifest.permission.POST_NOTIFICATIONS)
+        LocationPreferences(context).saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
+        AlertNotificationHelper.postUnifiedAlertNotification(context, unnamed(AlertSource.ECCC), ottawa)
+
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val texts = shadowOf(manager).allNotifications.single().extras
+        assertEquals("🚨 Alerte météo", texts.getCharSequence(Notification.EXTRA_TITLE).toString())
+        assertEquals("Alerte météo en vigueur", texts.getCharSequence(Notification.EXTRA_TEXT).toString())
+        assertEquals("Alerte météo en vigueur pour Ottawa sud", texts.getCharSequence(Notification.EXTRA_BIG_TEXT).toString().lines().first())
     }
 
     @Test

@@ -77,25 +77,19 @@ object AlertMatcher {
                 }
             }
 
-            // Rule 3: by name, only for a CLC area without a shape (geometry decides otherwise)
-            if (isKnownByNameOnly(area) && areaNameMatches(area.areaDesc, location.name)) {
+            // Rule 3: by name, only for a CLC area without a shape (geometry decides otherwise). The names are English or French,
+            // so a place whose name was found in another language, such as "Реджайна" for Regina, can miss such an area. Every
+            // area of the recorded ECCC files has a shape, and shapes decide everything else.
+            if (area.polygons.isEmpty() && area.circles.isEmpty() &&
+                area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) } &&
+                areaNameMatches(area.areaDesc, location.name)
+            ) {
                 return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info, area)
             }
         }
 
-        // Rule 4: the name of the place came in other letters, such as "Реджайна" for Regina, so it cannot be compared with
-        // these names, which are English or French. No shape says that the warning is for elsewhere, and one too many is better
-        // than one missed. This is for a file that ECCC has not been seen to send: every recorded one has a shape for each area.
-        val unknown = info.areaList.firstOrNull(::isKnownByNameOnly)?.takeIf { hasOtherLetters(location.name) } ?: return null
-        return MatchResult(true, MatchRule.GEOCODE, unknown.areaDesc, info, unknown)
+        return null
     }
-
-    /** A CLC area without a shape. */
-    private fun isKnownByNameOnly(area: CapArea): Boolean = area.polygons.isEmpty() && area.circles.isEmpty() &&
-        area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) }
-
-    private fun hasOtherLetters(name: String): Boolean =
-        name.any { it.isLetter() && Character.UnicodeScript.of(it.code) != Character.UnicodeScript.LATIN }
 
     private val areaNameSeparators = Regex(" - |,|;| / ")
 

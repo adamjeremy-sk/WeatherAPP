@@ -386,7 +386,7 @@ class WeatherRepository(
                     name = it.name,
                     admin1 = regionToStore(it),
                     country = it.country,
-                    countryCode = it.countryCode,
+                    countryCode = countryCodeToStore(it),
                     latitude = latitude,
                     longitude = longitude,
                     elevationMeters = it.elevation ?: 0.0

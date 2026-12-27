@@ -136,13 +136,14 @@ object AlertNotificationHelper {
         }
 
         val dateFormatter = AlertTime.formatter(context, withZone = true)
-        val expiresStr = alert.expires?.let {
-            try {
+        val expiryLine = alert.expires?.let {
+            val shown = try {
                 expiresAt?.atZone(zoneId)?.format(dateFormatter) ?: it
             } catch (e: Exception) {
                 it
             }
-        } ?: context.getString(R.string.alert_until_further_notice)
+            context.getString(R.string.alert_label_expires, shown)
+        } ?: context.getString(R.string.alert_in_effect_until_further_notice)
 
         val event = eventNameShown(context, alert.eventNative)
         val eventTitle = if (isTestFixture) context.getString(R.string.alert_test_prefix, event) else "🚨 $event"
@@ -166,7 +167,7 @@ object AlertNotificationHelper {
                 }
             }
             .append(context.getString(R.string.alert_label_area, areaDesc)).append("\n")
-            .append(context.getString(R.string.alert_label_expires, expiresStr)).append("\n")
+            .append(expiryLine).append("\n")
             .append(sourceStr)
             .toString()
 

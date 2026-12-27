@@ -537,12 +537,13 @@
     <string name="alert_channel_severe_desc">Avertissements des services météorologiques officiels</string>
     <string name="alert_channel_default_name">Veilles et bulletins météo</string>
     <string name="alert_channel_default_desc">Veilles, avis et bulletins météorologiques spéciaux des services météorologiques officiels</string>
-    <string name="alert_until_further_notice">Jusqu\'à nouvel ordre</string>
     <string name="alert_label_instructions">Consignes :</string>
     <string name="alert_label_description">Description :</string>
     <string name="alert_label_area">Région : %1$s</string>
     <string name="alert_label_expires">Expire : %1$s</string>
+    <string name="alert_in_effect_until_further_notice">En vigueur jusqu\'à nouvel ordre</string>
     <string name="alert_label_issued_expires">Émis : %1$s • Expire : %2$s</string>
+    <string name="alert_label_issued_no_end">Émis : %1$s • En vigueur jusqu\'à nouvel ordre</string>
     <string name="alert_in_effect_for">%1$s en vigueur pour %2$s</string>
     <string name="alert_in_effect">%1$s en vigueur</string>
     <string name="alert_event_unnamed">Alerte météo</string>

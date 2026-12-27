@@ -266,7 +266,17 @@ class AlertDetailsScreenTest : MainScreenSettingsTestBase() {
         assertEquals("Only the frost has instructions", 1, all.split("Instructions:").size - 1)
         assertEquals("Only the tornado has a description", 1, all.split("Description:").size - 1)
         assertTrue(all, "Expires: Wed, Dec 31 • 6:00 PM CST" in all)
-        assertTrue(all, "Issued: Tue, Dec 30 • 9:30 AM • Expires: Until further notice" in all)
+        assertTrue(all, "Issued: Tue, Dec 30 • 9:30 AM • In effect until further notice" in all)
+    }
+
+    @Test
+    fun aWarningWithNeitherASendTimeNorAnEndSaysThatItIsInEffect() {
+        showOnBanner(red.copy(sent = null, expires = null))
+
+        val lines = tapBanner().texts().flatMap { it.lines() }
+
+        assertTrue("$lines", "In effect until further notice" in lines)
+        assertFalse("$lines", lines.any { "Issued" in it || "Expires" in it })
     }
 
     @Test
