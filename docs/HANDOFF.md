@@ -55,6 +55,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 
 **2026-12-27 (Adam)**
 - 11:18 to 11:26: UV index and visibility are filled from Open-Meteo's best match; the current weather opens and closes on its own, open at every fresh start; all five known faults (N-65, N-66, N-68, N-69, N-70) and translations into German, Spanish, Indonesian, Brazilian Portuguese (for every Portuguese phone) and Russian: all in 0.11.0 (VC34), no 0.11.1.
+- 12:34: the current weather no longer stands inside a big card; its tiles stand directly on the page (N-76, with R7.3).
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
