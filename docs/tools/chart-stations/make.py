@@ -25,7 +25,7 @@ import csv, gzip, io
 raw = gzip.open(f"{src}/air/metars.cache.csv.gz", "rt", encoding="utf-8", errors="replace").read()
 reporting = {r["station_id"] for r in csv.DictReader(io.StringIO(raw[raw.index("raw_text"):]))}
 for v in json.load(gzip.open(f"{src}/air/stations.cache.json.gz")):
-    if v["icaoId"] in reporting and v["lat"] is not None:
+    if v["icaoId"] in reporting and v["lat"] is not None and abs(v["lat"]) <= 90 and abs(v["lon"]) <= 180 and v["elev"] != 9999:
         rows.append(("A", v["icaoId"], f"{v['lat']:.3f}", f"{v['lon']:.3f}", num(v["elev"]), clean(v["site"]), v["country"] or ""))
 seen = set()
 for a in load("eccc_ltce_stations.json"):

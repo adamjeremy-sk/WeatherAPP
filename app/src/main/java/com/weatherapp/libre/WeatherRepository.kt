@@ -3,6 +3,7 @@ package com.weatherapp.libre
 import android.util.Log
 import com.google.gson.Gson
 import com.weatherapp.libre.lunar.Observer
+import com.weatherapp.libre.net.OpenMeteoTraffic
 import com.weatherapp.libre.net.await
 import com.weatherapp.libre.net.sharedHttpClient
 import com.weatherapp.libre.solar.SolarLightingEngine
@@ -105,9 +106,11 @@ class WeatherRepository(
             repositoryScope.async {
                 try {
                     // This scope is never cancelled: the shared call finishes even if a caller cancels.
-                    client.newCall(request).await { response ->
-                        if (!response.isSuccessful) throw IOException("HTTP Error: ${response.code}")
-                        response.body?.string() ?: ""
+                    OpenMeteoTraffic.counted {
+                        client.newCall(request).await { response ->
+                            if (!response.isSuccessful) throw IOException("HTTP Error: ${response.code}")
+                            response.body?.string() ?: ""
+                        }
                     }
                 } finally {
                     inFlightRequests.remove(url)

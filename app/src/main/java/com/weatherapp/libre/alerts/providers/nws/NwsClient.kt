@@ -23,7 +23,7 @@ internal class NwsClient(private val httpClient: OkHttpClient) {
     suspend fun listing(latitude: Double, longitude: Double, isFresh: Boolean = false): NwsListing {
         // Four decimals are what the service works with; more lead to a redirect.
         val address = String.format(Locale.US, "https://$HOST/alerts/active?point=%.4f,%.4f", latitude, longitude)
-        val request = Request.Builder().url(address).header("Accept", "application/geo+json").header("User-Agent", USER_AGENT)
+        val request = identified(address).newBuilder().header("Accept", "application/geo+json")
             .apply { if (isFresh) header("Cache-Control", "no-cache") }.build()
         return httpClient.newCall(request).await { response ->
             if (response.code != 200) throw HttpStatusException(response.code)
@@ -51,6 +51,9 @@ internal class NwsClient(private val httpClient: OkHttpClient) {
 
         /** The service refuses requests that do not say who asks; it wants a name and a way to reach the makers. */
         private const val USER_AGENT = "WeatherAPP-Libre/${BuildConfig.VERSION_NAME} (https://www.weatherapplibre.ca)"
+
+        /** A request that says who asks, as this service and that of the airports' readings want it. */
+        internal fun identified(address: String): Request = Request.Builder().url(address).header("User-Agent", USER_AGENT).build()
 
         fun newHttpClient(): OkHttpClient = sharedHttpClient.newBuilder()
             .addNetworkInterceptor(OnlyTheService)
