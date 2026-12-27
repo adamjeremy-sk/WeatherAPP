@@ -4,7 +4,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-27 11:35. **Milestone R7: more goes into 0.11.0.** |
+| Updated | 2026-12-27 16:12. **Milestone R7: more goes into 0.11.0.** |
 | App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33). 0.11.0 was NOT uploaded; Adam waits for R7 and keeps the number 0.11.0 (VC34). |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 1,877 on `main` (2026-12-27), 0 failures, 12 skipped (pictures and measurements). |
@@ -58,6 +58,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 12:34: the current weather no longer stands inside a big card; its tiles stand directly on the page (N-76, with R7.3).
 - 15:39 to 15:48: the current weather, hero part to Moon phase, becomes one unit and the draw of the app: a globe focused on the pinned place, with day and night side, Sun and Moon around it, and "Play the day" (R7.8; sketches in `docs/milestones/R7.8-*.html`). Release time for 0.11.0 is irrelevant: "We are making something awesome, even if more features come along."
 - 15:56 to 16:06: charts, all of them (N-79, R7.9), on a screen of their own on its side. Open-Meteo stays as it is; its terms for a sold app are dealt with later. Its limits count per internet address, not per app (terms page and its server's code, `RateLimiter.swift`, read 2026-12-27).
+- 16:27: he likes the first pictures of the globe, and the public texts are approved as sent (`docs/milestones/release-0.11.0-draft2.md`). What the globe and the charts add to them still needs his yes. Nothing is published before the release.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
