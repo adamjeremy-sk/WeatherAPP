@@ -38,9 +38,9 @@ Air Quality Index (AQI) and UV Index data are sourced via Open-Meteo's Air Quali
 
 ## 3. Weather Alerts
 
-Severe weather alerts are sourced directly from official national meteorological networks, including **Environment and Climate Change Canada (ECCC)** and the **MeteoAlarm network**.
+Severe weather alerts are sourced directly from official national meteorological networks, including **Environment and Climate Change Canada (ECCC)**, the **U.S. National Weather Service (NWS)** and the **MeteoAlarm network**.
 
-WeatherAPP does not alter the safety instructions or severity classifications of official alerts.
+WeatherAPP does not alter the safety instructions or severity classifications of official alerts. A U.S. warning with the highest damage threat is shown in red.
 
 ### 3.1 Environment and Climate Change Canada (ECCC)
 
@@ -57,6 +57,14 @@ European alerts are fetched via the MeteoAlarm network, which aggregates officia
 - **Source:** MeteoAlarm (meteoalarm.org) and participating National Meteorological Services.
 - **License / Terms:** Subject to the terms of use of MeteoAlarm and the respective issuing National Meteorological Service.
 - **Attribution:** Alerts provided by MeteoAlarm and the respective National Meteorological Service. Delays and discrepancies may exist; always refer to official national sources for critical safety information.
+
+### 3.3 National Weather Service (United States)
+
+United States alerts are fetched from the National Weather Service (api.weather.gov).
+
+- **Source:** NOAA / National Weather Service.
+- **License:** Public domain.
+- **Attribution:** The National Weather Service does not endorse this app.
 
 ## 4. Astronomy & Algorithms
 

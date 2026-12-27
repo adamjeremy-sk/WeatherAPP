@@ -12,40 +12,35 @@ Upon opening the app, tap the location search bar at the top of the screen. Type
 
 ### Managing Location Tabs
 
-You can track multiple locations simultaneously using the location tabs situated just below the main menu.
+You can track multiple locations simultaneously using the location tabs situated just below the place name.
 
 - **Configuring Tab Count & Behavior:** Navigate to **Drawer > System > Location Tabs** to choose between 1 and 4 active tabs. Here you can also toggle whether tabs remain "sticky" at the top of the screen while scrolling, or scroll away with the weather data.
 - **Assigning Locations:** Tap an empty tab (or use the main search bar) to assign a city to that slot.
 - **Switching Locations:** Tap any active tab to instantly switch the app's data to that city.
 - **Long-Press to Search:** Long-press any location tab to instantly open the location search drawer without needing to tap the top search bar.
 
-## 2. The Main Menu & Navigation
+## 2. The Main Page
 
-The primary navigation hub is the drop-down menu button located next to the date header. This menu controls which data view is currently active.
+The current weather is always at the top of the main page. Everything else is a section below it. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. The Back button closes it too, unless it is the one that is open when the app starts.
 
-### Standard Menu Items
+### The Sections
 
-- **Current Weather:** The main dashboard showing current conditions, hero metrics, and daily summaries.
-- **Hourly Forecast:** A detailed 36-hour breakdown of temperature, precipitation, and wind.
-- **7-Day Forecast:** The daily high/low and condition overview.
-- **Natural Light:** Solar phases, golden hour, and blue hour tracking.
-- **True Dark Sky:** Astronomical darkness windows and moon interference.
-- **Night Visibility:** Ambient light potential based on moon and cloud cover.
-- **Solunar Activity:** Major and minor wildlife activity periods.
-- **Lunar Calendar:** Week-by-week lunar phase tracking, eclipses, and atmospheric phenomena.
+- **Hourly Forecast:** The next 36 hours with temperature, precipitation, and wind. *The row shows the next hour.*
+- **7-Day Forecast:** High, low, and conditions for each day. *The row shows tomorrow.*
+- **Natural Light:** Solar phases with golden hour and blue hour. *The row shows the light of the moment and how long it lasts.*
+- **Lunar Calendar:** The Moon week by week, with eclipses and atmospheric phenomena. *The row shows the next main phase and its date.*
+- **Night Visibility:** How much natural light the night has, from the Moon and the clouds. *The row shows the darkest hours that are left tonight.*
+- **True Dark Sky:** The hours of astronomical darkness and how much the Moon disturbs them. *The row shows the next window tonight.*
+- **Solunar Activity:** Major and minor activity periods of wildlife. *The row shows today's rating.*
 
-### Menu Organization (Customization)
+### Menu Organization
 
-You have complete control over how this menu looks and behaves. Navigate to **Settings > Behaviour > Organize Menu**.
+Open the drawer, then **System > Menu Organization**, to arrange the sections.
 
-- **Reorder:** Drag the handle on the left of any item to move it up or down.
-- **Hide Items:** Toggle the switch on the right to hide an item from the drop-down menu (e.g., if you never use Solunar Activity).
-- **Set Default Page: Long-press** any row to set it as the default page that loads when you first open the app.
-- **Separators:** Use the stepper at the top to add visual dividers between groups of tools.
-
-### 7-Day Forecast Placement
-
-Inside the **Organize Menu** screen, you will find a toggle for the 7-Day Forecast. You can choose to display it inline (below the Current and Hourly pages) or as a dedicated page inside the drop-down menu.
+- **Reorder:** Drag the handle on the left of a row up or down. With a screen reader, use the actions "Move up" and "Move down".
+- **Hide:** Use the switch on the right to hide a section, for example Solunar Activity if you never use it.
+- **Open at the start:** Long-press a row to have its section open when the app starts. Long-press it again to start with all sections closed.
+- **Separators:** Use the stepper at the top to add gaps between groups of sections.
 
 ## 3. Weather Forecasts & Models
 
@@ -119,12 +114,11 @@ WeatherAPP Libre estimates the likelihood of rare optical events caused by the i
 
 ## 5. Weather Alerts
 
-WeatherAPP Libre integrates directly with official meteorological alert feeds. **Official weather alerts are currently supported for locations within Canada** via the Environment and Climate Change Canada (ECCC) CAP-CP feed, and for participating European countries via the MeteoAlarm network.
+WeatherAPP Libre integrates directly with official meteorological alert feeds. Official weather alerts are supported for locations in Canada, through Environment and Climate Change Canada (ECCC), in the United States and its territories, through the National Weather Service (NWS), and in the European countries of the MeteoAlarm network.
 
 - **Zero Synthetic Alerts:** The app only displays official, government-issued warnings. It does not generate fake alerts based on forecast models.
-- **Alerting Behavior:** For supported regions (currently Canada and participating European countries), the app will automatically monitor and alert you for *any* active location tab that has a city assigned. You cannot block alerts for individual cities; however, you can dismiss an alert from the banner once it has appeared.
-- **Alert Updates:** You get one notification per alert. When the issuing agency updates an alert, the existing notification is replaced quietly; your phone alerts again only if the severity increases. When an alert is cancelled or expires, its notification is removed.
-- **Testing Alerts:** You can trigger a test ECCC or MeteoAlarm weather alert from the settings menu to ensure your notification permissions and sounds are configured correctly.
+- **Alerting Behavior:** In all supported countries, the app will automatically monitor and alert you for *any* active location tab that has a city assigned. You cannot block alerts for individual cities; however, you can dismiss an alert from the banner once it has appeared.
+- **Alert Updates:** You get one notification per alert. For the United States this applies to warnings, watches, civil emergency messages and evacuation orders. Advisories and statements are shown in the app without a notification, and the texts are in English. When the issuing agency updates an alert, the existing notification is replaced quietly; your phone alerts again only if the warning becomes more serious, for example when a U.S. tornado warning becomes a tornado emergency. When an alert is cancelled or expires, its notification is removed.
 
 ## 6. Settings & Customization
 
@@ -140,9 +134,10 @@ Navigate to **Drawer > System > Widgets** to access the centralized widget manag
 
 ### Behaviour Settings
 
-- **Organize Menu:** Customize the drop-down menu layout, visibility, and default launch page (Detailed in Section 2).
+- **Menu Organization:** Set the order of the sections, hide sections, and choose the one that is open at the start (see Section 2).
 - **Units:** Toggle between Metric (°C, km/h) and US Customary (°F, mph).
-- **Volume Key Date Cycling:** Enable this to use your phone's physical volume buttons to rapidly scroll forward and backward through dates while on the Natural Light or Lunar Calendar pages.
+- **Time format:** The app follows the 12-hour or 24-hour setting of your phone.
+- **Volume Key Date Cycling:** Enable this to use your phone's physical volume buttons to rapidly scroll forward and backward through dates while Natural Light or the Lunar Calendar is open.
 
 ### Cache Management
 
@@ -153,7 +148,7 @@ Under **Settings > Cache**, you can adjust the Time-To-Live (TTL) for weather da
 These gestures are quicker than the menus:
 
 - **Long-Press Location Tab:** Opens the location search drawer instantly.
-- **Long-Press Menu Item (in Settings):** Sets that page as your default launch screen.
+- **Long-Press a Row in Menu Organization:** Opens that section when the app starts; a second long press takes the choice away.
 - **Long-Press Natural Light Phase:** Instantly sets a solar alarm for that specific time of day.
 - **Long-Press Lunar Calendar Day:** Instantly creates a native calendar reminder for a major moon phase or eclipse.
 - **Pull-Down to Refresh:** Swiping down on the main screen forces a cache bypass and fetches fresh data.

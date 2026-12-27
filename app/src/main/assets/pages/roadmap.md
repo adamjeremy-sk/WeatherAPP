@@ -20,7 +20,6 @@ These features are planned, but none of them has a date yet.
 
 ### 1.3 More Countries With Official Warnings
 
-- Warnings of the National Weather Service will cover places in the United States.
 - For Australia, we are examining the warnings of the Bureau of Meteorology.
 
 ### 1.4 Extensions
@@ -32,7 +31,7 @@ These features are planned, but none of them has a date yet.
 
 ### 2.1 Warnings
 
-- Official warnings cover Canada, through Environment and Climate Change Canada, and the European countries in the MeteoAlarm network.
+- Official warnings cover Canada, through Environment and Climate Change Canada, the United States, through the National Weather Service, and the European countries in the MeteoAlarm network.
 - The app never generates a warning from a forecast, and it checks for warnings only after you agree.
 
 ### 2.2 Forecasts
@@ -55,5 +54,5 @@ These features are planned, but none of them has a date yet.
 
 - Sunrise, sunset, moonrise and moonset agree with the U.S. Naval Observatory to within a minute at the places and dates we test.
 - The phases of the Moon agree with the U.S. Naval Observatory, and the times of eclipses with NASA, to within about a minute.
-- The alert reader is tested with recorded messages from Environment Canada and MeteoAlarm, and compared with the live services before a release.
+- The alert reader is tested with recorded messages from Environment Canada, MeteoAlarm and the National Weather Service, and compared with the live services before a release.
 - Every change to the application is built and tested automatically before it is published.

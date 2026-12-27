@@ -2,9 +2,9 @@
 
 **Effective date:** September 23, 2026
 
-**Last revised:** December 23, 2026
+**Last revised:** December 27, 2026
 
-**Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data. If you opt in to severe weather alerts, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region.
+**Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data, and, if you opt in to severe weather alerts, to the U.S. National Weather Service for locations in the United States. With alerts on, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region.
 
 ## 1. Introduction
 
@@ -102,6 +102,7 @@ When you opt in to severe weather alerts, WeatherAPP contacts official alert sou
 
 - **Environment and Climate Change Canada (ECCC):** For Canadian locations, the app directly queries the ECCC Datamart (dd.weather.gc.ca) to download the CAP-CP alert files for your region. Whether an alert applies to your location is checked on your device. The files requested can show ECCC the province or territory of your location, but ECCC does not receive your coordinates.
 - **MeteoGate / MeteoAlarm (EUMETNET):** For European locations, the app sends the country code of your selected location to the MeteoGate API (api.meteogate.eu) to retrieve aggregated alerts from European National Meteorological Services. The country code is the only information about your location that is sent to it; your coordinates are not. Whether an alert applies to your location is checked on your device. The shapes and texts of the warnings are then downloaded from the storage that MeteoAlarm links to (currently meteo.fra1.digitaloceanspaces.com). That service can see your IP address and which warning files were requested, which can show the region of your location, but not your coordinates.
+- **U.S. National Weather Service (NWS):** For locations in the United States and its territories, the app sends the coordinates of the selected location, rounded to four decimals, to the NWS service (api.weather.gov), which answers with the alerts for that point. The request also names the app and its version, because the service requires it. It contains nothing that identifies you, but the NWS can see your IP address, as with any internet service.
 
 Alert fetching only occurs after you explicitly opt in via the in-app consent dialog.
 
@@ -137,7 +138,7 @@ WeatherAPP may be supported through direct purchases and voluntary donations.
 
 WeatherAPP does not sell, rent, or lease user information and does not disclose it to advertising networks, data brokers, or marketing agencies.
 
-WeatherAPP transmits manually entered search terms, selected coordinates, and required request parameters to weather and geocoding providers solely to perform functionality requested by the user.
+WeatherAPP transmits manually entered search terms, selected coordinates, and required request parameters to weather, geocoding, and official alert providers solely to perform functionality requested by the user.
 
 WeatherAPP does not maintain developer-controlled accounts, analytics profiles, or remote location histories. If we receive a legally valid request, we may respond as required by law. Because preferences and forecast caches are stored locally, we generally do not possess that information.
 

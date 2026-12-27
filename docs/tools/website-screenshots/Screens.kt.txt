@@ -18,13 +18,10 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.TimeZone
 
-@RunWith(RobolectricTestRunner::class)
-@GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "en-rCA-w411dp-h891dp-420dpi")
-class WebsiteScreenshots {
+abstract class Screens(private val prefix: String) {
     private val app: Application = RuntimeEnvironment.getApplication()
     private val prefs = LocationPreferences(app)
-    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots").also { it.mkdirs() }
+    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots", prefix).also { it.mkdirs() }
 
     private fun place(name: String, region: String, lat: Double, lon: Double, elevation: Double, country: String = "Canada", code: String = "CA") =
         LocationItem((lat * 1e4).toLong(), name, region, country, code, lat, lon, elevation)
@@ -37,17 +34,25 @@ class WebsiteScreenshots {
     private val whitehorse = place("Whitehorse", "Yukon", 60.7161, -135.0538, 670.0)
     private val stJohns = place("St. John's", "Newfoundland and Labrador", 47.5649, -52.7093, 60.0)
     private val halifax = place("Halifax", "Nova Scotia", 44.6454, -63.5767, 20.0)
+    private val portHardy = place("Port Hardy", "British Columbia", 50.7213, -127.4985, 22.0)
+    private val cutBank = place("Cut Bank", "Montana", 48.6331, -112.3261, 1150.0, "United States", "US")
+    private val browning = place("Browning", "Montana", 48.5569, -113.0134, 1334.0, "United States", "US")
+    private val brisbane = place("Brisbane", "Queensland", -27.4698, 153.0251, 28.0, "Australia", "AU")
+    private val honolulu = place("Honolulu", "Hawaii", 21.3069, -157.8583, 5.0, "United States", "US")
     private val sydney = place("Sydney", "New South Wales", -33.8688, 151.2093, 20.0, "Australia", "AU")
 
-    private fun shoot(file: String, tabs: List<LocationItem>, active: Int, zone: String, theme: Int, page: InlineSubTab, alerts: Boolean = false, seconds: Int = 6, prepare: (MainActivity) -> Unit = {}) {
+    private fun shoot(file: String, tabs: List<LocationItem>, active: Int, zone: String, theme: Int, page: InlineSubTab, alerts: Boolean = false, model: ForecastModel = ForecastModel.GEM, seconds: Int = 6, prepare: (MainActivity) -> Unit = {}) {
         TimeZone.setDefault(TimeZone.getTimeZone(zone))
         initializeWorkManagerWithoutWidgetSync(app)
         prefs.setFirstLaunchCompleted()
         prefs.saveAlertConsentState(if (alerts) LocationPreferences.ALERT_CONSENT_OPT_IN else LocationPreferences.ALERT_CONSENT_OPT_OUT)
+        prefs.menu.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
+        org.robolectric.shadows.ShadowSettings.set24HourTimeFormat(false)
         prefs.saveTabCount(tabs.size)
         tabs.forEachIndexed(prefs::saveTabLocation)
         prefs.saveActiveTabIndex(active)
         prefs.saveThemeMode(theme)
+        prefs.saveForecastModel(model)
         if (alerts) kotlinx.coroutines.runBlocking {
             println("SYNC " + androidx.work.testing.TestListenableWorkerBuilder.from(app, com.weatherapp.libre.alerts.workers.AlertSyncWorker::class.java).build().let { (it as com.weatherapp.libre.alerts.workers.AlertSyncWorker).doWork() })
         }
@@ -55,7 +60,7 @@ class WebsiteScreenshots {
         val main = controller.get()
         controller.setup()
         wait(20) { main.weatherDisplayManager.locationTimezone != null && main.binding.pbLoading.visibility == View.GONE }
-        main.astronomyManager.switchInlineSubTab(page, main.weatherDisplayManager.currentLocation, main.weatherDisplayManager.locationTimezone)
+        if (page != InlineSubTab.CURRENT) main.mainSections.openAndScroll(page)
         wait(seconds) { false }
         prepare(main)
         wait(2) { false }
@@ -81,28 +86,33 @@ class WebsiteScreenshots {
     }
 
     private val r = "America/Regina"
+    private val vancouver = "America/Vancouver"
 
-    @Test fun current() = shoot("current", listOf(regina, churchill, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT)
-    @Test fun warning() = shoot("warning", listOf(regina, churchill, halifax), 1, "America/Winnipeg", LocationPreferences.THEME_FROST, InlineSubTab.CURRENT, alerts = true)
-    @Test fun hourly() = shoot("hourly", listOf(regina, tofino, stJohns), 1, "America/Vancouver", LocationPreferences.THEME_JADE, InlineSubTab.HOURLY)
-    @Test fun naturalLight() = shoot("natural-light", listOf(regina, whitehorse, jasper), 0, r, LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
-    @Test fun darkSky() = shoot("dark-sky", listOf(saskatoon, jasper, churchill), 0, r, LocationPreferences.THEME_CREMA, InlineSubTab.DARK_SKY)
-    @Test fun nightVisibility() = shoot("night-visibility", listOf(halifax, whitehorse, regina), 1, "America/Whitehorse", LocationPreferences.THEME_CHARCOAL, InlineSubTab.NIGHT_VISIBILITY)
-    @Test fun solunar() = shoot("solunar", listOf(halifax, stJohns, regina), 0, "America/Halifax", LocationPreferences.THEME_ORANGE_GROVE, InlineSubTab.SOLUNAR)
-    @Test fun lunarCalendar() = shoot("lunar-calendar", listOf(regina, sydney, halifax), 0, r, LocationPreferences.THEME_AURORA, InlineSubTab.LUNAR_CALENDAR, seconds = 10)
-    @Test fun sevenDay() = shoot("seven-day", listOf(regina, stJohns, sydney), 2, "Australia/Sydney", LocationPreferences.THEME_HARDY_HERON, InlineSubTab.CURRENT) { main ->
-        val list = main.binding.rvForecast
-        var parent = list.parent as View
-        while (parent !is androidx.core.widget.NestedScrollView && parent !is android.widget.ScrollView) parent = parent.parent as View
-        parent.scrollTo(0, 100000)
+    /** So far down that the rows with their key facts fill the lower part. */
+    private fun rows(main: MainActivity) {
+        main.binding.scrollMain.scrollTo(0, 100000)
     }
-    @Test fun widget() {
-        TimeZone.setDefault(TimeZone.getTimeZone(r))
-        shoot("ignore", listOf(regina, churchill, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT)
-        val view = drawWidgetAt(app, java.time.Instant.now())
-        val d = app.resources.displayMetrics.density
-        view.measure(View.MeasureSpec.makeMeasureSpec((384 * d).toInt(), View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec((196 * d).toInt(), View.MeasureSpec.EXACTLY))
-        view.layout(0, 0, view.measuredWidth, view.measuredHeight)
-        save(view, "widget")
-    }
+
+    @Test fun a_current() = shoot("1-now", listOf(regina, honolulu, brisbane), 2, "Australia/Brisbane", LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT, model = ForecastModel.GFS)
+    @Test fun b_sections() = shoot("2-sections", listOf(regina, whitehorse, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT, prepare = ::rows)
+    @Test fun c_warning_us() = shoot("3-warning-us", listOf(regina, browning, halifax), 1, "America/Denver", LocationPreferences.THEME_FROST, InlineSubTab.CURRENT, alerts = true, model = ForecastModel.GFS)
+    @Test fun d_hourly() = shoot("4-hourly", listOf(regina, tofino, stJohns), 1, vancouver, LocationPreferences.THEME_JADE, InlineSubTab.HOURLY)
+    @Test fun e_sevenDay() = shoot("5-seven-day", listOf(regina, stJohns, sydney), 2, "Australia/Sydney", LocationPreferences.THEME_HARDY_HERON, InlineSubTab.SEVEN_DAY)
+    @Test fun f_naturalLight() = shoot("6-natural-light", listOf(regina, honolulu, jasper), 1, "Pacific/Honolulu", LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
+    @Test fun g_darkSky() = shoot("7-dark-sky", listOf(saskatoon, jasper, regina), 1, "America/Edmonton", LocationPreferences.THEME_CREMA, InlineSubTab.DARK_SKY)
+    @Test fun h_nightVisibility() = shoot("8-night-visibility", listOf(halifax, whitehorse, regina), 1, "America/Whitehorse", LocationPreferences.THEME_CHARCOAL, InlineSubTab.NIGHT_VISIBILITY)
+    @Test fun i_lunarCalendar() = shoot("9-lunar-calendar", listOf(regina, sydney, halifax), 0, r, LocationPreferences.THEME_AURORA, InlineSubTab.LUNAR_CALENDAR, seconds = 10)
+    @Test fun j_solunar() = shoot("10-solunar", listOf(halifax, stJohns, regina), 0, "America/Halifax", LocationPreferences.THEME_ORANGE_GROVE, InlineSubTab.SOLUNAR)
 }
+
+/** 1080 x 1920 pixels, for Google Play. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w432dp-h768dp-400dpi")
+class PlayScreens : Screens("play")
+
+/** For the website, scaled to 540 pixels wide afterwards. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w411dp-h891dp-420dpi")
+class WebsiteScreens : Screens("website")
