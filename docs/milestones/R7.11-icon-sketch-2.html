@@ -1,0 +1,17 @@
+<h2 class="sr-only">Six variations of the tilted icon, each large, round, small and as a themed icon.</h2>
+<style>.v{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:26px 14px;padding:1rem 0}.v>div{text-align:center;font-size:12.5px;color:var(--text-secondary)}.v b{display:block;font-weight:500;font-size:14px;color:var(--text-primary);margin-top:8px}.r{display:flex;justify-content:center;align-items:center;gap:9px}</style>
+<div class="v" id="v"></div>
+<script>(function(){
+var B='#D0A67C',K='#000',N='#0b1733',n=0,R=30.5,I=26.6;
+function half(r,c,b){return '<path d="M54 '+(54-r)+'A'+r+' '+r+' 0 0 1 54 '+(54+r)+(b?'A'+b+' '+r+' 0 0 '+(b>0?1:0)+' 54 '+(54-r):'')+'Z" fill="'+c+'"/>'}
+function ring(c,r,i){r=r||R;i=i||I;return '<circle cx="54" cy="54" r="'+(r+i)/2+'" fill="none" stroke="'+c+'" stroke-width="'+(r-i)+'"/>'}
+function tl(x){return '<g transform="rotate(23.44 54 54)">'+x+'</g>'}
+var O=[
+['2a. Tilted','The one you liked',B,function(k){return ring(k||K)+tl(half(R-.4,k||K))}],
+['2b. Twilight','A thin line of sunset between day and night',B,function(k){return ring(k||K)+tl(half(R-.4,k||K)+(k?'':'<path d="M54 '+(54-I)+'V'+(54+I)+'" stroke="#e8662e" stroke-width="3.4"/>'))}],
+['2c. Round Earth','The line curves, so it looks like a ball',B,function(k){return ring(k||K)+tl('<path d="M54 '+(54-R+.4)+'A'+(R-.4)+' '+(R-.4)+' 0 0 1 54 '+(54+R-.4)+'A9 '+(R-.4)+' 0 0 0 54 '+(54-R+.4)+'Z" fill="'+(k||K)+'"/>')}],
+['2d. Orbit','The Sun on its path, as on the globe',B,function(k){var a=205*Math.PI/180,x=54+29.3*Math.cos(a),y=54-29.3*Math.sin(a);return ring(k||K,30.4,28.2)+tl('<path d="M54 34A20 20 0 0 0 54 74" fill="'+(k?'none':'#f3dfc6')+'" stroke="'+(k||K)+'" stroke-width="2.2"/>'+half(21.1,k||K))+'<circle cx="'+x+'" cy="'+y+'" r="6.6" fill="'+(k?'#d3e3fd':B)+'"/><circle cx="'+x+'" cy="'+y+'" r="4.8" fill="'+(k||'#e8662e')+'"/>'}],
+['2e. Midnight blue','Deep blue instead of black',B,function(k){return ring(k||N)+tl(half(R-.4,k||N))}],
+['2f. Night side','The colours swapped: a dark icon',N,function(k){return ring(k||B)+tl(half(R-.4,k||B)).replace('rotate(23.44','rotate(203.44')}]];
+function ic(o,s,m,t){var id='w'+(n++),w={c:'<circle cx="54" cy="54" r="36"/>',s:'<rect x="18" y="18" width="72" height="72" rx="16"/>'}[m];return '<svg width="'+s+'" height="'+s+'" viewBox="18 18 72 72" role="img" aria-label="'+o[0]+'"><clipPath id="'+id+'">'+w+'</clipPath><g clip-path="url(#'+id+')"><path d="M0 0h108v108H0z" fill="'+(t?'#d3e3fd':o[2])+'"/>'+o[3](t?'#0b3a82':0)+'</g></svg>'}
+document.getElementById('v').innerHTML=O.map(function(o){return '<div><div class="r">'+ic(o,92,'s')+ic(o,54,'c')+'<span>'+ic(o,30,'c')+'<br>'+ic(o,30,'c',1)+'</span></div><b>'+o[0]+'</b>'+o[1]+'</div>'}).join('')})()</script>
