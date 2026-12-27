@@ -38,6 +38,16 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R2.12 | A summer evening whose dusk ends after midnight (London in late July, St. John's in June, Alaska and Inuvik for months) belongs to the day it began. After midnight the Natural Light list of today starts with the part of that evening that is still running, highlighted; when it ends, the row goes. Under the midnight sun the daylight now reads "24h 00m", in the polar night "0h 00m" (it was "——") | Without the extra row the list had no highlighted row, for up to 45 minutes in London and almost 3 hours in Nome |
 | R4.1 | Forecasts are files in the app's cache folder. If you (or Android, when storage is short) clear the cache, a widget without a network shows "--" until the next update; before, it still had the old forecast | The settings file shrinks from hundreds of kilobytes to a few, so the app starts and saves settings faster |
 | R4.3 | Widgets on the "system" theme are white by day now and dark at night (your decision D10). Their accent (moon phase, light period, chosen tab) is the darker blue of the alert colour by day, because the theme's own blue is too pale on white | Every text has a contrast of at least 4.5:1 |
+| N-60 (R6.3) | On a phone with old time zone rules the clock of a place comes from the forecast's own offset, where the phone's rules disagree at the moment of the fetch | Limits on a phone never updated: dates of the next winter in a forecast fetched in summer are an hour early, and dates before the change an hour late |
+| N-63 (R6.2) | The full moon of the lunar calendar is gold with an outline | In the theme's rust red it looked like an eclipse |
+| N-57, N-58 (R6.4) | A second hourly widget job without a network only redraws; measured values count for 60 minutes; after 24 hours a newer forecast of another model is used | Widgets stood still without a network |
+| N-59 (R6.5) | In the far north golden and blue hour end or begin at the Sun's turning point when it does not reach the limit | Before, there was no golden hour on such days |
+| R6.6 | Advisories and statements of the United States are not in the alert log. People who already said yes to alerts are not asked again. A warning that the phone first sees in the message that it will run out stays silent, unless it is an emergency | The log is a list of what was announced; the question for you is in the release draft |
+| R6.6 | A tornado or flash flood emergency stands above red: it sounds although the warning was red before, and the banner names it even when there are several warnings | A Tornado Warning is of the highest severity from its first message, so the rise would have been silent |
+| R6.7 | The rows show: the next hour, tomorrow, the light of now, the next main moon phase, the darkest hours left tonight, the next dark sky window, today's solunar rating | The moon's percent stands on the card above and differed by 1 % in the calendar |
+| R6.7 | Only the handle drags a row in Organize Menu; a long press anywhere else chooses the section of the start. A screen reader has "Move up" and "Move down" | Before, a long press did both at once |
+| R6.7 | Whoever had the 7-day list under the current weather starts with the 7-day section open; whoever had it as a menu item starts with all closed, unless he had chosen a default page | Everyone sees at the start what he saw before |
+| R6.8 | After a change of the 12/24-hour setting the app builds its screen again when you return, which closes an open dialog; a widget follows within the hour | Android does not tell the app about the change while it is away |
 
 ## Checks for your phone (after the next release)
 | Gate | What to check |
@@ -67,3 +77,14 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R5.3 | After midnight (before dawn): Dark Sky, Night Visibility and the large widget start with the night that is still running. Solunar: about once a month the Moon's transit shows "——", which is right |
 | R4.8 | The libraries are new (Material, WorkManager, Retrofit). On the release build: look over all screens, buttons and sliders; the alert consent dialog; the widgets still update after two hours |
 | R4.3 | A widget on the "system" theme: switch the phone between light and dark; the widget changes at once and everything stays readable. Try it with a low opacity on your wallpaper too |
+
+### For 0.11.0, on a signed release build
+| Gate | What to check |
+|---|---|
+| R6.7 | Install over 0.10.1: the section that you saw at the start is open; Organize Menu has your order and your hidden pages. Do it once with the app still in the recent apps |
+| R6.7 | How the start feels: opening costs about 5 % more work on the main thread. Open and close each section; it comes to the top without a jerk. Turn the phone with a section open |
+| R6.7 | With TalkBack: a row says its name, its fact, and open or closed. In Organize Menu "Move up" (menu of actions): the focus stays on the row |
+| R6.6 | Add a tab for a place in the United States with a warning today (map: https://www.weather.gov): banner and notification within 15 minutes; a place with an advisory only: banner, no notification |
+| R6.8 | Switch the phone between 12 and 24 hours: every page, the alert details and the widgets follow |
+| R6.3 | See N-60 above: Calgary against https://aa.usno.navy.mil/data/RS_OneDay for UTC-6 |
+| R6.4 | Airplane mode for a few hours: the widget goes on with the hours |

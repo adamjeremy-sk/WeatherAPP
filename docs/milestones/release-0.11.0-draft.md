@@ -1,25 +1,29 @@
 # Release 0.11.0 (VC34): draft for Adam
-Proposal of the Orchestrator, 2026-12-24. Nothing here is published. It covers everything since 0.10.1 (VC33): milestone R6. The pages are changed only in the release commit, because a push of them publishes the website.
+Proposal of the Orchestrator, 2026-12-24, brought up to date on 2026-12-26 with the finished code of R6.6 to R6.8. Nothing here is published. It covers everything since 0.10.1 (VC33): milestone R6. The pages are changed only in the release commit, because a push of them publishes the website.
 
 ## Why 0.11.0
 Warnings for a new country and a new main page, and no break with old data: by SemVer a new minor version.
 
 ## 1. Changelog
-**Main page**
-- Everything is on one page now. The weather of the moment stays on top, and the hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below it. Tap one to open it in place.
-- Each closed section already tells the most important thing, such as the next hour or tonight's dark window.
-- The lists are wider, and an opened section has the whole screen.
-- Organize Menu sets the order of the sections, which ones are hidden, and which one is open at the start.
+### Main page
+- Everything is on one page now. The current weather stays on top. The hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below it. Tap one to open it, and tap it again to close it.
+- Each closed section already shows its key fact, such as the next hour or tonight's dark sky window.
+- The lists are wider, and an open section has the whole screen.
+- **Organize Menu** sets the order of the sections, which ones are hidden, and which one is open when the app starts. Your old settings are kept.
+- With a screen reader you can move the sections too.
 
-**Alerts**
-- Official warnings for the United States and its territories, from the National Weather Service. You are notified of warnings and watches; advisories and statements appear in the app only. The texts are in English.
+### Alerts
+- Official warnings for the United States and its territories, from the National Weather Service. You are notified of warnings and watches. Advisories and statements appear in the app only. The texts are in English.
+- When a tornado or flash flood warning becomes an emergency, your phone sounds again and says so.
+- Fixed: after you had cleared the alert cache, a warning that became more severe could sound twice.
 
-**Sun and Moon**
+### Sun and Moon
 - Golden hour and blue hour are shown in the far north, also on days when the Sun stays in their range for hours.
 - The moons of the lunar calendar are easy to see in every theme.
 
-**Places and widgets**
-- British Columbia, Alberta, Manitoba and the Northwest Territories no longer change their clocks. The app now shows the right time there, also on a phone that has not received the new rules.
+### Times, places and widgets
+- Every time in the app and its widgets follows your phone's 12-hour or 24-hour setting.
+- British Columbia, Alberta, Manitoba and the Northwest Territories no longer change their clocks. The app shows the right time there, also on a phone that has not received the new rules.
 - Without a network, widgets go on with the hours of the last forecast.
 
 ## 2. Privacy policy (date: the day of the release)
@@ -39,12 +43,42 @@ Warnings for a new country and a new main page, and no break with old data: by S
 No answer changes. In the note for "Location > Approximate location": coordinates of chosen places also go to the National Weather Service when alerts are on and the place is in the United States. The answer stays "Collected and shared".
 
 ## 4. User manual
-**Section 2** is written again when the page is final (R6.7): the sections, the key facts, Organize Menu without the 7-day switch, the start section.
+**Section 2**, new in full (it replaces "The Main Menu & Navigation"):
+
+> ## 2. The Main Page
+>
+> The current weather is always at the top of the main page. Everything else is a section below it. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. The Back button closes it too, unless it is the one that is open when the app starts.
+>
+> ### The Sections
+>
+> - **Hourly Forecast:** The next 36 hours with temperature, precipitation, and wind. *The row shows the next hour.*
+> - **7-Day Forecast:** High, low, and conditions for each day. *The row shows tomorrow.*
+> - **Natural Light:** Solar phases with golden hour and blue hour. *The row shows the light of the moment and how long it lasts.*
+> - **Lunar Calendar:** The Moon week by week, with eclipses and atmospheric phenomena. *The row shows the next main phase and its date.*
+> - **Night Visibility:** How much natural light the night has, from the Moon and the clouds. *The row shows the darkest hours that are left tonight.*
+> - **True Dark Sky:** The hours of astronomical darkness and how much the Moon disturbs them. *The row shows the next window tonight.*
+> - **Solunar Activity:** Major and minor activity periods of wildlife. *The row shows today's rating.*
+>
+> ### Organize Menu
+>
+> Navigate to **Settings > Behaviour > Organize Menu** to arrange the sections.
+>
+> - **Reorder:** Drag the handle on the left of a row up or down. With a screen reader, use the actions "Move up" and "Move down".
+> - **Hide:** Use the switch on the right to hide a section, for example Solunar Activity if you never use it.
+> - **Open at the start:** Long-press a row to have its section open when the app starts. Long-press it again to start with all sections closed.
+> - **Separators:** Use the stepper at the top to add gaps between groups of sections.
+
+The part "7-Day Forecast Placement" goes.
+
+**Other sections of the manual:**
+- Section 1, "just below the main menu": "just below the place name".
+- Section 6: "**Organize Menu:** Set the order of the sections, hide sections, and choose the one that is open at the start (see Section 2)."; new after **Units**: "**Time format:** The app follows the 12-hour or 24-hour setting of your phone."
+- Section 7: "**Long-Press a Row in Organize Menu:** Opens that section when the app starts."; the volume keys work "while Natural Light or the Lunar Calendar is open".
 
 **Section 5**:
 - "Official weather alerts are supported for locations in Canada, through Environment and Climate Change Canada (ECCC), in the United States and its territories, through the National Weather Service (NWS), and in the European countries of the MeteoAlarm network."
 - After "You get one notification per alert": "For the United States this applies to warnings and watches. Advisories and statements are shown in the app without a notification, and the texts are in English."
-- "your phone alerts again only if the severity increases" (line 126) gets: "or if a U.S. warning becomes a tornado emergency or a flash flood emergency".
+- "your phone alerts again only if the severity increases" (line 126) becomes: "your phone alerts again only if the warning becomes more serious, for example when a U.S. tornado warning becomes a tornado emergency".
 - Testing Alerts: "a test ECCC, MeteoAlarm or NWS alert".
 
 ## 5. Other pages
@@ -57,6 +91,8 @@ No answer changes. In the note for "Location > Approximate location": coordinate
 
 ## 6. Questions for Adam
 1. The texts above: as they stand, or changed?
+1b. New words inside the app, already in the code and easy to change, English and French, are listed in section 8.
+1c. The screen is called "Menu Organization" and is reached by "Organize Menu", although there is no menu any more. Leave the name (proposal: yes, people know it), or call both "Organize Sections"?
 2. People who already turned alerts on: from this version on, the coordinates of their places in the United States go to the National Weather Service. The question they answered named ECCC, MeteoAlarm "and other regional meteorological services". Proposal: do not ask again; the changelog and the privacy policy say it.
 
 ## 7. Steps
@@ -65,3 +101,18 @@ No answer changes. In the note for "Location > Approximate location": coordinate
 3. Adam: this draft.
 4. Orchestrator: version 0.11.0, VC34, all pages, in one commit.
 5. Adam: `git pull`, build and sign the release, upload it to Google Play.
+
+## 8. New words in the app
+| Where | English | French |
+|---|---|---|
+| Row of Hourly | 4:00 PM • 16°C • 30% precip. | 16:00 • 16°C • précip. 30 % |
+| Row of 7-day | Tomorrow: 21°C / 1°C | Demain : 21°C / 1°C |
+| Row of Natural Light | Golden Hour until 4:46 PM | Heure dorée jusqu'à 16:46 |
+| Row of Lunar Calendar | Last Quarter • Dec 30; on its day: Full Moon today, 6:28 PM | Dernier quartier • 30 déc.; Pleine lune aujourd'hui à 18:28 |
+| Organize Menu, explanation | Drag the handle of a row to move its section on the main page. Use the switch to show or hide it. Long-press a row to have its section open when the app starts; long-press it again to start with all sections closed. | Faites glisser la poignée d'une ligne pour déplacer sa section sur la page principale. Utilisez l'interrupteur pour l'afficher ou la masquer. Appuyez longuement sur une ligne pour que sa section soit ouverte au démarrage ; appuyez de nouveau longuement pour que toutes les sections soient fermées. |
+| Organize Menu, messages | Open when the app starts: Hourly Forecast; All sections are closed when the app starts | Section ouverte au démarrage : Prévisions horaires; Toutes les sections sont fermées au démarrage |
+| Settings, line under Organize Menu | Reorder the sections of the main page, hide some, and choose the one that is open at the start. | Réorganisez les sections de la page principale, masquez-en et choisissez celle qui est ouverte au démarrage. |
+| Alert settings, new sentence | Advisories of the United States are shown in the app only. | Les avis des États-Unis sont affichés dans l'application seulement. |
+| Question about alerts, new name in the list | the U.S. National Weather Service (NWS) | see `alert_consent_message` in `values-fr/strings.xml` |
+| Title of an emergency | TORNADO EMERGENCY, FLASH FLOOD EMERGENCY | the same: the service's own names |
+| Share text | ... with official alerts from Environment Canada, MeteoAlarm and the U.S. National Weather Service. | see `share_message_body` |
