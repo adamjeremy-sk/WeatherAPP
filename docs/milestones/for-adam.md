@@ -89,3 +89,8 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R6.8 | Switch the phone between 12 and 24 hours: every page, the alert details and the widgets follow |
 | R6.3 | See N-60 above: Calgary against https://aa.usno.navy.mil/data/RS_OneDay for UTC-6 |
 | R6.4 | Airplane mode for a few hours: the widget goes on with the hours |
+
+## Open questions for Adam (none blocks; moved here from the R6 handover)
+- Open-Meteo's free service is for non-commercial use and the app is a paid download: ask info@open-meteo.com, make the app free with donations, pay a plan (needs a proxy for the key), host it ourselves, or use MET Norway.
+- F-Droid.
+- The Data safety form for the versions already out (`PLAY_DATA_SAFETY.md`).

@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-26 21:20, chat of 2026-12-26 at work. |
-| App version | **0.10.1 (VC33)** on Google Play since the evening of 2026-12-23. Next: **0.11.0 (VC34)**, everything of milestone R6 in one release (Adam, 2026-12-24). |
-| Repo | `main` on GitHub is the truth. The last code change on it is 1880146 (R6.8, CI green): **all code of 0.11.0, R6.1 to R6.8, is on it**; the version code is still 33. Every `wip/` branch, `privacy-draft` and `website` are outdated: Adam may delete them. Adam's folder is at 28006bc (2026-12-24) and gets everything with the release commit. |
-| Tests | 1,839 on `main` (2026-12-26), 0 failures, 12 skipped (pictures and measurements). |
-| In work | R6.9a: a new warning goes on the screen although a section is open (found by the final reader; prompt `R6.9-banner-prompt.md`, copy `/home/claude/copies/r6.9-fix`). **The release is ready on the branch `release/0.11.0`**: version code 34, all pages, website, screenshots; its date is still the word RELEASEDAY (RELEASENUM in `docs/changelog.txt`). |
-| Next action | (1) R6.9a: audit, the final reader checks it, commit on `main`. (2) Adam sees the few sentences that changed after his yes (listed in the chat). (3) Merge `release/0.11.0` as one commit with the date of the day; the push publishes the website and the privacy policy. (4) `R6-review.md`, delete `R6-handover.md`; Adam's folder; the copies in the claude.ai Project. (5) Adam: signed build, phone checks (end of `for-adam.md`), upload, Google Play screenshots. |
-| Awaiting Adam | His word on the sentences changed after his approval; then the phone checks and the upload. Open: Open-Meteo, whose free service is for non-commercial use (options at the end of `R6-handover.md`); the Data safety form in the Play Console (`orchestration/PLAY_DATA_SAFETY.md` in the Project). |
+| Updated | 2026-12-27 01:15. **Milestone R6 is closed.** |
+| App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33), until Adam uploads the new one. |
+| Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
+| Tests | 1,877 on `main` (2026-12-27), 0 failures, 12 skipped (pictures and measurements). |
+| In work | Nothing. |
+| Next action | (1) Adam: signed release build, phone checks (last table of `docs/milestones/for-adam.md`), upload, the Google Play screenshots and the note in the Data safety form. (2) What the phone checks find. (3) No milestone is planned; proposal in `R6-review.md`: the findings N-65, N-66 and N-68 to N-70 as a small 0.11.1, then the meteor showers of the roadmap. |
+| Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
@@ -51,6 +51,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 10:39: about six subagents for the rest of 0.11.0, two at a time and at times three.
 - 21:47: the texts of 0.11.0 are approved (as sent at 21:05); people who said yes to alerts are not asked again; the screen keeps the name "Menu Organization".
 - 21:48: new screenshots for the website and for Google Play (made that evening; tool in `docs/tools/website-screenshots/`).
+- 2026-12-27, 00:46: the last changed sentences approved, and his yes to publish 0.11.0.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
@@ -60,10 +61,11 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
-### 2026-12-26 — R6.6, R6.7 and R6.8 closed
+### 2026-12-26/27 — R6 closed, 0.11.0 published
 - Two coders and two second readers on one build slot. The server process restarted twice and the workspace once; the agents went on by themselves, but a measurement that ran in the background was lost.
 - The second reader of R6.6 found a double sound that 0.10.1 has too, for Canada and Europe: after a cleared cache, when another sync runs before the one that the clear asked for. An old test had that sound as its expected value. Lesson: a test written from the code can hold a fault in place; ask what the user hears.
 - Pictures again found what tests did not: 88 % and 89 % of the same Moon under each other.
+- The final reader found what no gate owned: with a section open a new warning was off the screen. Everything learned: `docs/milestones/R6-review.md`.
 - A test that opened the screen at the real hour failed after sunset, and six more failed on CI alone, whose zone data is newer. Now `gwtime` runs tests at another time. Shifting Gradle's own clock made it delete its cache; it fetched everything again.
 ### 2026-12-24 — R6 started
 - Six fixes, warnings for the United States and a new main page, up to seven gates at once on one build slot: the slot was the limit, not the coders. The server process restarted once; the coders went on from their copies.
