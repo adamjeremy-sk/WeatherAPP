@@ -28,6 +28,11 @@ import java.time.ZoneId
 @Config(sdk = [34], qualifiers = "en")
 class SectionFactSourceTest {
 
+    /**
+     * For Edmonton: 7 hours behind UTC in winter. Alberta itself stays at 6 since 2026-11-01, which only a Java with zone
+     * data from 2026c on knows; the rules of Denver are the same in both.
+     */
+    private val mountainTime = ZoneId.of("America/Denver")
     private val longyearbyen = LocationItem(id = 9L, name = "Longyearbyen", country = "Norway", latitude = 78.22, longitude = 15.65)
     private val oslo = ZoneId.of("Europe/Oslo")
 
@@ -38,12 +43,12 @@ class SectionFactSourceTest {
     @Before
     fun with24Hours() = ShadowSettings.set24HourTimeFormat(true)
 
-    private fun at(time: String, zoneId: ZoneId = edmontonZone): Instant = LocalDateTime.parse(time).atZone(zoneId).toInstant()
+    private fun at(time: String, zoneId: ZoneId = mountainTime): Instant = LocalDateTime.parse(time).atZone(zoneId).toInstant()
 
     private fun inputs(
         now: Instant,
         place: LocationItem = edmonton,
-        zoneId: ZoneId = edmontonZone,
+        zoneId: ZoneId = mountainTime,
         fetched: Instant = now,
         unitSystem: UnitSystem = UnitSystem.METRIC,
         change: (String) -> String = { it }
@@ -55,7 +60,7 @@ class SectionFactSourceTest {
 
     // Natural Light
 
-    private fun rows(date: String, place: LocationItem = edmonton, zoneId: ZoneId = edmontonZone): List<SolarPhaseDetail> = naturalLightRows(
+    private fun rows(date: String, place: LocationItem = edmonton, zoneId: ZoneId = mountainTime): List<SolarPhaseDetail> = naturalLightRows(
         LocalDate.parse(date), zoneId, Observer(place.latitude, place.longitude, place.elevationMeters), at("2000-01-01T00:00", zoneId)
     )
 
@@ -153,9 +158,9 @@ class SectionFactSourceTest {
     /** After midnight tonight is still the night that began yesterday. */
     @Test
     fun afterMidnightTheRunningNightIsMeant() = runBlocking {
-        val windows = DarkSkyManager().calculateDarkSkyWindows(listOf(LocalDate.parse("2026-12-26")), edmontonZone, edmonton).single().windows
+        val windows = DarkSkyManager().calculateDarkSkyWindows(listOf(LocalDate.parse("2026-12-26")), mountainTime, edmonton).single().windows
         val last = windows.last()
-        val end = timeOfDay(RuntimeEnvironment.getApplication(), last.endUtc, edmontonZone)
+        val end = timeOfDay(RuntimeEnvironment.getApplication(), last.endUtc, mountainTime)
         val fact = fact(InlineSubTab.DARK_SKY, inputs(last.endUtc.minusSeconds(600)))!!
         assertTrue("${fact.text}, end $end", "– $end •" in fact.text)
         assertTrue("$end is after midnight", end < "12:00")
@@ -167,9 +172,9 @@ class SectionFactSourceTest {
     /** The Moon rises in the evening: the dark window ends there, and one of a poor quality follows. */
     @Test
     fun aWindowThatIsOverGivesWayToTheNextOneBeforeMidnight() = runBlocking {
-        val windows = DarkSkyManager().calculateDarkSkyWindows(listOf(LocalDate.parse("2026-12-26")), edmontonZone, edmonton).single().windows
+        val windows = DarkSkyManager().calculateDarkSkyWindows(listOf(LocalDate.parse("2026-12-26")), mountainTime, edmonton).single().windows
         val (first, second) = windows.map { window ->
-            listOf(window.startUtc, window.endUtc).joinToString(" – ") { timeOfDay(RuntimeEnvironment.getApplication(), it, edmontonZone) }
+            listOf(window.startUtc, window.endUtc).joinToString(" – ") { timeOfDay(RuntimeEnvironment.getApplication(), it, mountainTime) }
         }
         val end = windows.first().endUtc
         assertTrue("$windows", end < at("2026-12-26T23:00"))
@@ -187,7 +192,7 @@ class SectionFactSourceTest {
             val inputs = covered(percent)
             val clouds = HourlyMapper.hourlyCloudCover(inputs.forecast)!!
             assertEquals(setOf(percent / 100.0), clouds.values.toSet())
-            val darkest = darkestOf(NightVisibilityManager().nightsFrom(inputs.moment, 1, edmontonZone, edmonton, clouds).single().periods)!!
+            val darkest = darkestOf(NightVisibilityManager().nightsFrom(inputs.moment, 1, mountainTime, edmonton, clouds).single().periods)!!
             text(InlineSubTab.NIGHT_VISIBILITY, inputs)!!.also { fact ->
                 assertTrue("$percent %: $fact", fact.endsWith(darkest.getLocalizedCategory(RuntimeEnvironment.getApplication())))
             }
@@ -212,9 +217,9 @@ class SectionFactSourceTest {
     }
 
     // The next main phase. Times: U.S. Naval Observatory, golden/usno_moon_phases_2026.json: Full Moon 2026-12-24 01:28 UT,
-    // Last Quarter 2026-12-30 18:59 UT, Full Moon 2026-01-03 10:03 UT. Edmonton is 7 hours behind, Auckland 13 ahead.
+    // Last Quarter 2026-12-30 18:59 UT, Full Moon 2026-01-03 10:03 UT. [mountainTime] is 7 hours behind, Auckland 13 ahead.
 
-    private fun moon(time: String, place: LocationItem = edmonton, zoneId: ZoneId = edmontonZone): String? =
+    private fun moon(time: String, place: LocationItem = edmonton, zoneId: ZoneId = mountainTime): String? =
         text(InlineSubTab.LUNAR_CALENDAR, inputs(at(time, zoneId), place, zoneId))
 
     @Test

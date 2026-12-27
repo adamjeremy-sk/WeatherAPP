@@ -37,8 +37,7 @@ done
 
 install -m 755 "$here/gw" "$here/gwclean" "$here/gwtime" "$base/"
 cp "$here/testtime.init.gradle.kts" "$base/"
-# For gwtime: a library that shifts the clock of one process
-if [ ! -d "$base/faketime" ]; then
-  pip download -q --no-deps -d "$base/sdkdl" libfaketime==3.0.1 && unzip -q "$base/sdkdl/libfaketime-3.0.1-py3-none-any.whl" -d "$base/faketime"
-fi
+# For gwtime: a few lines of C that shift the clock of one process (libfaketime makes Java hang)
+gcc -shared -fPIC -o "$base/testtime.so" "$here/testtime.c" -ldl
+
 echo "Ready. Baseline: cd $base/weatherapp && $base/gw :app:assembleDebug :app:testDebugUnitTest spotlessCheck (about 13 minutes the first time)"

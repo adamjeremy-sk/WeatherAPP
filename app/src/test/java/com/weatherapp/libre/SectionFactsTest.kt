@@ -13,7 +13,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -22,10 +22,10 @@ class SectionFactsTest {
     private val scope = MainScope()
     private val start = Instant.parse("2026-12-26T18:00:00Z")
     private val shown = mutableMapOf<InlineSubTab, String?>()
-    private val asked: MutableList<InlineSubTab> = Collections.synchronizedList(mutableListOf<InlineSubTab>())
+    private val asked: MutableList<InlineSubTab> = CopyOnWriteArrayList()
 
     /** The moments for which it was asked. */
-    private val askedFor: MutableList<Instant> = Collections.synchronizedList(mutableListOf<Instant>())
+    private val askedFor: MutableList<Instant> = CopyOnWriteArrayList()
 
     /** While it is set, the source waits for it: a slow phone. */
     @Volatile
@@ -39,8 +39,8 @@ class SectionFactsTest {
         scope,
         keyOf = { section, inputs -> listOf(section, inputs.place, inputs.today) },
         factOf = { section, inputs ->
-            asked.add(section)
             askedFor.add(inputs.moment)
+            asked.add(section) // last: the tests wait for it
             if (section == slow || slow == null) gate?.await()
             // Natural Light changes ten minutes after the start, the others never
             val changesAt = if (section == InlineSubTab.NATURAL_LIGHT && inputs.moment < start.plusSeconds(600)) start.plusSeconds(600) else null

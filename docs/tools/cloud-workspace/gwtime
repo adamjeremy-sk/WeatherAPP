@@ -1,4 +1,4 @@
 #!/bin/bash
 # gwtime "<YYYY-MM-DD hh:mm:ss>" <TZ> <gradle args>: like gw, but the tests believe it is that local time; Gradle keeps the real one
-export TEST_TIME=$1 TEST_TZ=$2; shift 2
-exec /home/claude/gw -I /home/claude/testtime.init.gradle.kts "$@"
+export TEST_CLOCK_SHIFT=$(($(TZ=$2 date -d "$1" +%s) - $(date +%s))) TEST_TZ=$2; shift 2
+exec /home/claude/gw --no-configuration-cache -I /home/claude/testtime.init.gradle.kts "$@"
