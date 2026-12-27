@@ -38,6 +38,9 @@ class AlertBannerManager(
     /** The one update waiting for the next expiry, if any. */
     private var pendingRefresh: Job? = null
 
+    /** Told of every update, after it is drawn. */
+    var onUpdated: (LocationItem, List<DisplayAlert>) -> Unit = { _, _ -> }
+
     /** The place of the last update. */
     private var shownLocation: LocationItem? = null
 
@@ -55,6 +58,7 @@ class AlertBannerManager(
         val alerts = DisplayAlert.activeAt(activity, locationPreferences, currentLocation, moment)
         showOnBanner(alerts, currentLocation)
         detailsScreen.update(alerts)
+        onUpdated(currentLocation, alerts)
 
         // Also when the pending refresh itself got here: it has done its waiting, so cancelling it stops nothing.
         pendingRefresh?.cancel()

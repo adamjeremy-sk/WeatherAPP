@@ -8,6 +8,7 @@ import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -31,6 +32,9 @@ class LocationDialogManager(
 
     /** Closes what is open when the activity ends, as at a turn of the phone; its window would be left behind. */
     fun cleanup() = openDialogs.toList().forEach { it.dismiss() }
+
+    /** Closes the list of recent places, and the search unless the user is typing in it. */
+    fun closeScreens() = openDialogs.filter { it.currentFocus !is EditText }.forEach { it.dismiss() }
 
     private fun open(dialog: Dialog) {
         openDialogs.add(dialog)

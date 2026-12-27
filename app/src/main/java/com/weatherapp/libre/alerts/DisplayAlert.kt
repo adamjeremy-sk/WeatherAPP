@@ -35,7 +35,13 @@ data class DisplayAlert(
     /** When it was issued and when it expires; null when one of the two cannot be told. */
     val times: String?,
     /** When it expires, or null when that cannot be told. */
-    val expiry: String?
+    val expiry: String?,
+    /** How serious it is: more than its [severity] for an emergency. */
+    val level: Int,
+    /** The ids by which another message of the same warning can be known. */
+    val names: Set<String>,
+    /** Shown in the app only, never as a notification. */
+    val isQuiet: Boolean
 ) {
     fun colorIn(palette: ColorPalette): Int = when (severity) {
         AlertSeverity.RED -> palette.alertExtreme
@@ -82,9 +88,16 @@ data class DisplayAlert(
                     else -> alert.source.name
                 },
                 times = if (issued == null || expires == null) null else context.getString(R.string.alert_label_issued_expires, issued, expires),
-                expiry = expires?.let { context.getString(R.string.alert_label_expires, it) }
+                expiry = expires?.let { context.getString(R.string.alert_label_expires, it) },
+                level = alert.level,
+                names = namesOf(alert),
+                isQuiet = alert.isQuiet
             )
         }
+
+        /** Without the messages that one of the NWS names: a warning names its watch, and the key of the chain says what it follows. */
+        private fun namesOf(alert: UnifiedAlert): Set<String> =
+            setOf(alert.id, GlobalAlertCache.chainKeyOf(alert)) + if (alert.source == AlertSource.NWS) emptyList() else alert.references
 
         /** [text]'s moment on the phone's clock, or null when it cannot be read or shown. */
         private fun timeText(context: Context, text: String?, withZone: Boolean): String? {

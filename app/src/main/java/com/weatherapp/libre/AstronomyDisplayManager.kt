@@ -124,17 +124,12 @@ class AstronomyDisplayManager(
     private var locationTimezoneStr: String? = null
 
     fun setupUI() {
-        activity.findViewById<RecyclerView>(R.id.rvDarkSkyWindows)?.apply {
-            layoutManager = LinearLayoutManager(activity)
-            adapter = darkSkyAdapter
-        }
-        activity.findViewById<RecyclerView>(R.id.rvNightVisPeriods)?.apply {
-            layoutManager = LinearLayoutManager(activity)
-            adapter = nightVisAdapter
-        }
-        activity.findViewById<RecyclerView>(R.id.rvSolunarDays)?.apply {
-            layoutManager = LinearLayoutManager(activity)
-            adapter = solunarAdapter
+        for ((id, rows) in listOf(R.id.rvDarkSkyWindows to darkSkyAdapter, R.id.rvNightVisPeriods to nightVisAdapter, R.id.rvSolunarDays to solunarAdapter)) {
+            activity.findViewById<RecyclerView>(id)?.apply {
+                layoutManager = LinearLayoutManager(activity)
+                adapter = rows
+                isFocusable = false // else it takes the focus when it is shown again, and the page scrolls to it; its rows keep theirs
+            }
         }
     }
 

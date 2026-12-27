@@ -5,6 +5,7 @@ import android.util.Log
 import androidx.activity.ComponentDialog
 import androidx.appcompat.app.AppCompatActivity
 import android.view.KeyEvent
+import android.widget.EditText
 import com.weatherapp.libre.settings.AlertLogScreen
 import com.weatherapp.libre.settings.AlertSettingsScreen
 import com.weatherapp.libre.settings.BehaviourScreen
@@ -66,6 +67,9 @@ class SettingsDialogManager(
     fun popTopMenu() {
         menuStack.lastOrNull()?.dismiss()
     }
+
+    /** Closes the screens as Back does, down to one in which the user is typing. */
+    fun closeScreens() = menuStack.asReversed().takeWhile { it.currentFocus !is EditText }.forEach { it.dismiss() }
 
     fun getMenuStackDepth() = menuStack.size
 

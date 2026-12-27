@@ -32,7 +32,7 @@ class MainSections(
     private val list: LinearLayout = binding.root.findViewById(R.id.layoutSections)
     private val sections: Map<InlineSubTab, Section> =
         PAGES.mapValues { (section, pageId) -> Section(newRow(section), list.findViewById(pageId)) }
-    private val scroller = SectionScroller(binding.scrollMain)
+    val scroller = SectionScroller(binding.scrollMain)
 
     private var open = InlineSubTab.CURRENT
     private var groups: List<List<InlineSubTab>>? = null
