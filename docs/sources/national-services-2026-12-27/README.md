@@ -55,3 +55,42 @@ Result: the five models cannot be fetched by a phone; official forecasts of four
 4. BMKG, INMET, AEMET: terms, because the app now speaks Indonesian, Portuguese and Spanish.
 5. The weather symbol: every service names it differently; one table for all.
 6. What users lose who chose GEM, GFS, GEFS or CMA-GFS, and how the app tells them.
+
+## Third round, 16:53 to 17:08: every feature of the app, free AND allowed in a paid app
+Asked by Adam 16:53. All tried live from his computer unless it says so. "OK" = the licence allows commercial use with credit.
+
+| Feature today | Source without Open-Meteo | Tried | May a paid app use it? | Left to solve |
+|---|---|---|---|---|
+| Current weather | Airport readings of the world, `aviationweather.gov/api/data/metar` (NOAA): temperature, dew point, wind, gusts, clouds, weather, visibility; 4,985 stations reporting, 4,590 with visibility | Regina, Sydney, Jakarta, São Paulo, Berlin | OK (U.S. government); 100 requests a minute | within 50 km of 99 % of people in towns of CA and US, 95 % DE and FR, 92 % ES and AU, 68 % RU, 57 % ID, 47 % BR, 46 % IN; elsewhere the forecast's present hour |
+| What happened in the last days (charts) | The same, 7 days in one request (250 readings, 13 KB); the database holds 15 days | Regina | OK | could serve the WHOLE world, also in 0.11.0 |
+| Forecast ECMWF | FMI | 4 places | OK (CC BY 4.0) | no clouds, gusts, dew point (empty also when asked for by name); today's limit unknown |
+| Forecast GFS | PacIOOS, University of Hawaii, ERDDAP `ncep_global`: temperature, humidity, wind, rain, pressure, sunlight; every 3 hours, 8 days, one request, 2 KB, 0.7 s; runs since 2022 kept | Regina | OK ("may be used and redistributed for free") | half-degree grid; no gusts, clouds, visibility; one university server |
+| Forecast GFS with everything | Unidata THREDDS (gusts, visibility, snow, clouds too) | Regina | **NO**: for education and research; commercial use may be restricted | |
+| Forecast of Norway | MET Norway | Regina, Berlin | OK (CC BY 4.0), but their rules say apps SHOULD go through a proxy; "low-volume" apps may ask directly, no number given; above 20 requests a second over all installations an agreement | the one real house-rule risk |
+| Canada | Environment Canada city pages | Regina | OK, commercial use named in the licence | cities only |
+| United States | NWS | Bismarck | OK | |
+| Station forecast | DWD MOSMIX | Regina | OK (CC BY 4.0) | few stations in Asia, Africa, South America |
+| GEFS | dynamical.org | GFS only | OK (CC BY 4.0) | about one forecast an hour per address; a beta |
+| GEM, CMA-GFS | none for a phone | | | go, or Environment Canada's own forecast |
+| UV index | ECMWF/CAMS `eccharts.ecmwf.int/wms/?token=public`, GetFeatureInfo, `composition_uvindex` and `..._daily_max`, with clouds | Sydney 12.5, Regina 0.6 | charts and WMS are CC BY 4.0, commercial use allowed; BUT the service calls itself "Registered users only" and a service agreement exists | one value a request (now + today's highest = 2); second way: clear-sky UV of MET Norway lowered by the clouds |
+| Air quality | SILAM (FMI), `thredds.silam.fmi.fi`, surface: PM2.5, PM10, O3, NO2, SO2, CO and an index 1 to 7, hourly, 5 days, whole world | Regina | OK (CC BY 4.0) | 16 s for all at once, 0.7 s for one value: ask for the present hour only; the U.S. index is then computed by the app from the published EPA tables |
+| Visibility | airport readings; NWS; DWD | yes | OK | gaps outside towns |
+| Chance of rain | NWS, DWD, Environment Canada | partly | OK | not from MET Norway outside the Nordic countries, FMI, PacIOOS |
+| Weather words and icons | computed by the app from clouds, rain, temperature | | | one table for all sources |
+| "Feels like" | computed by the app (published formulas) | | | |
+| City search | GeoNames in the app | size only | OK (CC BY 4.0) | names in seven languages, size |
+| Time zone of a place | GeoNames has it | | OK | N-60: Open-Meteo's offset now corrects phones with old zone data; a new way is needed |
+| Elevation | GeoNames has it | | OK | |
+| 30-year averages | NASA POWER; ACIS for the U.S. | Regina, Bismarck | OK | |
+| Records | Environment Canada, ACIS | yes | OK | |
+| What was forecast | kept by the app from the first day | | | PacIOOS keeps GFS runs |
+| Warnings Canada, U.S. | as today | | OK | |
+| Warnings Europe | as today | | OK with duties, see below | |
+| Warnings Brazil | INMET, CAP feed | feed answers | OK with credit (its own notice) | an idea, not asked for |
+| Indonesia (BMKG) | works to the village | Jakarta | **NO** without written permission: their terms of use, 4.2, name third-party apps and commercial use | |
+| Sun, Moon, dark sky, solunar | computed in the app | | | nothing changes |
+
+**Found for the app of today (N-81).** MeteoAlarm's terms (read in a browser, last updated 2024-03-15), section 5, ask of everyone who passes warnings on: the name of the issuing service (or "EUMETNET – MeteoAlarm" for several countries), the time of issue, a LINK to www.meteoalarm.org, and a disclaimer word for word: "Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org." The app has a sentence of its own on the licences page and no link. They also ask for a delay under five minutes on average and ten at most; the app asks every 15 minutes, which Android does not allow to be shorter.
+
+**Answers to the open questions above.** 1: no letter is needed for the licence; MET Norway's proxy rule stays the one doubt. 3: solved (SILAM, ECMWF). 4: BMKG no; INMET warnings yes; AEMET (needs a key) not read.
+**Still open:** FMI's limit today; ECMWF's "registered users only"; whether MET Norway sees a small paid app as low-volume; ACIS states free use for the public but no licence text was found; loads on the two university servers.
