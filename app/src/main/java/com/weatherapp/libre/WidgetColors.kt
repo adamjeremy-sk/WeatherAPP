@@ -63,6 +63,7 @@ fun bindWidgetColors(remoteViews: RemoteViews, layoutId: Int, palettes: WidgetPa
     palettes.paint(remoteViews, R.id.iv_widget_bg, "setColorFilter") { it.surfaceCard }
     remoteViews.setInt(R.id.iv_widget_bg, "setImageAlpha", alpha)
 
+    palettes.paint(remoteViews, R.id.iv_widget_condition_icon, "setColorFilter") { it.iconOnCard }
     palettes.paintText(remoteViews, R.id.tv_widget_temp) { it.textPrimary }
     palettes.paintText(remoteViews, R.id.tv_widget_natural_light_period, palettes::accent)
     palettes.paintText(remoteViews, R.id.tv_widget_moon_phase, palettes::accent)

@@ -212,6 +212,7 @@ class RunningNightTest {
 
         val darkSky = widget.findViewById<TextView>(R.id.tv_widget_dark_sky_period).text.toString()
         assertTrue(darkSky, darkSky.endsWith(": ${shown(coming.startUtc)} - ${shown(coming.endUtc)}"))
-        assertEquals("Night Visibility: Bright Night", widget.findViewById<TextView>(R.id.tv_widget_night_vis).text.toString())
+        // The darkest of the coming night, not the bright dusk that it begins with
+        assertEquals("Night Visibility: No Natural Light", widget.findViewById<TextView>(R.id.tv_widget_night_vis).text.toString())
     }
 }

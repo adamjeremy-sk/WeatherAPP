@@ -152,7 +152,7 @@ class WidgetSyncWorker(
                 } ?: context.getString(R.string.position_unavailable)
                 remoteViews.setTextViewText(R.id.tv_widget_temp, tempStr)
 
-                val condIconRes = WeatherCodeUtils.conditionIconRes(weatherCode)
+                val condIconRes = WeatherCodeUtils.conditionIconRes(weatherCode, isNightAt(location, now))
                 val condText = WeatherCodeUtils.getWeatherDescription(context, weatherCode)
 
                 remoteViews.setImageViewResource(R.id.iv_widget_condition_icon, condIconRes)
@@ -275,13 +275,17 @@ class WidgetSyncWorker(
                         }
                         remoteViews.setViewVisibility(R.id.tv_widget_dark_sky_period, View.VISIBLE)
 
-                        if (showNightVis) {
-                            val visSummaries = NightVisibilityManager().nightsFrom(now, 1, zoneId, location)
-                            val category = visSummaries.firstOrNull()?.periods?.firstOrNull()?.getLocalizedCategory(context)
-                                ?: context.getString(R.string.rating_moderate)
+                        // The category of the key fact of the main page; the widget has no room for its hours
+                        val nightFact = if (showNightVis) {
+                            val inputs = FactInputs(location, zoneId, response, unitSystem, !withAmPm, now)
+                            nightVisibilityFact(context, NightVisibilityManager(), inputs)
+                        } else {
+                            null
+                        }
+                        if (nightFact?.category != null) {
                             remoteViews.setTextViewText(
                                 R.id.tv_widget_night_vis,
-                                context.getString(R.string.widget_night_vis_label, category)
+                                context.getString(R.string.widget_night_vis_label, nightFact.category)
                             )
                             remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.VISIBLE)
                         } else {

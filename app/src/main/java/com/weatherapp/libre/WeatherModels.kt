@@ -208,7 +208,8 @@ data class HourlyForecast(
 sealed class HourlyListItem {
     data class HourRow(
         val forecast: HourlyForecast,
-        val isCurrentHour: Boolean = false
+        val isCurrentHour: Boolean = false,
+        val isNight: Boolean = false
     ) : HourlyListItem()
 
     data class DayDivider(

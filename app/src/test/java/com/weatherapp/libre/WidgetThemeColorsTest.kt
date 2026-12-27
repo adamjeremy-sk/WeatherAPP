@@ -134,6 +134,42 @@ class WidgetThemeColorsTest {
         }
     }
 
+    /**
+     * N-77: the condition icon was white without a tint, so on a light widget it could not be seen. 3:1 is what WCAG 2.1
+     * (1.4.11) asks of a picture that carries meaning.
+     */
+    @Test
+    fun theConditionIconIsSeenOnEveryTheme() {
+        widgetPrefs.saveWidgetThemeSource(WidgetPreferences.WIDGET_THEME_SOURCE_CUSTOM)
+        val failures = mutableListOf<String>()
+        for (mode in LocationPreferences.THEME_LIGHT..LocationPreferences.THEME_HARDY_HERON) {
+            widgetPrefs.saveWidgetCustomThemeMode(mode)
+            val palette = BoutiqueThemeEngine.getThemePalette(mode)
+            for ((provider, layout) in layouts) {
+                val icon = view(drawn(provider, layout)).iconFailure(palette)
+                if (icon != null) failures.add("theme $mode ${provider.simpleName}: $icon")
+            }
+        }
+        assertEquals(emptyList<String>(), failures)
+    }
+
+    @Test
+    fun theConditionIconOfTheSystemThemeFollowsThePhone() {
+        for ((provider, layout) in layouts) {
+            RuntimeEnvironment.setQualifiers("+notnight")
+            val id = drawn(provider, layout)
+            assertEquals(null, view(id).iconFailure(light))
+            RuntimeEnvironment.setQualifiers("+night")
+            assertEquals(null, applyAgain(id).iconFailure(dark))
+        }
+    }
+
+    /** Null when the icon has the colour of the rule for a condition icon and stands out against the card. */
+    private fun View.iconFailure(palette: ColorPalette): String? {
+        if (findViewById<ImageView>(R.id.iv_widget_condition_icon).colorFilter == null) return "white, no colour given"
+        return conditionIconFailure(palette, filterColor(R.id.iv_widget_condition_icon))
+    }
+
     private fun assertEveryTextReadable() {
         for ((provider, layout) in layouts) {
             val root = view(drawn(provider, layout))

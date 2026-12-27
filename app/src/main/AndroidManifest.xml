@@ -34,6 +34,8 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="com.weatherapp.libre.ACTION_WIDGET_SWITCH_TAB" />
+                <!-- A change of the clock or of 12/24 hours: all widgets are drawn again, so one receiver is enough -->
+                <action android:name="android.intent.action.TIME_SET" />
             </intent-filter>
             <meta-data
                 android:name="android.appwidget.provider"

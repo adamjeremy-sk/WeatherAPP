@@ -25,6 +25,16 @@ class TodayCard(
 
     private fun view(id: Int): TextView? = binding.root.findViewById(id)
 
+    /** The weather code of the icon and its place, to draw it again when the Sun has set or risen. */
+    private var iconOf: Pair<Int?, LocationItem>? = null
+
+    private fun drawIcon(moment: Instant) {
+        val (code, place) = iconOf ?: return
+        binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.setImageResource(
+            WeatherCodeUtils.conditionIconRes(code, isNightAt(place, moment))
+        )
+    }
+
     /**
      * Shows [day] of [location]. [current] are the values measured at [moment]: now, or when an old forecast was fetched.
      * [saysItsAge]: the header names only when the forecast is from.
@@ -44,9 +54,10 @@ class TodayCard(
             binding.tvCurrentTemp.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
             weatherCode = day.weatherCode
         }
+        iconOf = weatherCode to location
+        drawIcon(moment)
         binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
-            setImageResource(WeatherCodeUtils.conditionIconRes(weatherCode))
-            setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).brandPrimary)
+            setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).iconOnCard)
         }
         binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, weatherCode)
 
@@ -84,6 +95,7 @@ class TodayCard(
         } else {
             date
         }
+        drawIcon(moment)
     }
 
     /** No value of any place: there is no forecast to show. */
@@ -92,6 +104,7 @@ class TodayCard(
         binding.tvCurrentTemp.text = NO_VALUE
         binding.tvMainCondition.text = NO_VALUE
         binding.tvFeelsLike.visibility = View.GONE
+        iconOf = null
         binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.setImageDrawable(null)
         for (id in VALUE_VIEWS) view(id)?.text = NO_VALUE
         for (id in NOTE_VIEWS) view(id)?.text = null

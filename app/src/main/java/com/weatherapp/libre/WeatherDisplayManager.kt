@@ -237,7 +237,7 @@ class WeatherDisplayManager(
         forecastAdapter?.setLocation(currentLocation, locationTimezone)
         daysShownFrom = null
         if (astronomyManager.activeInlineSubTab == InlineSubTab.SEVEN_DAY) fillSevenDays(now) else forecastAdapter?.submitList(emptyList())
-        hourlyDisplayManager?.updateHourlyData(response, locationTimezone)
+        hourlyDisplayManager?.updateHourlyData(response, locationTimezone, currentLocation)
         updateFacts(now)
     }
 

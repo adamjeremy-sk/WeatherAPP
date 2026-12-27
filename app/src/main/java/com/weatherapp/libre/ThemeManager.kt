@@ -120,7 +120,7 @@ class ThemeManager(
         binding.tvMainCondition.setTextColor(palette.textPrimary)
         binding.tvCurrentTemp.setTextColor(palette.textPrimary)
         binding.tvFeelsLike.setTextColor(palette.textSecondary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivMainConditionIcon)?.setColorFilter(palette.brandPrimary)
+        binding.root.findViewById<android.widget.ImageView>(R.id.ivMainConditionIcon)?.setColorFilter(palette.iconOnCard)
 
         binding.root.findViewById<android.view.View>(R.id.cardHighTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempHighBg)
         binding.root.findViewById<android.view.View>(R.id.cardLowTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempLowBg)

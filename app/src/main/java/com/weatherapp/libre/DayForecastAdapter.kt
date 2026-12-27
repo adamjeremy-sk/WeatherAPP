@@ -105,7 +105,7 @@ class DayForecastAdapter(
                 binding.cardDay.strokeColor = p.dividerColor
                 binding.tvDayName.setTextColor(p.textPrimary)
                 binding.tvDayDate.setTextColor(p.textSecondary)
-                binding.ivWeatherIcon.setColorFilter(p.brandPrimary)
+                binding.ivWeatherIcon.setColorFilter(p.iconOnCard)
                 binding.tvWeatherDesc.setTextColor(p.textSecondary)
                 binding.tvTempHigh.setTextColor(p.tempHigh)
                 binding.tvTempMin.setTextColor(p.tempLow)

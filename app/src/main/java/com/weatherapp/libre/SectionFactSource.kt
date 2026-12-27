@@ -13,8 +13,11 @@ import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** [text] is for the eye, [spoken] for a screen reader. From [changesAt] on it may be another one; null: only with other [FactInputs]. */
-data class SectionFact(val text: String, val spoken: String, val changesAt: Instant? = null)
+/**
+ * [text] is for the eye, [spoken] for a screen reader. From [changesAt] on it may be another one; null: only with other
+ * [FactInputs]. [category] is the rating alone, for where there is no room for [text]; only Night Visibility has one.
+ */
+data class SectionFact(val text: String, val spoken: String, val changesAt: Instant? = null, val category: String? = null)
 
 /** What the facts are made of. [moment] is that of [AstroDisplayTime.momentOfTheMinute], as for the pages. */
 class FactInputs(
@@ -53,7 +56,7 @@ class SectionFactSource(
         InlineSubTab.SEVEN_DAY -> tomorrow(inputs)
         InlineSubTab.NATURAL_LIGHT -> light(inputs)
         InlineSubTab.DARK_SKY -> darkWindow(inputs)
-        InlineSubTab.NIGHT_VISIBILITY -> darkestPeriod(inputs)
+        InlineSubTab.NIGHT_VISIBILITY -> nightVisibilityFact(context, nightVisibility, inputs)
         InlineSubTab.SOLUNAR -> solunarRating(inputs)
         InlineSubTab.LUNAR_CALENDAR -> nextPhase(inputs)
     }
@@ -116,30 +119,6 @@ class SectionFactSource(
         )
     }
 
-    /**
-     * The darkest hours that are left of tonight; the first row of the page is mostly the bright dusk. When a row is over,
-     * the hours can begin later.
-     */
-    private suspend fun darkestPeriod(inputs: FactInputs): SectionFact? {
-        val clouds = HourlyMapper.hourlyCloudCover(inputs.forecast)
-        val night = nightVisibility.nightsFrom(inputs.moment, 1, inputs.zoneId, inputs.place, clouds).firstOrNull() ?: return null
-        val left = night.periods.filter { it.endUtc.isAfter(inputs.moment) }
-        val darkest = darkestOf(left)
-        if (darkest == null) {
-            val name = when (night.note) {
-                SkyNote.NIGHT_MIDNIGHT_SUN.name -> R.string.phase_midnight_sun
-                SkyNote.NIGHT_POLAR_NIGHT.name -> R.string.phase_polar_night
-                else -> return null
-            }
-            return SectionFact(context.getString(name), context.getString(name))
-        }
-        val (from, to) = unbroken(time(darkest.startUtc, inputs)) to unbroken(time(darkest.endUtc, inputs))
-        val category = darkest.getLocalizedCategory(context)
-        return SectionFact(
-            context.getString(R.string.fact_hours, from, to, category), context.getString(R.string.cd_fact_night, from, to, category), left.first().endUtc
-        )
-    }
-
     /** The first row of the solunar page. */
     private suspend fun solunarRating(inputs: FactInputs): SectionFact? {
         val day = solunar.calculateSolunarForecast(listOf(inputs.today), inputs.zoneId, inputs.place).firstOrNull() ?: return null
@@ -162,6 +141,32 @@ class SectionFactSource(
             phase.instantUtc
         )
     }
+}
+
+/**
+ * The darkest hours that are left of tonight, for the main page and the widget; the first row of the page is mostly the
+ * bright dusk. When a row is over, the hours can begin later.
+ */
+suspend fun nightVisibilityFact(context: Context, nightVisibility: NightVisibilityManager, inputs: FactInputs): SectionFact? {
+    val clouds = HourlyMapper.hourlyCloudCover(inputs.forecast)
+    val night = nightVisibility.nightsFrom(inputs.moment, 1, inputs.zoneId, inputs.place, clouds).firstOrNull() ?: return null
+    val left = night.periods.filter { it.endUtc.isAfter(inputs.moment) }
+    val darkest = darkestOf(left)
+    if (darkest == null) {
+        val name = when (night.note) {
+            SkyNote.NIGHT_MIDNIGHT_SUN.name -> R.string.phase_midnight_sun
+            SkyNote.NIGHT_POLAR_NIGHT.name -> R.string.phase_polar_night
+            else -> return null
+        }
+        return SectionFact(context.getString(name), context.getString(name), category = context.getString(name))
+    }
+    val (from, to) = unbroken(timeOfDay(context, darkest.startUtc, inputs.zoneId)) to
+        unbroken(timeOfDay(context, darkest.endUtc, inputs.zoneId))
+    val category = darkest.getLocalizedCategory(context)
+    return SectionFact(
+        context.getString(R.string.fact_hours, from, to, category), context.getString(R.string.cd_fact_night, from, to, category), left.first().endUtc,
+        category
+    )
 }
 
 /** The categories of [VisibilityPeriod], from dark to bright. */

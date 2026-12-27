@@ -37,6 +37,7 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
 
     override fun onReceive(context: Context, intent: Intent) {
         super.onReceive(context, intent)
+        if (intent.action == Intent.ACTION_TIME_CHANGED) redrawForTheClock(context)
         if (intent.action == WeatherWidgetProvider.ACTION_WIDGET_SWITCH_TAB) {
             val appWidgetId = intent.getIntExtra(
                 AppWidgetManager.EXTRA_APPWIDGET_ID,
@@ -74,6 +75,23 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
 
                 // Secondary background pass
                 WidgetSyncWorker.enqueueImmediate(context)
+            }
+        }
+    }
+
+    /**
+     * The clock or the 12/24-hour setting has changed: every widget is drawn again from the stored forecasts, also right
+     * after a sync. Only one receiver is told of it in the manifest, so this happens once.
+     */
+    private fun redrawForTheClock(context: Context) {
+        val ids = placedWidgetIds(context).distinct()
+        if (ids.isEmpty()) return
+        val pendingResult = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                redrawEach(context, ids)
+            } finally {
+                pendingResult?.finish()
             }
         }
     }

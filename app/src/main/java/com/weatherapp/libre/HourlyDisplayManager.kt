@@ -13,6 +13,7 @@ class HourlyDisplayManager(
     var hourlyAdapter: HourlyForecastAdapter = HourlyForecastAdapter()
     private var cachedHourlyForecasts: List<HourlyForecast> = emptyList()
     private var locationTimezoneStr: String? = null
+    private var shownPlace: LocationItem? = null
 
     fun setupRecyclerView() {
         val rv = activity.findViewById<RecyclerView>(R.id.rvInlineHourly) ?: return
@@ -21,8 +22,9 @@ class HourlyDisplayManager(
     }
 
     /** Shows the hours of [response]; null, a place without a forecast, empties the list. */
-    fun updateHourlyData(response: WeatherResponse?, timezone: String?) {
+    fun updateHourlyData(response: WeatherResponse?, timezone: String?, place: LocationItem) {
         locationTimezoneStr = timezone
+        shownPlace = place
         cachedHourlyForecasts = response?.let(HourlyMapper::mapHourly).orEmpty()
         rebuildHourlyList()
     }
@@ -33,7 +35,8 @@ class HourlyDisplayManager(
         hourlyAdapter.setUnitSystem(unitSystem)
         hourlyAdapter.submitForecastData(
             forecasts = cachedHourlyForecasts,
-            timezone = locationTimezoneStr
+            timezone = locationTimezoneStr,
+            place = shownPlace
         )
     }
 

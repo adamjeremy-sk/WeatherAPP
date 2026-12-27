@@ -2,11 +2,12 @@ package com.weatherapp.libre
 
 object WeatherCodeUtils {
 
-    fun conditionIconRes(code: Int?): Int {
+    /** [isNight] belongs to the moment that the icon stands for; an icon of a whole day is never a night one. */
+    fun conditionIconRes(code: Int?, isNight: Boolean = false): Int {
         return when (code) {
-            0 -> R.drawable.ic_condition_clear_sky
-            1 -> R.drawable.ic_condition_mainly_clear
-            2 -> R.drawable.ic_condition_partly_cloudy
+            0 -> if (isNight) R.drawable.ic_condition_clear_night else R.drawable.ic_condition_clear_sky
+            1 -> if (isNight) R.drawable.ic_condition_mainly_clear_night else R.drawable.ic_condition_mainly_clear
+            2 -> if (isNight) R.drawable.ic_condition_partly_cloudy_night else R.drawable.ic_condition_partly_cloudy
             3 -> R.drawable.ic_condition_overcast
             45 -> R.drawable.ic_condition_fog
             48 -> R.drawable.ic_condition_rime_fog

@@ -32,7 +32,8 @@ class HourlyForecastAdapter(
 
     fun submitForecastData(
         forecasts: List<HourlyForecast>,
-        timezone: String?
+        timezone: String?,
+        place: LocationItem? = null
     ) {
         allForecasts = forecasts
         locationTimezone = timezone
@@ -43,11 +44,19 @@ class HourlyForecastAdapter(
             ZoneId.systemDefault()
         }
 
+        val now = Instant.now()
         val newItems = HourlyMapper.build36HourList(
             forecasts = allForecasts,
-            now = Instant.now(),
+            now = now,
             zoneId = zoneId
-        )
+        ).map {
+            // The row "Now" stands for this moment, every other one for its hour
+            if (place == null || it !is HourlyListItem.HourRow) {
+                it
+            } else {
+                it.copy(isNight = isNightAt(place, if (it.isCurrentHour) now else it.forecast.time))
+            }
+        }
 
         val oldItems = ArrayList(items)
         items.clear()
@@ -151,7 +160,7 @@ class HourlyForecastAdapter(
             binding.tvHourlyTime.text = timeText
 
             val code = forecast.weatherCode
-            val iconRes = WeatherCodeUtils.conditionIconRes(code)
+            val iconRes = WeatherCodeUtils.conditionIconRes(code, item.isNight)
             binding.ivHourlyConditionIcon.setImageResource(iconRes)
             val conditionText = WeatherCodeUtils.getWeatherDescription(binding.root.context, code)
             binding.tvHourlyConditionText.text = conditionText
@@ -193,7 +202,7 @@ class HourlyForecastAdapter(
                 binding.tvHourlyTime.setTextColor(if (isHighlighted) p.brandPrimary else p.textPrimary)
                 binding.tvHourlyConditionText.setTextColor(p.textSecondary)
                 binding.tvHourlyTemp.setTextColor(p.textPrimary)
-                binding.ivHourlyConditionIcon.setColorFilter(p.brandPrimary)
+                binding.ivHourlyConditionIcon.setColorFilter(p.iconOnCard)
                 binding.tvDroplet.setTextColor(p.brandPrimary)
                 binding.tvPrecipProb.setTextColor(p.brandPrimary)
                 binding.tvHourlyPrecipPill.setTextColor(p.precipitation)
