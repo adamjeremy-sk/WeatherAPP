@@ -1,0 +1,707 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeatherAPP</string>
+    <string name="menu_item_share_title">Поделиться проектом</string>
+    <string name="share_chooser_title">Поделиться WeatherAPP Libre</string>
+    <string name="share_message_body">Попробуйте WeatherAPP Libre — приложение о погоде и естественном освещении без рекламы и слежки, с официальными оповещениями от Environment Canada, MeteoAlarm и Национальной метеорологической службы США.\n\nСкачать в Play Маркете: %1$s\nСайт: %2$s</string>
+    <string name="about_page_title">О приложении WeatherAPP v%1$s</string>
+    <string name="alerts_settings_switch_title">Уведомления об опасной погоде</string>
+    <string name="alerts_settings_switch_desc">Получайте предупреждения (warning), предварительные оповещения (watch) и извещения (advisory) об опасной погоде для мест на ваших вкладках. Извещения из США показываются только в приложении. Чтобы получать уведомления об опасной погоде, нужно также включить уведомления для WeatherAPP в системных настройках Android.</string>
+    <string name="alert_consent_title">Оповещения об опасной погоде</string>
+    <string name="alert_consent_message">WeatherAPP может в фоновом режиме отслеживать официальные предупреждения об опасной погоде от Министерства окружающей среды и изменения климата Канады (ECCC), MeteoAlarm (Европа), Национальной метеорологической службы США (NWS) и других региональных метеослужб и уведомлять вас, когда опасная погода угрожает вашей местности.\n\nОтслеживание в фоновом режиме и уведомления необязательны и включаются только с вашего явного согласия. Включить уведомления о погодных оповещениях?</string>
+    <string name="alert_consent_btn_enable">Включить оповещения</string>
+    <string name="alert_consent_btn_no_thanks">Нет, спасибо</string>
+    <string name="feels_like_format">По ощущениям %1$s</string>
+    <string name="position_rise_format">Восход %1$s</string>
+    <string name="position_set_format">Заход %1$s</string>
+    <string name="position_no_rise">Не восходит</string>
+    <string name="position_no_set">Не заходит</string>
+    <string name="position_unavailable">——</string>
+    <string name="azimuth_unavailable">—</string>
+    <string name="wind_line_format">Ветер: %1$s</string>
+    <string name="gusts_line_format">Порывы %1$s</string>
+    <string name="gusts_inline_format">(Порывы %1$s)</string>
+    <string name="gusts_secondary_format">Порывы: %1$s</string>
+    <string name="title_theme">Тема</string>
+    <string name="subtab_current_weather">Погода сейчас</string>
+    <string name="title_seven_day_forecast">Прогноз на 7 дней</string>
+    <string name="title_organize_menu">Порядок разделов</string>
+    <string name="desc_organize_menu">Измените порядок разделов на главной странице, скройте ненужные и выберите тот, который открыт при запуске.</string>
+    <string name="organize_menu_explanation">Перетащите строку за маркер, чтобы переместить её раздел на главной странице. Переключатель показывает или скрывает раздел. Нажмите на строку и удерживайте её, чтобы раздел был открыт при запуске приложения; повторите это, чтобы при запуске все разделы были закрыты.</string>
+    <string name="badge_default">По умолчанию</string>
+    <string name="toast_default_set">Открыт при запуске приложения: %1$s</string>
+    <string name="toast_default_cleared">При запуске приложения все разделы закрыты</string>
+    <string name="cd_menu_row_start_section">%1$s, открыт при запуске</string>
+    <string name="cd_menu_row_shown">показан</string>
+    <string name="cd_menu_row_hidden">скрыт</string>
+    <string name="cd_menu_row_action_hide">скрыть раздел</string>
+    <string name="cd_menu_row_action_show">показать раздел</string>
+    <string name="cd_menu_row_action_choose">открывать раздел при запуске приложения</string>
+    <string name="cd_menu_row_action_unchoose">запускать приложение с закрытыми разделами</string>
+    <string name="cd_menu_row_action_up">Переместить вверх</string>
+    <string name="cd_menu_row_action_down">Переместить вниз</string>
+    <string name="cd_menu_row_moved">%1$s, теперь номер %2$d из %3$d</string>
+    <string name="btn_reset_default">Вернуть исходный вид</string>
+    <string name="label_num_separators">Количество разделителей</string>
+    <string name="label_separator">Разделитель</string>
+    <string name="title_settings">Система</string>
+    <string name="title_system">Система</string>
+    <string name="title_behaviour">Поведение</string>
+    <string name="title_info">Информация</string>
+    <string name="title_weather_models">Модели погоды</string>
+    <string name="title_widgets">Виджеты</string>
+    <string name="desc_widgets_card">Настройте вид и поведение виджетов на главном экране.</string>
+    <string name="title_widgets_settings">Настройки виджетов</string>
+    <string name="drawer_title">Боковое меню</string>
+    <string name="snippet_theme">Палитры, цвета и оформление.</string>
+    <string name="snippet_settings">Поведение, кеш, места, уведомления и модели.</string>
+    <string name="snippet_info">О приложении, План развития, Руководство пользователя, Лунный альманах и материалы проекта.</string>
+    <string name="snippet_donate">Поддержите дальнейшую разработку.</string>
+    <string name="snippet_rate">Оцените приложение и оставьте отзыв в Play Маркете.</string>
+    <string name="snippet_share">Поделитесь WeatherAPP с другими.</string>
+    <string name="alert_log_title">Журнал оповещений</string>
+    <string name="alert_log_desc">Просмотр полученных оповещений о погоде.</string>
+    <string name="alert_log_sort_newest">Сначала новые</string>
+    <string name="alert_log_sort_oldest">Сначала старые</string>
+    <string name="alert_log_sort_severity">По опасности</string>
+    <string name="alert_log_clear">Очистить журнал</string>
+    <string name="alert_log_filter_show_all">Показать все</string>
+    <string name="alert_log_filter_hide_tests">Скрыть тесты</string>
+    <string name="alert_log_cleared">Журнал оповещений очищен</string>
+    <string name="alert_log_test_badge">ТЕСТ</string>
+    <string name="alert_log_clear_confirm">Удалить все записи из журнала оповещений?</string>
+
+    <!-- Sub-Tab Navigation Titles -->
+    <string name="subtab_solunar">Солунарная активность</string>
+
+    <!-- Dropdown Options -->
+    <string name="option_tomorrow">Завтра</string>
+
+    <!-- Classification & Rating Labels -->
+    <string name="rating_fair">Средняя</string>
+
+    <!-- Empty States & Notices -->
+
+    <!-- App Update Strings -->
+    <string name="toast_checking_updates">Проверяем обновления WeatherAPP…</string>
+    <string name="title_update_notification">Уведомление об обновлении</string>
+    <string name="btn_not_now">Не сейчас</string>
+    <string name="title_app_up_to_date">У вас последняя версия WeatherAPP</string>
+    <string name="title_check_play_store">Проверить обновления в Play Маркете</string>
+    <string name="msg_check_play_store">Открыть страницу в Google Play, чтобы проверить обновления WeatherAPP?</string>
+    <string name="btn_open_play_store">Открыть Play Маркет</string>
+    <string name="title_milestone_500_launches">🎉 500 запусков!</string>
+    <string name="msg_milestone_500_launches">Спасибо, что пользуетесь WeatherAPP! Вы открыли WeatherAPP 500 раз.\n\nВ WeatherAPP нет рекламы. Если вам нравится WeatherAPP, оставьте, пожалуйста, отзыв или оценку в Google Play!</string>
+    <string name="btn_leave_review">Оставить отзыв</string>
+    <string name="btn_maybe_later">Может быть, позже</string>
+    <string name="btn_donate_kofi">Поддержать (Ko-fi)</string>
+    <string name="toast_could_not_open_browser">Не удалось открыть браузер</string>
+
+    <!-- Astronomy / Solar Strings -->
+    <string name="subtab_hourly_dropdown">Почасовой прогноз</string>
+    <string name="subtab_natural_light_dropdown">Естественный свет</string>
+    <string name="subtab_dark_sky_dropdown">Полная темнота</string>
+    <string name="subtab_night_vis_dropdown">Видимость ночью</string>
+    <string name="subtab_solunar_dropdown">Солунарная активность</string>
+    <string name="toast_continuous_event_alarm_error">Нельзя поставить будильник на событие, которое длится весь день</string>
+    <string name="title_set_solar_alarm">Поставить солнечный будильник</string>
+    <plurals name="msg_set_solar_alarm">
+        <item quantity="one">Поставить системный будильник за %1$d минуту до события «%2$s» (%3$s)?\n\nВремя будильника: %4$s</item>
+        <item quantity="few">Поставить системный будильник за %1$d минуты до события «%2$s» (%3$s)?\n\nВремя будильника: %4$s</item>
+        <item quantity="many">Поставить системный будильник за %1$d минут до события «%2$s» (%3$s)?\n\nВремя будильника: %4$s</item>
+        <item quantity="other">Поставить системный будильник за %1$d минуты до события «%2$s» (%3$s)?\n\nВремя будильника: %4$s</item>
+    </plurals>
+    <string name="msg_alarm_time_on_phone">Время на этом телефоне: %1$s</string>
+    <string name="btn_set_alarm">Поставить будильник</string>
+
+    <!-- Easter Egg Strings -->
+
+    <!-- Location Dialog Strings -->
+    <string name="error_searching_location">Ошибка при поиске места.</string>
+
+    <!-- Main Activity Strings -->
+    <string name="toast_could_not_open_link">Не удалось открыть ссылку</string>
+
+    <!-- Settings Dialog Strings -->
+    <string name="toast_sticky_tabs_pinned">Вкладки мест закреплены</string>
+    <string name="toast_sticky_tabs_scroll">Вкладки мест прокручиваются вместе со страницей</string>
+    <string name="option_1_tab_title">1 вкладка</string>
+    <string name="option_1_tab_desc">На главной странице показана одна вкладка места.</string>
+    <string name="option_2_tabs_title">2 вкладки (по умолчанию)</string>
+    <string name="option_2_tabs_desc">Закреплены две вкладки мест рядом друг с другом.</string>
+    <string name="option_3_tabs_title">3 вкладки</string>
+    <string name="option_3_tabs_desc">Закреплены три вкладки мест, чтобы переключаться между городами.</string>
+    <string name="option_4_tabs_title">4 вкладки</string>
+    <string name="option_4_tabs_desc">Закреплены четыре вкладки мест, чтобы следить за погодой в нескольких городах.</string>
+    <string name="toast_tab_count_updated">Количество вкладок: %1$d</string>
+    <string name="toast_model_set">Модель: %1$s</string>
+    <string name="btn_send_test_alert">Отправить тестовое оповещение о погоде</string>
+    <string name="toast_test_alert_injected">Добавлено и отправлено: %1$s</string>
+    <string name="toast_test_alert_failed">Не удалось добавить: %1$s</string>
+    <string name="toast_cache_ttl_set">Срок хранения в кеше (TTL): %1$s</string>
+    <string name="label_cycling_speed">Скорость смены: %1$s</string>
+    <string name="toast_units_updated">Единицы измерения изменены</string>
+    <string name="toast_reset_default_settings">Исходный вид восстановлен</string>
+
+    <!-- Solunar Strings -->
+    <string name="solunar_moonrise_moonset">Восход Луны: %1$s • Заход Луны: %2$s</string>
+    <string name="solunar_transit_nadir">Кульминация: %1$s • Надир: %2$s</string>
+    <string name="solunar_major_periods">Основные периоды: %1$s</string>
+    <string name="solunar_minor_periods">Малые периоды: %1$s</string>
+
+    <!-- Weather Display Strings -->
+    <string name="label_local_time">Местное время</string>
+    <string name="toast_failed_load_weather">Не удалось загрузить данные о погоде</string>
+    <string name="error_forecast_not_loaded">Не удалось загрузить прогноз. Проверьте подключение и повторите попытку.</string>
+    <string name="note_waiting_for_forecast">Время появится, когда загрузится прогноз.</string>
+    <string name="hourly_data_ends">Почасовые данные этой модели заканчиваются здесь</string>
+    <string name="header_forecast_from">Прогноз от %1$s</string>
+    <string name="title_current_moon_phase">Текущая фаза Луны</string>
+    <string name="btn_close">Закрыть</string>
+
+    <!-- Layout Strings -->
+    <string name="accreditation_open_meteo">Данные о погоде: Open-Meteo.com</string>
+    <string name="btn_retry">Повторить</string>
+    <string name="btn_dismiss">Скрыть</string>
+    <string name="title_donate">Поддержать проект</string>
+    <string name="title_rate_review">Оценить и оставить отзыв</string>
+    <string name="title_user_manual">Руководство пользователя</string>
+    <string name="title_about_weatherapp">О приложении WeatherAPP</string>
+    <string name="subtitle_about_weatherapp">Погода по нескольким моделям и солнечный свет, с заботой о конфиденциальности</string>
+    <string name="about_section1_title">Назначение приложения и метеорологическая основа</string>
+    <string name="about_section1_desc">WeatherAPP — это высокоточная метеорологическая и астрономическая платформа, для которой главное — конфиденциальность. Она создана для тех, кто увлечён метеорологией, планирует время на природе или наблюдает ночное небо. WeatherAPP объединяет глобальные численные модели погоды (GEM от Environment Canada, GFS от NOAA, ECMWF и CMA-GFS), позволяет сравнивать прогнозы нескольких моделей и в реальном времени отслеживает оповещения об опасной погоде.</string>
+    <string name="about_section2_title">Конфиденциальность без GPS и постоянный кеш</string>
+    <string name="about_section2_desc">В отличие от обычных погодных приложений, которые в фоновом режиме следят за перемещениями вашего устройства, WeatherAPP не требует разрешений на доступ к GPS. Все расчёты для места и запросы данных о погоде относятся к городам, которые вы выбрали сами. Данные прогноза хранятся в кеше на вашем устройстве, а срок хранения (Time-To-Live, TTL) можно настроить: так приложение реже обращается к сети и работает без подключения.</string>
+    <string name="about_section3_title">Солнечный свет и анализ с помощью генеративного ИИ</string>
+    <string name="about_section3_desc">Помимо обычных данных о температуре и осадках, WeatherAPP показывает подробные фазы солнечного освещения (золотой час, синий час, гражданские, навигационные и астрономические сумерки), рассчитывает промежутки полной темноты, оценивает видимость ночью и определяет периоды солунарной активности. Сводки погоды и атмосферные тенденции при желании дополняются моделями генеративного ИИ на устройстве или в облаке.</string>
+    <string name="about_section4_title">100&#8239;% без рекламы, при поддержке пользователей, с гарантией конфиденциальности</string>
+    <string name="about_section4_desc">Мы гордимся тем, что в WeatherAPP на 100&#8239;% нет рекламы. Мы твёрдо убеждены, что на прогнозах погоды и предупреждениях об опасности нельзя зарабатывать с помощью навязчивых баннеров, слежки за пользователями или торговли данными. WeatherAPP существует благодаря добровольным взносам пользователей и поддержке сообщества открытого ПО.</string>
+    <string name="about_section5_title">Прозрачность в вопросах ИИ и сведения о разработке</string>
+    <string name="about_section5_desc">Мы хотим быть полностью открытыми с пользователями: при разработке, проектировании архитектуры и оптимизации кода WeatherAPP применялись инструменты генеративного ИИ. Все основные метеорологические алгоритмы, астрономические расчёты и процессы обработки оповещений тщательно проверены на точность.</string>
+    <string name="title_notifications">Уведомления</string>
+    <string name="desc_notifications">Настройте оповещения об опасной погоде и то, за сколько минут до золотого часа звонят солнечные будильники.</string>
+    <string name="title_solar_alarm_lead">Когда звонит солнечный будильник</string>
+    <string name="desc_solar_alarm_lead">За сколько минут до золотого часа, восхода, заката или синего часа звонит будильник, поставленный долгим нажатием.</string>
+    <string name="title_test_notification_system">Проверить систему уведомлений</string>
+    <string name="desc_test_notification_system">Отправить имитацию уведомления с предупреждением о погоде от Министерства окружающей среды и изменения климата Канады (ECCC), MeteoAlarm или Национальной метеорологической службы США (NWS) для вашего активного города.</string>
+    <string name="desc_behaviour">Настройте единицы измерения и управление жестами.</string>
+    <string name="label_units">Единицы измерения</string>
+    <string name="label_unit_metric_full">Метрические (°C, км/ч, км)</string>
+    <string name="label_unit_metric">Метрические</string>
+    <string name="title_volume_key_date_cycling">Смена даты кнопками громкости</string>
+    <string name="desc_volume_key_date_cycling">Кнопками громкости можно быстро перелистывать даты в разделах «Естественный свет» и «Лунный календарь».</string>
+    <string name="title_cache_settings">Настройки кеша данных</string>
+    <string name="desc_cache_settings">Настройте хранение прогнозов в памяти и сокращение запросов к API.</string>
+    <string name="title_enable_cache_ttl">Хранить данные прогноза в кеше (TTL)</string>
+    <string name="desc_enable_cache_ttl">Недавние данные прогноза используются снова, когда вы возвращаетесь к уже просмотренному городу.</string>
+    <string name="title_cache_ttl_duration">Срок хранения в кеше (Time-To-Live, TTL)</string>
+    <string name="title_why_ttl_caching">Зачем нужен кеш с TTL</string>
+    <string name="desc_why_ttl_caching">Кеш с ограниченным сроком хранения (Time-To-Live, TTL) временно сохраняет в памяти ответы погодных служб. Когда вы переключаетесь между вкладками городов, сохранённые данные появляются сразу, без лишних запросов к серверам погоды.</string>
+    <string name="title_api_rate_limiting_warning">⚠️ Ограничение числа запросов к API и ошибка 503</string>
+    <string name="desc_api_rate_limiting_warning">Если отключить кеш или выбрать очень короткий срок хранения (TTL), данные будут запрашиваться заново при каждой смене города. При частом и быстром переключении поставщики данных могут вернуть ошибку HTTP 503 из-за слишком большого числа запросов.</string>
+    <string name="desc_info_screen">Сведения о приложении, лицензии открытого ПО и план развития.</string>
+    <string name="title_about">О приложении</string>
+    <string name="desc_about">Версия приложения, сведения о сборке и документация.</string>
+    <string name="title_licenses_sources">Лицензии и источники</string>
+    <string name="desc_licenses_sources">Сведения об открытом ПО, библиотеках и погодных API.</string>
+    <string name="title_privacy_policy">Политика конфиденциальности</string>
+    <string name="desc_privacy_policy">Прочитайте нашу политику конфиденциальности и узнайте, какие данные собираются.</string>
+    <string name="title_weatherapp_roadmap">План развития</string>
+    <string name="desc_weatherapp_roadmap">Узнайте о запланированных функциях и дальнейшем развитии.</string>
+    <string name="title_lunar_almanac">Лунный альманах</string>
+    <string name="desc_lunar_almanac">Узнайте о фазах Луны, астрономических событиях и времени восхода Луны.</string>
+    <string name="title_changelog">Список изменений</string>
+    <string name="desc_user_manual">Прочитайте подробное руководство пользователя и документацию приложения.</string>
+    <string name="title_licenses_data_sources">Лицензии и источники данных</string>
+    <string name="desc_licenses_data_sources">Поставщики данных, библиотеки с открытым кодом и API, которые использует приложение:</string>
+    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
+    <string name="source_eccc_desc">Предоставляет численные модели прогноза погоды GEM (Global Environmental Multiscale), предупреждения MSC об опасной погоде в формате CAP-CP и данные канадских радаров по лицензии Open Government Licence - Canada.</string>
+    <string name="source_open_meteo_title">API погоды и геокодирования Open-Meteo</string>
+    <string name="source_open_meteo_desc">Открытый API погоды с моделями высокого разрешения, индексом качества воздуха (AQI) и геокодированием по лицензии Creative Commons Attribution 4.0 International (CC BY 4.0).</string>
+    <string name="source_noaa_title">NOAA / Национальная метеорологическая служба США</string>
+    <string name="source_noaa_desc">Предоставляет глобальные модели прогноза GFS и GEFS, а также астрономические алгоритмы NOAA для расчёта высоты Солнца, находящиеся в общественном достоянии.</string>
+    <string name="source_ai_title">Модели генеративного ИИ (Qwen, Gemini и Mistral)</string>
+    <string name="source_ai_desc">Анализ с помощью генеративного ИИ: Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash и Mistral NeMo обобщают прогнозы на естественном языке.</string>
+    <string name="source_android_libraries_title">Библиотеки Android с открытым кодом</string>
+    <string name="source_android_libraries_desc">Создано с использованием Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp и библиотек AndroidX по лицензии Apache 2.0.</string>
+    <string name="title_models">Модели</string>
+    <string name="desc_models">Выберите модель прогноза по умолчанию.</string>
+    <string name="header_western_models">Западные модели</string>
+    <string name="header_chinese_models">Китайские модели</string>
+    <string name="header_automatic_model_switching">Автоматическая смена модели</string>
+    <string name="title_auto_switch_china">Автоматическая смена для городов Китая</string>
+    <string name="desc_auto_switch_china">Для городов Китая автоматически используется CMA-GFS, а для остальных городов — снова ваша модель по умолчанию.</string>
+    <string name="title_recent_locations">Недавние места</string>
+    <string name="desc_recent_locations">Перейдите к недавнему городу или найдите новое место.</string>
+    <string name="btn_search_new_city">Найти другой город…</string>
+    <string name="title_choose_location">Выбор места</string>
+    <string name="desc_choose_location">Найдите любой город мира</string>
+    <string name="hint_search_city">Город или посёлок…</string>
+    <string name="empty_location_search">Ничего не найдено. Попробуйте изменить запрос.</string>
+    <string name="btn_cancel">Отмена</string>
+    <string name="desc_system_screen">Настройте параметры системы, кеш и источники прогноза.</string>
+    <string name="desc_system_behaviour">Единицы измерения и управление кнопками громкости.</string>
+    <string name="title_data_cache">Кеш данных</string>
+    <string name="desc_data_cache">Настройте хранение прогнозов в памяти и сокращение запросов к API.</string>
+    <string name="title_location_tabs">Вкладки мест</string>
+    <string name="desc_location_tabs">Настройте количество вкладок, порядок мест и закрепление панели вверху.</string>
+    <string name="desc_notifications_card">Настройте оповещения с предупреждениями об опасной погоде и параметры уведомлений.</string>
+    <string name="desc_models_card">Выберите глобальные численные модели прогноза погоды и их поставщиков.</string>
+    <string name="desc_tabs_settings">Выберите, сколько вкладок мест закреплено над прогнозом на главной странице.</string>
+    <string name="title_sticky_location_tabs">Закреплённые вкладки мест (по умолчанию)</string>
+    <string name="desc_sticky_location_tabs">Вкладки мест остаются вверху главной страницы, пока вы прокручиваете прогноз.</string>
+    <string name="title_number_of_location_tabs">Количество вкладок мест</string>
+    <string name="desc_theme_settings">Выберите оформление приложения.</string>
+    <string name="title_system_default_theme">Как в системе</string>
+    <string name="desc_system_default_theme">Автоматически повторяет светлую или тёмную тему вашего телефона.</string>
+    <string name="header_light_themes">Светлые темы</string>
+    <string name="header_dark_themes">Тёмные темы</string>
+    <string name="label_moon_phase">Фаза Луны</string>
+    <string name="label_total_daylight">Долгота дня</string>
+    <string name="label_sunrise_sunset">Восход и закат</string>
+    <string name="label_wind_speed">Ветер</string>
+    <string name="label_sun_position">Положение Солнца</string>
+    <string name="label_moon_position">Положение Луны</string>
+    <string name="label_precipitation_probability">Вероятность</string>
+    <string name="precipitation_trace">Следы</string>
+    <string name="label_feels_like">По ощущениям</string>
+    <string name="label_humidity">Влажность</string>
+    <string name="label_dew_point">Точка росы</string>
+    <string name="label_precipitation">Осадки</string>
+    <string name="label_cloud_cover">Облачность</string>
+    <string name="label_visibility">Видимость</string>
+    <string name="label_uv_index">УФ-индекс</string>
+    <string name="source_eccc_protocol">Источник: Министерство окружающей среды и изменения климата Канады (ECCC / протокол CAP-CP)</string>
+    <string name="source_meteoalarm">Источник: MeteoAlarm (ЕС)</string>
+    <string name="source_nws">Источник: Национальная метеорологическая служба США (NWS)</string>
+    <string name="label_sunlight_duration">Светлое время суток</string>
+    <string name="label_moon_phase_cycle">Фаза и цикл Луны</string>
+    <string name="label_high">Макс.</string>
+    <string name="label_low">Мин.</string>
+    <string name="label_air_quality">Качество воздуха</string>
+    <string name="label_sunrise">Восход</string>
+    <string name="label_sunset">Закат</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_back">Назад</string>
+    <string name="cd_prev_day">Предыдущий день</string>
+    <string name="cd_next_day">Следующий день</string>
+    <string name="cd_calendar">Календарь</string>
+    <string name="cd_open_settings">Открыть настройки</string>
+    <string name="cd_location_pin">Метка места</string>
+    <string name="cd_minus">Минус</string>
+    <string name="cd_plus">Плюс</string>
+    <string name="cd_drag_handle">Маркер перемещения</string>
+    <string name="cd_dark_sky_icon">Значок полной темноты</string>
+    <string name="cd_visibility_icon">Значок видимости ночью</string>
+    <string name="cd_active_check">Отметка выбранного места</string>
+    <string name="cd_settings_header">Заголовок настроек</string>
+    <string name="cd_daily_high_icon">Значок максимальной температуры дня</string>
+    <string name="cd_daily_low_icon">Значок минимальной температуры дня</string>
+    <string name="cd_dismiss_shimmer">Убрать эффект горячего воздуха</string>
+    <string name="cd_dismiss_snow">Убрать эффект снега</string>
+    <string name="cd_sunrise_icon">Значок восхода</string>
+    <string name="cd_sunset_icon">Значок заката</string>
+    <string name="cd_daylight_icon">Значок светлого времени суток</string>
+    <string name="cd_moon_icon">Значок Луны</string>
+    <string name="cd_location_icon">Значок места</string>
+
+    <!-- Extracted Strings for Localization -->
+    <string name="title_cached_data_inspector">Просмотр кеша</string>
+    <string name="msg_no_cached_files_found">В кеше нет файлов и данных о погоде.</string>
+    <string name="btn_clear_all_cache">Очистить весь кеш</string>
+    <string name="toast_cache_cleared">Кеш очищен. Потяните вниз, чтобы обновить.</string>
+    <string name="cache_bytes_format">%1$d&#8239;Б</string>
+    <string name="cache_source_file">Файл</string>
+    <string name="cache_source_prefs">Настройки</string>
+    <plurals name="cache_file_size_bytes">
+        <item quantity="one">Размер файла: %1$d байт</item>
+        <item quantity="few">Размер файла: %1$d байта</item>
+        <item quantity="many">Размер файла: %1$d байт</item>
+        <item quantity="other">Размер файла: %1$d байта</item>
+    </plurals>
+    <plurals name="cache_binary_file_bytes">
+        <item quantity="one">Двоичный файл (%1$d байт)</item>
+        <item quantity="few">Двоичный файл (%1$d байта)</item>
+        <item quantity="many">Двоичный файл (%1$d байт)</item>
+        <item quantity="other">Двоичный файл (%1$d байта)</item>
+    </plurals>
+    <string name="ttl_30_min_title">30 минут</string>
+    <string name="ttl_30_min_desc">Обновляет данные о погоде, если им больше 30 минут.</string>
+    <string name="ttl_60_min_title">60 минут (1 час, по умолчанию)</string>
+    <string name="ttl_60_min_desc">Срок хранения по умолчанию. Обновляет данные о погоде, если им больше часа.</string>
+    <string name="ttl_120_min_title">120 минут (2 часа)</string>
+    <string name="ttl_120_min_desc">Увеличенный срок хранения. Данные о погоде используются до 2 часов.</string>
+    <string name="ttl_240_min_title">240 минут (4 часа)</string>
+    <string name="ttl_240_min_desc">Увеличенный срок хранения, чтобы тратить меньше мобильного трафика.</string>
+    <string name="ttl_360_min_title">360 минут (6 часов)</string>
+    <string name="ttl_360_min_desc">Самый долгий срок хранения, чтобы приложение работало и без сети.</string>
+    <string name="msg_update_available_libre">Доступна новая версия WeatherAPP Libre.</string>
+    <string name="btn_view_update">Посмотреть обновление</string>
+    <string name="msg_running_latest_version">У вас установлена последняя версия.</string>
+    <string name="title_roadmap">План развития</string>
+    <string name="units_us_short">США (°F, миль/ч, мили)</string>
+    <string name="units_metric_short">Метрические (°C, км/ч, км)</string>
+    <string name="units_us_long">Американские (°F, миль/ч, мили)</string>
+    <string name="units_metric_long">Метрические (°C, км/ч, км)</string>
+    <string name="humidity_label_format">Влажность: %1$d&#8239;%%</string>
+    <string name="moon_no_rise">Луна сегодня не восходит</string>
+    <string name="moon_no_set">Луна сегодня не заходит</string>
+    <string name="moon_phase_label">Фаза: %1$s</string>
+    <string name="moon_illumination_label">Диск Луны: %1$s</string>
+    <string name="moon_age_label">Возраст Луны: %1$s дня</string>
+    <string name="moon_distance_label">Расстояние: %1$s&#8239;км</string>
+    <string name="moonrise_label">Восход Луны: %1$s</string>
+    <string name="moonset_label">Заход Луны: %1$s</string>
+    <string name="upcoming_moon_phases_label">Ближайшие фазы Луны:</string>
+    <string name="upcoming_moon_phase_line">• %1$s: %2$s</string>
+    <string name="title_data_information">Сведения о данных</string>
+    <string name="msg_data_information">Сохранено в кеше: %1$s\nИсточник: %2$s</string>
+    <string name="note_uv_from_best_match">УФ-индекс: «best match» от Open-Meteo</string>
+    <string name="note_visibility_from_best_match">Видимость: «best match» от Open-Meteo</string>
+    <string name="note_uv_visibility_from_best_match">УФ-индекс и видимость: «best match» от Open-Meteo</string>
+
+    <!-- Moon Watcher & Lunar Eclipses -->
+    <string name="title_lunar_calendar">Лунный календарь</string>
+    <string name="illumination_percentage_format">%1$d&#8239;%%</string>
+    <string name="eclipse_penumbral">Полутеневое лунное затмение</string>
+    <string name="eclipse_partial">Частное лунное затмение</string>
+    <string name="eclipse_total">Полное лунное затмение (кровавая луна)</string>
+    <string name="label_eclipse_magnitude">Фаза затмения: %1$.2f</string>
+    <string name="badge_supermoon">Суперлуние</string>
+    <string name="badge_blood_moon">Кровавая луна</string>
+    <string name="score_excellent_desc">Отличные условия для наблюдений и съёмки</string>
+    <string name="score_good_desc">Хорошие условия для наблюдений</string>
+    <string name="score_poor_desc">Плохая видимость из-за облаков или светлого неба</string>
+    <string name="label_eclipse_event">Лунное затмение</string>
+    <string name="title_eclipse_contacts">Моменты контактов затмения</string>
+    <string name="label_moon_distance_km">Расстояние: %1$,d&#8239;км</string>
+    <string name="label_moon_timings">Восход и заход Луны</string>
+    <string name="label_lunar_geometry">Расстояние и возраст Луны</string>
+    <string name="cd_prev_month">Предыдущий месяц</string>
+    <string name="cd_next_month">Следующий месяц</string>
+    <string name="moon_age_format">Возраст Луны: %1$.1f дня</string>
+    <string name="transit_alt_format">Высота в кульминации: %1$.1f°</string>
+    <string name="transit_az_format">Азимут в кульминации: %1$.1f°</string>
+    <plurals name="next_phase_countdown_format">
+        <item quantity="one">Следующая фаза: %1$s (через %2$d день)</item>
+        <item quantity="few">Следующая фаза: %1$s (через %2$d дня)</item>
+        <item quantity="many">Следующая фаза: %1$s (через %2$d дней)</item>
+        <item quantity="other">Следующая фаза: %1$s (через %2$d дня)</item>
+    </plurals>
+    <string name="label_phase_peak_time">Точно в %1$s</string>
+    <string name="title_lunar_reminder_lead">Напоминание о лунных событиях</string>
+    <string name="desc_lunar_reminder_lead">За сколько до важного лунного события рекомендуется поставить напоминание в календаре.</string>
+    <string name="calendar_event_desc_format">Освещённость: %1$d&#8239;%%. Рекомендуемое напоминание: за %2$s до события.</string>
+    <string name="week_of_format">НЕДЕЛЯ %1$s – %2$s %3$s</string>
+    <string name="badge_blue_moon">Голубая луна</string>
+    <string name="badge_harvest_moon">Урожайная луна</string>
+    <string name="label_ad_short">Диам.: %1$s</string>
+    <string name="cd_jump_to_today">Перейти к сегодняшнему дню</string>
+    <string name="cd_filter_special_events">Показать только особые лунные события</string>
+    <string name="title_special_lunar_events">ОСОБЫЕ ЛУННЫЕ СОБЫТИЯ</string>
+    <string name="volume_speed_1">Уровень 1: очень медленно / неспешно (250&#8239;мс)</string>
+    <string name="volume_speed_2">Уровень 2: медленно (200&#8239;мс)</string>
+    <string name="volume_speed_3">Уровень 3: умеренно (160&#8239;мс)</string>
+    <string name="volume_speed_4">Уровень 4: обычно (120&#8239;мс)</string>
+    <string name="volume_speed_5">Уровень 5: быстро (80&#8239;мс)</string>
+    <string name="volume_speed_6">Уровень 6: быстрее (50&#8239;мс)</string>
+    <string name="volume_speed_7">Уровень 7: мгновенно / очень быстро (30&#8239;мс)</string>
+    <string name="cd_generate_lunar_map">Создать лунную карту на 3 года</string>
+    <string name="title_generate_lunar_map">Создать лунную карту на 3 года</string>
+    <string name="msg_generate_lunar_map_warning">Чтобы составить карту лунных событий на 3 года вперёд, нужны сложные расчёты; это может занять немного времени. Продолжить?</string>
+    <string name="btn_proceed">Продолжить</string>
+    <string name="status_lunar_cache_progress">Создаётся лунная карта на 3 года… %1$d&#8239;%%</string>
+    <string name="badge_penumbral_eclipse">Полутеневое</string>
+    <string name="badge_partial_eclipse">Частное</string>
+    <string name="badge_total_eclipse">Полное</string>
+    <string name="badge_micromoon">Микролуние</string>
+    <string name="cd_select_date">Выбрать дату</string>
+    <string name="cd_widget_tab_selected">%1$s, выбрано</string>
+    <string name="cd_state_expanded">развёрнуто</string>
+    <string name="cd_state_collapsed">свёрнуто</string>
+    <string name="lunar_moonbow_likely">Вероятна лунная радуга (%1$d&#8239;%%)</string>
+    <string name="lunar_halo_possible">Возможно лунное гало (%1$d&#8239;%%)</string>
+    <string name="lunar_corona_possible">Возможен венец вокруг Луны (%1$d&#8239;%%)</string>
+    <string name="lunar_parselene_possible">Возможна ложная луна (парселена) (%1$d&#8239;%%)</string>
+    <string name="lunar_atmospheric_unlikely_single">Атмосферные явления у Луны сегодня маловероятны</string>
+
+    <!-- Weather Conditions (Step 1) -->
+    <string name="condition_clear_sky">Ясно</string>
+    <string name="condition_mainly_clear">Малооблачно</string>
+    <string name="condition_partly_cloudy">Переменная облачность</string>
+    <string name="condition_overcast">Пасмурно</string>
+    <string name="condition_foggy">Туман</string>
+    <string name="condition_light_drizzle">Слабая морось</string>
+    <string name="condition_freezing_drizzle">Замерзающая морось</string>
+    <string name="condition_slight_rain">Небольшой дождь</string>
+    <string name="condition_moderate_rain">Умеренный дождь</string>
+    <string name="condition_heavy_rain">Сильный дождь</string>
+    <string name="condition_freezing_rain">Замерзающий дождь</string>
+    <string name="condition_slight_snow">Небольшой снег</string>
+    <string name="condition_moderate_snow">Умеренный снег</string>
+    <string name="condition_heavy_snow">Сильный снег</string>
+    <string name="condition_snow_grains">Снежные зёрна</string>
+    <string name="condition_rain_showers">Кратковременный дождь</string>
+    <string name="condition_snow_showers">Кратковременный снег</string>
+    <string name="condition_thunderstorm">Гроза</string>
+    <string name="condition_thunderstorm_hail">Гроза с градом</string>
+    <string name="condition_varied">Переменная погода</string>
+
+    <!-- Metrics & Attributions (Step 1) -->
+    <string name="msg_source_gem_model">Источник: модель GEM, Environment Canada</string>
+    <string name="label_rising_at">Азимут %1$s</string>
+    <string name="label_setting_at">Азимут %1$s</string>
+    <string name="label_percent_illuminated">%1$d&#8239;%% освещено</string>
+
+    <!-- Moon Phases & Lunar Metrics (Step 2) -->
+    <string name="phase_new_moon">Новолуние</string>
+    <string name="phase_waxing_crescent">Растущий серп</string>
+    <string name="phase_first_quarter">Первая четверть</string>
+    <string name="phase_waxing_gibbous">Растущая Луна</string>
+    <string name="phase_full_moon">Полнолуние</string>
+    <string name="phase_waning_gibbous">Убывающая Луна</string>
+    <string name="phase_last_quarter">Последняя четверть</string>
+    <string name="phase_waning_crescent">Убывающий серп</string>
+
+    <!-- Natural Light Phases & Sub-Tabs (Step 3) -->
+    <string name="phase_night">Ночь</string>
+    <string name="phase_astronomical_twilight">Астрономические сумерки</string>
+    <string name="phase_nautical_twilight">Навигационные сумерки</string>
+    <string name="phase_blue_hour">Синий час</string>
+    <string name="phase_civil_twilight">Гражданские сумерки</string>
+    <string name="phase_sunrise">Восход</string>
+    <string name="phase_golden_hour">Золотой час</string>
+    <string name="phase_daytime">День</string>
+    <string name="phase_sunset">Закат</string>
+    <string name="phase_midnight_sun">Полярный день</string>
+    <string name="phase_polar_night">Полярная ночь</string>
+    <string name="solar_label_midnight_sun">Полярный день (Солнце не заходит)</string>
+    <string name="solar_label_polar_night">Полярная ночь (Солнце не восходит)</string>
+    <string name="solar_duration_event">Момент</string>
+    <string name="widget_phase_civil_twilight">Гражд. сумерки</string>
+    <string name="widget_phase_nautical_twilight">Навиг. сумерки</string>
+    <string name="widget_phase_astronomical_twilight">Астр. сумерки</string>
+    <string name="label_today">Сегодня</string>
+    <string name="label_day_n">День %1$d</string>
+
+    <!-- Night Visibility & Solunar Labels (Step 4) -->
+    <string name="vis_bright_night">Светлая ночь</string>
+    <string name="vis_moderate_light">Умеренный свет</string>
+    <string name="vis_low_light">Мало света</string>
+    <string name="vis_minimal_light">Почти нет света</string>
+    <string name="vis_no_natural_light">Нет естественного света</string>
+    <string name="label_moon_below_horizon">Луна под горизонтом</string>
+    <string name="label_moon_above_horizon">Луна над горизонтом (освещено %1$d&#8239;%%)</string>
+    <string name="cloud_cover_percent">Облачность %1$d&#8239;%%</string>
+    <string name="rating_excellent">Отличная</string>
+    <string name="rating_good">Хорошая</string>
+    <string name="rating_moderate">Умеренная</string>
+    <string name="rating_poor">Плохая</string>
+    <string name="label_transit">Кульминация</string>
+    <string name="label_nadir">Надир</string>
+    <string name="label_moonrise">Восход Луны</string>
+    <string name="label_moonset">Заход Луны</string>
+
+    <!-- Settings: Cache, Models, Themes (Step 5) -->
+    <string name="title_cached_data">Данные в кеше</string>
+    <string name="desc_cached_data">Просмотр и очистка локального хранилища</string>
+    <string name="model_gem_title">GEM (Environment Canada)</string>
+    <string name="model_gem_desc">Официальная глобальная модель прогноза GEM, Environment Canada</string>
+    <string name="model_gfs_title">Глобальная система прогнозов NOAA</string>
+    <string name="model_gfs_short">GFS (NOAA, США)</string>
+    <string name="model_ecmwf_title">ECMWF (Европейский центр)</string>
+    <string name="model_ecmwf_desc">Европейский центр среднесрочных прогнозов погоды (25&#8239;км)</string>
+    <string name="model_gefs_title">Ансамбль GEFS (NOAA)</string>
+    <string name="model_gefs_desc">Глобальная система ансамблевых прогнозов NOAA (ансамбль из 30 участников)</string>
+    <string name="model_cma_title">CMA-GFS (Китай)</string>
+    <string name="model_cma_desc">Глобальная система прогнозов Метеорологического управления Китая</string>
+
+    <string name="theme_light_title">Светлая</string>
+    <string name="theme_light_desc">Чистый светлый фон и контрастный текст</string>
+    <string name="theme_dark_title">Тёмная</string>
+    <string name="theme_dark_desc">Современный тёмный фон сине-сланцевого цвета, удобный ночью</string>
+    <string name="theme_aurora_title">Полярное сияние</string>
+    <string name="theme_aurora_desc">Глубокий полуночный сине-зелёный цвет с изумрудным сиянием.</string>
+    <string name="theme_charcoal_title">Угольная</string>
+    <string name="theme_charcoal_desc">Глубокий нейтральный угольный фон для OLED-экранов.</string>
+    <string name="theme_cobalt_title">Кобальт</string>
+    <string name="theme_cobalt_desc">Насыщенный фон глубокого синего цвета, как океан.</string>
+    <string name="theme_crema_title">Кремовая</string>
+    <string name="theme_crema_desc">Тёплый кремово-белый фон с мягкими коричневыми акцентами.</string>
+    <string name="theme_frost_title">Иней</string>
+    <string name="theme_frost_desc">Холодный фон ледяного сине-сланцевого цвета</string>
+    <string name="theme_frutiger_aero_title">Frutiger Aero</string>
+    <string name="theme_frutiger_aero_desc">Чистый небесно-белый экофутуризм с бирюзой в стиле Aero</string>
+    <string name="theme_hardy_heron_title">Hardy Heron</string>
+    <string name="theme_hardy_heron_desc">Глубокий тёплый цвет эспрессо с оранжевым Ubuntu</string>
+    <string name="theme_jade_title">Нефрит</string>
+    <string name="theme_jade_desc">Насыщенная тёмно-зелёная тема цвета леса</string>
+    <string name="theme_orange_grove_title">Апельсиновая роща</string>
+    <string name="theme_orange_grove_desc">Насыщенный оранжевый фон цвета заката</string>
+    <string name="theme_terracotta_title">Терракота</string>
+    <string name="theme_terracotta_desc">Тёплые глиняные тона с медными отблесками заката</string>
+    <string name="btn_ok">ОК</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name_4x2">Погода и астрономия (4x2)</string>
+    <string name="widget_name_4x1">Погода с вкладками (4x1)</string>
+    <string name="widget_name_2x1">Погода сейчас (2x1)</string>
+    <string name="widget_theme_system">Тема системы</string>
+    <string name="widget_theme_source_title">Тема виджета</string>
+    <string name="widget_theme_follow">Как в приложении</string>
+    <string name="widget_theme_custom">Своя тема</string>
+    <string name="widget_theme_system_desc">Повторяет светлое или тёмное оформление вашего устройства.</string>
+    <string name="widget_theme_follow_desc">Повторяет тему, выбранную сейчас в приложении.</string>
+    <string name="widget_theme_currently">Сейчас: %1$s</string>
+    <string name="widget_theme_not_set">Тема не выбрана</string>
+    <string name="widget_select_custom">Выбрать тему</string>
+    <string name="widget_night_vis_label">Видимость ночью: %1$s</string>
+    <string name="widget_solunar_label">Солунарная активность: %1$s</string>
+    <string name="widget_loading">Загрузка…</string>
+    <string name="widget_no_data">Нет данных</string>
+    <string name="widget_no_dark_sky">Сегодня ночью нет полной темноты</string>
+    <string name="widget_opacity_title">Непрозрачность виджета</string>
+    <string name="widget_opacity_desc">Настройте прозрачность фона виджета.</string>
+    <string name="widget_opacity_format">%1$d&#8239;%%</string>
+    <string name="lunar_score_dual_format">Звёзды: %1$d  |  Луна: %2$d</string>
+
+    <!-- Alert notifications, their channels and the banner -->
+    <string name="alert_channel_severe_name">Оповещения об опасной погоде</string>
+    <string name="alert_channel_severe_desc">Предупреждения официальных метеослужб</string>
+    <string name="alert_channel_default_name">Предварительные оповещения и сообщения о погоде</string>
+    <string name="alert_channel_default_desc">Предварительные оповещения, извещения и специальные сообщения о погоде от официальных метеослужб</string>
+    <string name="alert_label_instructions">Что делать:</string>
+    <string name="alert_label_description">Описание:</string>
+    <string name="alert_label_area">Территория: %1$s</string>
+    <string name="alert_label_expires">Действует до: %1$s</string>
+    <string name="alert_in_effect_until_further_notice">Действует до отмены</string>
+    <string name="alert_label_issued_expires">Выпущено: %1$s • Действует до: %2$s</string>
+    <string name="alert_label_issued_no_end">Выпущено: %1$s • Действует до отмены</string>
+    <string name="alert_in_effect_for">Действует: %1$s (%2$s)</string>
+    <string name="alert_in_effect">Действует: %1$s</string>
+    <string name="alert_event_unnamed">Оповещение о погоде</string>
+    <string name="alert_test_prefix">ТЕСТ — %1$s</string>
+    <plurals name="alert_banner_count">
+        <item quantity="one">🚨 %1$d АКТИВНОЕ ОПОВЕЩЕНИЕ О ПОГОДЕ</item>
+        <item quantity="few">🚨 %1$d АКТИВНЫХ ОПОВЕЩЕНИЯ О ПОГОДЕ</item>
+        <item quantity="many">🚨 %1$d АКТИВНЫХ ОПОВЕЩЕНИЙ О ПОГОДЕ</item>
+        <item quantity="other">🚨 %1$d АКТИВНОГО ОПОВЕЩЕНИЯ О ПОГОДЕ</item>
+    </plurals>
+    <string name="alert_banner_tap_details">Нажмите, чтобы узнать подробности</string>
+    <string name="alert_banner_multiple_sources">Несколько источников оповещений</string>
+    <string name="alert_details_title">Активные оповещения о погоде</string>
+    <string name="cd_dismiss_alert">Скрыть: %1$s</string>
+
+    <!-- Severity of an alert in the alert log -->
+    <string name="alert_severity_red">Красный</string>
+    <string name="alert_severity_orange">Оранжевый</string>
+    <string name="alert_severity_yellow">Жёлтый</string>
+    <string name="alert_severity_info">Информация</string>
+    <string name="alert_severity_unknown">Неизвестно</string>
+    <string name="alert_severity_extreme">Чрезвычайная</string>
+    <string name="alert_severity_severe">Серьёзная</string>
+    <string name="alert_severity_minor">Незначительная</string>
+
+    <!-- Astronomy lists, sun times and the solar alarm -->
+    <string name="dark_sky_interference_index">Индекс %1$d/100</string>
+    <string name="label_now">Сейчас</string>
+    <plurals name="hourly_precip_chance_description">
+        <item quantity="one">вероятность осадков %1$d процент</item>
+        <item quantity="few">вероятность осадков %1$d процента</item>
+        <item quantity="many">вероятность осадков %1$d процентов</item>
+        <item quantity="other">вероятность осадков %1$d процента</item>
+    </plurals>
+    <string name="solunar_no_period">Нет</string>
+    <string name="label_no_sunrise">Не восходит</string>
+    <string name="label_no_sunset">Не заходит</string>
+    <string name="label_unknown">Неизвестно</string>
+    <string name="place_coordinates">Шир.: %1$s, долг.: %2$s</string>
+    <string name="note_night_midnight_sun">Полярный день (Солнце не заходит)</string>
+    <string name="note_night_polar_night">Полярная ночь (Солнце остаётся под горизонтом)</string>
+    <string name="note_dark_sky_midnight_sun">Полярный день (Солнце не заходит) • Ночью небо не темнеет</string>
+    <string name="note_dark_sky_polar_night">Полярная ночь • Непрерывная зимняя темнота</string>
+    <string name="note_dark_sky_no_astro_darkness">Нет полной астрономической темноты (Солнце остаётся выше границы сумерек -18°)</string>
+    <string name="note_dark_sky_unavailable">В выбранную ночь нет полной астрономической темноты.</string>
+    <string name="note_night_vis_unavailable">Для выбранной ночи нет данных о видимости.</string>
+    <string name="msg_alarm_no_date">Приложение «Часы» знает только время, но не дату: будильник прозвонит, когда на часах в следующий раз будет %1$s.</string>
+    <string name="toast_alarm_app_not_opened">Не удалось открыть приложение будильника</string>
+
+    <!-- Widgets -->
+    <string name="widget_high_low">%1$s / %2$s</string>
+    <string name="widget_labeled_value">%1$s: %2$s</string>
+    <string name="date_pattern_short">EEE, d MMM</string>
+    <string name="date_pattern_short_year">EEE, d MMM yyyy</string>
+    <string name="aqi_good">Хорошее</string>
+    <string name="aqi_moderate">Среднее</string>
+    <string name="aqi_sensitive">Вредно группам риска</string>
+    <string name="aqi_unhealthy">Вредное</string>
+    <string name="aqi_very_unhealthy">Очень вредное</string>
+    <string name="aqi_hazardous">Опасное</string>
+    <string name="toast_no_calendar_app">Приложение календаря не найдено</string>
+
+    <!-- Lunar calendar dates, calendar entry, UV level and compass -->
+    <string name="date_pattern_day">d MMM</string>
+    <string name="date_pattern_day_year">d MMM yyyy</string>
+    <plurals name="lead_time_minutes">
+        <item quantity="one">%1$d минуту</item>
+        <item quantity="few">%1$d минуты</item>
+        <item quantity="many">%1$d минут</item>
+        <item quantity="other">%1$d минуты</item>
+    </plurals>
+    <plurals name="lead_time_hours">
+        <item quantity="one">%1$d час</item>
+        <item quantity="few">%1$d часа</item>
+        <item quantity="many">%1$d часов</item>
+        <item quantity="other">%1$d часа</item>
+    </plurals>
+    <string name="uv_low">Низкий</string>
+    <string name="uv_moderate">Умеренный</string>
+    <string name="uv_high">Высокий</string>
+    <string name="uv_very_high">Очень высокий</string>
+    <string name="uv_extreme">Экстремальный</string>
+    <string-array name="compass_letters">
+        <item>С</item>
+        <item>СВ</item>
+        <item>В</item>
+        <item>ЮВ</item>
+        <item>Ю</item>
+        <item>ЮЗ</item>
+        <item>З</item>
+        <item>СЗ</item>
+    </string-array>
+
+    <!-- Numbers with their units, durations, and a value with its level -->
+    <string name="temperature_celsius">%1$s&#8239;°C</string>
+    <string name="temperature_fahrenheit">%1$s&#8239;°F</string>
+    <string name="speed_kmh">%1$s&#8239;км/ч</string>
+    <string name="speed_mph">%1$s&#8239;миль/ч</string>
+    <string name="wind_with_direction">%1$s %2$s</string>
+    <string name="distance_km">%1$s&#8239;км</string>
+    <string name="distance_mi">%1$s&#8239;мили</string>
+    <string name="precipitation_mm">%1$s&#8239;мм</string>
+    <string name="precipitation_in">%1$s″</string>
+    <string name="value_percent">%1$d&#8239;%%</string>
+    <string name="value_and_level">%1$s • %2$s</string>
+    <string name="duration_hours_minutes">%1$s&#8239;ч %2$s&#8239;мин</string>
+    <string name="duration_minutes">%1$s&#8239;мин</string>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">в %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • осадки %3$d&#8239;%%</string>
+    <string name="cd_fact_next_hour_precipitation">в %1$s, %2$s, вероятность осадков %3$d&#8239;%%</string>
+    <string name="fact_tomorrow">Завтра: %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">завтра, максимум %1$s, минимум %2$s</string>
+    <string name="fact_light_until">%1$s до %2$s</string>
+    <string name="fact_light_event">%1$s в %2$s</string>
+    <string name="fact_hours">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">с %1$s до %2$s, оценка: %3$s</string>
+    <string name="cd_fact_night">темнее всего с %1$s до %2$s: %3$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">оценка %1$d из 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$s</string>
+    <string name="cd_fact_moon">следующая фаза: %1$s, %2$s</string>
+    <string name="fact_moon_today">%1$s сегодня, %2$s</string>
+    <string name="cd_fact_moon_today">следующая фаза: %1$s сегодня в %2$s</string>
+</resources>

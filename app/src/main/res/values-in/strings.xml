@@ -1,0 +1,683 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeatherAPP</string>
+    <string name="menu_item_share_title">Bagikan proyek ini</string>
+    <string name="share_chooser_title">Bagikan WeatherAPP Libre</string>
+    <string name="share_message_body">Coba WeatherAPP Libre: aplikasi cuaca dan cahaya alami yang menjaga privasi dan bebas iklan, dengan peringatan resmi dari Environment Canada, MeteoAlarm, dan Layanan Cuaca Nasional AS.\n\nUnduh di Play Store: %1$s\nKunjungi situs web: %2$s</string>
+    <string name="about_page_title">Tentang WeatherAPP v%1$s</string>
+    <string name="alerts_settings_switch_title">Notifikasi cuaca ekstrem</string>
+    <string name="alerts_settings_switch_desc">Terima peringatan dini (warning), informasi potensi (watch), dan imbauan (advisory) cuaca ekstrem untuk lokasi di tab Anda. Imbauan dari Amerika Serikat hanya ditampilkan di aplikasi. Agar notifikasi cuaca ekstrem dapat muncul, notifikasi untuk WeatherAPP juga harus diaktifkan di setelan sistem Android.</string>
+    <string name="alert_consent_title">Peringatan cuaca ekstrem</string>
+    <string name="alert_consent_message">WeatherAPP dapat memantau di latar belakang peringatan dini cuaca ekstrem resmi dari Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada (ECCC), MeteoAlarm (Eropa), Layanan Cuaca Nasional AS (NWS), dan layanan meteorologi regional lainnya, serta memberi tahu Anda saat cuaca ekstrem mengancam lokasi Anda.\n\nPemantauan di latar belakang dan notifikasi bersifat opsional dan hanya aktif dengan persetujuan eksplisit dari Anda. Aktifkan notifikasi peringatan cuaca?</string>
+    <string name="alert_consent_btn_enable">Aktifkan peringatan</string>
+    <string name="alert_consent_btn_no_thanks">Tidak, terima kasih</string>
+    <string name="feels_like_format">Terasa seperti %1$s</string>
+    <string name="position_rise_format">Terbit %1$s</string>
+    <string name="position_set_format">Terbenam %1$s</string>
+    <string name="position_no_rise">Tidak terbit</string>
+    <string name="position_no_set">Tidak terbenam</string>
+    <string name="position_unavailable">——</string>
+    <string name="azimuth_unavailable">—</string>
+    <string name="wind_line_format">Angin: %1$s</string>
+    <string name="gusts_line_format">Embusan %1$s</string>
+    <string name="gusts_inline_format">(Embusan %1$s)</string>
+    <string name="gusts_secondary_format">Embusan: %1$s</string>
+    <string name="title_theme">Tema</string>
+    <string name="subtab_current_weather">Cuaca saat ini</string>
+    <string name="title_seven_day_forecast">Prakiraan 7 hari</string>
+    <string name="title_organize_menu">Susunan menu</string>
+    <string name="desc_organize_menu">Ubah urutan bagian di halaman utama, sembunyikan sebagian, dan pilih bagian yang terbuka saat aplikasi dimulai.</string>
+    <string name="organize_menu_explanation">Tarik gagang baris untuk memindahkan bagiannya di halaman utama. Gunakan tombol geser untuk menampilkan atau menyembunyikannya. Tekan lama sebuah baris agar bagiannya terbuka saat aplikasi dimulai; tekan lama sekali lagi agar aplikasi dimulai dengan semua bagian tertutup.</string>
+    <string name="badge_default">Default</string>
+    <string name="toast_default_set">Terbuka saat aplikasi dimulai: %1$s</string>
+    <string name="toast_default_cleared">Semua bagian tertutup saat aplikasi dimulai</string>
+    <string name="cd_menu_row_start_section">%1$s, bagian awal</string>
+    <string name="cd_menu_row_shown">ditampilkan</string>
+    <string name="cd_menu_row_hidden">disembunyikan</string>
+    <string name="cd_menu_row_action_hide">menyembunyikannya</string>
+    <string name="cd_menu_row_action_show">menampilkannya</string>
+    <string name="cd_menu_row_action_choose">membukanya saat aplikasi dimulai</string>
+    <string name="cd_menu_row_action_unchoose">memulai dengan semua bagian tertutup</string>
+    <string name="cd_menu_row_action_up">Pindahkan ke atas</string>
+    <string name="cd_menu_row_action_down">Pindahkan ke bawah</string>
+    <string name="cd_menu_row_moved">%1$s, sekarang nomor %2$d dari %3$d</string>
+    <string name="btn_reset_default">Reset ke default</string>
+    <string name="label_num_separators">Jumlah pemisah</string>
+    <string name="label_separator">Pemisah</string>
+    <string name="title_settings">Sistem</string>
+    <string name="title_system">Sistem</string>
+    <string name="title_behaviour">Perilaku</string>
+    <string name="title_info">Info</string>
+    <string name="title_weather_models">Model cuaca</string>
+    <string name="title_widgets">Widget</string>
+    <string name="desc_widgets_card">Atur tampilan dan perilaku widget di layar utama.</string>
+    <string name="title_widgets_settings">Setelan widget</string>
+    <string name="drawer_title">Menu samping</string>
+    <string name="snippet_theme">Palet, warna, dan tampilan.</string>
+    <string name="snippet_settings">Perilaku, cache, lokasi, notifikasi, dan model.</string>
+    <string name="snippet_info">Tentang, Rencana pengembangan, Panduan pengguna, Almanak Bulan, dan materi proyek.</string>
+    <string name="snippet_donate">Dukung kelanjutan pengembangan.</string>
+    <string name="snippet_rate">Beri rating dan ulasan di Play Store.</string>
+    <string name="snippet_share">Bagikan WeatherAPP kepada orang lain.</string>
+    <string name="alert_log_title">Log peringatan</string>
+    <string name="alert_log_desc">Lihat riwayat peringatan cuaca yang diterima.</string>
+    <string name="alert_log_sort_newest">Terbaru dulu</string>
+    <string name="alert_log_sort_oldest">Terlama dulu</string>
+    <string name="alert_log_sort_severity">Tingkat bahaya</string>
+    <string name="alert_log_clear">Hapus log</string>
+    <string name="alert_log_filter_show_all">Tampilkan semua</string>
+    <string name="alert_log_filter_hide_tests">Sembunyikan uji coba</string>
+    <string name="alert_log_cleared">Log peringatan dihapus</string>
+    <string name="alert_log_test_badge">UJI COBA</string>
+    <string name="alert_log_clear_confirm">Hapus semua entri log peringatan?</string>
+
+    <!-- Sub-Tab Navigation Titles -->
+    <string name="subtab_solunar">Aktivitas solunar</string>
+
+    <!-- Dropdown Options -->
+    <string name="option_tomorrow">Besok</string>
+
+    <!-- Classification & Rating Labels -->
+    <string name="rating_fair">Cukup</string>
+
+    <!-- Empty States & Notices -->
+
+    <!-- App Update Strings -->
+    <string name="toast_checking_updates">Memeriksa update WeatherAPP…</string>
+    <string name="title_update_notification">Notifikasi update</string>
+    <string name="btn_not_now">Lain kali</string>
+    <string name="title_app_up_to_date">WeatherAPP sudah versi terbaru</string>
+    <string name="title_check_play_store">Periksa update di Play Store</string>
+    <string name="msg_check_play_store">Buka halaman Google Play Store untuk memeriksa update WeatherAPP?</string>
+    <string name="btn_open_play_store">Buka Play Store</string>
+    <string name="title_milestone_500_launches">🎉 500 kali dibuka!</string>
+    <string name="msg_milestone_500_launches">Terima kasih telah menggunakan WeatherAPP! Anda sudah membuka WeatherAPP 500 kali.\n\nWeatherAPP tidak memiliki iklan. Jika Anda menyukai WeatherAPP, silakan beri ulasan atau rating di Google Play Store!</string>
+    <string name="btn_leave_review">Beri ulasan</string>
+    <string name="btn_maybe_later">Mungkin nanti</string>
+    <string name="btn_donate_kofi">Donasi (Ko-fi)</string>
+    <string name="toast_could_not_open_browser">Tidak dapat membuka browser</string>
+
+    <!-- Astronomy / Solar Strings -->
+    <string name="subtab_hourly_dropdown">Prakiraan per jam</string>
+    <string name="subtab_natural_light_dropdown">Cahaya alami</string>
+    <string name="subtab_dark_sky_dropdown">Langit gelap total</string>
+    <string name="subtab_night_vis_dropdown">Visibilitas malam</string>
+    <string name="subtab_solunar_dropdown">Aktivitas solunar</string>
+    <string name="toast_continuous_event_alarm_error">Tidak dapat menyetel alarm untuk peristiwa yang berlangsung terus-menerus</string>
+    <string name="title_set_solar_alarm">Setel alarm Matahari</string>
+    <plurals name="msg_set_solar_alarm">
+        <item quantity="other">Setel alarm sistem %1$d menit sebelum “%2$s” (%3$s)?\n\nWaktu alarm: %4$s</item>
+    </plurals>
+    <string name="msg_alarm_time_on_phone">Waktu di ponsel ini: %1$s</string>
+    <string name="btn_set_alarm">Setel alarm</string>
+
+    <!-- Easter Egg Strings -->
+
+    <!-- Location Dialog Strings -->
+    <string name="error_searching_location">Terjadi error saat mencari lokasi.</string>
+
+    <!-- Main Activity Strings -->
+    <string name="toast_could_not_open_link">Tidak dapat membuka link</string>
+
+    <!-- Settings Dialog Strings -->
+    <string name="toast_sticky_tabs_pinned">Tab lokasi tetap di atas</string>
+    <string name="toast_sticky_tabs_scroll">Tab lokasi ikut bergulir bersama halaman</string>
+    <string name="option_1_tab_title">1 tab lokasi</string>
+    <string name="option_1_tab_desc">Menampilkan satu tab lokasi di halaman utama.</string>
+    <string name="option_2_tabs_title">2 tab lokasi (default)</string>
+    <string name="option_2_tabs_desc">Menyematkan dua tab lokasi berdampingan.</string>
+    <string name="option_3_tabs_title">3 tab lokasi</string>
+    <string name="option_3_tabs_desc">Menyematkan tiga tab lokasi untuk beralih antarkota.</string>
+    <string name="option_4_tabs_title">4 tab lokasi</string>
+    <string name="option_4_tabs_desc">Menyematkan empat tab lokasi untuk memantau beberapa kota.</string>
+    <string name="toast_tab_count_updated">Jumlah tab: %1$d</string>
+    <string name="toast_model_set">Model: %1$s</string>
+    <string name="btn_send_test_alert">Kirim uji coba peringatan cuaca</string>
+    <string name="toast_test_alert_injected">Dimasukkan dan dikirim: %1$s</string>
+    <string name="toast_test_alert_failed">Gagal memasukkan: %1$s</string>
+    <string name="toast_cache_ttl_set">Durasi cache (TTL): %1$s</string>
+    <string name="label_cycling_speed">Kecepatan pergantian: %1$s</string>
+    <string name="toast_units_updated">Satuan diubah</string>
+    <string name="toast_reset_default_settings">Setelan dikembalikan ke default</string>
+
+    <!-- Solunar Strings -->
+    <string name="solunar_moonrise_moonset">Bulan terbit: %1$s • Bulan terbenam: %2$s</string>
+    <string name="solunar_transit_nadir">Kulminasi: %1$s • Nadir: %2$s</string>
+    <string name="solunar_major_periods">Periode utama: %1$s</string>
+    <string name="solunar_minor_periods">Periode minor: %1$s</string>
+
+    <!-- Weather Display Strings -->
+    <string name="label_local_time">Waktu setempat</string>
+    <string name="toast_failed_load_weather">Gagal memuat data cuaca</string>
+    <string name="error_forecast_not_loaded">Prakiraan tidak dapat dimuat. Periksa koneksi, lalu coba lagi.</string>
+    <string name="note_waiting_for_forecast">Waktu ini muncul setelah prakiraan dimuat.</string>
+    <string name="hourly_data_ends">Data per jam model ini berakhir di sini</string>
+    <string name="header_forecast_from">Prakiraan dari %1$s</string>
+    <string name="title_current_moon_phase">Fase Bulan saat ini</string>
+    <string name="btn_close">Tutup</string>
+
+    <!-- Layout Strings -->
+    <string name="accreditation_open_meteo">Data cuaca disediakan oleh Open-Meteo.com</string>
+    <string name="btn_retry">Coba lagi</string>
+    <string name="btn_dismiss">Tutup</string>
+    <string name="title_donate">Donasi</string>
+    <string name="title_rate_review">Beri rating dan ulasan</string>
+    <string name="title_user_manual">Panduan pengguna</string>
+    <string name="title_about_weatherapp">Tentang WeatherAPP</string>
+    <string name="subtitle_about_weatherapp">Cuaca dari beberapa model dan cahaya Matahari, dengan mengutamakan privasi</string>
+    <string name="about_section1_title">Cakupan aplikasi dan dasar meteorologi</string>
+    <string name="about_section1_desc">WeatherAPP adalah platform cuaca dan astronomi berpresisi tinggi yang mengutamakan privasi, dirancang untuk peminat meteorologi, perencana kegiatan luar ruang, dan pengamat langit malam. Dengan memadukan model cuaca numerik global (GEM dari Environment Canada, GFS dari NOAA, ECMWF, dan CMA-GFS), WeatherAPP menyajikan perbandingan prakiraan dari beberapa model serta pemantauan peringatan cuaca ekstrem secara real time.</string>
+    <string name="about_section2_title">Privasi tanpa GPS dan cache yang tersimpan</string>
+    <string name="about_section2_desc">Berbeda dengan aplikasi cuaca biasa yang melacak pergerakan perangkat Anda di latar belakang, WeatherAPP tidak memerlukan izin GPS sama sekali. Semua perhitungan lokasi dan permintaan data cuaca didasarkan pada kota yang Anda pilih sendiri. Data prakiraan disimpan di cache perangkat Anda dengan durasi yang dapat diatur (Time-To-Live, TTL) untuk mengurangi penggunaan jaringan dan agar tetap tersedia saat offline.</string>
+    <string name="about_section3_title">Cahaya Matahari dan analisis AI generatif</string>
+    <string name="about_section3_desc">Selain data umum tentang suhu dan presipitasi, WeatherAPP menyajikan fase cahaya Matahari secara terperinci (golden hour, blue hour, serta fajar dan senja sipil, nautika, dan astronomis), perhitungan rentang langit gelap total, perkiraan visibilitas malam, dan periode aktivitas solunar. Ringkasan cuaca dan tren atmosfer dapat dilengkapi, jika diinginkan, dengan model AI generatif di perangkat atau di cloud.</string>
+    <string name="about_section4_title">100% bebas iklan, didukung pengguna, dengan jaminan privasi</string>
+    <string name="about_section4_desc">Kami bangga bahwa WeatherAPP 100% bebas iklan. Kami yakin sepenuhnya bahwa prakiraan cuaca dan peringatan keselamatan tidak boleh dijadikan sumber uang melalui iklan banner yang mengganggu, pelacakan pengguna, atau jual beli data. WeatherAPP bertahan berkat kontribusi sukarela pengguna dan dukungan komunitas open source.</string>
+    <string name="about_section5_title">Transparansi AI dan catatan pengembangan</string>
+    <string name="about_section5_desc">Demi transparansi penuh kepada pengguna: alat AI generatif digunakan dalam pengembangan, perancangan arsitektur, dan pengoptimalan kode WeatherAPP. Semua algoritme meteorologi inti, perhitungan astronomi, dan proses pengolahan peringatan telah divalidasi secara menyeluruh keakuratannya.</string>
+    <string name="title_notifications">Notifikasi</string>
+    <string name="desc_notifications">Kelola peringatan cuaca ekstrem dan selang waktu alarm Matahari sebelum golden hour.</string>
+    <string name="title_solar_alarm_lead">Selang waktu alarm Matahari</string>
+    <string name="desc_solar_alarm_lead">Berapa menit sebelum golden hour, Matahari terbit, Matahari terbenam, atau blue hour alarm yang disetel dengan tekan lama akan berbunyi.</string>
+    <string name="title_test_notification_system">Uji sistem notifikasi</string>
+    <string name="desc_test_notification_system">Kirim simulasi notifikasi peringatan dini cuaca dari Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada (ECCC), MeteoAlarm, atau Layanan Cuaca Nasional AS (NWS) untuk kota aktif Anda.</string>
+    <string name="desc_behaviour">Atur satuan dan perilaku kontrol gestur aplikasi.</string>
+    <string name="label_units">Satuan</string>
+    <string name="label_unit_metric_full">Metrik (°C, km/jam, km)</string>
+    <string name="label_unit_metric">Metrik</string>
+    <string name="title_volume_key_date_cycling">Ganti tanggal dengan tombol volume</string>
+    <string name="desc_volume_key_date_cycling">Gunakan tombol volume ponsel untuk berpindah tanggal dengan cepat di “Cahaya alami” dan “Kalender Bulan”.</string>
+    <string name="title_cache_settings">Setelan cache data</string>
+    <string name="desc_cache_settings">Atur penyimpanan prakiraan di memori dan penghematan permintaan ke API.</string>
+    <string name="title_enable_cache_ttl">Aktifkan cache data prakiraan (TTL)</string>
+    <string name="desc_enable_cache_ttl">Menggunakan lagi data prakiraan yang baru dimuat saat Anda kembali ke kota yang sudah dilihat.</string>
+    <string name="title_cache_ttl_duration">Durasi cache (Time-To-Live, TTL)</string>
+    <string name="title_why_ttl_caching">Mengapa cache dengan TTL digunakan</string>
+    <string name="desc_why_ttl_caching">Cache dengan durasi terbatas (Time-To-Live, TTL) menyimpan sementara jawaban layanan cuaca di memori. Saat Anda berpindah tab kota, data yang tersimpan langsung muncul tanpa mengirim permintaan yang tidak perlu ke server cuaca.</string>
+    <string name="title_api_rate_limiting_warning">⚠️ Batas permintaan API dan error 503</string>
+    <string name="desc_api_rate_limiting_warning">Jika cache dinonaktifkan atau durasi (TTL) dibuat sangat singkat, data akan diminta ulang setiap kali Anda berganti kota. Pergantian yang cepat dan sering dapat memicu error HTTP 503 dari penyedia cuaca karena terlalu banyak permintaan.</string>
+    <string name="desc_info_screen">Informasi aplikasi, lisensi open source, dan rencana pengembangan.</string>
+    <string name="title_about">Tentang</string>
+    <string name="desc_about">Lihat versi aplikasi, informasi build, dan dokumentasi.</string>
+    <string name="title_licenses_sources">Lisensi dan sumber</string>
+    <string name="desc_licenses_sources">Atribusi untuk software open source, library, dan API cuaca.</string>
+    <string name="title_privacy_policy">Kebijakan privasi</string>
+    <string name="desc_privacy_policy">Baca kebijakan privasi kami dan data apa saja yang dikumpulkan.</string>
+    <string name="title_weatherapp_roadmap">Rencana pengembangan</string>
+    <string name="desc_weatherapp_roadmap">Lihat fitur yang direncanakan dan pengembangan selanjutnya.</string>
+    <string name="title_lunar_almanac">Almanak Bulan</string>
+    <string name="desc_lunar_almanac">Pelajari fase Bulan, peristiwa astronomi, dan data terbitnya Bulan.</string>
+    <string name="title_changelog">Log perubahan</string>
+    <string name="desc_user_manual">Baca panduan pengguna lengkap dan dokumentasi aplikasi.</string>
+    <string name="title_licenses_data_sources">Lisensi dan sumber data</string>
+    <string name="desc_licenses_data_sources">Penyedia data, library open source, dan API yang digunakan aplikasi ini:</string>
+    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
+    <string name="source_eccc_desc">Menyediakan model prakiraan cuaca numerik GEM (Global Environmental Multiscale), peringatan dini cuaca ekstrem CAP-CP dari MSC, dan citra radar Kanada di bawah lisensi Open Government Licence - Canada.</string>
+    <string name="source_open_meteo_title">API cuaca dan geocoding Open-Meteo</string>
+    <string name="source_open_meteo_desc">API cuaca open source dengan model beresolusi tinggi, indeks kualitas udara (AQI), dan layanan geocoding di bawah lisensi Creative Commons Attribution 4.0 International (CC BY 4.0).</string>
+    <string name="source_noaa_title">NOAA / Layanan Cuaca Nasional AS</string>
+    <string name="source_noaa_desc">Menyediakan model prakiraan global GFS dan GEFS, serta algoritme astronomi NOAA untuk ketinggian Matahari yang berada di domain publik.</string>
+    <string name="source_ai_title">Model AI generatif (Qwen, Gemini, dan Mistral)</string>
+    <string name="source_ai_desc">Analisis AI generatif oleh Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash, dan Mistral NeMo untuk merangkum prakiraan dalam bahasa alami.</string>
+    <string name="source_android_libraries_title">Library open source Android</string>
+    <string name="source_android_libraries_desc">Dibuat dengan Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp, dan library AndroidX di bawah Lisensi Apache 2.0.</string>
+    <string name="title_models">Model</string>
+    <string name="desc_models">Pilih model prakiraan default.</string>
+    <string name="header_western_models">Model Barat</string>
+    <string name="header_chinese_models">Model Tiongkok</string>
+    <string name="header_automatic_model_switching">Pergantian model otomatis</string>
+    <string name="title_auto_switch_china">Ganti otomatis untuk kota di Tiongkok</string>
+    <string name="desc_auto_switch_china">Otomatis menggunakan CMA-GFS untuk kota di Tiongkok, dan kembali ke model default Anda untuk kota lainnya.</string>
+    <string name="title_recent_locations">Lokasi terakhir</string>
+    <string name="desc_recent_locations">Beralih ke kota yang baru dilihat atau cari lokasi baru.</string>
+    <string name="btn_search_new_city">Cari kota lain…</string>
+    <string name="title_choose_location">Pilih lokasi</string>
+    <string name="desc_choose_location">Cari kota mana pun di dunia</string>
+    <string name="hint_search_city">Cari kota…</string>
+    <string name="empty_location_search">Lokasi tidak ditemukan. Coba kata kunci lain.</string>
+    <string name="btn_cancel">Batal</string>
+    <string name="desc_system_screen">Atur opsi sistem, cache, dan sumber prakiraan.</string>
+    <string name="desc_system_behaviour">Satuan ukuran dan navigasi dengan tombol volume.</string>
+    <string name="title_data_cache">Cache data</string>
+    <string name="desc_data_cache">Atur penyimpanan prakiraan di memori dan penghematan permintaan ke API.</string>
+    <string name="title_location_tabs">Tab lokasi</string>
+    <string name="desc_location_tabs">Kelola jumlah tab, urutan lokasi, dan apakah baris tab tetap di atas.</string>
+    <string name="desc_notifications_card">Kelola pemberitahuan peringatan dini cuaca ekstrem dan preferensi notifikasi.</string>
+    <string name="desc_models_card">Pilih model prakiraan cuaca numerik global dan penyedianya.</string>
+    <string name="desc_tabs_settings">Pilih jumlah tab lokasi yang disematkan di atas prakiraan cuaca pada halaman utama.</string>
+    <string name="title_sticky_location_tabs">Tab lokasi tetap (default)</string>
+    <string name="desc_sticky_location_tabs">Tab lokasi tetap berada di bagian atas halaman utama saat Anda menggulir prakiraan.</string>
+    <string name="title_number_of_location_tabs">Jumlah tab lokasi</string>
+    <string name="desc_theme_settings">Pilih tampilan aplikasi yang Anda sukai.</string>
+    <string name="title_system_default_theme">Ikuti sistem</string>
+    <string name="desc_system_default_theme">Otomatis mengikuti tema gelap dan terang ponsel Anda.</string>
+    <string name="header_light_themes">Tema terang</string>
+    <string name="header_dark_themes">Tema gelap</string>
+    <string name="label_moon_phase">Fase Bulan</string>
+    <string name="label_total_daylight">Panjang siang</string>
+    <string name="label_sunrise_sunset">Terbit &amp; terbenam</string>
+    <string name="label_wind_speed">Angin</string>
+    <string name="label_sun_position">Posisi Matahari</string>
+    <string name="label_moon_position">Posisi Bulan</string>
+    <string name="label_precipitation_probability">Peluang</string>
+    <string name="precipitation_trace">Sedikit</string>
+    <string name="label_feels_like">Terasa seperti</string>
+    <string name="label_humidity">Kelembapan</string>
+    <string name="label_dew_point">Titik embun</string>
+    <string name="label_precipitation">Presipitasi</string>
+    <string name="label_cloud_cover">Tutupan awan</string>
+    <string name="label_visibility">Jarak pandang</string>
+    <string name="label_uv_index">Indeks UV</string>
+    <string name="source_eccc_protocol">Sumber: Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada (ECCC / protokol CAP-CP)</string>
+    <string name="source_meteoalarm">Sumber: MeteoAlarm (UE)</string>
+    <string name="source_nws">Sumber: Layanan Cuaca Nasional AS (NWS)</string>
+    <string name="label_sunlight_duration">Lama siang hari</string>
+    <string name="label_moon_phase_cycle">Fase dan siklus Bulan</string>
+    <string name="label_high">Maks</string>
+    <string name="label_low">Min</string>
+    <string name="label_air_quality">Kualitas udara</string>
+    <string name="label_sunrise">Matahari terbit</string>
+    <string name="label_sunset">Matahari terbenam</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_back">Kembali</string>
+    <string name="cd_prev_day">Hari sebelumnya</string>
+    <string name="cd_next_day">Hari berikutnya</string>
+    <string name="cd_calendar">Kalender</string>
+    <string name="cd_open_settings">Buka setelan</string>
+    <string name="cd_location_pin">Pin lokasi</string>
+    <string name="cd_minus">Kurang</string>
+    <string name="cd_plus">Tambah</string>
+    <string name="cd_drag_handle">Gagang untuk menarik</string>
+    <string name="cd_dark_sky_icon">Ikon langit gelap total</string>
+    <string name="cd_visibility_icon">Ikon visibilitas malam</string>
+    <string name="cd_active_check">Tanda centang lokasi yang dipilih</string>
+    <string name="cd_settings_header">Header setelan</string>
+    <string name="cd_daily_high_icon">Ikon suhu tertinggi hari itu</string>
+    <string name="cd_daily_low_icon">Ikon suhu terendah hari itu</string>
+    <string name="cd_dismiss_shimmer">Hilangkan efek udara panas</string>
+    <string name="cd_dismiss_snow">Hilangkan efek salju</string>
+    <string name="cd_sunrise_icon">Ikon Matahari terbit</string>
+    <string name="cd_sunset_icon">Ikon Matahari terbenam</string>
+    <string name="cd_daylight_icon">Ikon siang hari</string>
+    <string name="cd_moon_icon">Ikon Bulan</string>
+    <string name="cd_location_icon">Ikon lokasi</string>
+
+    <!-- Extracted Strings for Localization -->
+    <string name="title_cached_data_inspector">Pemeriksa data cache</string>
+    <string name="msg_no_cached_files_found">Tidak ada file atau data cuaca di cache.</string>
+    <string name="btn_clear_all_cache">Hapus semua cache</string>
+    <string name="toast_cache_cleared">Cache dihapus. Tarik ke bawah untuk memuat ulang.</string>
+    <string name="cache_bytes_format">%1$d&#8239;B</string>
+    <string name="cache_source_file">File</string>
+    <string name="cache_source_prefs">Preferensi</string>
+    <plurals name="cache_file_size_bytes">
+        <item quantity="other">Ukuran file: %1$d byte</item>
+    </plurals>
+    <plurals name="cache_binary_file_bytes">
+        <item quantity="other">File biner (%1$d byte)</item>
+    </plurals>
+    <string name="ttl_30_min_title">30 menit</string>
+    <string name="ttl_30_min_desc">Memperbarui data cuaca yang berusia lebih dari 30 menit.</string>
+    <string name="ttl_60_min_title">60 menit (1 jam, default)</string>
+    <string name="ttl_60_min_desc">Durasi cache default. Memperbarui data cuaca yang berusia lebih dari 1 jam.</string>
+    <string name="ttl_120_min_title">120 menit (2 jam)</string>
+    <string name="ttl_120_min_desc">Durasi cache lebih lama. Menggunakan lagi data cuaca hingga 2 jam.</string>
+    <string name="ttl_240_min_title">240 menit (4 jam)</string>
+    <string name="ttl_240_min_desc">Durasi cache lebih lama untuk menghemat data seluler.</string>
+    <string name="ttl_360_min_title">360 menit (6 jam)</string>
+    <string name="ttl_360_min_desc">Durasi cache terlama agar aplikasi tetap dapat digunakan saat offline.</string>
+    <string name="msg_update_available_libre">Versi baru WeatherAPP Libre telah tersedia.</string>
+    <string name="btn_view_update">Lihat update</string>
+    <string name="msg_running_latest_version">Anda menggunakan versi terbaru.</string>
+    <string name="title_roadmap">Rencana pengembangan</string>
+    <string name="units_us_short">AS (°F, mil/jam, mil)</string>
+    <string name="units_metric_short">Metrik (°C, km/jam, km)</string>
+    <string name="units_us_long">Satuan AS (°F, mil/jam, mil)</string>
+    <string name="units_metric_long">Metrik (°C, km/jam, km)</string>
+    <string name="humidity_label_format">Kelembapan: %1$d%%</string>
+    <string name="moon_no_rise">Bulan tidak terbit hari ini</string>
+    <string name="moon_no_set">Bulan tidak terbenam hari ini</string>
+    <string name="moon_phase_label">Fase: %1$s</string>
+    <string name="moon_illumination_label">Iluminasi: %1$s</string>
+    <string name="moon_age_label">Umur Bulan: %1$s hari</string>
+    <string name="moon_distance_label">Jarak: %1$s&#8239;km</string>
+    <string name="moonrise_label">Bulan terbit: %1$s</string>
+    <string name="moonset_label">Bulan terbenam: %1$s</string>
+    <string name="upcoming_moon_phases_label">Fase Bulan berikutnya:</string>
+    <string name="upcoming_moon_phase_line">• %1$s: %2$s</string>
+    <string name="title_data_information">Informasi data</string>
+    <string name="msg_data_information">Disimpan di cache: %1$s\nSumber: %2$s</string>
+    <string name="note_uv_from_best_match">Indeks UV: “best match” dari Open-Meteo</string>
+    <string name="note_visibility_from_best_match">Jarak pandang: “best match” dari Open-Meteo</string>
+    <string name="note_uv_visibility_from_best_match">Indeks UV dan jarak pandang: “best match” dari Open-Meteo</string>
+
+    <!-- Moon Watcher & Lunar Eclipses -->
+    <string name="title_lunar_calendar">Kalender Bulan</string>
+    <string name="illumination_percentage_format">%1$d%%</string>
+    <string name="eclipse_penumbral">Gerhana Bulan penumbra</string>
+    <string name="eclipse_partial">Gerhana Bulan sebagian</string>
+    <string name="eclipse_total">Gerhana Bulan total (blood moon)</string>
+    <string name="label_eclipse_magnitude">Magnitudo: %1$.2f</string>
+    <string name="badge_supermoon">Supermoon</string>
+    <string name="badge_blood_moon">Blood moon</string>
+    <string name="score_excellent_desc">Kondisi sangat baik untuk mengamati dan memotret</string>
+    <string name="score_good_desc">Kondisi baik untuk mengamati</string>
+    <string name="score_poor_desc">Visibilitas rendah karena awan atau langit yang terang</string>
+    <string name="label_eclipse_event">Gerhana Bulan</string>
+    <string name="title_eclipse_contacts">Waktu kontak gerhana</string>
+    <string name="label_moon_distance_km">Jarak: %1$,d&#8239;km</string>
+    <string name="label_moon_timings">Bulan terbit &amp; terbenam</string>
+    <string name="label_lunar_geometry">Jarak dan umur Bulan</string>
+    <string name="cd_prev_month">Bulan sebelumnya</string>
+    <string name="cd_next_month">Bulan berikutnya</string>
+    <string name="moon_age_format">Umur Bulan: %1$.1f hari</string>
+    <string name="transit_alt_format">Ketinggian saat kulminasi: %1$.1f°</string>
+    <string name="transit_az_format">Azimut saat kulminasi: %1$.1f°</string>
+    <plurals name="next_phase_countdown_format">
+        <item quantity="other">Fase berikutnya: %1$s (%2$d hari lagi)</item>
+    </plurals>
+    <string name="label_phase_peak_time">Tepat pukul %1$s</string>
+    <string name="title_lunar_reminder_lead">Selang waktu pengingat peristiwa Bulan</string>
+    <string name="desc_lunar_reminder_lead">Saran waktu sebelum peristiwa Bulan penting untuk pengingat di kalender Anda.</string>
+    <string name="calendar_event_desc_format">Iluminasi: %1$d%%. Saran pengingat: %2$s sebelum peristiwa.</string>
+    <string name="week_of_format">PEKAN %1$s – %2$s %3$s</string>
+    <string name="badge_blue_moon">Blue moon</string>
+    <string name="badge_harvest_moon">Harvest moon</string>
+    <string name="label_ad_short">Diam.: %1$s</string>
+    <string name="cd_jump_to_today">Ke hari ini</string>
+    <string name="cd_filter_special_events">Tampilkan hanya peristiwa Bulan istimewa</string>
+    <string name="title_special_lunar_events">PERISTIWA BULAN ISTIMEWA</string>
+    <string name="volume_speed_1">Tingkat 1: sangat lambat / perlahan (250&#8239;md)</string>
+    <string name="volume_speed_2">Tingkat 2: lambat (200&#8239;md)</string>
+    <string name="volume_speed_3">Tingkat 3: sedang (160&#8239;md)</string>
+    <string name="volume_speed_4">Tingkat 4: normal (120&#8239;md)</string>
+    <string name="volume_speed_5">Tingkat 5: cepat (80&#8239;md)</string>
+    <string name="volume_speed_6">Tingkat 6: lebih cepat (50&#8239;md)</string>
+    <string name="volume_speed_7">Tingkat 7: seketika / sangat cepat (30&#8239;md)</string>
+    <string name="cd_generate_lunar_map">Buat peta Bulan 3 tahun</string>
+    <string name="title_generate_lunar_map">Buat peta Bulan 3 tahun</string>
+    <string name="msg_generate_lunar_map_warning">Membuat peta peristiwa Bulan untuk 3 tahun ke depan memerlukan perhitungan intensif dan mungkin perlu sedikit waktu. Lanjutkan?</string>
+    <string name="btn_proceed">Lanjutkan</string>
+    <string name="status_lunar_cache_progress">Membuat peta Bulan 3 tahun… %1$d%%</string>
+    <string name="badge_penumbral_eclipse">Penumbra</string>
+    <string name="badge_partial_eclipse">Sebagian</string>
+    <string name="badge_total_eclipse">Total</string>
+    <string name="badge_micromoon">Micromoon</string>
+    <string name="cd_select_date">Pilih tanggal</string>
+    <string name="cd_widget_tab_selected">%1$s, dipilih</string>
+    <string name="cd_state_expanded">diluaskan</string>
+    <string name="cd_state_collapsed">diciutkan</string>
+    <string name="lunar_moonbow_likely">Kemungkinan besar ada pelangi Bulan (%1$d%%)</string>
+    <string name="lunar_halo_possible">Mungkin ada halo Bulan (%1$d%%)</string>
+    <string name="lunar_corona_possible">Mungkin ada korona Bulan (%1$d%%)</string>
+    <string name="lunar_parselene_possible">Mungkin ada paraselene (Bulan palsu) (%1$d%%)</string>
+    <string name="lunar_atmospheric_unlikely_single">Halo, korona, atau pelangi Bulan kecil kemungkinannya hari ini</string>
+
+    <!-- Weather Conditions (Step 1) -->
+    <string name="condition_clear_sky">Cerah</string>
+    <string name="condition_mainly_clear">Umumnya cerah</string>
+    <string name="condition_partly_cloudy">Cerah berawan</string>
+    <string name="condition_overcast">Berawan tebal</string>
+    <string name="condition_foggy">Kabut</string>
+    <string name="condition_light_drizzle">Gerimis ringan</string>
+    <string name="condition_freezing_drizzle">Gerimis beku</string>
+    <string name="condition_slight_rain">Hujan ringan</string>
+    <string name="condition_moderate_rain">Hujan sedang</string>
+    <string name="condition_heavy_rain">Hujan lebat</string>
+    <string name="condition_freezing_rain">Hujan beku</string>
+    <string name="condition_slight_snow">Salju ringan</string>
+    <string name="condition_moderate_snow">Salju sedang</string>
+    <string name="condition_heavy_snow">Salju lebat</string>
+    <string name="condition_snow_grains">Butiran salju</string>
+    <string name="condition_rain_showers">Hujan singkat</string>
+    <string name="condition_snow_showers">Hujan salju singkat</string>
+    <string name="condition_thunderstorm">Hujan petir</string>
+    <string name="condition_thunderstorm_hail">Petir dan hujan es</string>
+    <string name="condition_varied">Cuaca bervariasi</string>
+
+    <!-- Metrics & Attributions (Step 1) -->
+    <string name="msg_source_gem_model">Sumber: model GEM Environment Canada</string>
+    <string name="label_rising_at">Terbit di %1$s</string>
+    <string name="label_setting_at">Terbenam di %1$s</string>
+    <string name="label_percent_illuminated">%1$d%% tersinari</string>
+
+    <!-- Moon Phases & Lunar Metrics (Step 2) -->
+    <string name="phase_new_moon">Bulan baru</string>
+    <string name="phase_waxing_crescent">Sabit awal</string>
+    <string name="phase_first_quarter">Perempat pertama</string>
+    <string name="phase_waxing_gibbous">Cembung awal</string>
+    <string name="phase_full_moon">Purnama</string>
+    <string name="phase_waning_gibbous">Cembung akhir</string>
+    <string name="phase_last_quarter">Perempat akhir</string>
+    <string name="phase_waning_crescent">Sabit akhir</string>
+
+    <!-- Natural Light Phases & Sub-Tabs (Step 3) -->
+    <string name="phase_night">Malam</string>
+    <string name="phase_astronomical_twilight">Fajar/senja astronomis</string>
+    <string name="phase_nautical_twilight">Fajar/senja nautika</string>
+    <string name="phase_blue_hour">Blue hour</string>
+    <string name="phase_civil_twilight">Fajar/senja sipil</string>
+    <string name="phase_sunrise">Matahari terbit</string>
+    <string name="phase_golden_hour">Golden hour</string>
+    <string name="phase_daytime">Siang</string>
+    <string name="phase_sunset">Matahari terbenam</string>
+    <string name="phase_midnight_sun">Matahari tengah malam</string>
+    <string name="phase_polar_night">Malam kutub</string>
+    <string name="solar_label_midnight_sun">Siang terus-menerus (Matahari tidak terbenam)</string>
+    <string name="solar_label_polar_night">Malam kutub (Matahari tidak terbit)</string>
+    <string name="solar_duration_event">Sesaat</string>
+    <string name="widget_phase_civil_twilight">Fajar/senja sipil</string>
+    <string name="widget_phase_nautical_twilight">Fajar/senja naut.</string>
+    <string name="widget_phase_astronomical_twilight">Fajar/senja astr.</string>
+    <string name="label_today">Hari ini</string>
+    <string name="label_day_n">Hari ke-%1$d</string>
+
+    <!-- Night Visibility & Solunar Labels (Step 4) -->
+    <string name="vis_bright_night">Malam terang</string>
+    <string name="vis_moderate_light">Cahaya sedang</string>
+    <string name="vis_low_light">Sedikit cahaya</string>
+    <string name="vis_minimal_light">Cahaya minimal</string>
+    <string name="vis_no_natural_light">Tanpa cahaya alami</string>
+    <string name="label_moon_below_horizon">Bulan di bawah horizon</string>
+    <string name="label_moon_above_horizon">Bulan di atas horizon (%1$d%% tersinari)</string>
+    <string name="cloud_cover_percent">Tutupan awan %1$d%%</string>
+    <string name="rating_excellent">Sangat baik</string>
+    <string name="rating_good">Baik</string>
+    <string name="rating_moderate">Sedang</string>
+    <string name="rating_poor">Buruk</string>
+    <string name="label_transit">Kulminasi</string>
+    <string name="label_nadir">Nadir</string>
+    <string name="label_moonrise">Bulan terbit</string>
+    <string name="label_moonset">Bulan terbenam</string>
+
+    <!-- Settings: Cache, Models, Themes (Step 5) -->
+    <string name="title_cached_data">Data cache</string>
+    <string name="desc_cached_data">Periksa dan hapus penyimpanan lokal</string>
+    <string name="model_gem_title">GEM (Environment Canada)</string>
+    <string name="model_gem_desc">Model prakiraan global resmi GEM dari Environment Canada</string>
+    <string name="model_gfs_title">Sistem Prakiraan Global NOAA</string>
+    <string name="model_gfs_short">GFS (NOAA, AS)</string>
+    <string name="model_ecmwf_title">ECMWF (Pusat Eropa)</string>
+    <string name="model_ecmwf_desc">Pusat Prakiraan Cuaca Jangka Menengah Eropa (25&#8239;km)</string>
+    <string name="model_gefs_title">Ensemble GEFS (NOAA)</string>
+    <string name="model_gefs_desc">Sistem Prakiraan Ensemble Global NOAA (ensemble 30 anggota)</string>
+    <string name="model_cma_title">CMA-GFS (Tiongkok)</string>
+    <string name="model_cma_desc">Sistem Prakiraan Global Administrasi Meteorologi Tiongkok</string>
+
+    <string name="theme_light_title">Terang</string>
+    <string name="theme_light_desc">Latar terang yang bersih dan teks berkontras tinggi</string>
+    <string name="theme_dark_title">Gelap</string>
+    <string name="theme_dark_desc">Latar modern abu-abu gelap kebiruan yang nyaman di malam hari</string>
+    <string name="theme_aurora_title">Aurora</string>
+    <string name="theme_aurora_desc">Hijau kebiruan tengah malam yang pekat dengan pendar aurora zamrud.</string>
+    <string name="theme_charcoal_title">Arang</string>
+    <string name="theme_charcoal_desc">Latar arang netral yang pekat untuk layar OLED.</string>
+    <string name="theme_cobalt_title">Kobalt</string>
+    <string name="theme_cobalt_desc">Latar biru laut dalam yang cerah.</string>
+    <string name="theme_crema_title">Crema</string>
+    <string name="theme_crema_desc">Latar putih krem yang hangat dengan aksen cokelat lembut.</string>
+    <string name="theme_frost_title">Embun beku</string>
+    <string name="theme_frost_desc">Latar biru keabu-abuan yang sejuk seperti es</string>
+    <string name="theme_frutiger_aero_title">Frutiger Aero</string>
+    <string name="theme_frutiger_aero_desc">Putih langit ekofuturis yang segar dengan pirus aero</string>
+    <string name="theme_hardy_heron_title">Hardy Heron</string>
+    <string name="theme_hardy_heron_desc">Cokelat espresso yang pekat dan hangat dengan oranye Ubuntu</string>
+    <string name="theme_jade_title">Giok</string>
+    <string name="theme_jade_desc">Tema hijau hutan yang gelap dan pekat</string>
+    <string name="theme_orange_grove_title">Kebun jeruk</string>
+    <string name="theme_orange_grove_desc">Latar oranye pekat seperti Matahari terbenam</string>
+    <string name="theme_terracotta_title">Terakota</string>
+    <string name="theme_terracotta_desc">Nuansa tanah liat yang hangat dengan kilau tembaga Matahari terbenam</string>
+    <string name="btn_ok">Oke</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name_4x2">Cuaca dan astronomi (4x2)</string>
+    <string name="widget_name_4x1">Tab cuaca (4x1)</string>
+    <string name="widget_name_2x1">Cuaca saat ini (2x1)</string>
+    <string name="widget_theme_system">Tema sistem</string>
+    <string name="widget_theme_source_title">Tema widget</string>
+    <string name="widget_theme_follow">Ikuti tema aplikasi</string>
+    <string name="widget_theme_custom">Tema khusus</string>
+    <string name="widget_theme_system_desc">Mengikuti tampilan terang atau gelap sistem perangkat Anda.</string>
+    <string name="widget_theme_follow_desc">Mengikuti tema yang sedang digunakan di aplikasi.</string>
+    <string name="widget_theme_currently">Saat ini: %1$s</string>
+    <string name="widget_theme_not_set">Tema belum dipilih</string>
+    <string name="widget_select_custom">Pilih tema</string>
+    <string name="widget_night_vis_label">Visibilitas malam: %1$s</string>
+    <string name="widget_solunar_label">Aktivitas solunar: %1$s</string>
+    <string name="widget_loading">Memuat cuaca…</string>
+    <string name="widget_no_data">Tidak ada data cuaca</string>
+    <string name="widget_no_dark_sky">Tidak ada langit gelap total malam ini</string>
+    <string name="widget_opacity_title">Opasitas widget</string>
+    <string name="widget_opacity_desc">Sesuaikan transparansi latar widget.</string>
+    <string name="widget_opacity_format">%1$d%%</string>
+    <string name="lunar_score_dual_format">Bintang: %1$d  |  Bulan: %2$d</string>
+
+    <!-- Alert notifications, their channels and the banner -->
+    <string name="alert_channel_severe_name">Peringatan cuaca ekstrem</string>
+    <string name="alert_channel_severe_desc">Peringatan dini dari layanan cuaca resmi</string>
+    <string name="alert_channel_default_name">Informasi potensi dan pengumuman cuaca</string>
+    <string name="alert_channel_default_desc">Informasi potensi, imbauan, dan pengumuman cuaca khusus dari layanan cuaca resmi</string>
+    <string name="alert_label_instructions">Petunjuk:</string>
+    <string name="alert_label_description">Deskripsi:</string>
+    <string name="alert_label_area">Wilayah: %1$s</string>
+    <string name="alert_label_expires">Berlaku hingga: %1$s</string>
+    <string name="alert_in_effect_until_further_notice">Berlaku hingga pemberitahuan lebih lanjut</string>
+    <string name="alert_label_issued_expires">Diterbitkan: %1$s • Berlaku hingga: %2$s</string>
+    <string name="alert_label_issued_no_end">Diterbitkan: %1$s • Berlaku hingga pemberitahuan lebih lanjut</string>
+    <string name="alert_in_effect_for">%1$s berlaku untuk %2$s</string>
+    <string name="alert_in_effect">%1$s berlaku</string>
+    <string name="alert_event_unnamed">Peringatan cuaca</string>
+    <string name="alert_test_prefix">UJI COBA — %1$s</string>
+    <plurals name="alert_banner_count">
+        <item quantity="other">🚨 %1$d PERINGATAN CUACA AKTIF</item>
+    </plurals>
+    <string name="alert_banner_tap_details">Ketuk untuk melihat detail</string>
+    <string name="alert_banner_multiple_sources">Beberapa sumber peringatan</string>
+    <string name="alert_details_title">Peringatan cuaca aktif</string>
+    <string name="cd_dismiss_alert">Tutup: %1$s</string>
+
+    <!-- Severity of an alert in the alert log -->
+    <string name="alert_severity_red">Merah</string>
+    <string name="alert_severity_orange">Oranye</string>
+    <string name="alert_severity_yellow">Kuning</string>
+    <string name="alert_severity_info">Informasi</string>
+    <string name="alert_severity_unknown">Tidak diketahui</string>
+    <string name="alert_severity_extreme">Ekstrem</string>
+    <string name="alert_severity_severe">Parah</string>
+    <string name="alert_severity_minor">Ringan</string>
+
+    <!-- Astronomy lists, sun times and the solar alarm -->
+    <string name="dark_sky_interference_index">Indeks %1$d/100</string>
+    <string name="label_now">Sekarang</string>
+    <plurals name="hourly_precip_chance_description">
+        <item quantity="other">peluang presipitasi %1$d persen</item>
+    </plurals>
+    <string name="solunar_no_period">Tidak ada</string>
+    <string name="label_no_sunrise">Tidak terbit</string>
+    <string name="label_no_sunset">Tidak terbenam</string>
+    <string name="label_unknown">Tidak diketahui</string>
+    <string name="place_coordinates">Lintang: %1$s, bujur: %2$s</string>
+    <string name="note_night_midnight_sun">Siang terus-menerus (Matahari tidak terbenam)</string>
+    <string name="note_night_polar_night">Malam kutub (Matahari tetap di bawah horizon)</string>
+    <string name="note_dark_sky_midnight_sun">Siang terus-menerus (Matahari tidak terbenam) • Langit malam tidak gelap</string>
+    <string name="note_dark_sky_polar_night">Malam kutub • Kegelapan musim dingin terus-menerus</string>
+    <string name="note_dark_sky_no_astro_darkness">Tidak ada kegelapan astronomis total (Matahari tetap di atas batas senja -18°)</string>
+    <string name="note_dark_sky_unavailable">Tidak ada kegelapan astronomis total pada malam yang dipilih.</string>
+    <string name="note_night_vis_unavailable">Data visibilitas malam tidak tersedia untuk malam yang dipilih.</string>
+    <string name="msg_alarm_no_date">Aplikasi jam hanya mengenal waktu, bukan tanggal: alarm akan berbunyi pada pukul %1$s yang berikutnya.</string>
+    <string name="toast_alarm_app_not_opened">Tidak dapat membuka aplikasi alarm</string>
+
+    <!-- Widgets -->
+    <string name="widget_high_low">%1$s / %2$s</string>
+    <string name="widget_labeled_value">%1$s: %2$s</string>
+    <string name="date_pattern_short">EEE, d MMM</string>
+    <string name="date_pattern_short_year">EEE, d MMM yyyy</string>
+    <string name="aqi_good">Baik</string>
+    <string name="aqi_moderate">Sedang</string>
+    <string name="aqi_sensitive">Kelompok rentan</string>
+    <string name="aqi_unhealthy">Tidak sehat</string>
+    <string name="aqi_very_unhealthy">Sangat tidak sehat</string>
+    <string name="aqi_hazardous">Berbahaya</string>
+    <string name="toast_no_calendar_app">Aplikasi kalender tidak ditemukan</string>
+
+    <!-- Lunar calendar dates, calendar entry, UV level and compass -->
+    <string name="date_pattern_day">d MMM</string>
+    <string name="date_pattern_day_year">d MMM yyyy</string>
+    <plurals name="lead_time_minutes">
+        <item quantity="other">%1$d menit</item>
+    </plurals>
+    <plurals name="lead_time_hours">
+        <item quantity="other">%1$d jam</item>
+    </plurals>
+    <string name="uv_low">Rendah</string>
+    <string name="uv_moderate">Sedang</string>
+    <string name="uv_high">Tinggi</string>
+    <string name="uv_very_high">Sangat tinggi</string>
+    <string name="uv_extreme">Ekstrem</string>
+    <string-array name="compass_letters">
+        <item>U</item>
+        <item>TL</item>
+        <item>T</item>
+        <item>TG</item>
+        <item>S</item>
+        <item>BD</item>
+        <item>B</item>
+        <item>BL</item>
+    </string-array>
+
+    <!-- Numbers with their units, durations, and a value with its level -->
+    <string name="temperature_celsius">%1$s&#8239;°C</string>
+    <string name="temperature_fahrenheit">%1$s&#8239;°F</string>
+    <string name="speed_kmh">%1$s&#8239;km/jam</string>
+    <string name="speed_mph">%1$s&#8239;mil/jam</string>
+    <string name="wind_with_direction">%1$s %2$s</string>
+    <string name="distance_km">%1$s&#8239;km</string>
+    <string name="distance_mi">%1$s&#8239;mil</string>
+    <string name="precipitation_mm">%1$s&#8239;mm</string>
+    <string name="precipitation_in">%1$s&#8239;inci</string>
+    <string name="value_percent">%1$d%%</string>
+    <string name="value_and_level">%1$s • %2$s</string>
+    <string name="duration_hours_minutes">%1$s&#8239;j %2$s&#8239;mnt</string>
+    <string name="duration_minutes">%1$s&#8239;mnt</string>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">pukul %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • presipitasi %3$d%%</string>
+    <string name="cd_fact_next_hour_precipitation">pukul %1$s, %2$s, peluang presipitasi %3$d%%</string>
+    <string name="fact_tomorrow">Besok: %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">besok, tertinggi %1$s, terendah %2$s</string>
+    <string name="fact_light_until">%1$s hingga %2$s</string>
+    <string name="fact_light_event">%1$s pukul %2$s</string>
+    <string name="fact_hours">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">dari %1$s hingga %2$s, kualitas: %3$s</string>
+    <string name="cd_fact_night">paling gelap dari %1$s hingga %2$s: %3$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">nilai %1$d dari 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$s</string>
+    <string name="cd_fact_moon">fase berikutnya: %1$s, %2$s</string>
+    <string name="fact_moon_today">%1$s hari ini, %2$s</string>
+    <string name="cd_fact_moon_today">fase berikutnya: %1$s hari ini pukul %2$s</string>
+</resources>

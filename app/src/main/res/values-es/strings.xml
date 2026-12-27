@@ -1,0 +1,699 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WeatherAPP</string>
+    <string name="menu_item_share_title">Compartir este proyecto</string>
+    <string name="share_chooser_title">Compartir WeatherAPP Libre</string>
+    <string name="share_message_body">Prueba WeatherAPP Libre: una app del tiempo y de la luz natural, privada y sin publicidad, con alertas oficiales de Environment Canada, MeteoAlarm y el Servicio Nacional de Meteorología de EE.&#160;UU.\n\nDescárgala en Play Store: %1$s\nVisita el sitio web: %2$s</string>
+    <string name="about_page_title">Acerca de WeatherAPP v%1$s</string>
+    <string name="alerts_settings_switch_title">Notificaciones de tiempo severo</string>
+    <string name="alerts_settings_switch_desc">Recibe avisos (warnings), vigilancias (watches) y advertencias (advisories, el nivel más leve) de tiempo severo para los lugares de tus pestañas. Las advertencias de Estados Unidos solo se muestran en la app. Para las notificaciones de tiempo severo, además, las notificaciones de WeatherAPP deben estar activadas en la configuración del sistema Android.</string>
+    <string name="alert_consent_title">Alertas de tiempo severo</string>
+    <string name="alert_consent_message">WeatherAPP puede hacer un seguimiento en segundo plano de los avisos oficiales de tiempo severo del Ministerio de Medio Ambiente y Cambio Climático de Canadá (ECCC), de MeteoAlarm (Europa), del Servicio Nacional de Meteorología de EE.&#160;UU. (NWS) y de otros servicios meteorológicos regionales, y notificarte cuando el tiempo severo amenace tu ubicación.\n\nEl seguimiento en segundo plano y las notificaciones son opcionales y solo se activan con tu consentimiento expreso. ¿Quieres activar las notificaciones de alertas meteorológicas?</string>
+    <string name="alert_consent_btn_enable">Activar alertas</string>
+    <string name="alert_consent_btn_no_thanks">No, gracias</string>
+    <string name="feels_like_format">Sensación térmica: %1$s</string>
+    <string name="position_rise_format">Salida %1$s</string>
+    <string name="position_set_format">Puesta %1$s</string>
+    <string name="position_no_rise">No sale</string>
+    <string name="position_no_set">No se pone</string>
+    <string name="position_unavailable">——</string>
+    <string name="azimuth_unavailable">—</string>
+    <string name="wind_line_format">Viento: %1$s</string>
+    <string name="gusts_line_format">Rachas %1$s</string>
+    <string name="gusts_inline_format">(Rachas %1$s)</string>
+    <string name="gusts_secondary_format">Rachas: %1$s</string>
+    <string name="title_theme">Tema</string>
+    <string name="subtab_current_weather">Tiempo actual</string>
+    <string name="title_seven_day_forecast">Pronóstico de 7 días</string>
+    <string name="title_organize_menu">Organización del menú</string>
+    <string name="desc_organize_menu">Reordena las secciones de la página principal, oculta algunas y elige la que está abierta al iniciar.</string>
+    <string name="organize_menu_explanation">Arrastra el control de una fila para mover su sección en la página principal. Usa el interruptor para mostrarla u ocultarla. Mantén presionada una fila para que su sección esté abierta al iniciar la app; vuelve a mantenerla presionada para iniciar con todas las secciones cerradas.</string>
+    <string name="badge_default">Por defecto</string>
+    <string name="toast_default_set">Se abre al iniciar la app: %1$s</string>
+    <string name="toast_default_cleared">Todas las secciones están cerradas al iniciar la app</string>
+    <string name="cd_menu_row_start_section">%1$s, sección inicial</string>
+    <string name="cd_menu_row_shown">visible</string>
+    <string name="cd_menu_row_hidden">oculta</string>
+    <string name="cd_menu_row_action_hide">ocultarla</string>
+    <string name="cd_menu_row_action_show">mostrarla</string>
+    <string name="cd_menu_row_action_choose">abrirla al iniciar la app</string>
+    <string name="cd_menu_row_action_unchoose">iniciar con todas las secciones cerradas</string>
+    <string name="cd_menu_row_action_up">Mover hacia arriba</string>
+    <string name="cd_menu_row_action_down">Mover hacia abajo</string>
+    <string name="cd_menu_row_moved">%1$s, ahora en el puesto %2$d de %3$d</string>
+    <string name="btn_reset_default">Restablecer</string>
+    <string name="label_num_separators">Número de separadores</string>
+    <string name="label_separator">Separador</string>
+    <string name="title_settings">Sistema</string>
+    <string name="title_system">Sistema</string>
+    <string name="title_behaviour">Comportamiento</string>
+    <string name="title_info">Información</string>
+    <string name="title_weather_models">Modelos meteorológicos</string>
+    <string name="title_widgets">Widgets</string>
+    <string name="desc_widgets_card">Configura el aspecto y el comportamiento de los widgets de la pantalla de inicio.</string>
+    <string name="title_widgets_settings">Configuración de los widgets</string>
+    <string name="drawer_title">Menú lateral</string>
+    <string name="snippet_theme">Paletas, colores y aspecto.</string>
+    <string name="snippet_settings">Comportamiento, caché, lugares, notificaciones y modelos.</string>
+    <string name="snippet_info">Acerca de, Hoja de ruta, Manual del usuario, Almanaque lunar y recursos del proyecto.</string>
+    <string name="snippet_donate">Apoya el desarrollo de la app.</string>
+    <string name="snippet_rate">Puntúa la app y opina en Play Store.</string>
+    <string name="snippet_share">Comparte WeatherAPP con otras personas.</string>
+    <string name="alert_log_title">Registro de alertas</string>
+    <string name="alert_log_desc">Consulta el historial de alertas meteorológicas recibidas.</string>
+    <string name="alert_log_sort_newest">Más recientes</string>
+    <string name="alert_log_sort_oldest">Más antiguas</string>
+    <string name="alert_log_sort_severity">Por gravedad</string>
+    <string name="alert_log_clear">Borrar registro</string>
+    <string name="alert_log_filter_show_all">Mostrar todas</string>
+    <string name="alert_log_filter_hide_tests">Ocultar pruebas</string>
+    <string name="alert_log_cleared">Registro de alertas borrado</string>
+    <string name="alert_log_test_badge">PRUEBA</string>
+    <string name="alert_log_clear_confirm">¿Borrar todas las entradas del registro de alertas?</string>
+
+    <!-- Sub-Tab Navigation Titles -->
+    <string name="subtab_solunar">Actividad solunar</string>
+
+    <!-- Dropdown Options -->
+    <string name="option_tomorrow">Mañana</string>
+
+    <!-- Classification & Rating Labels -->
+    <string name="rating_fair">Aceptable</string>
+
+    <!-- Empty States & Notices -->
+
+    <!-- App Update Strings -->
+    <string name="toast_checking_updates">Buscando actualizaciones de WeatherAPP…</string>
+    <string name="title_update_notification">Notificación de actualización</string>
+    <string name="btn_not_now">Ahora no</string>
+    <string name="title_app_up_to_date">WeatherAPP está actualizada</string>
+    <string name="title_check_play_store">Buscar actualizaciones en Play Store</string>
+    <string name="msg_check_play_store">¿Quieres abrir la página de Google Play Store para buscar actualizaciones de WeatherAPP?</string>
+    <string name="btn_open_play_store">Abrir Play Store</string>
+    <string name="title_milestone_500_launches">🎉 ¡Has abierto la app 500 veces!</string>
+    <string name="msg_milestone_500_launches">¡Gracias por usar WeatherAPP! Has abierto WeatherAPP 500 veces.\n\nWeatherAPP no tiene publicidad. Si te gusta WeatherAPP, te agradeceremos que dejes una opinión o una puntuación en Google Play Store.</string>
+    <string name="btn_leave_review">Dejar una opinión</string>
+    <string name="btn_maybe_later">Quizás más tarde</string>
+    <string name="btn_donate_kofi">Donar (Ko-fi)</string>
+    <string name="toast_could_not_open_browser">No se pudo abrir el navegador</string>
+
+    <!-- Astronomy / Solar Strings -->
+    <string name="subtab_hourly_dropdown">Pronóstico por horas</string>
+    <string name="subtab_natural_light_dropdown">Luz natural</string>
+    <string name="subtab_dark_sky_dropdown">Oscuridad total</string>
+    <string name="subtab_night_vis_dropdown">Visibilidad nocturna</string>
+    <string name="subtab_solunar_dropdown">Actividad solunar</string>
+    <string name="toast_continuous_event_alarm_error">No se puede poner una alarma para un evento continuo</string>
+    <string name="title_set_solar_alarm">Poner alarma solar</string>
+    <plurals name="msg_set_solar_alarm">
+        <item quantity="one">¿Poner una alarma del sistema %1$d minuto antes de «%2$s» (%3$s)?\n\nHora de la alarma: %4$s</item>
+        <item quantity="many">¿Poner una alarma del sistema %1$d de minutos antes de «%2$s» (%3$s)?\n\nHora de la alarma: %4$s</item>
+        <item quantity="other">¿Poner una alarma del sistema %1$d minutos antes de «%2$s» (%3$s)?\n\nHora de la alarma: %4$s</item>
+    </plurals>
+    <string name="msg_alarm_time_on_phone">Hora en este teléfono: %1$s</string>
+    <string name="btn_set_alarm">Poner alarma</string>
+
+    <!-- Easter Egg Strings -->
+
+    <!-- Location Dialog Strings -->
+    <string name="error_searching_location">Error al buscar el lugar.</string>
+
+    <!-- Main Activity Strings -->
+    <string name="toast_could_not_open_link">No se pudo abrir el enlace</string>
+
+    <!-- Settings Dialog Strings -->
+    <string name="toast_sticky_tabs_pinned">Las pestañas de lugares quedan fijas</string>
+    <string name="toast_sticky_tabs_scroll">Las pestañas de lugares se desplazan con la página</string>
+    <string name="option_1_tab_title">1 pestaña de lugar</string>
+    <string name="option_1_tab_desc">Muestra una sola pestaña de lugar en la página principal.</string>
+    <string name="option_2_tabs_title">2 pestañas de lugares (predeterminado)</string>
+    <string name="option_2_tabs_desc">Fija dos pestañas de lugares, una al lado de la otra.</string>
+    <string name="option_3_tabs_title">3 pestañas de lugares</string>
+    <string name="option_3_tabs_desc">Fija tres pestañas de lugares para cambiar entre varias ciudades.</string>
+    <string name="option_4_tabs_title">4 pestañas de lugares</string>
+    <string name="option_4_tabs_desc">Fija cuatro pestañas de lugares para seguir varias ciudades.</string>
+    <string name="toast_tab_count_updated">Número de pestañas: %1$d</string>
+    <string name="toast_model_set">Modelo: %1$s</string>
+    <string name="btn_send_test_alert">Enviar alerta meteorológica de prueba</string>
+    <string name="toast_test_alert_injected">Insertada y enviada: %1$s</string>
+    <string name="toast_test_alert_failed">No se pudo insertar: %1$s</string>
+    <string name="toast_cache_ttl_set">Duración de la caché (TTL): %1$s</string>
+    <string name="label_cycling_speed">Velocidad de cambio: %1$s</string>
+    <string name="toast_units_updated">Unidades actualizadas</string>
+    <string name="toast_reset_default_settings">Se restableció la configuración predeterminada</string>
+
+    <!-- Solunar Strings -->
+    <string name="solunar_moonrise_moonset">Salida de la luna: %1$s • Puesta de la luna: %2$s</string>
+    <string name="solunar_transit_nadir">Culminación: %1$s • Nadir: %2$s</string>
+    <string name="solunar_major_periods">Períodos mayores: %1$s</string>
+    <string name="solunar_minor_periods">Períodos menores: %1$s</string>
+
+    <!-- Weather Display Strings -->
+    <string name="label_local_time">Hora local</string>
+    <string name="toast_failed_load_weather">No se pudieron cargar los datos del tiempo</string>
+    <string name="error_forecast_not_loaded">No se pudo cargar el pronóstico. Comprueba la conexión e inténtalo de nuevo.</string>
+    <string name="note_waiting_for_forecast">Estas horas aparecerán cuando se haya cargado el pronóstico.</string>
+    <string name="hourly_data_ends">Aquí terminan los datos por horas de este modelo</string>
+    <string name="header_forecast_from">Pronóstico del %1$s</string>
+    <string name="title_current_moon_phase">Fase lunar actual</string>
+    <string name="btn_close">Cerrar</string>
+
+    <!-- Layout Strings -->
+    <string name="accreditation_open_meteo">Datos meteorológicos de Open-Meteo.com</string>
+    <string name="btn_retry">Reintentar</string>
+    <string name="btn_dismiss">Descartar</string>
+    <string name="title_donate">Donar</string>
+    <string name="title_rate_review">Puntuar y opinar</string>
+    <string name="title_user_manual">Manual del usuario</string>
+    <string name="title_about_weatherapp">Acerca de WeatherAPP</string>
+    <string name="subtitle_about_weatherapp">El tiempo según varios modelos y la luz del sol, con la privacidad ante todo</string>
+    <string name="about_section1_title">Alcance de la app y base meteorológica</string>
+    <string name="about_section1_desc">WeatherAPP es una plataforma meteorológica y astronómica de alta precisión que pone la privacidad en primer lugar. Está pensada para aficionados a la meteorología, para quienes planean actividades al aire libre y para observadores del cielo nocturno. Al integrar modelos meteorológicos numéricos globales (GEM de Environment Canada, GFS de la NOAA, ECMWF y CMA-GFS), WeatherAPP ofrece la comparación de los pronósticos de varios modelos y el seguimiento en tiempo real de las alertas de tiempo severo.</string>
+    <string name="about_section2_title">Privacidad sin GPS y caché persistente</string>
+    <string name="about_section2_desc">A diferencia de las apps del tiempo convencionales, que siguen los movimientos de tu dispositivo en segundo plano, WeatherAPP no necesita ningún permiso de GPS. Todos los cálculos de ubicación y las solicitudes de datos meteorológicos parten de las ciudades que tú eliges. Los datos del pronóstico se guardan en la caché de tu dispositivo, con una duración configurable (Time-To-Live, TTL), para reducir el uso de la red y poder consultarlos sin conexión.</string>
+    <string name="about_section3_title">Luz solar y análisis con IA generativa</string>
+    <string name="about_section3_desc">Además de los datos habituales de temperatura y precipitación, WeatherAPP ofrece las fases detalladas de la luz solar (hora dorada, hora azul y crepúsculos civil, náutico y astronómico), el cálculo de los intervalos de oscuridad total, estimaciones de la visibilidad nocturna y períodos de actividad solunar. Los resúmenes del tiempo y las tendencias atmosféricas se enriquecen, de forma opcional, con modelos de IA generativa en el dispositivo o en la nube.</string>
+    <string name="about_section4_title">100&#8239;% sin publicidad, con el apoyo de los usuarios y garantía de privacidad</string>
+    <string name="about_section4_desc">WeatherAPP se enorgullece de ser 100&#8239;% libre de publicidad. Creemos firmemente que los pronósticos del tiempo y los avisos de seguridad por tiempo severo nunca deberían generar ingresos mediante anuncios invasivos, el rastreo de usuarios o la venta de datos. WeatherAPP se mantiene con las contribuciones voluntarias de los usuarios y el apoyo de la comunidad de código abierto.</string>
+    <string name="about_section5_title">Transparencia sobre la IA y nota de desarrollo</string>
+    <string name="about_section5_desc">Para ser totalmente transparentes con nuestros usuarios: en el desarrollo, el diseño de la arquitectura y la optimización del código de WeatherAPP se utilizaron herramientas de IA generativa. Todos los algoritmos meteorológicos principales, los cálculos astronómicos y los procesos de tratamiento de alertas se han validado a fondo para garantizar su exactitud.</string>
+    <string name="title_notifications">Notificaciones</string>
+    <string name="desc_notifications">Gestiona las alertas de tiempo severo y la antelación de las alarmas solares de la hora dorada.</string>
+    <string name="title_solar_alarm_lead">Antelación de las alarmas solares</string>
+    <string name="desc_solar_alarm_lead">Minutos antes de la hora dorada, la salida del sol, la puesta del sol o la hora azul en que sonarán las alarmas que pones al mantener presionada una fase.</string>
+    <string name="title_test_notification_system">Probar el sistema de notificaciones</string>
+    <string name="desc_test_notification_system">Envía una notificación simulada de un aviso meteorológico del Ministerio de Medio Ambiente y Cambio Climático de Canadá (ECCC), de MeteoAlarm o del Servicio Nacional de Meteorología de EE.&#160;UU. (NWS) para tu ciudad activa.</string>
+    <string name="desc_behaviour">Configura las unidades de la app y el comportamiento de los gestos.</string>
+    <string name="label_units">Unidades</string>
+    <string name="label_unit_metric_full">Métrico (°C, km/h, km)</string>
+    <string name="label_unit_metric">Métrico</string>
+    <string name="title_volume_key_date_cycling">Cambiar de fecha con los botones de volumen</string>
+    <string name="desc_volume_key_date_cycling">Usa los botones de volumen del teléfono para pasar rápidamente de una fecha a otra en «Luz natural» y «Calendario lunar».</string>
+    <string name="title_cache_settings">Configuración de la caché de datos</string>
+    <string name="desc_cache_settings">Configura cómo se guardan los pronósticos en la memoria y cómo se reducen las consultas a la API.</string>
+    <string name="title_enable_cache_ttl">Usar la caché de pronósticos (TTL)</string>
+    <string name="desc_enable_cache_ttl">Reutiliza los datos recientes del pronóstico cuando vuelves a una ciudad que ya habías consultado.</string>
+    <string name="title_cache_ttl_duration">Duración de la caché (Time-To-Live, TTL)</string>
+    <string name="title_why_ttl_caching">Por qué se usa una caché con TTL</string>
+    <string name="desc_why_ttl_caching">Una caché con duración limitada (Time-To-Live, TTL) conserva temporalmente en la memoria las respuestas de los servicios meteorológicos. Cuando cambias de pestaña de ciudad, los datos guardados aparecen al instante, sin enviar consultas innecesarias a los servidores.</string>
+    <string name="title_api_rate_limiting_warning">⚠️ Límite de consultas a la API y error 503</string>
+    <string name="desc_api_rate_limiting_warning">Si desactivas la caché o eliges una duración (TTL) muy corta, los datos se vuelven a pedir cada vez que cambias de ciudad. Los cambios rápidos y frecuentes pueden provocar errores HTTP 503 de los proveedores por exceso de consultas.</string>
+    <string name="desc_info_screen">Información de la app, licencias de código abierto y hoja de ruta.</string>
+    <string name="title_about">Acerca de</string>
+    <string name="desc_about">Consulta la versión de la app, los datos de compilación y la documentación.</string>
+    <string name="title_licenses_sources">Licencias y fuentes</string>
+    <string name="desc_licenses_sources">Reconocimiento del software de código abierto, las bibliotecas y las API meteorológicas.</string>
+    <string name="title_privacy_policy">Política de privacidad</string>
+    <string name="desc_privacy_policy">Lee nuestra política de privacidad y qué datos se recopilan.</string>
+    <string name="title_weatherapp_roadmap">Hoja de ruta</string>
+    <string name="desc_weatherapp_roadmap">Descubre las funciones previstas y los próximos desarrollos.</string>
+    <string name="title_lunar_almanac">Almanaque lunar</string>
+    <string name="desc_lunar_almanac">Descubre las fases lunares, los eventos astronómicos y los datos de la salida de la luna.</string>
+    <string name="title_changelog">Registro de cambios</string>
+    <string name="desc_user_manual">Lee el manual del usuario detallado y la documentación de la app.</string>
+    <string name="title_licenses_data_sources">Licencias y fuentes de datos</string>
+    <string name="desc_licenses_data_sources">Proveedores de datos, bibliotecas de código abierto y API que utiliza esta app:</string>
+    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
+    <string name="source_eccc_desc">Proporciona los modelos numéricos de pronóstico del tiempo GEM (Global Environmental Multiscale), los avisos de tiempo severo CAP-CP del MSC y las imágenes de radar de Canadá, con la licencia Open Government Licence - Canada.</string>
+    <string name="source_open_meteo_title">API meteorológica y de geocodificación de Open-Meteo</string>
+    <string name="source_open_meteo_desc">API meteorológica de código abierto con modelos de alta resolución, índice de calidad del aire (AQI) y servicios de geocodificación, con la licencia Atribución 4.0 Internacional (CC BY 4.0).</string>
+    <string name="source_noaa_title">NOAA / Servicio Nacional de Meteorología de EE.&#160;UU.</string>
+    <string name="source_noaa_desc">Proporciona los modelos globales de pronóstico GFS y GEFS, así como los algoritmos astronómicos de la NOAA para la altura del sol, de dominio público.</string>
+    <string name="source_ai_title">Modelos de IA generativa (Qwen, Gemini y Mistral)</string>
+    <string name="source_ai_desc">Análisis con IA generativa de Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash y Mistral NeMo para resumir los pronósticos en lenguaje natural.</string>
+    <string name="source_android_libraries_title">Bibliotecas de código abierto para Android</string>
+    <string name="source_android_libraries_desc">Creada con Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp y bibliotecas AndroidX, con la licencia Apache 2.0.</string>
+    <string name="title_models">Modelos</string>
+    <string name="desc_models">Elige el modelo de pronóstico predeterminado.</string>
+    <string name="header_western_models">Modelos occidentales</string>
+    <string name="header_chinese_models">Modelos chinos</string>
+    <string name="header_automatic_model_switching">Cambio automático de modelo</string>
+    <string name="title_auto_switch_china">Cambio automático para ciudades de China</string>
+    <string name="desc_auto_switch_china">Usa automáticamente CMA-GFS para las ciudades de China y vuelve a tu modelo predeterminado para las demás ciudades.</string>
+    <string name="title_recent_locations">Lugares recientes</string>
+    <string name="desc_recent_locations">Cambia a una ciudad reciente o busca un lugar nuevo.</string>
+    <string name="btn_search_new_city">Buscar otra ciudad…</string>
+    <string name="title_choose_location">Elegir lugar</string>
+    <string name="desc_choose_location">Busca cualquier ciudad del mundo</string>
+    <string name="hint_search_city">Buscar ciudad o pueblo…</string>
+    <string name="empty_location_search">No se encontró ningún lugar. Prueba con otra búsqueda.</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="desc_system_screen">Configura las opciones del sistema, la caché y las fuentes del pronóstico.</string>
+    <string name="desc_system_behaviour">Unidades de medida y uso de los botones de volumen.</string>
+    <string name="title_data_cache">Caché de datos</string>
+    <string name="desc_data_cache">Configura cómo se guardan los pronósticos en la memoria y cómo se reducen las consultas a la API.</string>
+    <string name="title_location_tabs">Pestañas de lugares</string>
+    <string name="desc_location_tabs">Gestiona el número de pestañas, el orden de los lugares y si la barra queda fija arriba.</string>
+    <string name="desc_notifications_card">Gestiona las alertas de avisos de tiempo severo y las preferencias de notificación.</string>
+    <string name="desc_models_card">Elige los modelos globales de predicción numérica del tiempo y sus proveedores.</string>
+    <string name="desc_tabs_settings">Elige cuántas pestañas de lugares se fijan sobre el pronóstico en la página principal.</string>
+    <string name="title_sticky_location_tabs">Pestañas de lugares fijas (predeterminado)</string>
+    <string name="desc_sticky_location_tabs">Mantiene las pestañas de lugares fijas en la parte superior de la página principal mientras te desplazas por el pronóstico.</string>
+    <string name="title_number_of_location_tabs">Número de pestañas de lugares</string>
+    <string name="desc_theme_settings">Elige el aspecto que prefieres para la app.</string>
+    <string name="title_system_default_theme">Tema del sistema</string>
+    <string name="desc_system_default_theme">Sigue automáticamente el tema claro u oscuro de tu teléfono.</string>
+    <string name="header_light_themes">Temas claros</string>
+    <string name="header_dark_themes">Temas oscuros</string>
+    <string name="label_moon_phase">Fase lunar</string>
+    <string name="label_total_daylight">Duración del día</string>
+    <string name="label_sunrise_sunset">Salida y puesta del sol</string>
+    <string name="label_wind_speed">Viento</string>
+    <string name="label_sun_position">Posición del sol</string>
+    <string name="label_moon_position">Posición de la luna</string>
+    <string name="label_precipitation_probability">Probabilidad</string>
+    <string name="precipitation_trace">Trazas</string>
+    <string name="label_feels_like">Sensación térmica</string>
+    <string name="label_humidity">Humedad</string>
+    <string name="label_dew_point">Punto de rocío</string>
+    <string name="label_precipitation">Precipitación</string>
+    <string name="label_cloud_cover">Nubosidad</string>
+    <string name="label_visibility">Visibilidad</string>
+    <string name="label_uv_index">Índice UV</string>
+    <string name="source_eccc_protocol">Fuente: Ministerio de Medio Ambiente y Cambio Climático de Canadá (ECCC / protocolo CAP-CP)</string>
+    <string name="source_meteoalarm">Fuente: MeteoAlarm (UE)</string>
+    <string name="source_nws">Fuente: Servicio Nacional de Meteorología de EE.&#160;UU. (NWS)</string>
+    <string name="label_sunlight_duration">Tiempo con luz de día</string>
+    <string name="label_moon_phase_cycle">Fase y ciclo lunares</string>
+    <string name="label_high">Máx.</string>
+    <string name="label_low">Mín.</string>
+    <string name="label_air_quality">Calidad del aire</string>
+    <string name="label_sunrise">Salida del sol</string>
+    <string name="label_sunset">Puesta del sol</string>
+
+    <!-- Content Descriptions -->
+    <string name="cd_back">Atrás</string>
+    <string name="cd_prev_day">Día anterior</string>
+    <string name="cd_next_day">Día siguiente</string>
+    <string name="cd_calendar">Calendario</string>
+    <string name="cd_open_settings">Abrir configuración</string>
+    <string name="cd_location_pin">Marcador de lugar</string>
+    <string name="cd_minus">Menos</string>
+    <string name="cd_plus">Más</string>
+    <string name="cd_drag_handle">Control para arrastrar</string>
+    <string name="cd_dark_sky_icon">Icono de oscuridad total</string>
+    <string name="cd_visibility_icon">Icono de visibilidad nocturna</string>
+    <string name="cd_active_check">Marca del lugar elegido</string>
+    <string name="cd_settings_header">Encabezado de la configuración</string>
+    <string name="cd_daily_high_icon">Icono de temperatura máxima del día</string>
+    <string name="cd_daily_low_icon">Icono de temperatura mínima del día</string>
+    <string name="cd_dismiss_shimmer">Quitar el efecto de aire caliente</string>
+    <string name="cd_dismiss_snow">Quitar el efecto de nieve</string>
+    <string name="cd_sunrise_icon">Icono de salida del sol</string>
+    <string name="cd_sunset_icon">Icono de puesta del sol</string>
+    <string name="cd_daylight_icon">Icono de luz de día</string>
+    <string name="cd_moon_icon">Icono de luna</string>
+    <string name="cd_location_icon">Icono de lugar</string>
+
+    <!-- Extracted Strings for Localization -->
+    <string name="title_cached_data_inspector">Inspector de la caché</string>
+    <string name="msg_no_cached_files_found">No hay archivos ni datos meteorológicos en la caché.</string>
+    <string name="btn_clear_all_cache">Vaciar toda la caché</string>
+    <string name="toast_cache_cleared">Caché vaciada. Desliza hacia abajo para actualizar.</string>
+    <string name="cache_bytes_format">%1$d&#8239;B</string>
+    <string name="cache_source_file">Archivo</string>
+    <string name="cache_source_prefs">Preferencias</string>
+    <plurals name="cache_file_size_bytes">
+        <item quantity="one">Tamaño del archivo: %1$d byte</item>
+        <item quantity="many">Tamaño del archivo: %1$d de bytes</item>
+        <item quantity="other">Tamaño del archivo: %1$d bytes</item>
+    </plurals>
+    <plurals name="cache_binary_file_bytes">
+        <item quantity="one">Archivo binario (%1$d byte)</item>
+        <item quantity="many">Archivo binario (%1$d de bytes)</item>
+        <item quantity="other">Archivo binario (%1$d bytes)</item>
+    </plurals>
+    <string name="ttl_30_min_title">30 minutos</string>
+    <string name="ttl_30_min_desc">Actualiza los datos del tiempo si tienen más de 30 minutos.</string>
+    <string name="ttl_60_min_title">60 minutos (1 hora, predeterminado)</string>
+    <string name="ttl_60_min_desc">Duración predeterminada de la caché. Actualiza los datos del tiempo si tienen más de 1 hora.</string>
+    <string name="ttl_120_min_title">120 minutos (2 horas)</string>
+    <string name="ttl_120_min_desc">Duración ampliada de la caché. Reutiliza los datos del tiempo hasta 2 horas.</string>
+    <string name="ttl_240_min_title">240 minutos (4 horas)</string>
+    <string name="ttl_240_min_desc">Duración ampliada de la caché para gastar menos datos móviles.</string>
+    <string name="ttl_360_min_title">360 minutos (6 horas)</string>
+    <string name="ttl_360_min_desc">Duración máxima de la caché, para usar la app también sin conexión.</string>
+    <string name="msg_update_available_libre">Hay una nueva versión de WeatherAPP Libre.</string>
+    <string name="btn_view_update">Ver actualización</string>
+    <string name="msg_running_latest_version">Tienes la versión más reciente.</string>
+    <string name="title_roadmap">Hoja de ruta</string>
+    <string name="units_us_short">EE.&#160;UU. (°F, mph, mi)</string>
+    <string name="units_metric_short">Métrico (°C, km/h, km)</string>
+    <string name="units_us_long">Sistema de EE.&#160;UU. (°F, mph, millas)</string>
+    <string name="units_metric_long">Métrico (°C, km/h, km)</string>
+    <string name="humidity_label_format">Humedad: %1$d&#8239;%%</string>
+    <string name="moon_no_rise">La luna no sale hoy</string>
+    <string name="moon_no_set">La luna no se pone hoy</string>
+    <string name="moon_phase_label">Fase: %1$s</string>
+    <string name="moon_illumination_label">Iluminación: %1$s</string>
+    <string name="moon_age_label">Edad de la luna: %1$s días</string>
+    <string name="moon_distance_label">Distancia: %1$s&#8239;km</string>
+    <string name="moonrise_label">Salida de la luna: %1$s</string>
+    <string name="moonset_label">Puesta de la luna: %1$s</string>
+    <string name="upcoming_moon_phases_label">Próximas fases lunares:</string>
+    <string name="upcoming_moon_phase_line">• %1$s: %2$s</string>
+    <string name="title_data_information">Información de los datos</string>
+    <string name="msg_data_information">Guardado: %1$s\nFuente: %2$s</string>
+    <string name="note_uv_from_best_match">Índice UV: «best match» de Open-Meteo</string>
+    <string name="note_visibility_from_best_match">Visibilidad: «best match» de Open-Meteo</string>
+    <string name="note_uv_visibility_from_best_match">Índice UV y visibilidad: «best match» de Open-Meteo</string>
+
+    <!-- Moon Watcher & Lunar Eclipses -->
+    <string name="title_lunar_calendar">Calendario lunar</string>
+    <string name="illumination_percentage_format">%1$d&#8239;%%</string>
+    <string name="eclipse_penumbral">Eclipse lunar penumbral</string>
+    <string name="eclipse_partial">Eclipse lunar parcial</string>
+    <string name="eclipse_total">Eclipse lunar total (luna de sangre)</string>
+    <string name="label_eclipse_magnitude">Magnitud: %1$.2f</string>
+    <string name="badge_supermoon">Superluna</string>
+    <string name="badge_blood_moon">Luna de sangre</string>
+    <string name="score_excellent_desc">Condiciones excelentes para observar y fotografiar</string>
+    <string name="score_good_desc">Buenas condiciones para observar</string>
+    <string name="score_poor_desc">Poca visibilidad por las nubes o el cielo luminoso</string>
+    <string name="label_eclipse_event">Eclipse lunar</string>
+    <string name="title_eclipse_contacts">Horas de los contactos del eclipse</string>
+    <string name="label_moon_distance_km">Distancia: %1$,d&#8239;km</string>
+    <string name="label_moon_timings">Salida y puesta de la luna</string>
+    <string name="label_lunar_geometry">Geometría lunar</string>
+    <string name="cd_prev_month">Mes anterior</string>
+    <string name="cd_next_month">Mes siguiente</string>
+    <string name="moon_age_format">Edad de la luna: %1$.1f días</string>
+    <string name="transit_alt_format">Altura en la culminación: %1$.1f°</string>
+    <string name="transit_az_format">Acimut en la culminación: %1$.1f°</string>
+    <plurals name="next_phase_countdown_format">
+        <item quantity="one">Próxima fase: %1$s (en %2$d día)</item>
+        <item quantity="many">Próxima fase: %1$s (en %2$d de días)</item>
+        <item quantity="other">Próxima fase: %1$s (en %2$d días)</item>
+    </plurals>
+    <string name="label_phase_peak_time">Exacta: %1$s</string>
+    <string name="title_lunar_reminder_lead">Antelación del recordatorio de eventos lunares</string>
+    <string name="desc_lunar_reminder_lead">Tiempo sugerido antes de un evento lunar importante para el recordatorio de tu calendario.</string>
+    <string name="calendar_event_desc_format">Iluminación: %1$d&#8239;%%. Recordatorio sugerido: %2$s antes del evento.</string>
+    <string name="week_of_format">SEMANA DEL %1$s AL %2$s DE %3$s</string>
+    <string name="badge_blue_moon">Luna azul</string>
+    <string name="badge_harvest_moon">Luna de cosecha</string>
+    <string name="label_ad_short">Diám.: %1$s</string>
+    <string name="cd_jump_to_today">Ir a hoy</string>
+    <string name="cd_filter_special_events">Filtrar los eventos lunares especiales</string>
+    <string name="title_special_lunar_events">EVENTOS LUNARES ESPECIALES</string>
+    <string name="volume_speed_1">Nivel 1: muy lenta / pausada (250&#8239;ms)</string>
+    <string name="volume_speed_2">Nivel 2: lenta (200&#8239;ms)</string>
+    <string name="volume_speed_3">Nivel 3: moderada (160&#8239;ms)</string>
+    <string name="volume_speed_4">Nivel 4: normal (120&#8239;ms)</string>
+    <string name="volume_speed_5">Nivel 5: rápida (80&#8239;ms)</string>
+    <string name="volume_speed_6">Nivel 6: más rápida (50&#8239;ms)</string>
+    <string name="volume_speed_7">Nivel 7: instantánea / ultrarrápida (30&#8239;ms)</string>
+    <string name="cd_generate_lunar_map">Generar mapa lunar de 3 años</string>
+    <string name="title_generate_lunar_map">Generar mapa lunar de 3 años</string>
+    <string name="msg_generate_lunar_map_warning">Generar un mapa de los eventos lunares de los próximos 3 años requiere cálculos intensivos y puede tardar un poco. ¿Continuar?</string>
+    <string name="btn_proceed">Continuar</string>
+    <string name="status_lunar_cache_progress">Generando el mapa lunar de 3 años… %1$d&#8239;%%</string>
+    <string name="badge_penumbral_eclipse">Penumbral</string>
+    <string name="badge_partial_eclipse">Parcial</string>
+    <string name="badge_total_eclipse">Total</string>
+    <string name="badge_micromoon">Microluna</string>
+    <string name="cd_select_date">Elegir fecha</string>
+    <string name="cd_widget_tab_selected">%1$s, pestaña seleccionada</string>
+    <string name="cd_state_expanded">expandido</string>
+    <string name="cd_state_collapsed">contraído</string>
+    <string name="lunar_moonbow_likely">Arcoíris lunar probable (%1$d&#8239;%%)</string>
+    <string name="lunar_halo_possible">Halo lunar posible (%1$d&#8239;%%)</string>
+    <string name="lunar_corona_possible">Corona lunar posible (%1$d&#8239;%%)</string>
+    <string name="lunar_parselene_possible">Paraselene (falsa luna) posible (%1$d&#8239;%%)</string>
+    <string name="lunar_atmospheric_unlikely_single">Fenómenos lunares atmosféricos poco probables hoy</string>
+
+    <!-- Weather Conditions (Step 1) -->
+    <string name="condition_clear_sky">Despejado</string>
+    <string name="condition_mainly_clear">Poco nuboso</string>
+    <string name="condition_partly_cloudy">Parcialmente nublado</string>
+    <string name="condition_overcast">Cubierto</string>
+    <string name="condition_foggy">Niebla</string>
+    <string name="condition_light_drizzle">Llovizna débil</string>
+    <string name="condition_freezing_drizzle">Llovizna engelante</string>
+    <string name="condition_slight_rain">Lluvia débil</string>
+    <string name="condition_moderate_rain">Lluvia moderada</string>
+    <string name="condition_heavy_rain">Lluvia fuerte</string>
+    <string name="condition_freezing_rain">Lluvia engelante</string>
+    <string name="condition_slight_snow">Nevada débil</string>
+    <string name="condition_moderate_snow">Nevada moderada</string>
+    <string name="condition_heavy_snow">Nevada fuerte</string>
+    <string name="condition_snow_grains">Cinarra</string>
+    <string name="condition_rain_showers">Chubascos</string>
+    <string name="condition_snow_showers">Chubascos de nieve</string>
+    <string name="condition_thunderstorm">Tormenta</string>
+    <string name="condition_thunderstorm_hail">Tormenta con granizo</string>
+    <string name="condition_varied">Tiempo variable</string>
+
+    <!-- Metrics & Attributions (Step 1) -->
+    <string name="msg_source_gem_model">Fuente: modelo GEM de Environment Canada</string>
+    <string name="label_rising_at">Sale a %1$s</string>
+    <string name="label_setting_at">Se pone a %1$s</string>
+    <string name="label_percent_illuminated">%1$d&#8239;%% iluminada</string>
+
+    <!-- Moon Phases & Lunar Metrics (Step 2) -->
+    <string name="phase_new_moon">Luna nueva</string>
+    <string name="phase_waxing_crescent">Luna creciente</string>
+    <string name="phase_first_quarter">Cuarto creciente</string>
+    <string name="phase_waxing_gibbous">Gibosa creciente</string>
+    <string name="phase_full_moon">Luna llena</string>
+    <string name="phase_waning_gibbous">Gibosa menguante</string>
+    <string name="phase_last_quarter">Cuarto menguante</string>
+    <string name="phase_waning_crescent">Luna menguante</string>
+
+    <!-- Natural Light Phases & Sub-Tabs (Step 3) -->
+    <string name="phase_night">Noche</string>
+    <string name="phase_astronomical_twilight">Crepúsculo astronómico</string>
+    <string name="phase_nautical_twilight">Crepúsculo náutico</string>
+    <string name="phase_blue_hour">Hora azul</string>
+    <string name="phase_civil_twilight">Crepúsculo civil</string>
+    <string name="phase_sunrise">Salida del sol</string>
+    <string name="phase_golden_hour">Hora dorada</string>
+    <string name="phase_daytime">Día</string>
+    <string name="phase_sunset">Puesta del sol</string>
+    <string name="phase_midnight_sun">Sol de medianoche</string>
+    <string name="phase_polar_night">Noche polar</string>
+    <string name="solar_label_midnight_sun">Luz de día continua (el sol no se pone)</string>
+    <string name="solar_label_polar_night">Noche polar (el sol no sale)</string>
+    <string name="solar_duration_event">Instante</string>
+    <string name="widget_phase_civil_twilight">Crep. civil</string>
+    <string name="widget_phase_nautical_twilight">Crep. náutico</string>
+    <string name="widget_phase_astronomical_twilight">Crep. astr.</string>
+    <string name="label_today">Hoy</string>
+    <string name="label_day_n">Día %1$d</string>
+
+    <!-- Night Visibility & Solunar Labels (Step 4) -->
+    <string name="vis_bright_night">Noche luminosa</string>
+    <string name="vis_moderate_light">Luz moderada</string>
+    <string name="vis_low_light">Poca luz</string>
+    <string name="vis_minimal_light">Luz mínima</string>
+    <string name="vis_no_natural_light">Sin luz natural</string>
+    <string name="label_moon_below_horizon">Luna bajo el horizonte</string>
+    <string name="label_moon_above_horizon">Luna sobre el horizonte (%1$d&#8239;%% iluminada)</string>
+    <string name="cloud_cover_percent">Nubosidad: %1$d&#8239;%%</string>
+    <string name="rating_excellent">Excelente</string>
+    <string name="rating_good">Buena</string>
+    <string name="rating_moderate">Moderada</string>
+    <string name="rating_poor">Mala</string>
+    <string name="label_transit">Culminación</string>
+    <string name="label_nadir">Nadir</string>
+    <string name="label_moonrise">Salida de la luna</string>
+    <string name="label_moonset">Puesta de la luna</string>
+
+    <!-- Settings: Cache, Models, Themes (Step 5) -->
+    <string name="title_cached_data">Datos en caché</string>
+    <string name="desc_cached_data">Revisar y vaciar el almacenamiento local</string>
+    <string name="model_gem_title">GEM (Environment Canada)</string>
+    <string name="model_gem_desc">Modelo global oficial de pronóstico GEM de Environment Canada</string>
+    <string name="model_gfs_title">Sistema Global de Pronóstico de la NOAA</string>
+    <string name="model_gfs_short">GFS (NOAA, EE.&#160;UU.)</string>
+    <string name="model_ecmwf_title">ECMWF (Centro Europeo)</string>
+    <string name="model_ecmwf_desc">Centro Europeo de Previsiones Meteorológicas a Plazo Medio (25&#8239;km)</string>
+    <string name="model_gefs_title">Conjunto GEFS (NOAA)</string>
+    <string name="model_gefs_desc">Sistema Global de Pronóstico por Conjuntos de la NOAA (conjunto de 30 miembros)</string>
+    <string name="model_cma_title">CMA-GFS (China)</string>
+    <string name="model_cma_desc">Sistema Global de Pronóstico de la Administración Meteorológica de China</string>
+
+    <string name="theme_light_title">Claro</string>
+    <string name="theme_light_desc">Fondo claro y limpio con texto de alto contraste</string>
+    <string name="theme_dark_title">Oscuro</string>
+    <string name="theme_dark_desc">Fondo moderno de color pizarra oscuro azulado, cómodo para la noche</string>
+    <string name="theme_aurora_title">Aurora</string>
+    <string name="theme_aurora_desc">Verde azulado profundo de medianoche con el brillo esmeralda de una aurora.</string>
+    <string name="theme_charcoal_title">Carbón</string>
+    <string name="theme_charcoal_desc">Fondo carbón neutro y profundo para pantallas OLED.</string>
+    <string name="theme_cobalt_title">Cobalto</string>
+    <string name="theme_cobalt_desc">Fondo de azul océano intenso y profundo.</string>
+    <string name="theme_crema_title">Crema</string>
+    <string name="theme_crema_desc">Fondo cálido de color blanco crema con toques de marrón suave.</string>
+    <string name="theme_frost_title">Escarcha</string>
+    <string name="theme_frost_desc">Fondo frío de color azul pizarra helado</string>
+    <string name="theme_frutiger_aero_title">Frutiger Aero</string>
+    <string name="theme_frutiger_aero_desc">Blanco cielo nítido y ecofuturista con turquesa aero</string>
+    <string name="theme_hardy_heron_title">Hardy Heron</string>
+    <string name="theme_hardy_heron_desc">Marrón espresso cálido y profundo con naranja Ubuntu</string>
+    <string name="theme_jade_title">Jade</string>
+    <string name="theme_jade_desc">Tema de verde bosque oscuro e intenso</string>
+    <string name="theme_orange_grove_title">Naranjal</string>
+    <string name="theme_orange_grove_desc">Fondo de naranja intenso como una puesta de sol</string>
+    <string name="theme_terracotta_title">Terracota</string>
+    <string name="theme_terracotta_desc">Tonos cálidos de arcilla con reflejos cobrizos de puesta de sol</string>
+    <string name="btn_ok">Aceptar</string>
+
+    <!-- Widget Strings -->
+    <string name="widget_name_4x2">Tiempo y astronomía (4x2)</string>
+    <string name="widget_name_4x1">Pestañas del tiempo (4x1)</string>
+    <string name="widget_name_2x1">Tiempo actual (2x1)</string>
+    <string name="widget_theme_system">Tema del sistema</string>
+    <string name="widget_theme_source_title">Tema del widget</string>
+    <string name="widget_theme_follow">Seguir el tema de la app</string>
+    <string name="widget_theme_custom">Tema personalizado</string>
+    <string name="widget_theme_system_desc">Sigue el aspecto claro u oscuro del sistema de tu dispositivo.</string>
+    <string name="widget_theme_follow_desc">Sigue el tema que se usa ahora en la app.</string>
+    <string name="widget_theme_currently">Actual: %1$s</string>
+    <string name="widget_theme_not_set">Ningún tema elegido</string>
+    <string name="widget_select_custom">Elegir tema</string>
+    <string name="widget_night_vis_label">Visibilidad nocturna: %1$s</string>
+    <string name="widget_solunar_label">Actividad solunar: %1$s</string>
+    <string name="widget_loading">Cargando…</string>
+    <string name="widget_no_data">Sin datos del tiempo</string>
+    <string name="widget_no_dark_sky">Sin oscuridad total esta noche</string>
+    <string name="widget_opacity_title">Opacidad del widget</string>
+    <string name="widget_opacity_desc">Ajusta la transparencia del fondo del widget.</string>
+    <string name="widget_opacity_format">%1$d&#8239;%%</string>
+    <string name="lunar_score_dual_format">Estrellas: %1$d  |  Luna: %2$d</string>
+
+    <!-- Alert notifications, their channels and the banner -->
+    <string name="alert_channel_severe_name">Alertas de tiempo severo</string>
+    <string name="alert_channel_severe_desc">Avisos de los servicios meteorológicos oficiales</string>
+    <string name="alert_channel_default_name">Vigilancias y comunicados meteorológicos</string>
+    <string name="alert_channel_default_desc">Vigilancias (watches), advertencias (advisories) y comunicados meteorológicos especiales de los servicios meteorológicos oficiales</string>
+    <string name="alert_label_instructions">Instrucciones:</string>
+    <string name="alert_label_description">Descripción:</string>
+    <string name="alert_label_area">Zona: %1$s</string>
+    <string name="alert_label_expires">En vigor hasta: %1$s</string>
+    <string name="alert_in_effect_until_further_notice">En vigor hasta nueva orden</string>
+    <string name="alert_label_issued_expires">Emisión: %1$s • En vigor hasta: %2$s</string>
+    <string name="alert_label_issued_no_end">Emisión: %1$s • En vigor hasta nueva orden</string>
+    <string name="alert_in_effect_for">%1$s en vigor para %2$s</string>
+    <string name="alert_in_effect">%1$s en vigor</string>
+    <string name="alert_event_unnamed">Alerta meteorológica</string>
+    <string name="alert_test_prefix">PRUEBA — %1$s</string>
+    <plurals name="alert_banner_count">
+        <item quantity="one">🚨 %1$d ALERTA METEOROLÓGICA ACTIVA</item>
+        <item quantity="many">🚨 %1$d DE ALERTAS METEOROLÓGICAS ACTIVAS</item>
+        <item quantity="other">🚨 %1$d ALERTAS METEOROLÓGICAS ACTIVAS</item>
+    </plurals>
+    <string name="alert_banner_tap_details">Toca para ver los detalles</string>
+    <string name="alert_banner_multiple_sources">Varias fuentes de alertas</string>
+    <string name="alert_details_title">Alertas meteorológicas activas</string>
+    <string name="cd_dismiss_alert">Descartar: %1$s</string>
+
+    <!-- Severity of an alert in the alert log -->
+    <string name="alert_severity_red">Rojo</string>
+    <string name="alert_severity_orange">Naranja</string>
+    <string name="alert_severity_yellow">Amarillo</string>
+    <string name="alert_severity_info">Información</string>
+    <string name="alert_severity_unknown">Desconocida</string>
+    <string name="alert_severity_extreme">Extrema</string>
+    <string name="alert_severity_severe">Grave</string>
+    <string name="alert_severity_minor">Leve</string>
+
+    <!-- Astronomy lists, sun times and the solar alarm -->
+    <string name="dark_sky_interference_index">Índice %1$d/100</string>
+    <string name="label_now">Ahora</string>
+    <plurals name="hourly_precip_chance_description">
+        <item quantity="one">probabilidad de precipitación: %1$d por ciento</item>
+        <item quantity="many">probabilidad de precipitación: %1$d por ciento</item>
+        <item quantity="other">probabilidad de precipitación: %1$d por ciento</item>
+    </plurals>
+    <string name="solunar_no_period">Ninguno</string>
+    <string name="label_no_sunrise">El sol no sale</string>
+    <string name="label_no_sunset">El sol no se pone</string>
+    <string name="label_unknown">Desconocido</string>
+    <string name="place_coordinates">Lat.: %1$s, long.: %2$s</string>
+    <string name="note_night_midnight_sun">Luz de día continua (el sol no se pone)</string>
+    <string name="note_night_polar_night">Noche polar (el sol sigue bajo el horizonte)</string>
+    <string name="note_dark_sky_midnight_sun">Luz de día continua (el sol no se pone) • Sin oscuridad nocturna</string>
+    <string name="note_dark_sky_polar_night">Noche polar • Oscuridad invernal continua</string>
+    <string name="note_dark_sky_no_astro_darkness">Sin oscuridad astronómica total (el sol sigue por encima del límite crepuscular de -18°)</string>
+    <string name="note_dark_sky_unavailable">No hay oscuridad astronómica total en la noche elegida.</string>
+    <string name="note_night_vis_unavailable">No hay datos de visibilidad nocturna para la noche elegida.</string>
+    <string name="msg_alarm_no_date">La app de reloj solo conoce la hora, no la fecha: la alarma sonará la próxima vez que el reloj marque %1$s.</string>
+    <string name="toast_alarm_app_not_opened">No se pudo abrir la app de alarmas</string>
+
+    <!-- Widgets -->
+    <string name="widget_high_low">%1$s / %2$s</string>
+    <string name="widget_labeled_value">%1$s: %2$s</string>
+    <string name="date_pattern_short">EEE, d MMM</string>
+    <string name="date_pattern_short_year">EEE, d MMM yyyy</string>
+    <string name="aqi_good">Buena</string>
+    <string name="aqi_moderate">Moderada</string>
+    <string name="aqi_sensitive">Grupos sensibles</string>
+    <string name="aqi_unhealthy">Insalubre</string>
+    <string name="aqi_very_unhealthy">Muy insalubre</string>
+    <string name="aqi_hazardous">Peligrosa</string>
+    <string name="toast_no_calendar_app">No se encontró ninguna app de calendario</string>
+
+    <!-- Lunar calendar dates, calendar entry, UV level and compass -->
+    <string name="date_pattern_day">d MMM</string>
+    <string name="date_pattern_day_year">d MMM yyyy</string>
+    <plurals name="lead_time_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="many">%1$d de minutos</item>
+        <item quantity="other">%1$d minutos</item>
+    </plurals>
+    <plurals name="lead_time_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="many">%1$d de horas</item>
+        <item quantity="other">%1$d horas</item>
+    </plurals>
+    <string name="uv_low">Bajo</string>
+    <string name="uv_moderate">Moderado</string>
+    <string name="uv_high">Alto</string>
+    <string name="uv_very_high">Muy alto</string>
+    <string name="uv_extreme">Extremo</string>
+    <string-array name="compass_letters">
+        <item>N</item>
+        <item>NE</item>
+        <item>E</item>
+        <item>SE</item>
+        <item>S</item>
+        <item>SO</item>
+        <item>O</item>
+        <item>NO</item>
+    </string-array>
+
+    <!-- Numbers with their units, durations, and a value with its level -->
+    <string name="temperature_celsius">%1$s&#8239;°C</string>
+    <string name="temperature_fahrenheit">%1$s&#8239;°F</string>
+    <string name="speed_kmh">%1$s&#8239;km/h</string>
+    <string name="speed_mph">%1$s&#8239;mph</string>
+    <string name="wind_with_direction">%1$s %2$s</string>
+    <string name="distance_km">%1$s&#8239;km</string>
+    <string name="distance_mi">%1$s&#8239;mi</string>
+    <string name="precipitation_mm">%1$s&#8239;mm</string>
+    <string name="precipitation_in">%1$s&#8239;in</string>
+    <string name="value_percent">%1$d&#8239;%%</string>
+    <string name="value_and_level">%1$s • %2$s</string>
+    <string name="duration_hours_minutes">%1$s&#8239;h %2$s&#8239;min</string>
+    <string name="duration_minutes">%1$s&#8239;min</string>
+
+    <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <string name="fact_next_hour">%1$s • %2$s</string>
+    <string name="cd_fact_next_hour">hora: %1$s, %2$s</string>
+    <string name="fact_next_hour_precipitation">%1$s • %2$s • %3$d&#8239;%% precip.</string>
+    <string name="cd_fact_next_hour_precipitation">hora: %1$s, %2$s, probabilidad de precipitación: %3$d&#8239;%%</string>
+    <string name="fact_tomorrow">Mañana: %1$s / %2$s</string>
+    <string name="cd_fact_tomorrow">mañana, máxima %1$s, mínima %2$s</string>
+    <string name="fact_light_until">%1$s (hasta %2$s)</string>
+    <string name="fact_light_event">%1$s: %2$s</string>
+    <string name="fact_hours">%1$s – %2$s • %3$s</string>
+    <string name="cd_fact_dark_sky">de %1$s a %2$s, calidad: %3$s</string>
+    <string name="cd_fact_night">lo más oscuro, de %1$s a %2$s: %3$s</string>
+    <string name="fact_solunar">%1$d • %2$s</string>
+    <string name="cd_fact_solunar">puntuación: %1$d de 100, %2$s</string>
+    <string name="fact_moon">%1$s • %2$s</string>
+    <string name="cd_fact_moon">próxima fase: %1$s, %2$s</string>
+    <string name="fact_moon_today">%1$s hoy, %2$s</string>
+    <string name="cd_fact_moon_today">próxima fase: %1$s, hoy, %2$s</string>
+</resources>
