@@ -1,9 +1,10 @@
 // Tests the alert log screen: its rows, the sort, filter and clear controls, and Back.
 package com.weatherapp.libre.settings
 
-import android.app.AlertDialog
+import androidx.appcompat.app.AlertDialog
 import android.app.Dialog
 import android.content.DialogInterface
+import android.widget.TextView
 import android.graphics.drawable.ColorDrawable
 import android.view.ViewGroup
 import android.widget.LinearLayout
@@ -20,7 +21,6 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
-import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowPopupMenu
@@ -124,7 +124,7 @@ class AlertLogScreenTest : CacheScreensTestBase() {
     private fun askToClear(dialog: Dialog, answer: Int, button: String = "Clear Log"): String {
         dialog.click(button)
         val question = latest() as AlertDialog
-        val message = shadowOf(question).message.toString()
+        val message = question.findViewById<TextView>(android.R.id.message)!!.text.toString()
         question.getButton(answer).performClick()
         idle()
         return message

@@ -83,11 +83,10 @@
                 app:strokeColor="@color/divider_color"
                 app:strokeWidth="1dp">
 
-                <LinearLayout
+                <com.weatherapp.libre.StackingRow
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
-                    android:orientation="horizontal"
                     android:padding="16dp">
 
                     <LinearLayout
@@ -125,7 +124,7 @@
                         android:text="@string/label_unit_metric"
                         android:textSize="13sp" />
 
-                </LinearLayout>
+                </com.weatherapp.libre.StackingRow>
 
             </com.google.android.material.card.MaterialCardView>
 

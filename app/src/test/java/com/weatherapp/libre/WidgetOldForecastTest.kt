@@ -46,7 +46,7 @@ class WidgetOldForecastTest {
     }
 
     private fun assertShows(widget: View, temperature: String, condition: String, highLow: String) {
-        fun textOf(id: Int) = widget.findViewById<TextView>(id).text.toString()
+        fun textOf(id: Int) = widget.findViewById<TextView>(id).words()
         assertEquals(
             listOf(temperature, condition, highLow),
             listOf(textOf(R.id.tv_widget_temp), textOf(R.id.tv_widget_condition), textOf(R.id.tv_widget_high_low))

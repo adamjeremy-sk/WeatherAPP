@@ -111,6 +111,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
                 binding.root.strokeColor = p.dividerColor
                 binding.viewDivider.setBackgroundColor(p.dividerColor)
 
+                ControlColours(p).colourLabels(binding.root)
                 binding.tvSolunarDate.setTextColor(p.brandPrimary)
                 binding.tvSolunarPhase.setTextColor(p.textPrimary)
                 binding.tvSolunarIllumination.setTextColor(p.textSecondary)
@@ -129,7 +130,8 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
                     "Fair" -> p.alertModerate
                     else -> p.alertSevere
                 }
-                binding.tvSolunarRatingLabel.setTextColor(ratingColor)
+                binding.tvSolunarRatingLabel.setTextColor(readableOn(p.surfaceCardSecondary, ratingColor, p.textPrimary))
+                binding.tvSolunarRatingLabel.colourGround(p.surfaceCardSecondary, p)
             }
 
             binding.root.setOnClickListener {

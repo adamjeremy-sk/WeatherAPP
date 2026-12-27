@@ -6,6 +6,7 @@ import android.content.SharedPreferences
 import android.content.res.ColorStateList
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
@@ -78,6 +79,7 @@ class AlertDetailsScreen(
         card.root.setCardBackgroundColor(open.palette.surfaceCard)
         card.root.strokeColor = color
         card.tvAlertHeaderTitle.setTextColor(color)
+        ControlColours(open.palette).colourAll(card.btnDismissAlert)
         card.btnDismissAlert.setTextColor(color)
         card.tvAlertHeadline.setTextColor(open.palette.textPrimary)
         for (view in listOf(card.tvAlertInstructions, card.tvAlertDetails, card.tvAlertSource)) view.setTextColor(open.palette.textSecondary)

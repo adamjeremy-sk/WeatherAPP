@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A cell that stands on the main page beside its rows, with their corners; CurrentWeatherLook gives it the colours of the theme -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/surface_card" />
+    <corners android:radius="16dp" />
+    <stroke
+        android:width="@dimen/cell_stroke"
+        android:color="@color/divider_color" />
+</shape>

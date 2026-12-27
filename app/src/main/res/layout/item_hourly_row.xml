@@ -28,14 +28,14 @@
             android:paddingHorizontal="14dp"
             android:paddingVertical="8dp">
 
-            <!-- Column 1: Localized Hour Label (Left, Width 72dp) -->
+            <!-- Column 1: Localized Hour Label (Left, as wide in every row) -->
             <TextView
                 android:id="@+id/tvHourlyTime"
-                android:layout_width="72dp"
+                android:layout_width="72sp"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:autoSizeTextType="uniform"
-                android:autoSizeMinTextSize="10sp"
+                android:autoSizeMinTextSize="12sp"
                 android:autoSizeMaxTextSize="14sp"
                 android:autoSizeStepGranularity="1sp"
                 android:textColor="@color/text_primary"
@@ -47,14 +47,13 @@
                 tools:text="Now" />
 
             <!-- Column 2: Condition Vector Icon + Condition Text (Center) -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:id="@+id/layoutConditionCenter"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toStartOf="@id/barrierPrecipTempStart"
                 app:layout_constraintStart_toEndOf="@id/tvHourlyTime"
@@ -69,32 +68,33 @@
 
                 <TextView
                     android:id="@+id/tvHourlyConditionText"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    android:layout_weight="1"
                     android:textColor="@color/text_secondary"
                     android:textSize="13sp"
                     tools:text="Mainly Clear" />
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Precipitation Amount Pill (left of temp, vertically centered in the row to align with the description band) -->
             <TextView
                 android:id="@+id/tvHourlyPrecipPill"
-                android:layout_width="52dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_precipitation"
                 android:gravity="center"
+                android:minWidth="52sp"
+                android:paddingHorizontal="2dp"
                 android:paddingVertical="4dp"
                 android:textColor="@color/precipitation"
                 android:textSize="13sp"
                 android:textStyle="bold"
                 android:visibility="gone"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/tvHourlyTemp"
+                app:layout_constraintEnd_toStartOf="@id/barrierTempStart"
                 app:layout_constraintTop_toTopOf="parent"
                 tools:text="0.2 mm"
                 tools:visibility="visible" />
@@ -149,7 +149,24 @@
                 android:layout_height="wrap_content"
                 app:barrierDirection="start"
                 app:barrierAllowsGoneWidgets="false"
-                app:constraint_referenced_ids="tvHourlyPrecipPill,tvHourlyTemp" />
+                app:constraint_referenced_ids="tvHourlyPrecipPill,tvHourlyTemp,layoutPrecip" />
+
+            <!-- Where the temperature or the chance of rain under it begins, whichever is wider -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierTempStart"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="start"
+                app:barrierAllowsGoneWidgets="false"
+                app:constraint_referenced_ids="tvHourlyTemp,layoutPrecip" />
+
+            <!-- With large letters the weather begins under all of these, see stackHour -->
+            <androidx.constraintlayout.widget.Barrier
+                android:id="@+id/barrierHourHeadBottom"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:barrierDirection="bottom"
+                app:constraint_referenced_ids="tvHourlyTime,tvHourlyPrecipPill,tvHourlyTemp,layoutPrecip" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
 
@@ -171,11 +188,10 @@
                 android:background="@color/divider_color" />
 
             <!-- Stat Row 1: Feels Like (Left) | Wind (Right) -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:baselineAligned="false">
 
                 <LinearLayout
                     android:id="@+id/boxFeelsLike"
@@ -229,15 +245,14 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Stat Row 2: Humidity (Left) | Dew Point (Right) -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:baselineAligned="false">
 
                 <LinearLayout
                     android:id="@+id/boxHumidity"
@@ -291,15 +306,14 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Stat Row 3: Cloud Cover (full width; precip amount moved to collapsed pill) -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:baselineAligned="false">
 
                 <LinearLayout
                     android:id="@+id/boxCloudCover"
@@ -327,15 +341,14 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Stat Row 4: Visibility (Left) | UV Index (Right) -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:baselineAligned="false"
-                android:orientation="horizontal">
+                android:baselineAligned="false">
 
                 <LinearLayout
                     android:id="@+id/boxVisibility"
@@ -389,7 +402,7 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
         </LinearLayout>
 

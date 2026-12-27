@@ -70,6 +70,7 @@ class DayForecastAdapter(
             parent,
             false
         )
+        if (parent.context.hasLargerLetters) stackDay(binding)
         return ViewHolder(binding)
     }
 
@@ -112,6 +113,7 @@ class DayForecastAdapter(
                 binding.tvTempHigh.backgroundTintList = android.content.res.ColorStateList.valueOf(p.tempHighBg)
                 binding.tvTempMin.backgroundTintList = android.content.res.ColorStateList.valueOf(p.tempLowBg)
                 binding.layoutExpandedDetails.setBackgroundColor(p.surfaceCardSecondary)
+                ControlColours(p, p.surfaceCardSecondary).colourLabels(binding.layoutExpandedDetails)
                 binding.tvExpandedMoonPhase.setTextColor(p.textPrimary)
                 binding.tvExpandedDaylight.setTextColor(p.textPrimary)
                 binding.tvExpandedSunriseSunset.setTextColor(p.textPrimary)

@@ -139,7 +139,9 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
         }
         assertEquals(palette.textPrimary, dialog.textColor(R.id.tvWidgetThemeTitle))
         assertEquals(palette.textSecondary, dialog.textColor(R.id.tvWidgetThemeCustomDesc))
-        assertEquals(palette.primary, dialog.findViewById<RadioButton>(R.id.radioWidgetThemeFollow).buttonTintList!!.defaultColor)
+        val radio = dialog.findViewById<RadioButton>(R.id.radioWidgetThemeFollow).buttonTintList!!
+        assertEquals(palette.brandPrimary, radio.getColorForState(intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked), 0))
+        assertEquals(palette.textSecondary, radio.getColorForState(intArrayOf(android.R.attr.state_enabled), 0))
         // By day the system widget theme is the light palette, on a dark card under a light app theme.
         assertEquals(dark.surfaceCard, dialog.card(R.id.cardWidgetOpacity).cardBackgroundColor.defaultColor)
         assertEquals(translucent(light.surfaceCard, 70), dialog.previewColor())

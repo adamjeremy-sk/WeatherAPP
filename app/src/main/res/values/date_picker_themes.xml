@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The colours of the date pickers, which Android takes from a theme alone. They are those of the palettes in BoutiqueThemeEngine and ControlColours; DatePickerThemeTest says which one is wrong. -->
+<resources>
+    <style name="DatePicker" parent="ThemeOverlay.Material3.MaterialCalendar">
+        <item name="android:datePickerDialogTheme">@style/DatePickerWindow</item>
+    </style>
+
+    <!-- Android's own date picker, of Natural Light, takes the colours of the style under which it is opened -->
+    <style name="DatePickerWindow" parent="android:ThemeOverlay.Material.Dialog.Alert">
+        <item name="android:colorAccent">?attr/colorPrimary</item>
+        <item name="android:colorControlActivated">?attr/colorPrimary</item>
+        <item name="android:colorBackground">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:colorBackgroundFloating">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:textColorPrimary">?attr/colorOnSurface</item>
+        <item name="android:textColorSecondary">?attr/colorOnSurfaceVariant</item>
+        <item name="android:datePickerStyle">@style/DatePickerCalendar</item>
+    </style>
+
+    <style name="DatePickerCalendar" parent="android:Widget.Material.DatePicker">
+        <item name="android:headerBackground">?attr/colorSurfaceContainerHigh</item>
+        <item name="android:headerMonthTextAppearance">@style/DatePickerHeaderText</item>
+    </style>
+
+    <style name="DatePickerHeaderText" parent="android:TextAppearance.Material">
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="DatePicker.Light">
+        <item name="colorPrimary">#0379B7</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorOnSurface">#0F172A</item>
+        <item name="colorOnSurfaceVariant">#475569</item>
+        <item name="colorOutline">#8992A0</item>
+    </style>
+
+    <style name="DatePicker.Dark">
+        <item name="colorPrimary">#38BDF8</item>
+        <item name="colorOnPrimary">#1E293B</item>
+        <item name="colorSurfaceContainerHigh">#1E293B</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#CBD5E1</item>
+        <item name="colorOutline">#6B7787</item>
+    </style>
+
+    <style name="DatePicker.Crema">
+        <item name="colorPrimary">#B7521F</item>
+        <item name="colorOnPrimary">#FAF5EF</item>
+        <item name="colorSurfaceContainerHigh">#FAF5EF</item>
+        <item name="colorOnSurface">#1C120C</item>
+        <item name="colorOnSurfaceVariant">#5A4B43</item>
+        <item name="colorOutline">#94867B</item>
+    </style>
+
+    <style name="DatePicker.Charcoal">
+        <item name="colorPrimary">#64B5F6</item>
+        <item name="colorOnPrimary">#212121</item>
+        <item name="colorSurfaceContainerHigh">#212121</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#CCCCCC</item>
+        <item name="colorOutline">#717171</item>
+    </style>
+
+    <style name="DatePicker.Cobalt">
+        <item name="colorPrimary">#38BDF8</item>
+        <item name="colorOnPrimary">#001F54</item>
+        <item name="colorSurfaceContainerHigh">#001F54</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#B8C0E0</item>
+        <item name="colorOutline">#1282A2</item>
+    </style>
+
+    <style name="DatePicker.Jade">
+        <item name="colorPrimary">#2DD4BF</item>
+        <item name="colorOnPrimary">#132E27</item>
+        <item name="colorSurfaceContainerHigh">#132E27</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#A7F3D0</item>
+        <item name="colorOutline">#5A7D73</item>
+    </style>
+
+    <style name="DatePicker.Aurora">
+        <item name="colorPrimary">#818CF8</item>
+        <item name="colorOnPrimary">#1B1D28</item>
+        <item name="colorSurfaceContainerHigh">#1B1D28</item>
+        <item name="colorOnSurface">#FFFFFF</item>
+        <item name="colorOnSurfaceVariant">#CBD5E1</item>
+        <item name="colorOutline">#666978</item>
+    </style>
+
+    <style name="DatePicker.Terracotta">
+        <item name="colorPrimary">#9A3412</item>
+        <item name="colorOnPrimary">#FDF8F5</item>
+        <item name="colorSurfaceContainerHigh">#FDF8F5</item>
+        <item name="colorOnSurface">#1F110B</item>
+        <item name="colorOnSurfaceVariant">#5C3C32</item>
+        <item name="colorOutline">#97877E</item>
+    </style>
+
+    <style name="DatePicker.Frost">
+        <item name="colorPrimary">#026FA8</item>
+        <item name="colorOnPrimary">#E0F2FE</item>
+        <item name="colorSurfaceContainerHigh">#E0F2FE</item>
+        <item name="colorOnSurface">#031B2E</item>
+        <item name="colorOnSurfaceVariant">#1E40AF</item>
+        <item name="colorOutline">#4C89A9</item>
+    </style>
+
+    <style name="DatePicker.OrangeGrove">
+        <item name="colorPrimary">#9C5E07</item>
+        <item name="colorOnPrimary">#FAF7EF</item>
+        <item name="colorSurfaceContainerHigh">#FAF7EF</item>
+        <item name="colorOnSurface">#0F240A</item>
+        <item name="colorOnSurfaceVariant">#2D4A21</item>
+        <item name="colorOutline">#7A8D6E</item>
+    </style>
+
+    <style name="DatePicker.FrutigerAero">
+        <item name="colorPrimary">#048483</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurfaceContainerHigh">#FFFFFF</item>
+        <item name="colorOnSurface">#0A2540</item>
+        <item name="colorOnSurfaceVariant">#4A6572</item>
+        <item name="colorOutline">#7890A1</item>
+    </style>
+
+    <style name="DatePicker.HardyHeron">
+        <item name="colorPrimary">#EA7145</item>
+        <item name="colorOnPrimary">#3D261A</item>
+        <item name="colorSurfaceContainerHigh">#3D261A</item>
+        <item name="colorOnSurface">#F2E8DC</item>
+        <item name="colorOnSurfaceVariant">#AB8F7A</item>
+        <item name="colorOutline">#876F60</item>
+    </style>
+</resources>

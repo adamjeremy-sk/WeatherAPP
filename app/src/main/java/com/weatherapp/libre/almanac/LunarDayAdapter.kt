@@ -11,8 +11,9 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.libre.R
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.UnitUtils
-import com.weatherapp.libre.hasLargeLetters
+import com.weatherapp.libre.hasLargerLetters
 import com.weatherapp.libre.stackMoonDay
 import com.weatherapp.libre.timeOfDay
 import com.weatherapp.libre.unbroken
@@ -55,8 +56,7 @@ class LunarDayAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DayViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_lunar_day, parent, false)
-        if (parent.context.hasLargeLetters) {
-            view.findViewById<TextView>(R.id.tvMoonStageName).maxLines = Int.MAX_VALUE
+        if (parent.context.hasLargerLetters) {
             stackMoonDay(view.findViewById(R.id.layoutDayInfo), view.findViewById(R.id.layoutStageInfo), view.findViewById(R.id.layoutRightInfo))
         }
         return DayViewHolder(view)
@@ -133,6 +133,8 @@ class LunarDayAdapter(
             onToggleExpand: (Int) -> Unit
         ) {
             val palette = BoutiqueThemeEngine.getThemePalette(themeMode)
+            val colours = ControlColours(palette)
+            colours.colourAll(progressScore)
             val density = itemView.context.resources.displayMetrics.density
 
             val today = LocalDate.now(zoneId)
@@ -196,36 +198,30 @@ class LunarDayAdapter(
 
             // Eclipse Badges
             val eclipse = day.eclipseInfo
-            if (eclipse != null) {
-                tvBadgePenumbral.visibility = if (eclipse.type == EclipseType.PENUMBRAL) View.VISIBLE else View.GONE
-                tvBadgePenumbral.setBackgroundColor(palette.alertMinor)
-
-                tvBadgePartial.visibility = if (eclipse.type == EclipseType.PARTIAL) View.VISIBLE else View.GONE
-                tvBadgePartial.setBackgroundColor(palette.alertSevere)
-
-                tvBadgeTotal.visibility = if (eclipse.type == EclipseType.TOTAL) View.VISIBLE else View.GONE
-                tvBadgeTotal.setBackgroundColor(palette.alertExtreme)
-            } else {
-                tvBadgePenumbral.visibility = View.GONE
-                tvBadgePartial.visibility = View.GONE
-                tvBadgeTotal.visibility = View.GONE
+            for ((badge, type, colour) in listOf(
+                Triple(tvBadgePenumbral, EclipseType.PENUMBRAL, palette.alertMinor),
+                Triple(tvBadgePartial, EclipseType.PARTIAL, palette.alertSevere),
+                Triple(tvBadgeTotal, EclipseType.TOTAL, palette.alertExtreme)
+            )) {
+                badge.visibility = if (eclipse?.type == type) View.VISIBLE else View.GONE
+                colours.badge(badge, colour)
             }
 
             // Special Event Badges
             tvBadgeBlood.visibility = if (day.isBloodMoon) View.VISIBLE else View.GONE
-            tvBadgeBlood.setBackgroundColor(palette.alertExtreme)
+            colours.badge(tvBadgeBlood, palette.alertExtreme)
 
             tvBadgeSuper.visibility = if (day.isSupermoon) View.VISIBLE else View.GONE
-            tvBadgeSuper.setBackgroundColor(palette.brandPrimary)
+            colours.badge(tvBadgeSuper, palette.brandPrimary)
 
             tvBadgeBlue.visibility = if (day.isBlueMoon) View.VISIBLE else View.GONE
-            tvBadgeBlue.setBackgroundColor(palette.brandPrimary)
+            colours.badge(tvBadgeBlue, palette.brandPrimary)
 
             tvBadgeHarvest.visibility = if (day.isHarvestMoon) View.VISIBLE else View.GONE
-            tvBadgeHarvest.setBackgroundColor(palette.goldenHourPrimary)
+            colours.badge(tvBadgeHarvest, palette.goldenHourPrimary)
 
             tvBadgeMicromoon.visibility = if (day.isMicromoon) View.VISIBLE else View.GONE
-            tvBadgeMicromoon.setBackgroundColor(palette.brandPrimary)
+            colours.badge(tvBadgeMicromoon, palette.brandPrimary)
 
             // Phase Icon & Stage Name
             ivMoonPhaseIcon.setImageDrawable(moonPicture(itemView.context, day.primaryPhase.phaseCategory, palette))

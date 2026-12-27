@@ -19,11 +19,10 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <LinearLayout
+        <com.weatherapp.libre.StackingRow
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:gravity="center_vertical">
 
             <TextView
                 android:id="@+id/tvAlertHeaderTitle"
@@ -39,13 +38,17 @@
                 android:id="@+id/btnDismissAlert"
                 style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_height="36dp"
+                android:layout_height="wrap_content"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minHeight="36dp"
                 android:paddingHorizontal="8dp"
+                android:paddingVertical="2dp"
                 android:text="@string/btn_dismiss"
                 android:textColor="@color/text_secondary"
                 android:textSize="12sp" />
 
-        </LinearLayout>
+        </com.weatherapp.libre.StackingRow>
 
         <TextView
             android:id="@+id/tvAlertHeadline"

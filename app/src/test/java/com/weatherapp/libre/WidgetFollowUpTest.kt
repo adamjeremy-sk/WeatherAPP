@@ -75,7 +75,7 @@ class WidgetFollowUpTest {
 
     private fun Int.view(): View = shadowOf(AppWidgetManager.getInstance(context)).getViewFor(this)
 
-    private fun Int.textOf(id: Int): String = view().findViewById<TextView>(id).text.toString()
+    private fun Int.textOf(id: Int): String = view().findViewById<TextView>(id).words()
 
     private fun await(what: String, condition: () -> Boolean) {
         repeat(1000) {

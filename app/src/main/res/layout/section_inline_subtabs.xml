@@ -3,711 +3,598 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- The weather details of the card; the other pages are in section_pages.xml -->
-    <LinearLayout
+    <!-- The tiles of the current weather, two and two; the pages of the sections are in section_pages.xml -->
+    <com.weatherapp.libre.TileGrid
         android:id="@+id/layoutWeatherDetailsContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:clipToPadding="false"
+        android:paddingHorizontal="16dp"
+        android:paddingVertical="4dp">
 
-        <!-- Row 1: Daily High (Left) | Daily Low (Right) -->
-        <LinearLayout
-            android:id="@+id/cardTempRange"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
+        <!-- High Temp Card -->
+        <FrameLayout
+            android:id="@+id/cardHighTemp"
+            style="@style/WeatherTile"
+            android:clickable="true"
+            android:focusable="true">
 
-            <!-- High Temp Card -->
-            <FrameLayout
-                android:id="@+id/cardHighTemp"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_temp_high"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="12dp">
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivHighTempIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_daily_high_icon"
+                android:src="@drawable/ic_temp_high"
+                app:tint="@color/temp_high" />
 
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivHighTempIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_daily_high_icon"
-                    android:src="@drawable/ic_temp_high"
-                    app:tint="@color/temp_high" />
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-                <!-- Upper Layer: Foreground Text -->
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="center"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="@string/label_high"
-                            android:textColor="@color/temp_high"
-                            android:textSize="14sp" />
-
-                        <ImageButton
-                            android:id="@+id/btnDismissHighEffect"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="4dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/cd_dismiss_shimmer"
-                            android:src="@android:drawable/ic_menu_close_clear_cancel"
-                            android:visibility="gone"
-                            app:tint="@color/temp_high" />
-
-                    </LinearLayout>
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tvDailyHigh"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
                         android:gravity="center"
+                        android:text="@string/label_high"
                         android:textColor="@color/temp_high"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        tools:text="18°C" />
+                        android:textSize="14sp" />
+
+                    <ImageButton
+                        android:id="@+id/btnDismissHighEffect"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_dismiss_shimmer"
+                        android:src="@android:drawable/ic_menu_close_clear_cancel"
+                        android:visibility="gone"
+                        app:tint="@color/temp_high" />
 
                 </LinearLayout>
 
-            </FrameLayout>
-
-            <!-- Low Temp Card -->
-            <FrameLayout
-                android:id="@+id/cardLowTemp"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_temp_low"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivLowTempIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_daily_low_icon"
-                    android:src="@drawable/ic_temp_low"
-                    app:tint="@color/temp_low" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvDailyHigh"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="2dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/temp_high"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="18°C" />
 
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+            </LinearLayout>
 
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center"
-                            android:text="@string/label_low"
-                            android:textColor="@color/temp_low"
-                            android:textSize="14sp" />
+        </FrameLayout>
 
-                        <ImageButton
-                            android:id="@+id/btnDismissLowEffect"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
-                            android:layout_marginStart="4dp"
-                            android:background="?attr/selectableItemBackgroundBorderless"
-                            android:contentDescription="@string/cd_dismiss_snow"
-                            android:src="@android:drawable/ic_menu_close_clear_cancel"
-                            android:visibility="gone"
-                            app:tint="@color/temp_low" />
+        <!-- Low Temp Card -->
+        <FrameLayout
+            android:id="@+id/cardLowTemp"
+            style="@style/WeatherTile"
+            android:clickable="true"
+            android:focusable="true">
 
-                    </LinearLayout>
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivLowTempIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_daily_low_icon"
+                android:src="@drawable/ic_temp_low"
+                app:tint="@color/temp_low" />
+
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
-                        android:id="@+id/tvDailyLow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
                         android:gravity="center"
+                        android:text="@string/label_low"
                         android:textColor="@color/temp_low"
-                        android:textSize="22sp"
-                        android:textStyle="bold"
-                        tools:text="5°C" />
+                        android:textSize="14sp" />
+
+                    <ImageButton
+                        android:id="@+id/btnDismissLowEffect"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_marginStart="4dp"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/cd_dismiss_snow"
+                        android:src="@android:drawable/ic_menu_close_clear_cancel"
+                        android:visibility="gone"
+                        app:tint="@color/temp_low" />
 
                 </LinearLayout>
 
-            </FrameLayout>
-
-        </LinearLayout>
-
-        <!-- Row 2: Wind Speed (Left) | Air Quality & Humidity (Right) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- Wind Speed Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricWind"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivWindIcon"
-                    android:importantForAccessibility="no"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:src="@drawable/ic_wind"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvDailyLow"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="2dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/temp_low"
+                    android:textSize="22sp"
+                    android:textStyle="bold"
+                    tools:text="5°C" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_wind_speed"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+            </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvWindSpeed"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="30 km/h W" />
+        </FrameLayout>
 
-                    <TextView
-                        android:id="@+id/tvWindGusts"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="Gusts: 45 km/h" />
+        <!-- Wind Speed Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricWind"
+            style="@style/WeatherTile">
 
-                </LinearLayout>
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivWindIcon"
+                android:importantForAccessibility="no"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:src="@drawable/ic_wind"
+                app:tint="@color/brand_primary" />
 
-            </FrameLayout>
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <!-- Air Quality & Humidity Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricAqi"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivAqiIcon"
-                    android:importantForAccessibility="no"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:src="@drawable/ic_aqi"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:text="@string/label_wind_speed"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:text="@string/label_air_quality"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvAqi"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="23 • Good" />
-
-                    <TextView
-                        android:id="@+id/tvHumidity"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="Humidity: 45%" />
-
-                </LinearLayout>
-
-            </FrameLayout>
-
-        </LinearLayout>
-
-        <!-- Row 3: UV Index (Left) | Visibility (Right) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- UV Index Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricUv"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivUvIcon"
-                    android:importantForAccessibility="no"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:src="@drawable/ic_uv"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvWindSpeed"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="2dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="30 km/h W" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_uv_index"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvUvIndex"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="2.4 • Low" />
-
-                </LinearLayout>
-
-            </FrameLayout>
-
-            <!-- Visibility Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricVisibility"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivVisIcon"
-                    android:importantForAccessibility="no"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:src="@drawable/ic_visibility"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvWindGusts"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="1dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="Gusts: 45 km/h" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_visibility"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+            </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvVisibility"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:ellipsize="end"
-                        android:gravity="center"
-                        android:maxLines="1"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="10.0 km" />
+        </FrameLayout>
 
-                </LinearLayout>
+        <!-- Air Quality & Humidity Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricAqi"
+            style="@style/WeatherTile">
 
-            </FrameLayout>
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivAqiIcon"
+                android:importantForAccessibility="no"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:src="@drawable/ic_aqi"
+                app:tint="@color/brand_primary" />
 
-        </LinearLayout>
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-        <!-- Row 4: Sunrise (Left) | Sunset (Right) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- Sunrise Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricSunrise"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivSunriseIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_sunrise_icon"
-                    android:src="@drawable/ic_sunrise"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:text="@string/label_air_quality"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_sunrise"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvSunrise"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="06:57" />
-
-                    <TextView
-                        android:id="@+id/tvSunriseAzimuth"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="Rising at 92° (E)" />
-
-                </LinearLayout>
-
-            </FrameLayout>
-
-            <!-- Sunset Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricSunset"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivSunsetIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_sunset_icon"
-                    android:src="@drawable/ic_sunset"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvAqi"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="2dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="23 • Good" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_sunset"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
-
-                    <TextView
-                        android:id="@+id/tvSunset"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="18:46" />
-
-                    <TextView
-                        android:id="@+id/tvSunsetAzimuth"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="Setting at 266° (W)" />
-
-                </LinearLayout>
-
-            </FrameLayout>
-
-        </LinearLayout>
-
-        <!-- Row 5: Total Daylight (Left) | Moon Phase & Cycle (Right) -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="horizontal">
-
-            <!-- Total Daylight Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricDaylight"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivDaylightIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_daylight_icon"
-                    android:src="@drawable/ic_daylight"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:id="@+id/tvHumidity"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
+                    android:layout_marginTop="1dp"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="Humidity: 45%" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_total_daylight"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+            </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvTotalDaylight"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="11h 49m" />
+        </FrameLayout>
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center"
-                        android:text="@string/label_sunlight_duration"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp" />
+        <!-- UV Index Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricUv"
+            style="@style/WeatherTile">
 
-                </LinearLayout>
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivUvIcon"
+                android:importantForAccessibility="no"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:src="@drawable/ic_uv"
+                app:tint="@color/brand_primary" />
 
-            </FrameLayout>
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-            <!-- Moon Phase & Cycle Card -->
-            <FrameLayout
-                android:id="@+id/layoutMetricMoon"
-                android:layout_width="0dp"
-                android:layout_height="match_parent"
-                android:minHeight="82dp"
-                android:layout_margin="3dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_metric_card"
-                android:clickable="true"
-                android:focusable="true"
-                android:padding="12dp">
-
-                <!-- Lower Layer: Large Left Icon -->
-                <ImageView
-                    android:id="@+id/ivMoonIcon"
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:layout_gravity="start|center_vertical"
-                    android:layout_marginStart="2dp"
-                    android:alpha="0.22"
-                    android:contentDescription="@string/cd_moon_icon"
-                    android:src="@drawable/ic_moon"
-                    app:tint="@color/brand_primary" />
-
-                <!-- Upper Layer: Foreground Text -->
-                <LinearLayout
-                    android:layout_width="match_parent"
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
                     android:gravity="center"
-                    android:orientation="vertical">
+                    android:text="@string/label_uv_index"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:gravity="center"
-                        android:text="@string/label_moon_phase_cycle"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="12sp" />
+                <TextView
+                    android:id="@+id/tvUvIndex"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="2.4 • Low" />
 
-                    <TextView
-                        android:id="@+id/tvMoonPhase"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_primary"
-                        android:textSize="15sp"
-                        android:textStyle="bold"
-                        tools:text="Waning Gibbous" />
+            </LinearLayout>
 
-                    <TextView
-                        android:id="@+id/tvMoonCyclePercentage"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="1dp"
-                        android:gravity="center"
-                        android:textColor="@color/text_secondary"
-                        android:textSize="11sp"
-                        tools:text="77% illuminated" />
+        </FrameLayout>
 
-                </LinearLayout>
+        <!-- Visibility Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricVisibility"
+            style="@style/WeatherTile">
 
-            </FrameLayout>
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivVisIcon"
+                android:importantForAccessibility="no"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:src="@drawable/ic_visibility"
+                app:tint="@color/brand_primary" />
 
-        </LinearLayout>
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
 
-    </LinearLayout>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/label_visibility"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvVisibility"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="10.0 km" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Sunrise Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricSunrise"
+            style="@style/WeatherTile">
+
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivSunriseIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_sunrise_icon"
+                android:src="@drawable/ic_sunrise"
+                app:tint="@color/brand_primary" />
+
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/label_sunrise"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvSunrise"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="06:57" />
+
+                <TextView
+                    android:id="@+id/tvSunriseAzimuth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="Rising at 92° (E)" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Sunset Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricSunset"
+            style="@style/WeatherTile">
+
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivSunsetIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_sunset_icon"
+                android:src="@drawable/ic_sunset"
+                app:tint="@color/brand_primary" />
+
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/label_sunset"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvSunset"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="18:46" />
+
+                <TextView
+                    android:id="@+id/tvSunsetAzimuth"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="Setting at 266° (W)" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Total Daylight Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricDaylight"
+            style="@style/WeatherTile">
+
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivDaylightIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_daylight_icon"
+                android:src="@drawable/ic_daylight"
+                app:tint="@color/brand_primary" />
+
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/label_total_daylight"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvTotalDaylight"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="11h 49m" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:gravity="center"
+                    android:text="@string/label_sunlight_duration"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+        <!-- Moon Phase & Cycle Card -->
+        <FrameLayout
+            android:id="@+id/layoutMetricMoon"
+            style="@style/WeatherTile"
+            android:clickable="true"
+            android:focusable="true">
+
+            <!-- Lower Layer: Large Left Icon -->
+            <ImageView
+                android:id="@+id/ivMoonIcon"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="2dp"
+                android:alpha="0.22"
+                android:contentDescription="@string/cd_moon_icon"
+                android:src="@drawable/ic_moon"
+                app:tint="@color/brand_primary" />
+
+            <!-- Upper Layer: Foreground Text -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="@string/label_moon_phase_cycle"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tvMoonPhase"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_primary"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    tools:text="Waning Gibbous" />
+
+                <TextView
+                    android:id="@+id/tvMoonCyclePercentage"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:gravity="center"
+                    android:textColor="@color/text_secondary"
+                    android:textSize="11sp"
+                    tools:text="77% illuminated" />
+
+            </LinearLayout>
+
+        </FrameLayout>
+
+    </com.weatherapp.libre.TileGrid>
 
 </merge>

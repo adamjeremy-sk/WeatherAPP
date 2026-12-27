@@ -60,7 +60,7 @@ class WidgetRedrawTest {
 
     private fun Int.textOf(viewId: Int): String {
         shadowOf(context.mainLooper).idle()
-        return shadowOf(AppWidgetManager.getInstance(context)).getViewFor(this).findViewById<TextView>(viewId).text.toString()
+        return shadowOf(AppWidgetManager.getInstance(context)).getViewFor(this).findViewById<TextView>(viewId).words()
     }
 
     private fun Int.weather() = listOf(textOf(R.id.tv_widget_temp), textOf(R.id.tv_widget_condition), textOf(R.id.tv_widget_high_low))

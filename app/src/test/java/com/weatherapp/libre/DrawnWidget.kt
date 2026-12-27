@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProviderInfo
 import android.content.ComponentName
 import android.content.Context
 import android.view.View
+import android.widget.TextView
 import kotlinx.coroutines.runBlocking
 import org.robolectric.Shadows.shadowOf
 import java.time.Clock
@@ -24,3 +25,6 @@ fun drawWidgetAt(context: Context, now: Instant): View {
     shadowOf(context.mainLooper).idle()
     return manager.getViewFor(id)
 }
+
+/** The weather in words: a long one is written on two lines of the wide widgets. */
+fun TextView.words(): String = text.toString().replace('\n', ' ')

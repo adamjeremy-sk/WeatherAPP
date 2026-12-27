@@ -10,6 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.weatherapp.libre.iconOnCard
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
@@ -54,6 +56,7 @@ class MenuOrganizationScreen(
         dialogBinding.rvMenuOrgItems.isFocusable = false // else it takes the first focus, and the page scrolls down to it; its rows keep theirs
 
         setUpResetButton(dialog, dialogBinding)
+        ControlColours(palette).colourAll(dialogBinding.root)
         touchHelper = dragHelper(adapter).also { it.attachToRecyclerView(dialogBinding.rvMenuOrgItems) }
 
         trackDialog(dialog)
@@ -80,8 +83,8 @@ class MenuOrganizationScreen(
         dialogBinding.cardSeparatorStepper.strokeColor = palette.dividerColor
         dialogBinding.tvNumSeparatorsTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvSeparatorCount.setTextColor(palette.textPrimary)
-        dialogBinding.btnMinusSeparators.setColorFilter(palette.brandPrimary)
-        dialogBinding.btnPlusSeparators.setColorFilter(palette.brandPrimary)
+        dialogBinding.btnMinusSeparators.setColorFilter(palette.iconOnCard)
+        dialogBinding.btnPlusSeparators.setColorFilter(palette.iconOnCard)
     }
 
     private fun createAdapter(

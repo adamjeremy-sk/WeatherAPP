@@ -104,7 +104,7 @@ class LanguageChangeTest {
         endTheSyncOfANewWidget(context)
         runBlocking { WidgetSyncWorker.rebuildAndUpdate(context, id) }
         idle()
-        fun shown() = manager.getViewFor(id).findViewById<TextView>(R.id.tv_widget_condition).text.toString()
+        fun shown() = manager.getViewFor(id).findViewById<TextView>(R.id.tv_widget_condition).words()
         assertEquals("No cached weather data", shown())
 
         changeLanguageTo("fr")

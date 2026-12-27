@@ -97,7 +97,7 @@ class WeatherDisplayManager(
             return
         }
         hourlyDisplayManager?.rebuildHourlyList()
-        if (isShownAsPresent) shownDay?.let { card.showHeader(it, locationTimezone, now) }
+        if (isShownAsPresent) shownDay?.let { card.showTime(it, locationTimezone, now) }
         if (astronomyManager.activeInlineSubTab in updateFacts(now)) astronomyManager.updateActivePage(now)
     }
 
@@ -279,7 +279,7 @@ class WeatherDisplayManager(
         shownDay = day
         val now = Instant.now()
         val saysItsAge = !isShownAsPresent && currentResponse?.isPastTheHour(now) == true
-        card.show(day, currentResponse?.current, currentLocation, locationTimezone, momentOfTheCard(currentResponse, now), saysItsAge)
+        card.show(day, currentResponse?.current, currentLocation, locationTimezone, momentOfTheCard(currentResponse, now), isShownAsPresent, saysItsAge)
     }
 
     fun setupHeroCardClickListener() {
@@ -320,9 +320,7 @@ class WeatherDisplayManager(
                 }
                 dialog.window?.setBackgroundDrawable(shapeDrawable)
 
-                dialog.findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(palette.textPrimary)
-                dialog.findViewById<android.widget.TextView>(android.R.id.message)?.setTextColor(palette.textSecondary)
-                dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setTextColor(palette.brandPrimary)
+                dialog.colour(palette)
             }
 
             dialog.show()

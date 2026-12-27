@@ -27,10 +27,10 @@
             android:paddingHorizontal="14dp"
             android:paddingVertical="12dp">
 
-            <!-- Column 1: Day Name & Date (Fixed Width 88dp) -->
+            <!-- Column 1: Day Name & Date (as wide in every row, and wider with larger letters) -->
             <LinearLayout
                 android:id="@+id/layoutDayInfo"
-                android:layout_width="88dp"
+                android:layout_width="88sp"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
                 app:layout_constraintBottom_toBottomOf="parent"
@@ -43,7 +43,7 @@
                     android:layout_height="wrap_content"
                     android:maxLines="1"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="11sp"
+                    android:autoSizeMinTextSize="12sp"
                     android:autoSizeMaxTextSize="15sp"
                     android:autoSizeStepGranularity="1sp"
                     android:textColor="@color/text_primary"
@@ -56,11 +56,6 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
-                    android:maxLines="1"
-                    android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="9sp"
-                    android:autoSizeMaxTextSize="12sp"
-                    android:autoSizeStepGranularity="1sp"
                     android:textColor="@color/text_secondary"
                     android:textSize="12sp"
                     tools:text="Sep 22" />
@@ -79,38 +74,38 @@
                 app:layout_constraintTop_toTopOf="parent"
                 tools:src="@drawable/ic_condition_clear_sky" />
 
-            <!-- Column 3: Weather Description (Flexible Width) -->
+            <!-- The words for the weather have a line of their own under the temperatures: beside them there is no room -->
             <TextView
                 android:id="@+id/tvWeatherDesc"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:layout_marginEnd="8dp"
-                android:ellipsize="end"
-                android:maxLines="1"
+                android:layout_marginTop="2dp"
+                android:gravity="end"
                 android:textColor="@color/text_secondary"
                 android:textSize="13sp"
                 app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/layoutTemps"
+                app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toEndOf="@id/ivWeatherIcon"
-                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintTop_toBottomOf="@id/layoutTemps"
                 tools:text="Mainly Clear" />
 
-            <!-- Column 5: High & Low Temps (Fixed Width Column Alignment) -->
+            <!-- Column 3: High & Low Temps (as wide in every row) -->
             <LinearLayout
                 android:id="@+id/layoutTemps"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                app:layout_constraintBottom_toBottomOf="parent"
+                app:layout_constraintBottom_toTopOf="@id/tvWeatherDesc"
                 app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                app:layout_constraintTop_toTopOf="parent"
+                app:layout_constraintVertical_chainStyle="packed">
 
                 <!-- High Temp -->
                 <TextView
                     android:id="@+id/tvTempHigh"
-                    android:layout_width="52dp"
+                    android:layout_width="52sp"
                     android:layout_height="wrap_content"
                     android:background="@drawable/bg_temp_high"
                     android:gravity="center"
@@ -123,7 +118,7 @@
                 <!-- Low Temp -->
                 <TextView
                     android:id="@+id/tvTempMin"
-                    android:layout_width="52dp"
+                    android:layout_width="52sp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:background="@drawable/bg_temp_low"
@@ -156,10 +151,9 @@
                 android:background="@color/divider_color" />
 
             <!-- Row 1: Moon Phase & Total Daylight -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="horizontal">
+                android:layout_height="wrap_content">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -211,14 +205,13 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Row 2: Sunrise & Sunset Times + Wind & UV Index -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -270,14 +263,13 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Row 3: Sun & Moon Azimuth Degrees -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -329,14 +321,13 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
             <!-- Row 4: Precipitation Sum & Probability -->
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="10dp"
-                android:orientation="horizontal">
+                android:layout_marginTop="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
@@ -388,7 +379,7 @@
 
                 </LinearLayout>
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
         </LinearLayout>
 

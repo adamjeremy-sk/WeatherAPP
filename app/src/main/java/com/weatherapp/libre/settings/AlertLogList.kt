@@ -1,17 +1,19 @@
 // The entries of the alert log on screen: their rows, and the sorting, filtering and clearing that change them.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.ControlColours
+import com.weatherapp.libre.WholeWordsTextView
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.view.Gravity
 import android.view.View
 import android.widget.LinearLayout
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.alerts.AlertLogEntry
 import com.weatherapp.libre.alerts.AlertTime
+import com.weatherapp.libre.showInColours
 import com.weatherapp.theme.ColorPalette
 import kotlinx.coroutines.launch
 
@@ -93,7 +95,7 @@ class AlertLogList(
 
         val row1 = createTitleRow(entry, density)
 
-        val eventTv = TextView(activity).apply {
+        val eventTv = WholeWordsTextView(activity).apply {
             text = com.weatherapp.libre.alerts.eventNameShown(activity, entry.alertEvent)
             setTextColor(palette.textPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
@@ -116,7 +118,7 @@ class AlertLogList(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val locTv = TextView(activity).apply {
+        val locTv = WholeWordsTextView(activity).apply {
             text = entry.locationName
             setTextColor(palette.textPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -127,16 +129,14 @@ class AlertLogList(
         row1.addView(locTv)
 
         if (entry.isTest) {
-            val testBadge = TextView(activity).apply {
+            val testBadge = WholeWordsTextView(activity).apply {
                 text = activity.getString(com.weatherapp.libre.R.string.alert_log_test_badge)
-                setTextColor(Color.WHITE)
-                setBackgroundColor(palette.tempHigh)
                 setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 10f)
                 setPadding((4 * density).toInt(), (2 * density).toInt(), (4 * density).toInt(), (2 * density).toInt())
                 val bg = android.graphics.drawable.GradientDrawable()
-                bg.setColor(palette.tempHigh)
                 bg.cornerRadius = 4 * density
                 background = bg
+                ControlColours(palette).badge(this, palette.tempHigh)
             }
             row1.addView(testBadge)
         }
@@ -156,14 +156,14 @@ class AlertLogList(
             layoutParams = lp
         }
         val timeStr = java.time.Instant.ofEpochMilli(entry.timestampUtc).atZone(zoneId).format(formatter)
-        val timeTv = TextView(activity).apply {
+        val timeTv = WholeWordsTextView(activity).apply {
             text = timeStr
             setTextColor(palette.textSecondary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
             val lp = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f)
             layoutParams = lp
         }
-        val sevTv = TextView(activity).apply {
+        val sevTv = WholeWordsTextView(activity).apply {
             text = severityText(entry.severity)
             setTextColor(palette.textSecondary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12f)
@@ -239,7 +239,7 @@ class AlertLogList(
     }
 
     fun confirmClear() {
-        val dialog = android.app.AlertDialog.Builder(activity)
+        val dialog = MaterialAlertDialogBuilder(activity)
             .setTitle(activity.getString(com.weatherapp.libre.R.string.alert_log_clear))
             .setMessage(activity.getString(com.weatherapp.libre.R.string.alert_log_clear_confirm))
             .setPositiveButton(com.weatherapp.libre.R.string.btn_ok) { _, _ ->
@@ -252,6 +252,6 @@ class AlertLogList(
             }
             .setNegativeButton(android.R.string.cancel, null)
             .create()
-        dialog.show()
+        dialog.showInColours(palette)
     }
 }

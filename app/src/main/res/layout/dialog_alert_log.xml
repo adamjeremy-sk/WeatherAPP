@@ -49,14 +49,12 @@
     </com.google.android.material.card.MaterialCardView>
 
     <!-- Toolbar -->
-    <LinearLayout
+    <com.weatherapp.libre.StackingRow
         android:id="@+id/layoutToolbar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
         android:paddingHorizontal="16dp"
         android:paddingVertical="8dp"
-        android:weightSum="3"
         android:gravity="center">
 
         <Button
@@ -109,7 +107,7 @@
             android:gravity="center"
             android:textAllCaps="false"
             app:backgroundTint="@null" />
-    </LinearLayout>
+    </com.weatherapp.libre.StackingRow>
 
     <ScrollView
         android:layout_width="match_parent"

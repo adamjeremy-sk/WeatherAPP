@@ -6,13 +6,14 @@ import android.content.res.ColorStateList
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.core.graphics.ColorUtils
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.NotificationPermission
 import com.weatherapp.libre.alerts.workers.RestartNotifications
 import com.weatherapp.libre.databinding.DialogAlertsSettingsBinding
+import com.weatherapp.libre.keepWordsWhole
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 
@@ -38,8 +39,9 @@ class AlertSettingsScreen(
         setUpSolarLeadTime(dialogBinding)
         setUpLunarLeadTime(dialogBinding)
         setUpTestAlertCard(activity, locationPreferences, dialogBinding)
-        styleAlertSwitch(dialogBinding, palette)
         setUpAlertSwitch(dialogBinding)
+        ControlColours(palette).colourAll(dialogBinding.root)
+        dialogBinding.btnSendTestAlert.keepWordsWhole()
 
         trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {
@@ -83,10 +85,8 @@ class AlertSettingsScreen(
         dialogBinding.tvTestAlertTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvTestAlertDesc.setTextColor(palette.textSecondary)
 
-        dialogBinding.etSolarLeadMins.setTextColor(palette.textPrimary)
         dialogBinding.etSolarLeadMins.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
 
-        dialogBinding.etLunarLeadMins.setTextColor(palette.textPrimary)
         dialogBinding.etLunarLeadMins.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
     }
 
@@ -118,19 +118,6 @@ class AlertSettingsScreen(
                 }
             }
         })
-    }
-
-    private fun styleAlertSwitch(dialogBinding: DialogAlertsSettingsBinding, palette: ColorPalette) {
-        val thumbStates = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val thumbColors = intArrayOf(palette.brandPrimary, palette.dividerColor)
-        dialogBinding.switchAlerts.thumbTintList = ColorStateList(thumbStates, thumbColors)
-
-        val trackStates = arrayOf(intArrayOf(android.R.attr.state_checked), intArrayOf())
-        val trackColors = intArrayOf(
-            ColorUtils.setAlphaComponent(palette.brandPrimary, 128),
-            ColorUtils.setAlphaComponent(palette.dividerColor, 128)
-        )
-        dialogBinding.switchAlerts.trackTintList = ColorStateList(trackStates, trackColors)
     }
 
     private fun setUpAlertSwitch(dialogBinding: DialogAlertsSettingsBinding) {

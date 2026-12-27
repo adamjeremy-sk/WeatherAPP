@@ -228,7 +228,7 @@ abstract class TimeFormatCases(private val is24Hour: Boolean) {
             screen.phoneIn("America/Edmonton")
             screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
             screen.open()
-            expectForm("today card, now", screen.text(R.id.tvSelectedDateHeader))
+            expectForm("today card, now", screen.line(InlineSubTab.CURRENT))
             screen.tap(InlineSubTab.HOURLY)
             val hours = screen.rowsOf(R.id.rvInlineHourly).flatten().filter { ':' in it }
             expectForm("hourly list", hours.joinToString(" "))
@@ -238,7 +238,7 @@ abstract class TimeFormatCases(private val is24Hour: Boolean) {
             screen.preferences.saveCacheTtlEnabled(true)
             screen.open()
             screen.awaitFailedLoad()
-            expectForm("forecast from", screen.text(R.id.tvSelectedDateHeader))
+            expectForm("forecast from", screen.line(InlineSubTab.CURRENT))
             screen.main.findViewById<View>(R.id.layoutHeroSection).performClick()
             expectForm("dialog about the data", dialogText())
             screen.main.findViewById<View>(R.id.layoutMetricMoon).performClick()
@@ -269,8 +269,7 @@ abstract class TimeFormatCases(private val is24Hour: Boolean) {
         val view = manager.getViewFor(id)
         val lines = mapOf(
             "sunrise" to R.id.tv_widget_sunrise,
-            // With AM and PM the sunset is on the second line of the sunrise's view
-            "sunset" to if (is24Hour) R.id.tv_widget_sunset else R.id.tv_widget_sunrise, "moonrise" to R.id.tv_widget_moonrise,
+            "sunset" to R.id.tv_widget_sunset, "moonrise" to R.id.tv_widget_moonrise,
             "moonset" to R.id.tv_widget_moonset, "transit and nadir" to R.id.tv_widget_lunar_timings,
             "dark sky" to R.id.tv_widget_dark_sky_period
         )

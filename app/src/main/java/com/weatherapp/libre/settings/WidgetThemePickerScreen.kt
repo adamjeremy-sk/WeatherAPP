@@ -1,15 +1,16 @@
 // The widget theme picker: the light and dark themes, one of which the widgets can have as their own.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.app.Dialog
 import android.content.res.ColorStateList
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.WidgetPreferences
@@ -46,6 +47,7 @@ class WidgetThemePickerScreen(
 
         populateThemeGroup(dialogBinding.layoutLightThemes, lightModes(), currentCustomMode, palette, radioButtons, onPick)
         populateThemeGroup(dialogBinding.layoutDarkThemes, darkModes(), currentCustomMode, palette, radioButtons, onPick)
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         trackDialog(dialog)
         dialog.show()
@@ -148,14 +150,14 @@ class WidgetThemePickerScreen(
             layoutParams = lp
         }
 
-        val titleTv = TextView(activity).apply {
+        val titleTv = WholeWordsTextView(activity).apply {
             text = activity.getString(info.first)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
             setTextColor(palette.textPrimary)
         }
 
-        val descTv = TextView(activity).apply {
+        val descTv = WholeWordsTextView(activity).apply {
             text = activity.getString(info.second)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
             setTextColor(palette.textSecondary)

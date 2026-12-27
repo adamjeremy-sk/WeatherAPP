@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.play.core.appupdate.AppUpdateManagerFactory
 import com.google.android.play.core.install.model.UpdateAvailability
+import com.weatherapp.theme.BoutiqueThemeEngine
 
 class AppUpdateManager(
     private val activity: AppCompatActivity,
@@ -66,7 +67,7 @@ class AppUpdateManager(
                 dialog.dismiss()
             }
             .create()
-        dialog.show()
+        dialog.showInColours(palette())
     }
 
     private fun showUpToDatePrompt() {
@@ -79,7 +80,7 @@ class AppUpdateManager(
                 dialog.dismiss()
             }
             .create()
-        dialog.show()
+        dialog.showInColours(palette())
     }
 
     private fun showCheckUpdateFallbackDialog() {
@@ -96,7 +97,7 @@ class AppUpdateManager(
                 dialog.dismiss()
             }
             .create()
-        dialog.show()
+        dialog.showInColours(palette())
     }
 
     fun show500LaunchMilestoneDialog() {
@@ -118,8 +119,10 @@ class AppUpdateManager(
                 dialog.dismiss()
             }
             .create()
-        dialog.show()
+        dialog.showInColours(palette())
     }
+
+    private fun palette() = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
 
     fun openPlayStorePage() {
         val packageName = activity.packageName

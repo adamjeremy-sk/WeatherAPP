@@ -104,8 +104,8 @@ class AlertSettingsScreenTest : MainScreenSettingsTestBase() {
             assertEquals(palette().surfaceCardSecondary, dialog.field(id).backgroundTintList!!.defaultColor)
         }
         val switch = dialog.findViewById<androidx.appcompat.widget.SwitchCompat>(R.id.switchAlerts)
-        assertEquals(palette().brandPrimary, switch.thumbTintList!!.getColorForState(intArrayOf(android.R.attr.state_checked), 0))
-        assertEquals(palette().dividerColor, switch.thumbTintList!!.defaultColor)
+        assertEquals(palette().brandPrimary, switch.trackTintList!!.getColorForState(intArrayOf(android.R.attr.state_enabled, android.R.attr.state_checked), 0))
+        assertEquals(palette().textSecondary, switch.thumbTintList!!.getColorForState(intArrayOf(android.R.attr.state_enabled), 0))
     }
 
     @Test

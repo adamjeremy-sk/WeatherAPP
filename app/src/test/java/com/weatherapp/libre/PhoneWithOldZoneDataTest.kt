@@ -81,7 +81,7 @@ class PhoneWithOldZoneDataTest {
         main.open()
         main.await("the end of a load") { main.main.binding.pbLoading.visibility == View.GONE }
 
-        assertEquals("Forecast from Wed, Jan 14 • 1:30 PM", main.text(R.id.tvSelectedDateHeader))
+        assertEquals("Forecast from Wed, Jan 14 • 1:30 PM", main.line(InlineSubTab.CURRENT))
     }
 
     /** The temperature of an hour of [forecastJson] is that hour of the day, so a row must stand at it. */

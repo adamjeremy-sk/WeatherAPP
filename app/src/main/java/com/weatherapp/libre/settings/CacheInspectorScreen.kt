@@ -1,21 +1,21 @@
 // The cached-data inspector: a row for each thing the app has cached, and the button that clears them all.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.app.Dialog
 import android.content.res.ColorStateList
-import android.graphics.Color
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.libre.InspectedCacheEntry
 import com.weatherapp.libre.CacheInspector
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.theme.BoutiqueThemeEngine
@@ -69,7 +69,7 @@ class CacheInspectorScreen(
         val entries = CacheInspector.inspectAll(activity)
 
         if (entries.isEmpty()) {
-            val tvEmpty = TextView(activity).apply {
+            val tvEmpty = WholeWordsTextView(activity).apply {
                 text = activity.getString(R.string.msg_no_cached_files_found)
                 setTextColor(palette.textSecondary)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
@@ -109,7 +109,7 @@ class CacheInspectorScreen(
         }
         btnBack.setOnClickListener { onBack() }
 
-        val tvTitle = TextView(activity).apply {
+        val tvTitle = WholeWordsTextView(activity).apply {
             text = activity.getString(R.string.title_cached_data_inspector)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -143,7 +143,7 @@ class CacheInspectorScreen(
 
         val rowHeader = createEntryHeader(entry, palette, density)
 
-        val snippetTv = TextView(activity).apply {
+        val snippetTv = WholeWordsTextView(activity).apply {
             text = entry.snippet
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(palette.textSecondary)
@@ -171,19 +171,18 @@ class CacheInspectorScreen(
             gravity = Gravity.CENTER_VERTICAL
         }
 
-        val sourceBadge = TextView(activity).apply {
+        val sourceBadge = WholeWordsTextView(activity).apply {
             text = entry.source.uppercase(Locale.getDefault())
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
-            setTextColor(Color.WHITE)
             setPadding((6 * density).toInt(), (2 * density).toInt(), (6 * density).toInt(), (2 * density).toInt())
             val bg = android.graphics.drawable.GradientDrawable()
-            bg.setColor(palette.brandPrimary)
             bg.cornerRadius = 4 * density
             background = bg
+            ControlColours(palette).badge(this, palette.brandPrimary)
         }
 
-        val keyTv = TextView(activity).apply {
+        val keyTv = WholeWordsTextView(activity).apply {
             text = entry.key
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -193,7 +192,7 @@ class CacheInspectorScreen(
             layoutParams = lp
         }
 
-        val sizeTv = TextView(activity).apply {
+        val sizeTv = WholeWordsTextView(activity).apply {
             text = activity.getString(R.string.cache_bytes_format, entry.sizeBytes)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(palette.textSecondary)
@@ -209,8 +208,7 @@ class CacheInspectorScreen(
         // Clear All Cache Button at bottom
         val btnClearAll = com.google.android.material.button.MaterialButton(activity).apply {
             text = activity.getString(R.string.btn_clear_all_cache)
-            setBackgroundColor(palette.tempHigh)
-            setTextColor(Color.WHITE)
+            ControlColours(palette, palette.backgroundLight).fill(this, palette.tempHigh)
             val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
             lp.setMargins((16 * density).toInt(), (8 * density).toInt(), (16 * density).toInt(), (16 * density).toInt())
             layoutParams = lp

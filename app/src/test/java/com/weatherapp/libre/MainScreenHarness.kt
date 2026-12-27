@@ -207,14 +207,17 @@ class MainScreenHarness {
 
     fun text(id: Int): String = main.findViewById<TextView>(id).text.toString()
 
-    /** The page of a section, by its view id. */
-    fun page(section: InlineSubTab): View = main.findViewById(PAGE_IDS.getValue(section))
+    /** The page of a section, by its view id; for [InlineSubTab.CURRENT] what its row opens and closes. */
+    fun page(section: InlineSubTab): View = main.findViewById(PAGE_IDS[section] ?: R.id.layoutCurrentWeather)
 
     /** The row of a section: the view just above its page. */
     fun row(section: InlineSubTab): View = (page(section).parent as ViewGroup).let { it.getChildAt(it.indexOfChild(page(section)) - 1) }
 
     /** What the user taps of the row, and what a screen reader reads. */
     fun button(section: InlineSubTab): View = row(section).findViewById(R.id.layoutSectionButton)
+
+    /** The second line of the row: its key fact, or the date and time of the open current weather. */
+    fun line(section: InlineSubTab): String = row(section).findViewById<TextView>(R.id.tvSectionFact).text.toString()
 
     fun tap(section: InlineSubTab) {
         assertTrue("$section has no row", row(section).visibility == View.VISIBLE && button(section).performClick())

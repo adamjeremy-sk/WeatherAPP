@@ -5,6 +5,7 @@ import android.app.DatePickerDialog
 import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateFormat
+import android.view.ContextThemeWrapper
 import android.view.KeyEvent
 import android.view.MotionEvent
 import android.view.View
@@ -191,8 +192,12 @@ class MainActivity : AppCompatActivity() {
 
         val subTabName = intent.getStringExtra(WeatherWidgetProvider.EXTRA_WIDGET_SUBTAB)
         InlineSubTab.entries.firstOrNull { it.name == subTabName }?.let { subTab ->
-            // The current weather is always there, at the top.
-            if (subTab == InlineSubTab.CURRENT) mainSections.goToTop() else mainSections.openAndScroll(subTab)
+            if (subTab == InlineSubTab.CURRENT) {
+                mainSections.openCurrent()
+                mainSections.goToTop()
+            } else {
+                mainSections.openAndScroll(subTab)
+            }
         }
 
         intent.removeExtra(WeatherWidgetProvider.EXTRA_WIDGET_TAB_INDEX)
@@ -298,8 +303,9 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<android.view.View>(R.id.layoutInlineDateClickable)?.setOnClickListener {
             val currDate = astronomyManager.inlineGoldenDate
+            val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
             val datePickerDialog = DatePickerDialog(
-                this,
+                ContextThemeWrapper(this, palette.datePickerTheme()),
                 { _, yr, monthIdx, dayOfMonth ->
                     astronomyManager.inlineGoldenDate = LocalDate.of(yr, monthIdx + 1, dayOfMonth)
                     astronomyManager.updateInlineGoldenHourDisplay()
@@ -337,7 +343,7 @@ class MainActivity : AppCompatActivity() {
         hourlyDisplayManager.setupRecyclerView()
         weatherDisplayManager.hourlyDisplayManager = hourlyDisplayManager
         astronomyManager.hourlyDisplayManager = hourlyDisplayManager
-        mainSections = MainSections(this, binding, locationPreferences.menu) { section ->
+        mainSections = MainSections(this, binding, locationPreferences.menu, onCurrentClosed = easterEggManager::stopEffects) { section ->
             astronomyManager.switchInlineSubTab(section, weatherDisplayManager.currentLocation, weatherDisplayManager.locationTimezone)
         }
         astronomyManager.sections = mainSections
@@ -379,6 +385,7 @@ class MainActivity : AppCompatActivity() {
                     if (i >= locationPreferences.getTabCount()) return@showRecentLocationsDialog
                     locationPreferences.saveTabLocation(i, selectedLoc)
                     tab.text = selectedLoc.name
+                    binding.tabLayoutLocations.giveNamesRoom()
                     afterTabsChanged(this@MainActivity)
                     if (shouldReloadAfterTabEdit(i, locationPreferences.getActiveTabIndex())) {
                         loadTabData(i)
@@ -395,6 +402,8 @@ class MainActivity : AppCompatActivity() {
             override fun onTabUnselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
             override fun onTabReselected(tab: com.google.android.material.tabs.TabLayout.Tab) {}
         })
+
+        binding.tabLayoutLocations.giveNamesRoom()
 
         selectTab(locationPreferences.getActiveTabIndex().coerceIn(0, tabCount - 1))
 

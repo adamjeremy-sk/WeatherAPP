@@ -8,6 +8,7 @@ import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.theme.BoutiqueThemeEngine
 
@@ -59,13 +60,7 @@ class AlertLogScreen(
         val layoutEntries = view.findViewById<LinearLayout>(com.weatherapp.libre.R.id.layoutAlertLogEntries)
 
         // Palette wiring
-        btnSort.setTextColor(palette.textPrimary)
-        btnFilter.setTextColor(palette.textPrimary)
-        btnClear.setTextColor(palette.textPrimary)
-
-        btnSort.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        btnFilter.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        btnClear.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
+        ControlColours(palette).colourAll(view)
 
         val list = AlertLogList(activity, palette, layoutEntries)
 

@@ -138,6 +138,7 @@ class WidgetSyncWorker(
             )
 
             val remoteViews = RemoteViews(context.packageName, layoutId)
+            val crowding = crowding(context, appWidgetManager, appWidgetId, layoutId)
 
             val palettes = widgetPalettes(context, widgetPrefs, locationPreferences)
             bindWidgetColors(remoteViews, layoutId, palettes, widgetPrefs.getWidgetOpacity())
@@ -156,7 +157,7 @@ class WidgetSyncWorker(
                 val condText = WeatherCodeUtils.getWeatherDescription(context, weatherCode)
 
                 remoteViews.setImageViewResource(R.id.iv_widget_condition_icon, condIconRes)
-                remoteViews.setTextViewText(R.id.tv_widget_condition, condText)
+                remoteViews.setCondition(layoutId, condText, crowding)
 
                 val (maxTemp, minTemp) = todayHighLow(response, clock)
                 val highLow = context.getString(
@@ -195,10 +196,9 @@ class WidgetSyncWorker(
                 val sunriseStr = formatInstantTime(context, solarLighting.sunriseBeforeNoon?.instantUtc, zoneId)
                 val sunsetStr = formatInstantTime(context, solarLighting.sunsetAfterNoon?.instantUtc, zoneId)
 
-                val withAmPm = !DateFormat.is24HourFormat(context)
                 val sunriseText = solarLighting.sunriseBeforeNoon?.let { "↑ $sunriseStr" }
                 val sunsetText = solarLighting.sunsetAfterNoon?.let { "↓ $sunsetStr" }
-                remoteViews.setTimePair(R.id.tv_widget_sunrise, R.id.tv_widget_sunset, sunriseText, sunsetText, withAmPm)
+                remoteViews.setTimePair(R.id.tv_widget_sunrise, R.id.tv_widget_sunset, sunriseText, sunsetText)
 
                 // Compute Active Natural Light Period (2x1, 4x1, 4x2)
                 if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
@@ -210,12 +210,7 @@ class WidgetSyncWorker(
                         "astronomical twilight" -> context.getString(R.string.widget_phase_astronomical_twilight)
                         else -> activePhase?.getDisplayName(context)
                     }
-                    if (!activePhaseLabel.isNullOrEmpty()) {
-                        remoteViews.setTextViewText(R.id.tv_widget_natural_light_period, activePhaseLabel)
-                        remoteViews.setViewVisibility(R.id.tv_widget_natural_light_period, View.VISIBLE)
-                    } else {
-                        remoteViews.setViewVisibility(R.id.tv_widget_natural_light_period, View.GONE)
-                    }
+                    remoteViews.setNaturalLight(layoutId, activePhaseLabel?.ifEmpty { null })
                 }
 
                 // Solunar calculations for 2x1, 4x1 & 4x2 (Moonrise & Moonset)
@@ -237,8 +232,7 @@ class WidgetSyncWorker(
                     val moonsetText = todaySolunar?.moonset?.let {
                         if (is2x1) "↓ $setStr" else context.getString(R.string.widget_labeled_value, context.getString(R.string.label_moonset), setStr)
                     }
-                    // The other widgets have a line for each
-                    remoteViews.setTimePair(R.id.tv_widget_moonrise, R.id.tv_widget_moonset, moonriseText, moonsetText, is2x1 && withAmPm)
+                    remoteViews.setTimePair(R.id.tv_widget_moonrise, R.id.tv_widget_moonset, moonriseText, moonsetText)
 
                     // 4x2 Feature Toggles & Lunar Timings Row
                     if (layoutId == R.layout.widget_layout_4x2) {
@@ -277,7 +271,7 @@ class WidgetSyncWorker(
 
                         // The category of the key fact of the main page; the widget has no room for its hours
                         val nightFact = if (showNightVis) {
-                            val inputs = FactInputs(location, zoneId, response, unitSystem, !withAmPm, now)
+                            val inputs = FactInputs(location, zoneId, response, unitSystem, DateFormat.is24HourFormat(context), now)
                             nightVisibilityFact(context, NightVisibilityManager(), inputs)
                         } else {
                             null
@@ -310,7 +304,7 @@ class WidgetSyncWorker(
             } else {
                 remoteViews.setTextViewText(R.id.tv_widget_temp, "--")
                 val isLoading = !isAfterSync && isWidgetSyncPending(context)
-                remoteViews.setTextViewText(R.id.tv_widget_condition, context.getString(if (isLoading) R.string.widget_loading else R.string.widget_no_data))
+                remoteViews.setCondition(layoutId, context.getString(if (isLoading) R.string.widget_loading else R.string.widget_no_data), crowding)
                 remoteViews.setTextViewText(R.id.tv_widget_high_low, "--")
                 remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.GONE)
                 remoteViews.setViewVisibility(R.id.tv_widget_sunset, View.GONE)
@@ -322,6 +316,8 @@ class WidgetSyncWorker(
                 remoteViews.setViewVisibility(R.id.tv_widget_moonset, View.GONE)
                 remoteViews.setViewVisibility(R.id.tv_widget_dark_sky_period, View.GONE)
             }
+
+            remoteViews.leaveOutWhatHasNoRoom(layoutId, crowding)
 
             // Configure Tab Pills (for 4x2 and 4x1)
             if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1) {

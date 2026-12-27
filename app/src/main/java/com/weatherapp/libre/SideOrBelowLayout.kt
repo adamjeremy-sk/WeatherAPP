@@ -6,12 +6,21 @@ import android.util.AttributeSet
 import android.view.View
 import android.view.ViewGroup
 
-/** For exactly two views. Beside the text the second one stands at the end of the line; under it, at its start. */
+/** For exactly two views. Beside the text the second one stands at the end of the line, or follows it (`secondFollows`); under it, at its start. */
 class SideOrBelowLayout @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : ViewGroup(context, attrs) {
 
     private val text: View get() = getChildAt(0)
     private val second: View get() = getChildAt(1)
     private var isBelow = false
+    private val follows: Boolean
+    private val gap: Int
+
+    init {
+        val values = context.obtainStyledAttributes(attrs, R.styleable.SideOrBelowLayout)
+        follows = values.getBoolean(R.styleable.SideOrBelowLayout_secondFollows, false)
+        gap = values.getDimensionPixelSize(R.styleable.SideOrBelowLayout_gapBeside, 0)
+        values.recycle()
+    }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
@@ -20,10 +29,13 @@ class SideOrBelowLayout @JvmOverloads constructor(context: Context, attrs: Attri
 
         val hasSecond = second.visibility != GONE
         if (hasSecond) measure(second, width, MeasureSpec.AT_MOST)
-        val secondWidth = if (hasSecond) second.measuredWidth else 0
+        val secondWidth = if (hasSecond) second.measuredWidth + gap else 0
         measure(text, 0, MeasureSpec.UNSPECIFIED) // on one line
         isBelow = hasSecond && text.measuredWidth + secondWidth > width
-        measure(text, if (isBelow) width else width - secondWidth, MeasureSpec.EXACTLY)
+        if (follows && hasSecond) {
+            if (isBelow) measure(second, width, MeasureSpec.EXACTLY) else measure(second, width - gap - text.measuredWidth, MeasureSpec.EXACTLY)
+        }
+        measure(text, if (isBelow) width else if (follows) text.measuredWidth else width - secondWidth, MeasureSpec.EXACTLY)
 
         val secondHeight = if (hasSecond) second.measuredHeight else 0
         val height = if (isBelow) text.measuredHeight + secondHeight else maxOf(text.measuredHeight, secondHeight)

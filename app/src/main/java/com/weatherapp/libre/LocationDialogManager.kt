@@ -2,14 +2,12 @@ package com.weatherapp.libre
 
 import com.weatherapp.theme.BoutiqueThemeEngine
 import android.app.Dialog
-import android.content.res.ColorStateList
 import android.util.TypedValue
 import android.view.View
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.EditText
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import androidx.core.widget.addTextChangedListener
@@ -59,17 +57,9 @@ class LocationDialogManager(
         dialogBinding.tvChooseLocationTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvChooseLocationDesc.setTextColor(palette.textSecondary)
 
-        dialogBinding.etSearchLocation.setTextColor(palette.textPrimary)
-        dialogBinding.etSearchLocation.setHintTextColor(palette.textSecondary)
-
-        dialogBinding.tilSearch.setHintTextColor(ColorStateList.valueOf(palette.textSecondary))
-        dialogBinding.tilSearch.defaultHintTextColor = ColorStateList.valueOf(palette.textSecondary)
-        dialogBinding.tilSearch.setBoxStrokeColorStateList(ColorStateList.valueOf(palette.dividerColor))
-        dialogBinding.tilSearch.setStartIconTintList(ColorStateList.valueOf(palette.textSecondary))
-        dialogBinding.tilSearch.setEndIconTintList(ColorStateList.valueOf(palette.textSecondary))
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         dialogBinding.tvEmptySearch.setTextColor(palette.textSecondary)
-        dialogBinding.btnCloseDialog.setTextColor(palette.brandPrimary)
 
         val searchAdapter = LocationSearchAdapter(palette) { selected ->
             locationPreferences.saveLastUsedLocation(selected)
@@ -162,12 +152,16 @@ class LocationDialogManager(
         dialogBinding.root.setBackgroundColor(palette.surfaceCard)
         dialogBinding.tvRecentTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvRecentDesc.setTextColor(palette.textSecondary)
+        dialogBinding.divider1.setBackgroundColor(palette.dividerColor)
+        dialogBinding.divider2.setBackgroundColor(palette.dividerColor)
+
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         dialogBinding.layoutRecentList.removeAllViews()
         val density = activity.resources.displayMetrics.density
 
         for (loc in recentLocations) {
-            val tv = TextView(activity).apply {
+            val tv = WholeWordsTextView(activity).apply {
                 text = "${loc.name}, ${loc.regionAndCountryText(activity)}"
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 typeface = android.graphics.Typeface.DEFAULT_BOLD

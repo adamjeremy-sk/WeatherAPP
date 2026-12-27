@@ -9,6 +9,7 @@ import android.widget.Toast
 import androidx.activity.ComponentDialog
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.databinding.DialogCacheSettingsBinding
@@ -60,6 +61,7 @@ class CacheSettingsScreen(
             locationPreferences.saveCacheTtlEnabled(isChecked)
         }
         showTtlOptions(dialog, dialogBinding, palette)
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {

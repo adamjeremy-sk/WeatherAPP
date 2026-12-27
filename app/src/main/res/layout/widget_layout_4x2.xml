@@ -44,17 +44,13 @@
 
                 <TextView
                     android:id="@+id/tv_pill_text_0"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    style="@style/WidgetLine.Tab"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    tools:text="Tab 1"
-                    android:textColor="@android:color/black"
                     android:textSize="11sp"
-                    android:textStyle="bold" />
+                    android:autoSizeMaxTextSize="11sp"
+                    android:textStyle="bold"
+                    tools:text="Tab 1" />
             </FrameLayout>
 
             <FrameLayout
@@ -74,16 +70,12 @@
 
                 <TextView
                     android:id="@+id/tv_pill_text_1"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    style="@style/WidgetLine.Tab"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    tools:text="Tab 2"
-                    android:textColor="@android:color/black"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:autoSizeMaxTextSize="11sp"
+                    tools:text="Tab 2" />
             </FrameLayout>
 
             <FrameLayout
@@ -103,16 +95,12 @@
 
                 <TextView
                     android:id="@+id/tv_pill_text_2"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    style="@style/WidgetLine.Tab"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    tools:text="Tab 3"
-                    android:textColor="@android:color/black"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:autoSizeMaxTextSize="11sp"
+                    tools:text="Tab 3" />
             </FrameLayout>
 
             <FrameLayout
@@ -131,16 +119,12 @@
 
                 <TextView
                     android:id="@+id/tv_pill_text_3"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center"
-                    android:ellipsize="end"
-                    android:maxLines="1"
+                    style="@style/WidgetLine.Tab"
                     android:paddingStart="4dp"
                     android:paddingEnd="4dp"
-                    tools:text="Tab 4"
-                    android:textColor="@android:color/black"
-                    android:textSize="11sp" />
+                    android:textSize="11sp"
+                    android:autoSizeMaxTextSize="11sp"
+                    tools:text="Tab 4" />
             </FrameLayout>
         </LinearLayout>
 
@@ -160,78 +144,56 @@
                 android:gravity="center_vertical"
                 android:layout_marginTop="0dp">
 
-                <!-- Left Region: Icon + Arrow Sun Times, Condition, High/Low (weight = 1) -->
+                <!-- Left Region: Icon + Arrow Sun Times, under them Condition and High/Low (weight = 1) -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical">
+                    android:orientation="vertical">
 
-                    <!-- Condition Icon -->
-                    <ImageView
-                        android:id="@+id/iv_widget_condition_icon"
-                        android:importantForAccessibility="no"
-                        android:layout_width="32dp"
-                        android:layout_height="32dp"
-                        android:layout_marginEnd="6dp"
-                        tools:src="@drawable/ic_condition_partly_cloudy" />
-
-                    <!-- Left Vertical Column: Arrow Sun Times, Condition, High/Low -->
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
+                        android:layout_width="match_parent"
+                        android:layout_height="32dp"
+                        android:orientation="horizontal">
 
-                        <!-- Abbreviated Arrow Sun Times Row -->
+                        <ImageView
+                            android:id="@+id/iv_widget_condition_icon"
+                            android:importantForAccessibility="no"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:layout_marginEnd="4dp"
+                            tools:src="@drawable/ic_condition_partly_cloudy" />
+
                         <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:gravity="center_vertical">
+                            android:id="@+id/layout_widget_times"
+                            android:layout_width="0dp"
+                            android:layout_height="match_parent"
+                            android:layout_weight="1"
+                            android:gravity="center_vertical"
+                            android:orientation="vertical">
 
                             <TextView
                                 android:id="@+id/tv_widget_sunrise"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textColor="@android:color/black"
-                                android:textSize="10sp"
-                                android:layout_marginEnd="6dp" />
+                                style="@style/WidgetLine"
+                                tools:text="↑ 7:57 AM" />
 
                             <TextView
                                 android:id="@+id/tv_widget_sunset"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:ellipsize="end"
-                                android:maxLines="1"
-                                android:textColor="@android:color/black"
-                                android:textSize="10sp" />
+                                style="@style/WidgetLine"
+                                tools:text="↓ 6:40 PM" />
                         </LinearLayout>
-
-                        <TextView
-                            android:id="@+id/tv_widget_condition"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:text="@string/widget_loading"
-                            tools:text="Partly Cloudy"
-                            android:textColor="@android:color/black"
-                            android:textSize="10sp" />
-
-                        <TextView
-                            android:id="@+id/tv_widget_high_low"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            tools:text="H: 22° / L: 12°"
-                            android:textColor="@android:color/black"
-                            android:textSize="10sp" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/tv_widget_condition"
+                        style="@style/WidgetLine"
+                        android:text="@string/widget_loading"
+                        tools:text="Partly Cloudy" />
+
+                    <TextView
+                        android:id="@+id/tv_widget_high_low"
+                        style="@style/WidgetLine"
+                        tools:text="H: 22° / L: 12°" />
                 </LinearLayout>
 
                 <!-- Middle Region: Temp (weight = 0.8) -->
@@ -247,7 +209,7 @@
                     android:textColor="@android:color/black"
                     android:textStyle="bold"
                     android:autoSizeTextType="uniform"
-                    android:autoSizeMinTextSize="24sp"
+                    android:autoSizeMinTextSize="18dp"
                     android:autoSizeMaxTextSize="54sp"
                     android:autoSizeStepGranularity="1sp"
                     android:layout_marginStart="4dp"
@@ -255,58 +217,50 @@
 
                 <!-- Right Region: Moonrise, Moonset, Natural Light & Moon Phase (weight = 1.2, for "10:56 AM" after its French label) -->
                 <LinearLayout
+                    android:id="@+id/layout_widget_moon"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1.2"
-                    android:orientation="vertical"
-                    android:gravity="end">
+                    android:orientation="vertical">
 
                     <TextView
                         android:id="@+id/tv_widget_moonrise"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textSize="10sp" />
+                        style="@style/WidgetLine"
+                        android:gravity="end|center_vertical"
+                        tools:text="Moonrise: 7:57 PM" />
 
                     <TextView
                         android:id="@+id/tv_widget_moonset"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textSize="10sp" />
+                        style="@style/WidgetLine"
+                        android:gravity="end|center_vertical"
+                        tools:text="Moonset: 6:40 AM" />
 
                     <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:gravity="end|center_vertical"
-                        android:layout_gravity="end">
+                        android:layout_width="match_parent"
+                        android:layout_height="13.5sp"
+                        android:layout_weight="13.5"
+                        android:orientation="horizontal">
 
                         <TextView
                             android:id="@+id/tv_widget_natural_light_period"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            android:textColor="@android:color/black"
-                            android:textSize="10sp"
+                            style="@style/WidgetLine"
+                            android:layout_width="0dp"
+                            android:layout_marginEnd="2dp"
+                            android:layout_weight="1"
+                            android:layout_height="match_parent"
+                            android:gravity="end|center_vertical"
                             android:textStyle="bold"
-                            android:layout_marginEnd="4dp" />
+                            tools:text="Golden Hour" />
 
                         <TextView
                             android:id="@+id/tv_widget_moon_phase"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:ellipsize="end"
-                            android:maxLines="1"
-                            tools:text="🌔 78%"
-                            android:textColor="@android:color/black"
-                            android:textSize="10sp"
-                            android:textStyle="bold" />
+                            style="@style/WidgetLine"
+                            android:layout_width="38dp"
+                            android:layout_weight="0"
+                            android:gravity="end|center_vertical"
+                            android:layout_height="match_parent"
+                            android:textStyle="bold"
+                            tools:text="🌔 78%" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -314,14 +268,11 @@
             <!-- Lunar Timings Row (Transit, Nadir) -->
             <TextView
                 android:id="@+id/tv_widget_lunar_timings"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                style="@style/WidgetLine"
+                android:layout_weight="0"
+                android:layout_marginTop="2dp"
                 android:gravity="center"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:textColor="@android:color/black"
-                android:textSize="10sp"
-                android:layout_marginTop="2dp" />
+                tools:text="Transit: 2:57 AM  •  Nadir: 3:25 PM" />
 
             <!-- Toggleable Feature Sections -->
             <FrameLayout
@@ -343,41 +294,25 @@
                 <LinearLayout
                     android:id="@+id/layout_widget_features"
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:gravity="center_vertical"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:orientation="vertical"
                     android:padding="4dp">
 
                     <TextView
                         android:id="@+id/tv_widget_night_vis"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        tools:text="Night Visibility: Excellent"
-                        android:textColor="@android:color/black"
-                        android:textSize="11sp" />
+                        style="@style/WidgetLine.Feature"
+                        tools:text="Night Visibility: Excellent" />
 
                     <TextView
                         android:id="@+id/tv_widget_solunar"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        tools:text="Solunar Activity: High"
-                        android:textColor="@android:color/black"
-                        android:textSize="11sp"
-                        android:layout_marginTop="2dp" />
+                        style="@style/WidgetLine.Feature"
+                        tools:text="Solunar Activity: High" />
 
                     <TextView
                         android:id="@+id/tv_widget_dark_sky_period"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:ellipsize="end"
-                        android:maxLines="1"
-                        android:textColor="@android:color/black"
-                        android:textSize="11sp"
-                        android:layout_marginTop="2dp" />
+                        style="@style/WidgetLine.Feature"
+                        tools:text="True Dark Sky: 6:31 PM - 8:09 PM" />
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>

@@ -89,7 +89,7 @@ class TodayCardConditionTest {
     fun anOldForecastShowsTheWeatherOfWhenItWasFetched() {
         openWithForecastOf(minutesAgo(24 * 60))
         screen.awaitFailedLoad()
-        assertTrue(screen.text(R.id.tvSelectedDateHeader), screen.text(R.id.tvSelectedDateHeader).startsWith("Forecast from "))
+        assertTrue(screen.line(InlineSubTab.CURRENT), screen.line(InlineSubTab.CURRENT).startsWith("Forecast from "))
         assertEquals(View.VISIBLE, screen.main.binding.layoutError.visibility)
         assertCardShows("-13.8°C", "Mainly Clear", R.drawable.ic_condition_mainly_clear)
     }

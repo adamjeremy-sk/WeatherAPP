@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- A tile of the current weather; TileGrid gives it its width -->
+    <style name="WeatherTile">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">82dp</item>
+        <item name="android:background">@drawable/bg_page_cell</item>
+        <item name="android:elevation">2dp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <!--
+        A line of a widget. A widget cannot grow, so its lines share the height they have (layout_weight, in a column that is
+        as high as its content) and their letters shrink before a text is cut. The height is given, so that a line that is
+        drawn again is as high as before its letters shrank. The least size is under any usual one, also with the smallest
+        letters that a phone can be set to: Android refuses a view whose least size is not under its largest.
+    -->
+    <style name="WidgetLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">13.5sp</item>
+        <item name="android:layout_weight">13.5</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:textColor">@android:color/black</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:autoSizeTextType">uniform</item>
+        <item name="android:autoSizeMinTextSize">6dp</item>
+        <item name="android:autoSizeMaxTextSize">10sp</item>
+        <item name="android:autoSizeStepGranularity">0.25dp</item>
+    </style>
+
+    <style name="WidgetLine.Small">
+        <item name="android:layout_height">12.5sp</item>
+        <item name="android:layout_weight">12.5</item>
+        <item name="android:textSize">9sp</item>
+        <item name="android:autoSizeMaxTextSize">9sp</item>
+    </style>
+
+    <style name="WidgetLine.Feature">
+        <item name="android:layout_height">17sp</item>
+        <item name="android:layout_weight">17</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:autoSizeMaxTextSize">11sp</item>
+    </style>
+
+    <!-- The name of a place on its tab: it fills the tab -->
+    <style name="WidgetLine.Tab">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">0</item>
+        <item name="android:gravity">center</item>
+    </style>
+</resources>

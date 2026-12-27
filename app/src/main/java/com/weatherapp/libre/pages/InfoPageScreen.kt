@@ -1,6 +1,7 @@
 // Shows an info page that is bundled with the app full screen.
 package com.weatherapp.libre.pages
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.app.Activity
 import android.app.Dialog
 import android.content.ActivityNotFoundException
@@ -55,7 +56,7 @@ class InfoPageScreen(private val activity: Activity, private val palette: ColorP
             setColorFilter(palette.textPrimary)
             setOnClickListener { onBack() }
         }
-        val tvTitle = TextView(activity).apply {
+        val tvTitle = WholeWordsTextView(activity).apply {
             text = title
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f)
             typeface = Typeface.DEFAULT_BOLD
@@ -113,7 +114,7 @@ class InfoPageScreen(private val activity: Activity, private val palette: ColorP
         return parts
     }
 
-    private fun createText(content: Spanned, isHeading: Boolean): TextView = TextView(activity).apply {
+    private fun createText(content: Spanned, isHeading: Boolean): TextView = WholeWordsTextView(activity).apply {
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         setLineSpacing(0f, 1.2f)
         includeFontPadding = false

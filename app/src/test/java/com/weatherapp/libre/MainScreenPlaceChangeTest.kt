@@ -32,7 +32,7 @@ class MainScreenPlaceChangeTest {
     private lateinit var screen: MainScreenHarness
 
     private val valueViews = listOf(
-        R.id.tvSelectedDateHeader, R.id.tvCurrentTemp, R.id.tvMainCondition, R.id.tvDailyHigh, R.id.tvDailyLow, R.id.tvWindSpeed, R.id.tvAqi,
+        R.id.tvCurrentTemp, R.id.tvMainCondition, R.id.tvDailyHigh, R.id.tvDailyLow, R.id.tvWindSpeed, R.id.tvAqi,
         R.id.tvHumidity, R.id.tvUvIndex, R.id.tvVisibility, R.id.tvSunrise, R.id.tvSunset, R.id.tvTotalDaylight
     )
 
@@ -62,6 +62,7 @@ class MainScreenPlaceChangeTest {
     }
 
     private fun assertNothingButDashes() {
+        assertEquals("——", screen.line(InlineSubTab.CURRENT))
         for (id in valueViews) assertEquals(screen.main.resources.getResourceEntryName(id), "——", screen.text(id))
         assertEquals(View.GONE, screen.main.binding.tvFeelsLike.visibility)
         for (list in listOf(R.id.rvForecast, R.id.rvInlineHourly)) assertEquals(0, screen.rowsOf(list).size)
@@ -121,7 +122,7 @@ class MainScreenPlaceChangeTest {
 
         assertEquals("-7.5°C", screen.text(R.id.tvCurrentTemp))
         val time = fetched.atZone(montrealZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.US))
-        assertEquals("Forecast from $time", screen.text(R.id.tvSelectedDateHeader))
+        assertEquals("Forecast from $time", screen.line(InlineSubTab.CURRENT))
     }
 
     @Test

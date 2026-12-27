@@ -4,4 +4,5 @@
     <!-- Above the row of a section of the main page, and above the first row of a group -->
     <dimen name="section_gap">4dp</dimen>
     <dimen name="section_group_gap">20dp</dimen>
+    <dimen name="cell_stroke">1dp</dimen>
 </resources>

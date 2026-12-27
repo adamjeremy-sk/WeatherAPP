@@ -60,7 +60,7 @@ class MetricGridAdapter : RecyclerView.Adapter<MetricGridAdapter.MetricViewHolde
             holder.binding.tvMetricTitle.setTextColor(p.textSecondary)
             holder.binding.tvMetricValue.setTextColor(p.textPrimary)
             holder.binding.tvMetricSecondary.setTextColor(p.textSecondary)
-            holder.binding.ivMetricIcon.imageTintList = ColorStateList.valueOf(p.brandPrimary)
+            holder.binding.ivMetricIcon.imageTintList = ColorStateList.valueOf(p.iconOnCard)
         }
 
         holder.binding.root.setOnClickListener {

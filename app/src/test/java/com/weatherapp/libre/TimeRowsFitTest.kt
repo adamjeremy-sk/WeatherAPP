@@ -208,7 +208,7 @@ class TimeRowsFitTest {
     @Config(qualifiers = "fr-w360dp-h740dp-xhdpi", fontScale = 1.3f)
     fun sectionRowsInFrenchWithLargeLetters() = checkTheSectionRows()
 
-    /** The widgets at their sizes on such a phone. With the largest letters their fixed height holds only a part, as before. */
+    /** The widgets at their sizes on such a phone. [NoCutWidgetTextTest] has the smallest sizes and larger letters. */
     private fun checkTheWidgets() {
         initializeWorkManagerWithoutWidgetSync(app)
         val preferences = LocationPreferences(app)
@@ -246,9 +246,7 @@ class TimeRowsFitTest {
             host.layout(0, 0, host.measuredWidth, host.measuredHeight)
             val shown = host.shownTexts().filter { it.id in lines }
             val name = app.resources.getResourceEntryName(layout)
-            // Under each other in one view: the sunrise and sunset, and on the smallest widget the moonrise and moonset
-            val views = if (layout == R.layout.widget_layout_2x1) 3 else 4
-            assertEquals("$name: ${shown.map { it.text }}", views, shown.size)
+            assertEquals("$name: ${shown.map { it.text }}", lines.size, shown.size)
             shown.forEach { checkWhole(name, it) }
         }
         assertEquals("", wrong.distinct().joinToString("\n"))

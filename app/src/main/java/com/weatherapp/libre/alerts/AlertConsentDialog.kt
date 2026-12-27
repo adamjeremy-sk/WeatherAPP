@@ -1,17 +1,19 @@
 package com.weatherapp.libre.alerts
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.ColorDrawable
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.LinearLayout
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.NestedScrollView
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -78,7 +80,7 @@ object AlertConsentDialog {
             gravity = Gravity.CENTER_HORIZONTAL
         }
 
-        val titleTv = TextView(activity).apply {
+        val titleTv = WholeWordsTextView(activity).apply {
             text = activity.getString(R.string.alert_consent_title)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 20f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -86,7 +88,7 @@ object AlertConsentDialog {
             gravity = Gravity.CENTER
         }
 
-        val bodyTv = TextView(activity).apply {
+        val bodyTv = WholeWordsTextView(activity).apply {
             text = activity.getString(R.string.alert_consent_message)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
             setTextColor(palette.textSecondary)
@@ -97,19 +99,20 @@ object AlertConsentDialog {
         val btnEnable = MaterialButton(activity).apply {
             text = activity.getString(R.string.alert_consent_btn_enable)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 15f)
-            setBackgroundColor(palette.brandPrimary)
-            setTextColor(Color.WHITE)
+            ControlColours(palette).fill(this)
             cornerRadius = (12 * density).toInt()
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (48 * density).toInt())
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            minHeight = (48 * density).toInt()
         }
 
         val btnNoThanks = MaterialButton(activity, null, androidx.appcompat.R.attr.borderlessButtonStyle).apply {
             text = activity.getString(R.string.alert_consent_btn_no_thanks)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14f)
-            setTextColor(palette.textSecondary)
-            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (44 * density).toInt()).apply {
+            ControlColours(palette).colourAll(this)
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 topMargin = (8 * density).toInt()
             }
+            minHeight = (44 * density).toInt()
         }
 
         btnEnable.setOnClickListener {
@@ -136,7 +139,8 @@ object AlertConsentDialog {
         container.addView(bodyTv)
         container.addView(btnEnable)
         container.addView(btnNoThanks)
-        rootCard.addView(container)
+        // Large letters make it higher than the screen, and both buttons must be in reach
+        rootCard.addView(NestedScrollView(activity).apply { addView(container) })
 
         dialog.setContentView(rootCard)
         dialog.show()

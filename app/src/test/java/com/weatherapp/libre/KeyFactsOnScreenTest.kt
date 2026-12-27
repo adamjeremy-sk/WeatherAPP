@@ -290,7 +290,7 @@ class KeyFactsOnScreenTest {
     }
 
     /** One line that is not cut, under a whole name; [isWhole]: nothing is left out of it. */
-    private fun checkLines(isWhole: Boolean) {
+    private fun checkLines(isOnOneLine: Boolean) {
         screen.open()
         awaitFacts()
         screen.holdTheClock()
@@ -301,32 +301,32 @@ class KeyFactsOnScreenTest {
             screen.idle()
             val line = line(section)
             val name = screen.row(section).findViewById<TextView>(R.id.tvSectionName)
-            assertEquals(text, 1, line.layout.lineCount)
+            if (isOnOneLine) assertEquals(text, 1, line.layout.lineCount)
             assertTrue("$text is cut: ${line.layout.height} in ${line.height}", line.layout.height <= line.height)
             assertTrue("$section is under the name", line.top >= name.bottom && name.height >= name.layout.height)
             assertTrue("$section names nothing", (0 until name.layout.lineCount).all { name.layout.getEllipsisCount(it) == 0 })
-            if (isWhole) assertEquals(text, 0, line.layout.getEllipsisCount(0))
+            assertTrue(text, (0 until line.layout.lineCount).all { line.layout.getEllipsisCount(it) == 0 })
         }
     }
 
     @Test
-    fun theFactsAreWhole() = checkLines(isWhole = true)
+    fun theFactsAreWhole() = checkLines(isOnOneLine = true)
 
     @Test
     @Config(fontScale = 1.3f)
-    fun theFactsAreWholeWithLargeLetters() = checkLines(isWhole = true)
+    fun theFactsAreWholeWithLargeLetters() = checkLines(isOnOneLine = false)
 
     @Test
     @Config(qualifiers = "fr-w360dp-h740dp-xhdpi", fontScale = 1.3f)
-    fun theFrenchFactsAreWholeWithLargeLetters() = checkLines(isWhole = true)
+    fun theFrenchFactsAreWholeWithLargeLetters() = checkLines(isOnOneLine = false)
 
     @Test
     @Config(fontScale = 2f)
-    fun theFactsFitWithTheLargestLetters() = checkLines(isWhole = false)
+    fun theFactsAreWholeWithTheLargestLetters() = checkLines(isOnOneLine = false)
 
     @Test
     @Config(qualifiers = "fr-w360dp-h740dp-xhdpi", fontScale = 2f)
-    fun theFrenchFactsFitWithTheLargestLetters() = checkLines(isWhole = false)
+    fun theFrenchFactsAreWholeWithTheLargestLetters() = checkLines(isOnOneLine = false)
 
     // The 7-day list
 

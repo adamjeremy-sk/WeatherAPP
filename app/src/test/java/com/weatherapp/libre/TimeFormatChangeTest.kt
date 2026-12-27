@@ -32,7 +32,7 @@ class TimeFormatChangeTest {
     @After
     fun tearDown() = screen.close()
 
-    private fun header() = screen.text(R.id.tvSelectedDateHeader)
+    private fun header() = screen.line(InlineSubTab.CURRENT)
 
     private fun hours() = screen.rowsOf(R.id.rvInlineHourly).flatten().filter { ':' in it }
 

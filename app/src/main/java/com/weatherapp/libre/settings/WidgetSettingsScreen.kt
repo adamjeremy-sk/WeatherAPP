@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
 import com.weatherapp.libre.WidgetPreferences
@@ -88,9 +89,7 @@ class WidgetSettingsScreen(
         dialogBinding.cardWidgetThemeCustom.strokeColor = palette.dividerColor
         dialogBinding.cardWidgetOpacity.strokeColor = palette.dividerColor
 
-        dialogBinding.radioWidgetThemeSystem.buttonTintList = ColorStateList.valueOf(palette.primary)
-        dialogBinding.radioWidgetThemeFollow.buttonTintList = ColorStateList.valueOf(palette.primary)
-        dialogBinding.radioWidgetThemeCustom.buttonTintList = ColorStateList.valueOf(palette.primary)
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         dialogBinding.tvWidgetThemeSystemDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvWidgetThemeFollowDesc.setTextColor(palette.textSecondary)
@@ -113,9 +112,7 @@ class WidgetSettingsScreen(
         dialogBinding.tvWidgetOpacityDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvWidgetOpacityValue.setTextColor(palette.textPrimary)
 
-        dialogBinding.sliderWidgetOpacity.thumbTintList = ColorStateList.valueOf(palette.textPrimary)
-        dialogBinding.sliderWidgetOpacity.trackActiveTintList = ColorStateList.valueOf(palette.textPrimary)
-        dialogBinding.sliderWidgetOpacity.trackInactiveTintList = ColorStateList.valueOf((palette.textPrimary and 0x00FFFFFF) or (0x66 shl 24))
+        ControlColours.colour(dialogBinding.sliderWidgetOpacity, palette.textPrimary, palette.surfaceCard)
     }
 
     private fun refreshThemeCells(dialogBinding: DialogWidgetsSettingsBinding, widgetPrefs: WidgetPreferences) {

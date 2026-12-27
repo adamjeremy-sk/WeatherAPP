@@ -3,9 +3,11 @@ package com.weatherapp.libre
 import com.weatherapp.theme.ColorPalette
 import android.view.LayoutInflater
 import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemSolarPhaseBinding
+import kotlin.math.ceil
 
 class SolarPhaseAdapter(
     private val onItemLongClick: ((SolarPhaseDetail) -> Unit)? = null
@@ -31,8 +33,14 @@ class SolarPhaseAdapter(
             parent,
             false
         )
-        if (parent.context.hasLargeLetters) stackRange(binding)
+        if (parent.context.hasMoreThanUsualLetters) stackRange(binding) else binding.tvPhaseDuration.giveDurationsRoom()
         return ViewHolder(binding)
+    }
+
+    /** "23 h 59 min" is longer than "23h 59m", for which the column is made. It is as wide in every row. */
+    private fun TextView.giveDurationsRoom() {
+        val longest = ceil(paint.measureText(shortDuration(context, minutes = 23 * 60 + 59))).toInt()
+        layoutParams.width = maxOf(layoutParams.width, longest)
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
@@ -53,7 +61,8 @@ class SolarPhaseAdapter(
             val isEvent = item.name.equals("Sunrise", ignoreCase = true) || item.name.equals("Sunset", ignoreCase = true)
             val isHighlighted = item.isCurrentActivePhase
 
-            val goldColor = ContextCompat.getColor(binding.root.context, R.color.golden_hour_primary)
+            // What is now, on the ground of an open or present row
+            val goldColor = palette?.let { readableOn(it.surfaceCardSecondary, it.goldenHourPrimary, it.textPrimary) } ?: ContextCompat.getColor(binding.root.context, R.color.golden_hour_primary)
 
             val p = palette
             if (p != null) {
@@ -67,7 +76,8 @@ class SolarPhaseAdapter(
                 binding.tvPhaseName.setTextColor(if (isHighlighted) goldColor else p.textPrimary)
                 binding.tvPhaseTimeRange.setTextColor(p.textPrimary)
                 binding.tvPhaseDuration.setTextColor(if (isHighlighted) goldColor else p.primary)
-                binding.cardPhase.strokeColor = if (isHighlighted) goldColor else p.dividerColor
+                binding.cardPhase.strokeColor =
+                    if (isHighlighted) readableOn(p.surfaceCardSecondary, p.goldenHourPrimary, p.textPrimary, CONTROL_CONTRAST) else p.dividerColor
             } else {
                 binding.cardPhase.strokeColor = if (isHighlighted) goldColor else ContextCompat.getColor(binding.root.context, R.color.divider_color)
             }

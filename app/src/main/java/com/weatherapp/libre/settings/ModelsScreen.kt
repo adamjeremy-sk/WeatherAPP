@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
@@ -53,6 +54,7 @@ class ModelsScreen(
             weatherDisplayManager.loadWeather(forceRefresh = true)
             syncWidgetsAfterChange(activity.applicationContext)
         }
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {
@@ -71,6 +73,7 @@ class ModelsScreen(
         (headerRow?.getChildAt(1) as? TextView)?.setTextColor(headerTitleColor)
         dialogBinding.cardHeader.strokeColor = palette.dividerColor
 
+        dialogBinding.tvModelsDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvWesternHeader.setTextColor(palette.textPrimary)
         dialogBinding.tvChineseHeader.setTextColor(palette.textPrimary)
         dialogBinding.tvAutoChinaHeader.setTextColor(palette.textPrimary)

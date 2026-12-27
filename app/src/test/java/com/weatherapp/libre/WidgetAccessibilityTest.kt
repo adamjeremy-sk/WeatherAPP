@@ -88,7 +88,7 @@ class WidgetAccessibilityTest {
             assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, icon.importantForAccessibility)
             assertNull(icon.contentDescription)
             assertEquals(View.VISIBLE, text.visibility)
-            assertEquals(condition, text.text.toString())
+            assertEquals(condition, text.words())
         }
     }
 

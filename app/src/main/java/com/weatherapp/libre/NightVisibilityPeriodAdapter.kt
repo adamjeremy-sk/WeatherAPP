@@ -4,7 +4,6 @@ import com.weatherapp.theme.ColorPalette
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemNightVisibilityPeriodBinding
@@ -42,9 +41,6 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
             parent,
             false
         )
-        if (parent.context.hasLargeLetters) {
-            stackUnder(binding.tvPeriodTwilight.parent as LinearLayout, binding.tvPeriodCategory.parent as LinearLayout)
-        }
         return ViewHolder(binding)
     }
 
@@ -86,18 +82,20 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
 
             val now = java.time.Instant.now()
             val isCurrentPeriod = now.isAfter(item.startUtc) && now.isBefore(item.endUtc)
-            val goldColor = ContextCompat.getColor(context, R.color.golden_hour_primary)
+            // What is now, on the ground of an open or present row
+            val goldColor = palette?.let { readableOn(it.surfaceCardSecondary, it.goldenHourPrimary, it.textPrimary) } ?: ContextCompat.getColor(binding.root.context, R.color.golden_hour_primary)
 
             val p = palette
             if (p != null) {
                 binding.root.setCardBackgroundColor(if (isCurrentPeriod) p.surfaceCardSecondary else p.surfaceCard)
-                binding.root.strokeColor = if (isCurrentPeriod) goldColor else p.dividerColor
+                binding.root.strokeColor =
+                    if (isCurrentPeriod) readableOn(p.surfaceCardSecondary, p.goldenHourPrimary, p.textPrimary, CONTROL_CONTRAST) else p.dividerColor
 
                 binding.tvPeriodTimeRange.setTextColor(if (isCurrentPeriod) goldColor else p.textSecondary)
                 binding.tvPeriodTwilight.setTextColor(if (isCurrentPeriod) goldColor else p.brandPrimary)
                 binding.tvPeriodCloudCover.setTextColor(p.textSecondary)
                 binding.tvPeriodDateHeader.setTextColor(p.brandPrimary)
-                binding.ivPeriodIcon.setColorFilter(p.brandPrimary)
+                binding.ivPeriodIcon.setColorFilter(p.iconOnCard)
 
                 val categoryColor = if (isCurrentPeriod) {
                     goldColor

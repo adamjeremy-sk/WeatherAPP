@@ -1,6 +1,7 @@
 // Puts the settings screens on the real main screen, for the tests of the screens that act on it.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.app.Dialog
 import android.widget.CompoundButton
 import android.widget.ImageButton
@@ -93,7 +94,7 @@ abstract class MainScreenSettingsTestBase : CacheScreensTestBase() {
             assertEquals(palette().dividerColor, card.strokeColorStateList!!.defaultColor)
             assertEquals(palette().surfaceCard, card.cardBackgroundColor.defaultColor)
             assertEquals((10 * density).toInt(), (card.layoutParams as LinearLayout.LayoutParams).bottomMargin)
-            val (title, desc) = card.withDescendants().filter { it.javaClass == TextView::class.java }.map { it as TextView }
+            val (title, desc) = card.withDescendants().filter { it.javaClass == WholeWordsTextView::class.java }.map { it as TextView }
             assertEquals(palette().textPrimary, title.currentTextColor)
             assertEquals(palette().textSecondary, desc.currentTextColor)
             assertEquals(15f * main.resources.displayMetrics.scaledDensity, title.textSize, 0.01f)

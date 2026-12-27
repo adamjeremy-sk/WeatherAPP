@@ -94,7 +94,10 @@ class MenuOrganizationAdapter(
         fun bind(itemKey: String, viewType: Int) {
             binding.cardOrgRow.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
             binding.cardOrgRow.strokeColor = palette.dividerColor
-            binding.ivDragHandle.setColorFilter(palette.brandPrimary)
+            binding.ivDragHandle.setColorFilter(palette.iconOnCard)
+            binding.tvDefaultBadge.setTextColor(ControlColours(palette, palette.surfaceCardSecondary).accentText)
+            binding.tvDefaultBadge.colourGround(palette.surfaceCardSecondary, palette)
+            ControlColours(palette).colourAll(binding.root)
             dragByTheHandle()
 
             if (viewType == VIEW_TYPE_SEPARATOR) {
@@ -144,7 +147,6 @@ class MenuOrganizationAdapter(
             binding.tvOrgItemName.setText(section.nameRes())
             binding.tvOrgItemName.setTextColor(palette.textPrimary)
             binding.tvDefaultBadge.visibility = if (section == defaultSubTab) View.VISIBLE else View.GONE
-            binding.tvDefaultBadge.setTextColor(palette.brandPrimary)
 
             binding.switchOrgItemEnabled.setOnCheckedChangeListener(null)
             binding.switchOrgItemEnabled.isChecked = isShown(section)

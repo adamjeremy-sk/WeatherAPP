@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <declare-styleable name="SideOrBelowLayout">
+        <!-- Beside the text the second view follows it and gets the rest of the line, instead of standing at its end -->
+        <attr name="secondFollows" format="boolean" />
+        <!-- Between the two when they stand beside each other -->
+        <attr name="gapBeside" format="dimension" />
+    </declare-styleable>
+</resources>

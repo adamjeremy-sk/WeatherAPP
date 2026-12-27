@@ -29,6 +29,8 @@ class ThemeManager(
     var hourlyForecastAdapter: HourlyForecastAdapter? = null
 
     companion object {
+        private const val LARGEST_DAY_NAME_DP = 16
+
         /** The AppCompat night mode that goes with a theme; the system theme and unknown values follow the phone. */
         fun nightModeFor(themeMode: Int): Int = when (themeMode) {
             LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_CREMA,
@@ -101,72 +103,26 @@ class ThemeManager(
         binding.cardHeader.strokeColor = palette.dividerColor
         binding.cardHeader.strokeWidth = (1 * density).toInt()
         binding.btnMenu.setColorFilter(palette.textPrimary)
-        binding.ivPin.setColorFilter(palette.brandPrimary)
+        binding.ivPin.setColorFilter(palette.iconOnCard)
         binding.tvLocationName.setTextColor(palette.textPrimary)
         binding.tvLocationName.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0)
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(binding.tvLocationName, ColorStateList.valueOf(palette.textPrimary))
         binding.tvLocationName.compoundDrawablePadding = (4 * density).toInt()
         binding.tvAttribution.setTextColor(palette.textSecondary)
+        binding.tvOpenMeteoAccreditation.setTextColor(palette.textSecondary)
+        binding.tvErrorMessage.setTextColor(palette.textPrimary)
 
         binding.cardLocationTabs.setCardBackgroundColor(palette.surfaceCard)
         binding.cardLocationTabs.strokeColor = palette.dividerColor
         binding.tabLayoutLocations.setSelectedTabIndicatorColor(palette.brandPrimary)
         binding.tabLayoutLocations.setTabTextColors(palette.textSecondary, palette.brandPrimary)
 
-        binding.cardTodayDetails.setCardBackgroundColor(palette.surfaceCard)
-        binding.cardTodayDetails.strokeColor = palette.dividerColor
-
-        binding.tvSelectedDateHeader.setTextColor(palette.textSecondary)
-        binding.tvMainCondition.setTextColor(palette.textPrimary)
-        binding.tvCurrentTemp.setTextColor(palette.textPrimary)
-        binding.tvFeelsLike.setTextColor(palette.textSecondary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivMainConditionIcon)?.setColorFilter(palette.iconOnCard)
-
-        binding.root.findViewById<android.view.View>(R.id.cardHighTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempHighBg)
-        binding.root.findViewById<android.view.View>(R.id.cardLowTemp)?.backgroundTintList = ColorStateList.valueOf(palette.tempLowBg)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivHighTempIcon)?.setColorFilter(palette.tempHigh)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivLowTempIcon)?.setColorFilter(palette.tempLow)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvDailyHigh)?.setTextColor(palette.tempHigh)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvDailyLow)?.setTextColor(palette.tempLow)
-
-        binding.layoutHeroSection.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
+        colourCurrentWeather(binding, palette)
 
         binding.root.findViewById<android.widget.TextView>(R.id.tvInlineSelectedDate)?.setTextColor(palette.brandPrimary)
+        binding.root.findViewById<android.widget.ImageView>(R.id.ivInlineDateIcon)?.setColorFilter(palette.iconOnCard)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlinePrevDay)?.setColorFilter(palette.textPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineNextDay)?.setColorFilter(palette.textPrimary)
-
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricWind)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricAqi)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricUv)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricVisibility)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricSunrise)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricSunset)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricDaylight)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-        binding.root.findViewById<android.view.View>(R.id.layoutMetricMoon)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
-
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivWindIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivAqiIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivUvIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivVisIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivSunriseIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivSunsetIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivDaylightIcon)?.setColorFilter(palette.brandPrimary)
-        binding.root.findViewById<android.widget.ImageView>(R.id.ivMoonIcon)?.setColorFilter(palette.brandPrimary)
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvWindSpeed)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvWindGusts)?.setTextColor(palette.textSecondary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvAqi)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvHumidity)?.setTextColor(palette.textSecondary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvUvIndex)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvVisibility)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunrise)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunset)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunriseAzimuth)?.setTextColor(palette.textSecondary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvSunsetAzimuth)?.setTextColor(palette.textSecondary)
-
-        binding.root.findViewById<android.widget.TextView>(R.id.tvTotalDaylight)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvMoonPhase)?.setTextColor(palette.textPrimary)
-        binding.root.findViewById<android.widget.TextView>(R.id.tvMoonCyclePercentage)?.setTextColor(palette.textSecondary)
 
         // Astronomical utility sub-tabs theming
         binding.root.findViewById<android.widget.TextView>(R.id.tvInlineLunarWeekTitle)?.setTextColor(palette.brandPrimary)
@@ -175,7 +131,7 @@ class ThemeManager(
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineLunarJumpToToday)?.setColorFilter(palette.textPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineLunarCache)?.setColorFilter(palette.textPrimary)
         binding.root.findViewById<android.widget.ImageButton>(R.id.btnInlineLunarFilter)?.setColorFilter(
-            if ((activity as? MainActivity)?.astronomyManager?.isLunarFilterActive == true) palette.brandPrimary else palette.textPrimary
+            if ((activity as? MainActivity)?.astronomyManager?.isLunarFilterActive == true) palette.iconOnCard else palette.textPrimary
         )
 
         val lunarDayHeaders = listOf(
@@ -183,7 +139,10 @@ class ThemeManager(
             R.id.tvLunarDayWed, R.id.tvLunarDayThu, R.id.tvLunarDayFri, R.id.tvLunarDaySat
         )
         for (headerId in lunarDayHeaders) {
-            binding.root.findViewById<android.widget.TextView>(headerId)?.setTextColor(palette.textSecondary)
+            val day = binding.root.findViewById<android.widget.TextView>(headerId) ?: continue
+            day.setTextColor(palette.textSecondary)
+            // A seventh of the width has no room for larger letters
+            day.setTextSize(TypedValue.COMPLEX_UNIT_PX, minOf(day.textSize, LARGEST_DAY_NAME_DP * density))
         }
         binding.root.findViewById<android.view.View>(R.id.layoutLunarDayHeaders)?.backgroundTintList = ColorStateList.valueOf(palette.surfaceCardSecondary)
 
@@ -213,7 +172,24 @@ class ThemeManager(
         (activity as? MainActivity)?.astronomyManager?.updatePalette(palette)
         (activity as? MainActivity)?.mainSections?.setPalette(palette)
 
+        colourTheControls(palette)
+        // After them: its button has the colour of the warning
         (activity as? MainActivity)?.weatherDisplayManager?.updateAlertBanner()
+    }
+
+    private fun colourTheControls(palette: ColorPalette) {
+        ControlColours(palette, palette.background).colourAll(binding.main)
+        // The grounds of what is not shown at once; a warning gives its own frame a colour
+        binding.layoutError.colourGround(palette.surfaceCardSecondary, palette)
+        binding.root.findViewById<View>(R.id.layoutLunarCacheProgress)?.setBackgroundColor(palette.surfaceCardSecondary)
+        binding.layoutAlertBanner.root.setCardBackgroundColor(palette.surfaceCard)
+        binding.layoutAlertBanner.root.strokeColor = palette.dividerColor
+        ControlColours(palette, palette.surfaceCardSecondary).run {
+            colourAll(binding.layoutError)
+            fill(binding.btnRetry)
+        }
+        binding.swipeRefresh.setColorSchemeColors(ControlColours(palette).accent)
+        binding.swipeRefresh.setProgressBackgroundColorSchemeColor(palette.surfaceCard)
     }
 
     fun showThemeSettingsScreen() {
@@ -279,6 +255,7 @@ class ThemeManager(
             }
         }
 
+        dialogBinding.tvThemeSettingsDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvStandardHeader.setTextColor(palette.textPrimary)
         dialogBinding.tvBoutiqueHeader.setTextColor(palette.textPrimary)
 
@@ -340,14 +317,14 @@ class ThemeManager(
                     layoutParams = lp
                 }
 
-                val titleTv = TextView(activity).apply {
+                val titleTv = WholeWordsTextView(activity).apply {
                     text = activity.getString(info.first)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
                     typeface = android.graphics.Typeface.DEFAULT_BOLD
                     setTextColor(palette.textPrimary)
                 }
 
-                val descTv = TextView(activity).apply {
+                val descTv = WholeWordsTextView(activity).apply {
                     text = activity.getString(info.second)
                     setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
                     setTextColor(palette.textSecondary)
@@ -384,6 +361,7 @@ class ThemeManager(
 
         populateThemeGroup(dialogBinding.layoutStandardThemes, lightModes)
         populateThemeGroup(dialogBinding.layoutBoutiqueThemes, darkModes)
+        ControlColours(palette).colourAll(dialogBinding.root)
         // Only now do the cards exist.
         setChoicesEnabled(!isSystemDefault)
 

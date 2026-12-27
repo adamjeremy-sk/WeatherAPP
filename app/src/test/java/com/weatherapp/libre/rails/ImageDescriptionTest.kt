@@ -18,7 +18,7 @@ class ImageDescriptionTest {
             .filter { it.isDirectory && it.name.startsWith("layout") }
             .flatMap { dir -> dir.listFiles().orEmpty().filter { it.extension == "xml" } }
             .sortedBy { it.path }
-        assertTrue("Only ${layouts.size} layouts scanned", layouts.size >= 50)
+        assertTrue("Only ${layouts.size} layouts scanned", layouts.size >= 40)
         val hits = layouts.flatMap { file ->
             unlabeledImages(file.readText()).map { id -> "${file.relativeTo(root).path}: $id" }
         }

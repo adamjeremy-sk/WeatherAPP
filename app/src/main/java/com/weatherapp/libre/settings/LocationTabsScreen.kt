@@ -7,6 +7,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.R
@@ -35,6 +36,7 @@ class LocationTabsScreen(
 
         setUpStickySwitch(dialogBinding)
         showTabCountOptions(dialog, dialogBinding, palette)
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         trackDialog(dialog)
         if (!activity.isFinishing && !activity.isDestroyed) {
@@ -55,6 +57,7 @@ class LocationTabsScreen(
 
         dialogBinding.cardStickyTabsSwitch.setCardBackgroundColor(ColorStateList.valueOf(palette.surfaceCard))
         dialogBinding.cardStickyTabsSwitch.strokeColor = palette.dividerColor
+        dialogBinding.tvTabsSettingsDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvStickyTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvStickyDesc.setTextColor(palette.textSecondary)
         dialogBinding.tvTabsCountHeader.setTextColor(palette.textPrimary)

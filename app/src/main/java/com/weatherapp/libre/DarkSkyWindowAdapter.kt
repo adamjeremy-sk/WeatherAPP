@@ -84,7 +84,7 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
                 binding.tvWindowMoonStatus.setTextColor(p.textSecondary)
                 binding.tvWindowDuration.setTextColor(p.textSecondary)
                 binding.tvWindowDateHeader.setTextColor(p.brandPrimary)
-                binding.ivWindowIcon.setColorFilter(p.brandPrimary)
+                binding.ivWindowIcon.setColorFilter(p.iconOnCard)
 
                 val qualityColor = when (item.qualityLabel) {
                     "Excellent" -> p.brandPrimary
@@ -92,7 +92,8 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
                     "Moderate" -> p.alertModerate
                     else -> p.alertSevere
                 }
-                binding.tvWindowQuality.setTextColor(qualityColor)
+                binding.tvWindowQuality.setTextColor(readableOn(p.surfaceCardSecondary, qualityColor, p.textPrimary))
+                binding.tvWindowQuality.colourGround(p.surfaceCardSecondary, p)
             }
         }
     }

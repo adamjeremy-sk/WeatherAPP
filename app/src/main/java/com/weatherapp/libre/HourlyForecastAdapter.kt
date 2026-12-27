@@ -121,7 +121,7 @@ class HourlyForecastAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         return when (viewType) {
-            TYPE_ROW -> RowViewHolder(ItemHourlyRowBinding.inflate(inflater, parent, false))
+            TYPE_ROW -> RowViewHolder(ItemHourlyRowBinding.inflate(inflater, parent, false).also { if (parent.context.hasMoreThanUsualLetters) stackHour(it) })
             TYPE_DIVIDER -> DividerViewHolder(ItemHourlyDividerBinding.inflate(inflater, parent, false))
             TYPE_FOOTER -> FooterViewHolder(ItemHourlyFooterBinding.inflate(inflater, parent, false))
             else -> throw IllegalArgumentException("Unknown viewType: $viewType")
@@ -209,6 +209,7 @@ class HourlyForecastAdapter(
                 binding.tvHourlyPrecipPill.backgroundTintList = android.content.res.ColorStateList.valueOf(p.precipitationBg)
 
                 binding.layoutExpandedPanel.setBackgroundColor(p.surfaceCardSecondary)
+                ControlColours(p, p.surfaceCardSecondary).colourLabels(binding.layoutExpandedPanel)
                 binding.tvStatFeelsLike.setTextColor(p.textPrimary)
                 binding.tvStatWind.setTextColor(p.textPrimary)
                 binding.tvStatHumidity.setTextColor(p.textPrimary)

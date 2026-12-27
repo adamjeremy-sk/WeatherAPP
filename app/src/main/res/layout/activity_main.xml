@@ -191,117 +191,100 @@
                         <!-- Active ECCC / CAP Weather Alert Banner Card -->
                         <include android:id="@+id/layoutAlertBanner" layout="@layout/section_alert_banner" android:visibility="gone" />
 
-                        <!-- Main Selected Day Weather Card -->
-                        <com.google.android.material.card.MaterialCardView
-                            android:id="@+id/cardTodayDetails"
+                        <!-- The row that opens and closes what stands under it (MainSections) -->
+                        <include
+                            android:id="@+id/rowCurrentWeather"
+                            layout="@layout/item_section_row"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginHorizontal="16dp"
-                            android:layout_marginTop="12dp"
-                            app:cardBackgroundColor="@color/surface_card"
-                            app:cardCornerRadius="20dp"
-                            app:cardElevation="3dp"
-                            app:strokeColor="@color/divider_color"
-                            app:strokeWidth="1dp">
+                            android:layout_marginTop="8dp"
+                            android:layout_marginBottom="4dp" />
 
+                        <!-- The current weather: what the row above opens and closes -->
+                        <LinearLayout
+                            android:id="@+id/layoutCurrentWeather"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical">
+
+                            <!-- The hero part -->
                             <LinearLayout
+                                android:id="@+id/layoutHeroSection"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
+                                android:layout_marginHorizontal="16dp"
+                                android:layout_marginVertical="4dp"
+                                android:background="@drawable/bg_page_cell"
+                                android:elevation="2dp"
                                 android:orientation="vertical"
-                                android:padding="20dp">
+                                android:padding="16dp">
 
-                                <TextView
-                                    android:id="@+id/tvSelectedDateHeader"
+                                <com.weatherapp.libre.SideOrBelowLayout
                                     android:layout_width="match_parent"
                                     android:layout_height="wrap_content"
-                                    android:textColor="@color/brand_primary"
-                                    android:textSize="14sp"
-                                    android:textStyle="bold"
-                                    tools:text="TODAY • SEP 29 • 13:43" />
+                                    app:gapBeside="16dp"
+                                    app:secondFollows="true">
 
-                                <!-- Hero Weather Section (Surface Card Secondary Background) -->
-                                <LinearLayout
-                                    android:id="@+id/layoutHeroSection"
-                                    android:layout_width="match_parent"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="12dp"
-                                    android:background="@drawable/bg_metric_card"
-                                    android:orientation="vertical"
-                                    android:padding="16dp">
+                                    <!-- Dominant Current Temp Text -->
+                                    <TextView
+                                        android:id="@+id/tvCurrentTemp"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:textColor="@color/text_primary"
+                                        android:textSize="44sp"
+                                        android:textStyle="bold"
+                                        tools:text="21.5°C" />
 
                                     <LinearLayout
-                                        android:layout_width="match_parent"
+                                        android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:gravity="center_vertical"
                                         android:orientation="horizontal">
 
-                                        <!-- Dominant Current Temp Text -->
-                                        <TextView
-                                            android:id="@+id/tvCurrentTemp"
-                                            android:layout_width="wrap_content"
-                                            android:layout_height="wrap_content"
-                                            android:textColor="@color/text_primary"
-                                            android:textSize="44sp"
-                                            android:textStyle="bold"
-                                            tools:text="21.5°C" />
+                                        <ImageView
+                                            android:id="@+id/ivMainConditionIcon"
+                                            android:layout_width="36dp"
+                                            android:layout_height="36dp"
+                                            android:layout_gravity="center_vertical"
+                                            android:importantForAccessibility="no"
+                                            tools:src="@drawable/ic_condition_overcast" />
 
                                         <LinearLayout
-                                            android:layout_width="0dp"
+                                            android:layout_width="wrap_content"
                                             android:layout_height="wrap_content"
-                                            android:layout_marginStart="16dp"
-                                            android:layout_weight="1"
-                                            android:gravity="center_vertical"
-                                            android:orientation="horizontal">
+                                            android:layout_marginStart="10dp"
+                                            android:orientation="vertical">
 
-                                            <ImageView
-                                                android:id="@+id/ivMainConditionIcon"
-                                                android:layout_width="36dp"
-                                                android:layout_height="36dp"
-                                                android:layout_gravity="center_vertical"
-                                                android:importantForAccessibility="no"
-                                                tools:src="@drawable/ic_condition_overcast" />
-
-                                            <LinearLayout
-                                                android:layout_width="match_parent"
+                                            <TextView
+                                                android:id="@+id/tvMainCondition"
+                                                android:layout_width="wrap_content"
                                                 android:layout_height="wrap_content"
-                                                android:layout_marginStart="10dp"
-                                                android:orientation="vertical">
+                                                android:textColor="@color/text_primary"
+                                                android:textSize="20sp"
+                                                android:textStyle="bold"
+                                                tools:text="Overcast" />
 
-                                                <TextView
-                                                    android:id="@+id/tvMainCondition"
-                                                    android:layout_width="wrap_content"
-                                                    android:layout_height="wrap_content"
-                                                    android:ellipsize="end"
-                                                    android:maxLines="2"
-                                                    android:textColor="@color/text_primary"
-                                                    android:textSize="20sp"
-                                                    android:textStyle="bold"
-                                                    tools:text="Overcast" />
-
-                                                <TextView
-                                                    android:id="@+id/tvFeelsLike"
-                                                    android:layout_width="wrap_content"
-                                                    android:layout_height="wrap_content"
-                                                    android:layout_marginTop="2dp"
-                                                    android:ellipsize="end"
-                                                    android:maxLines="1"
-                                                    android:textColor="@color/text_secondary"
-                                                    android:textSize="13sp"
-                                                    tools:text="Feels like 21.5°C" />
-
-                                            </LinearLayout>
+                                            <TextView
+                                                android:id="@+id/tvFeelsLike"
+                                                android:layout_width="wrap_content"
+                                                android:layout_height="wrap_content"
+                                                android:layout_marginTop="2dp"
+                                                android:textColor="@color/text_secondary"
+                                                android:textSize="13sp"
+                                                tools:text="Feels like 21.5°C" />
 
                                         </LinearLayout>
 
                                     </LinearLayout>
 
-                                </LinearLayout>
-
-                                <include layout="@layout/section_inline_subtabs" />
+                                </com.weatherapp.libre.SideOrBelowLayout>
 
                             </LinearLayout>
 
-                        </com.google.android.material.card.MaterialCardView>
+                            <include layout="@layout/section_inline_subtabs" />
+
+                        </LinearLayout>
 
                         <include layout="@layout/section_pages" />
 
@@ -350,11 +333,11 @@
                 android:textColor="@color/text_secondary"
                 android:textSize="15sp" />
 
-            <LinearLayout
+            <com.weatherapp.libre.StackingRow
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                android:orientation="horizontal">
+                android:gravity="center">
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/btnRetry"
@@ -372,7 +355,7 @@
                     android:layout_marginStart="8dp"
                     android:text="@string/btn_dismiss" />
 
-            </LinearLayout>
+            </com.weatherapp.libre.StackingRow>
 
         </LinearLayout>
 

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The pages of the sections under the card, all closed. MainSections puts a row above each and sets their order. -->
+<!-- The pages of the sections under the current weather, all closed. MainSections puts a row above each and sets their order. With the margins of the rows the one above it is as wide as section_group_gap: the current weather is a group of its own. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/layoutSections"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginTop="12dp"
+    android:layout_marginTop="16dp"
     android:orientation="vertical">
 
     <!-- Hourly; its rows keep 8 dp of their own -->
@@ -47,16 +47,14 @@
             android:paddingHorizontal="8dp"
             android:paddingVertical="8dp">
 
-            <LinearLayout
+            <androidx.constraintlayout.widget.ConstraintLayout
                 android:id="@+id/layoutInlineDateClickable"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:clickable="true"
                 android:focusable="true"
-                android:foreground="?attr/selectableItemBackgroundBorderless"
-                android:gravity="start|center_vertical"
-                android:orientation="horizontal">
+                android:foreground="?attr/selectableItemBackgroundBorderless">
 
                 <TextView
                     android:id="@+id/tvInlineSelectedDate"
@@ -65,17 +63,29 @@
                     android:textColor="@color/brand_primary"
                     android:textSize="15sp"
                     android:textStyle="bold"
+                    app:layout_constrainedWidth="true"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@id/ivInlineDateIcon"
+                    app:layout_constraintHorizontal_bias="0"
+                    app:layout_constraintHorizontal_chainStyle="packed"
+                    app:layout_constraintStart_toStartOf="parent"
+                    app:layout_constraintTop_toTopOf="parent"
                     tools:text="TODAY • THU, SEP 24, 2026" />
 
                 <ImageView
+                    android:id="@+id/ivInlineDateIcon"
                     android:layout_width="18dp"
                     android:layout_height="18dp"
                     android:layout_marginStart="6dp"
                     android:contentDescription="@string/cd_calendar"
                     android:src="@drawable/ic_calendar"
-                    app:tint="@color/brand_primary" />
+                    app:tint="@color/brand_primary"
+                    app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toEndOf="parent"
+                    app:layout_constraintStart_toEndOf="@id/tvInlineSelectedDate"
+                    app:layout_constraintTop_toTopOf="parent" />
 
-            </LinearLayout>
+            </androidx.constraintlayout.widget.ConstraintLayout>
 
             <LinearLayout
                 android:id="@+id/layoutGoldenNavControls"

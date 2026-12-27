@@ -1,6 +1,7 @@
 // The detail of one cached entry: its whole content as selectable text.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.annotation.SuppressLint
 import android.app.Dialog
 import android.content.ClipData
@@ -15,7 +16,6 @@ import android.view.View
 import android.widget.ImageButton
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.AppCompatTextView
 import com.google.android.material.card.MaterialCardView
@@ -94,7 +94,7 @@ class CacheEntryDialog(
         }
         btnBack.setOnClickListener { detailDialog.dismiss() }
 
-        val tvTitle = TextView(activity).apply {
+        val tvTitle = WholeWordsTextView(activity).apply {
             text = entry.key
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f)
             typeface = android.graphics.Typeface.DEFAULT_BOLD
@@ -106,7 +106,7 @@ class CacheEntryDialog(
             layoutParams = lp
         }
 
-        val tvSize = TextView(activity).apply {
+        val tvSize = WholeWordsTextView(activity).apply {
             text = activity.getString(R.string.cache_bytes_format, entry.sizeBytes)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             setTextColor(palette.textSecondary)

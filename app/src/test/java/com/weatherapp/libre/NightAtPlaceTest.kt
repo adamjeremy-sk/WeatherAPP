@@ -92,10 +92,10 @@ class NightAtPlaceTest {
             response, edmonton.latitude, edmonton.longitude, "EEE, MMM d", Clock.fixed(byDay, ZoneOffset.UTC)
         )!!
         fun icon() = shadowOf(binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon).drawable).createdFromResId
-        card.show(day, response.current!!.copy(weatherCode = 0), edmonton, edmontonZone.id, byDay, saysItsAge = false)
+        card.show(day, response.current!!.copy(weatherCode = 0), edmonton, edmontonZone.id, byDay, isPresent = true, saysItsAge = false)
         assertEquals(R.drawable.ic_condition_clear_sky, icon())
 
-        card.showHeader(day, edmontonZone.id, utc("2026-01-16T02:00"))
+        card.showTime(day, edmontonZone.id, utc("2026-01-16T02:00"))
 
         assertEquals(R.drawable.ic_condition_clear_night, icon())
     }

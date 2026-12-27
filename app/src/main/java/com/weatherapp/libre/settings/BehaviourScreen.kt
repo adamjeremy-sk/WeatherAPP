@@ -8,6 +8,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.R
@@ -38,6 +39,7 @@ class BehaviourScreen(
         setUpVolumeScrollSwitch(dialogBinding, palette)
         setUpVolumeSpeed(dialogBinding, palette)
         setUpUnits(dialogBinding, palette)
+        ControlColours(palette).colourAll(dialogBinding.root)
 
         trackDialog(dialog)
         dialog.show()
@@ -64,6 +66,7 @@ class BehaviourScreen(
         dialogBinding.cardVolumeScrollSettings.strokeColor = palette.dividerColor
         dialogBinding.tvVolumeScrollTitle.setTextColor(palette.textPrimary)
         dialogBinding.tvVolumeScrollDesc.setTextColor(palette.textSecondary)
+        dialogBinding.tvUnitsDesc.setTextColor(palette.textSecondary)
 
         val isVolumeScrollOn = locationPreferences.isVolumeScrollEnabled()
         dialogBinding.switchVolumeScroll.isChecked = isVolumeScrollOn

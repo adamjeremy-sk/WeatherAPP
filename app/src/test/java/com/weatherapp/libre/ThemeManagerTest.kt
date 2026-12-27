@@ -2,20 +2,24 @@
 package com.weatherapp.libre
 
 import android.graphics.drawable.ColorDrawable
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowCompat
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
+@GraphicsMode(GraphicsMode.Mode.NATIVE) // for the bold texts, which have the first colour
 class ThemeManagerTest {
 
     private class Screen(val activity: ThemedTestActivity, val binding: ActivityMainBinding, val themes: ThemeManager)
@@ -49,7 +53,11 @@ class ThemeManagerTest {
         assertEquals("$label: background", palette.background, (binding.main.background as ColorDrawable).color)
         assertEquals("$label: drawer", palette.surfaceCard, (binding.drawerScrollView.background as ColorDrawable).color)
         assertEquals("$label: main text", palette.textPrimary, binding.tvCurrentTemp.currentTextColor)
-        assertEquals("$label: second text", palette.textSecondary, binding.tvFeelsLike.currentTextColor)
+        // Of a palette whose second colour is too pale for the card, the text has a stronger one
+        if (ColorUtils.calculateContrast(palette.textSecondary, palette.surfaceCard) >= 4.5) {
+            assertEquals("$label: second text", palette.textSecondary, binding.tvFeelsLike.currentTextColor)
+        }
+        assertTrue("$label: second text", ColorUtils.calculateContrast(binding.tvFeelsLike.currentTextColor, palette.surfaceCard) >= 4.5)
     }
 
     private fun Screen.assertDarkBarIcons(expected: Boolean, label: String) {

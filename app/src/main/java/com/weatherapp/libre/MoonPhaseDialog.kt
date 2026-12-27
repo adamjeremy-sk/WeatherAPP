@@ -107,9 +107,7 @@ class MoonPhaseDialog(private val activity: AppCompatActivity, private val locat
             }
             dialog.window?.setBackgroundDrawable(shapeDrawable)
 
-            dialog.findViewById<android.widget.TextView>(androidx.appcompat.R.id.alertTitle)?.setTextColor(palette.textPrimary)
-            dialog.findViewById<android.widget.TextView>(android.R.id.message)?.setTextColor(palette.textPrimary)
-            dialog.getButton(android.content.DialogInterface.BUTTON_POSITIVE)?.setTextColor(palette.brandPrimary)
+            dialog.colour(palette, messageColour = palette.textPrimary)
         }
 
         dialog.show()

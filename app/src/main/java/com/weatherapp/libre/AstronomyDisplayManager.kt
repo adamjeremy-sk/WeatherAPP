@@ -320,7 +320,7 @@ class AstronomyDisplayManager(
             val startMilli = inlineLunarWeekDate.atStartOfDay(ZoneId.of("UTC")).toInstant().toEpochMilli()
 
             val picker = com.google.android.material.datepicker.MaterialDatePicker.Builder.datePicker()
-                .setTitleText(activity.getString(R.string.cd_select_date))
+                .setTitleText(activity.getString(R.string.cd_select_date)).setTheme(palette.datePickerTheme())
                 .setSelection(startMilli)
                 .build()
 
@@ -357,7 +357,7 @@ class AstronomyDisplayManager(
                     dialog.dismiss()
                 }
                 .create()
-            dialog.show()
+            dialog.showInColours(palette)
         }
 
         // Special Events Filter Toggle Click
@@ -378,7 +378,7 @@ class AstronomyDisplayManager(
                         dialog.dismiss()
                     }
                     .create()
-                dialog.show()
+                dialog.showInColours(palette)
             }
         }
 
@@ -387,7 +387,7 @@ class AstronomyDisplayManager(
             btnPrev?.visibility = View.INVISIBLE
             btnNext?.visibility = View.INVISIBLE
             btnToday?.visibility = View.VISIBLE
-            btnFilter?.setColorFilter(palette.brandPrimary)
+            btnFilter?.setColorFilter(palette.iconOnCard)
         } else {
             val dateFmt = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_day), Locale.getDefault())
             val sunStr = sundayDate.format(dateFmt).uppercase(Locale.getDefault())
@@ -527,7 +527,7 @@ class AstronomyDisplayManager(
                 dialog.dismiss()
             }
             .create()
-        dialog.show()
+        dialog.showInColours(BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode()))
     }
 
     private fun stopVolumeKeyLoop() {

@@ -1,11 +1,11 @@
 // A selectable row of a settings screen: a card with a radio mark, a title and a description.
 package com.weatherapp.libre.settings
 
+import com.weatherapp.libre.WholeWordsTextView
 import android.util.TypedValue
 import android.view.Gravity
 import android.widget.LinearLayout
 import android.widget.RadioButton
-import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.theme.ColorPalette
@@ -60,14 +60,14 @@ private fun optionText(activity: AppCompatActivity, title: String, description: 
         layoutParams = lp
     }
 
-    val titleTv = TextView(activity).apply {
+    val titleTv = WholeWordsTextView(activity).apply {
         text = title
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
         typeface = android.graphics.Typeface.DEFAULT_BOLD
         setTextColor(palette.textPrimary)
     }
 
-    val descTv = TextView(activity).apply {
+    val descTv = WholeWordsTextView(activity).apply {
         text = description
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
         setTextColor(palette.textSecondary)

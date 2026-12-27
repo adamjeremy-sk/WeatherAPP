@@ -22,10 +22,11 @@
         android:orientation="vertical">
 
         <!-- Collapsed Summary Row -->
-        <androidx.constraintlayout.widget.ConstraintLayout
+        <com.weatherapp.libre.StackingRow
             android:id="@+id/layoutCollapsedHeader"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
             android:paddingHorizontal="14dp"
             android:paddingVertical="10dp">
 
@@ -35,11 +36,8 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="8dp"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toStartOf="@id/layoutSolunarRatingInfo"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:layout_weight="1"
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvSolunarDate"
@@ -83,10 +81,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="end"
-                android:orientation="vertical"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintTop_toTopOf="parent">
+                android:orientation="vertical">
 
                 <TextView
                     android:id="@+id/tvSolunarRatingLabel"
@@ -112,7 +107,7 @@
 
             </LinearLayout>
 
-        </androidx.constraintlayout.widget.ConstraintLayout>
+        </com.weatherapp.libre.StackingRow>
 
         <!-- Expanded Details Container -->
         <LinearLayout

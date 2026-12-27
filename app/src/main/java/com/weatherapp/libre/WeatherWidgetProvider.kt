@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
 import com.weatherapp.libre.LocationPreferences
 import kotlinx.coroutines.CoroutineScope
@@ -64,19 +65,18 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
                 widgetPrefs.saveActiveTab(appWidgetId, tabIndex)
 
                 // Async immediate redraw from cache
-                val pendingResult = goAsync()
-                CoroutineScope(Dispatchers.Default).launch {
-                    try {
-                        redrawEach(context, listOf(appWidgetId))
-                    } finally {
-                        pendingResult.finish()
-                    }
-                }
+                redrawLater(context, listOf(appWidgetId))
 
                 // Secondary background pass
                 WidgetSyncWorker.enqueueImmediate(context)
             }
         }
+    }
+
+    /** The user made the widget larger or smaller: what it leaves out depends on that. */
+    override fun onAppWidgetOptionsChanged(context: Context, appWidgetManager: AppWidgetManager, appWidgetId: Int, newOptions: Bundle?) {
+        super.onAppWidgetOptionsChanged(context, appWidgetManager, appWidgetId, newOptions)
+        redrawLater(context, listOf(appWidgetId))
     }
 
     /**
@@ -85,11 +85,15 @@ abstract class BaseWeatherWidgetProvider : AppWidgetProvider() {
      */
     private fun redrawForTheClock(context: Context) {
         val ids = placedWidgetIds(context).distinct()
-        if (ids.isEmpty()) return
+        if (ids.isNotEmpty()) redrawLater(context, ids)
+    }
+
+    /** From the stored forecasts, while the system keeps the app awake for it. */
+    private fun redrawLater(context: Context, appWidgetIds: List<Int>) {
         val pendingResult = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
             try {
-                redrawEach(context, ids)
+                redrawEach(context, appWidgetIds)
             } finally {
                 pendingResult?.finish()
             }
