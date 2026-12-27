@@ -87,6 +87,7 @@ class ForecastAgeOnScreenTest {
 
     @Test
     fun withoutANetworkYesterdaysForecastKeepsItsOwnDate() {
+        ShadowSettings.set24HourTimeFormat(false)
         val fetched = openThenAge(24 * 60, isYesterdays = true)
         screen.preferences.saveCacheTtlMinutes(360)
 
@@ -114,6 +115,7 @@ class ForecastAgeOnScreenTest {
 
     @Test
     fun anOldForecastSaysWhenItIsFrom() {
+        ShadowSettings.set24HourTimeFormat(false)
         assertEquals(oldHeader(openOffline(3 * 60)), screen.text(R.id.tvSelectedDateHeader))
     }
 
@@ -128,6 +130,7 @@ class ForecastAgeOnScreenTest {
     /** The user keeps forecasts for six hours and pulls down after three: that there is nothing newer has just been seen. */
     @Test
     fun afterAPullWithoutANetworkAForecastWithinTheCacheTimeSaysSoToo() {
+        ShadowSettings.set24HourTimeFormat(false)
         openThenAge(3 * 60)
         screen.preferences.saveCacheTtlMinutes(100_000)
 

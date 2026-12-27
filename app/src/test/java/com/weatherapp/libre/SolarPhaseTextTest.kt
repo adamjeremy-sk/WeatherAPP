@@ -17,6 +17,7 @@ import com.weatherapp.libre.solar.SolarLightingEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -30,6 +31,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.Locale
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -65,6 +67,9 @@ class SolarPhaseTextTest {
         assertTrue("No French text: $what", frenchText.isNotBlank())
         assertNotEquals("French is the same as English: $what", englishText, frenchText)
     }
+
+    @Before
+    fun with24Hours() = ShadowSettings.set24HourTimeFormat(true)
 
     @Test
     fun testOttawaSummerDay_hasTheFifteenKindsInOrder() {

@@ -605,8 +605,6 @@
     <string name="alert_banner_multiple_sources">Plusieurs sources d\'alerte</string>
     <string name="alert_details_title">Alertes météo en vigueur</string>
     <string name="cd_dismiss_alert">Ignorer : %1$s</string>
-    <!-- Date and time of an alert; the alert log and the "Issued" time leave out the last " z", the zone\'s short name -->
-    <string name="alert_time_pattern">EEE d MMM • HH:mm z</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Rouge</string>
@@ -641,7 +639,6 @@
     <string name="widget_labeled_value">%1$s : %2$s</string>
     <string name="date_pattern_short">EEE d MMM</string>
     <string name="date_pattern_short_year">EEE d MMM yyyy</string>
-    <string name="date_pattern_short_time">EEE d MMM • HH:mm</string>
     <string name="aqi_good">Bon</string>
     <string name="aqi_moderate">Modéré</string>
     <string name="aqi_sensitive">Groupes sensibles</string>

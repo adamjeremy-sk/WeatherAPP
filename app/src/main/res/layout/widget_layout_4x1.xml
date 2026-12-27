@@ -227,12 +227,12 @@
                 </LinearLayout>
             </LinearLayout>
 
-            <!-- Middle Region: Temp (weight = 1) -->
+            <!-- Middle Region: Temp (weight = 0.8) -->
             <TextView
                 android:id="@+id/tv_widget_temp"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
+                android:layout_weight="0.8"
                 android:gravity="center"
                 android:ellipsize="end"
                 android:maxLines="1"
@@ -247,11 +247,11 @@
                 android:layout_marginStart="4dp"
                 android:layout_marginEnd="4dp" />
 
-            <!-- Right Region: Moonrise, Moonset, Natural Light & Moon Phase (weight = 1) -->
+            <!-- Right Region: Moonrise, Moonset, Natural Light & Moon Phase (weight = 1.2, for "10:56 AM" after its French label) -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:layout_weight="1.2"
                 android:orientation="vertical"
                 android:gravity="end">
 

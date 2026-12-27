@@ -4,6 +4,7 @@ import com.weatherapp.theme.ColorPalette
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.LinearLayout
 import androidx.core.content.ContextCompat
 import androidx.recyclerview.widget.RecyclerView
 import com.weatherapp.libre.databinding.ItemNightVisibilityPeriodBinding
@@ -41,6 +42,9 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
             parent,
             false
         )
+        if (parent.context.hasLargeLetters) {
+            stackUnder(binding.tvPeriodTwilight.parent as LinearLayout, binding.tvPeriodCategory.parent as LinearLayout)
+        }
         return ViewHolder(binding)
     }
 
@@ -55,11 +59,10 @@ class NightVisibilityPeriodAdapter : RecyclerView.Adapter<NightVisibilityPeriodA
     ) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: VisibilityPeriod) {
-            val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
-            val startLocal = shownStart.format(formatter)
-            val endLocal = AstroDisplayTime.nearestMinute(item.endUtc).atZone(zoneId).format(formatter)
             val context = binding.root.context
+            val shownStart = AstroDisplayTime.nearestMinute(item.startUtc).atZone(zoneId)
+            val startLocal = unbroken(timeOfDay(context, item.startUtc, zoneId))
+            val endLocal = unbroken(timeOfDay(context, item.endUtc, zoneId))
 
             binding.tvPeriodCategory.text = item.getLocalizedCategory(context)
             binding.tvPeriodTimeRange.text = "$startLocal – $endLocal"

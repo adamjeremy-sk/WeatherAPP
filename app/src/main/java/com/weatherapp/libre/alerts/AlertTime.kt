@@ -2,11 +2,12 @@
 package com.weatherapp.libre.alerts
 
 import android.content.Context
-import com.weatherapp.libre.R
+import com.weatherapp.libre.dateAndTimeFormatter
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeFormatterBuilder
 import java.time.format.DateTimeParseException
 import java.util.Locale
 
@@ -17,8 +18,9 @@ object AlertTime {
      * it is, as for an expiry.
      */
     fun formatter(context: Context, withZone: Boolean): DateTimeFormatter {
-        val pattern = context.getString(R.string.alert_time_pattern)
-        return DateTimeFormatter.ofPattern(if (withZone) pattern else pattern.removeSuffix(" z"), Locale.getDefault())
+        val formatter = DateTimeFormatterBuilder().append(dateAndTimeFormatter(context))
+        if (withZone) formatter.appendPattern(" z")
+        return formatter.toFormatter(Locale.getDefault())
     }
 
     /** The moment [text] names, or null when it is missing or does not parse. */

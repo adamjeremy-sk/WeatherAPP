@@ -2,7 +2,6 @@ package com.weatherapp.libre
 
 import com.weatherapp.theme.ColorPalette
 import android.content.Context
-import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.ViewGroup
 import androidx.recyclerview.widget.RecyclerView
@@ -11,7 +10,6 @@ import com.weatherapp.libre.lunar.MoonEvent
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -127,7 +125,6 @@ class DayForecastAdapter(
 
             val zoneId = placeZone()
             val context = binding.root.context
-            val is24Hour = DateFormat.is24HourFormat(context)
 
             // Populate Expanded Section Data via SolarDaySummary
             val solar = item.solarSummary
@@ -143,8 +140,7 @@ class DayForecastAdapter(
 
             fun formatInst(inst: java.time.Instant?): String {
                 if (inst == null) return "——"
-                val pattern = if (is24Hour) "HH:mm" else "h:mm a"
-                return AstroDisplayTime.nearestMinute(inst).atZone(zoneId).format(DateTimeFormatter.ofPattern(pattern, Locale.getDefault()))
+                return timeOfDay(context, inst, zoneId)
             }
 
             val srStr = formatInst(solar?.sunrise)
@@ -217,8 +213,7 @@ class DayForecastAdapter(
         }
 
         private fun timeAndDirection(context: Context, event: MoonEvent): String {
-            val formatter = DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h:mm a", Locale.getDefault())
-            val time = AstroDisplayTime.nearestMinute(event.instantUtc).atZone(placeZone()).format(formatter)
+            val time = timeOfDay(context, event.instantUtc, placeZone())
             return "$time (${event.azimuthDegrees.toInt()}° ${UnitUtils.getDegreesToCompass(context, event.azimuthDegrees)})"
         }
     }

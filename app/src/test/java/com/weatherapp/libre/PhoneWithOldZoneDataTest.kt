@@ -73,6 +73,7 @@ class PhoneWithOldZoneDataTest {
 
     @Test
     fun theMainCardTellsTheTimeOfTheFetchByTheOffsetOfTheAnswer() {
+        ShadowSettings.set24HourTimeFormat(false)
         val main = MainScreenHarness().also { screen = it }
         val fetched = Instant.parse("2026-01-14T19:30:00Z")
         main.preferences.storeForecastFile(edmonton, disagreeing(edmontonZone, fetched, -6), fetched.toEpochMilli())

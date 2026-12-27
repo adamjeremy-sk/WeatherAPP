@@ -22,6 +22,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 import java.util.Locale
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34])
@@ -42,6 +43,7 @@ class WidgetEveningSunsetTest {
     @Before
     fun setUp() {
         context = RuntimeEnvironment.getApplication()
+        ShadowSettings.set24HourTimeFormat(true)
         // Creating a widget enqueues a sync, which does nothing here, so no test touches the network.
         initializeWorkManagerWithoutWidgetSync(context)
         for (name in listOf("weather_location_prefs", "widget_prefs")) {

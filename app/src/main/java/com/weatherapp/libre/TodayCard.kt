@@ -12,7 +12,6 @@ import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.theme.ColorPalette
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 
 class TodayCard(
@@ -72,7 +71,7 @@ class TodayCard(
     }
 
     private fun showAge(timezone: String?, moment: Instant) {
-        val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
+        val formatter = dateAndTimeFormatter(activity)
         val time = moment.atZone(astronomyManager.resolveZoneId(timezone)).format(formatter)
         binding.tvSelectedDateHeader.text = activity.getString(R.string.header_forecast_from, time)
     }

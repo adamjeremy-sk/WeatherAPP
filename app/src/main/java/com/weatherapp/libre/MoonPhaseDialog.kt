@@ -13,7 +13,6 @@ import com.weatherapp.theme.ColorPalette
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 
@@ -29,7 +28,7 @@ class MoonPhaseDialog(private val activity: AppCompatActivity, private val locat
         val endUtc = startUtc.plus(30, ChronoUnit.DAYS)
         val upcomingPhases = LunarCalculator.phaseEventsBetween(startUtc, endUtc)
 
-        val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
+        val formatter = dateAndTimeFormatter(activity)
         val upcomingLines = upcomingPhases.take(4).map { ev ->
             val localTimeStr = AstroDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
             val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"

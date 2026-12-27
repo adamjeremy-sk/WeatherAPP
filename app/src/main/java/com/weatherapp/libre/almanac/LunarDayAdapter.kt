@@ -10,8 +10,11 @@ import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.card.MaterialCardView
 import com.weatherapp.theme.BoutiqueThemeEngine
-import com.weatherapp.libre.AstroDisplayTime
 import com.weatherapp.libre.R
+import com.weatherapp.libre.hasLargeLetters
+import com.weatherapp.libre.stackMoonDay
+import com.weatherapp.libre.timeOfDay
+import com.weatherapp.libre.unbroken
 import com.weatherapp.libre.lunar.EclipseType
 import com.weatherapp.libre.lunar.LunarCalculator
 import com.weatherapp.libre.lunar.getEmoji
@@ -51,6 +54,10 @@ class LunarDayAdapter(
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): DayViewHolder {
         val view = LayoutInflater.from(parent.context).inflate(R.layout.item_lunar_day, parent, false)
+        if (parent.context.hasLargeLetters) {
+            view.findViewById<TextView>(R.id.tvMoonStageName).maxLines = Int.MAX_VALUE
+            stackMoonDay(view.findViewById(R.id.layoutDayInfo), view.findViewById(R.id.layoutStageInfo), view.findViewById(R.id.layoutRightInfo))
+        }
         return DayViewHolder(view)
     }
 
@@ -226,8 +233,7 @@ class LunarDayAdapter(
             tvMoonStageName.text = "$phaseNameStr ${day.primaryPhase.phaseCategory.getEmoji()}"
 
             // Illumination % and Peak Time
-            val localTimeFormatter = DateTimeFormatter.ofPattern("HH:mm").withZone(zoneId)
-            fun shown(instant: Instant): String = localTimeFormatter.format(AstroDisplayTime.nearestMinute(instant))
+            fun shown(instant: Instant): String = unbroken(timeOfDay(itemView.context, instant, zoneId))
             val pct = (day.primaryPhase.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
             if (day.exactPhasePeakTime != null) {
                 val peakStr = shown(day.exactPhasePeakTime)

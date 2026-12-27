@@ -133,6 +133,7 @@ class MainScreenRestartTest {
 
     @Test
     fun theDatesAreInTheEnglishOrder() {
+        ShadowSettings.set24HourTimeFormat(false)
         screen.open()
         val day = Regex("""[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}""")
         assertTrue("${dividers()}", dividers().size >= 2 && dividers().all { day.matches(it) })

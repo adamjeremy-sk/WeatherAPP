@@ -13,6 +13,7 @@ import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarLightingEngine
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -25,6 +26,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.temporal.ChronoUnit
+import org.robolectric.shadows.ShadowSettings
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en")
@@ -79,7 +81,7 @@ class NaturalLightRowsTest {
     private fun ownRows(place: Place, date: String, localNow: String): List<Row> =
         SolarLightingEngine.solarPhasesOfDate(
             LocalDate.parse(date), place.zone, Observer(place.latitude, place.longitude), nowInstant = place.at(localNow)
-        ).map { SolarPhaseText.withShownMinutes(it, place.zone) }
+        ).map { SolarPhaseText.withShownMinutes(it, place.zone, is24Hour = true) }
             .map { Row(it.getDisplayName(context), SolarPhaseText.timeRange(context, it), it.isCurrentActivePhase) }
 
     /** The shown start and end are the nearest minutes, so each is a minute that lies within the tolerance of the expected time. */
@@ -95,6 +97,9 @@ class NaturalLightRowsTest {
         }
         assertEquals("$name: two times in ${row.times}", 2, times.size)
     }
+
+    @Before
+    fun with24Hours() = ShadowSettings.set24HourTimeFormat(true)
 
     @Test
     fun coruna_afterMidnight_startsWithTheEveningsAstronomicalTwilight() {

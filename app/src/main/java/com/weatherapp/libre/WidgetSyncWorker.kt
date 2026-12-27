@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.text.format.DateFormat
 import android.util.Log
 import android.view.View
 import android.widget.RemoteViews
@@ -30,9 +31,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.time.ZonedDateTime
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
@@ -194,22 +192,13 @@ class WidgetSyncWorker(
                 )
 
                 // Bind Discrete Sunrise & Sunset Rows (Arrow glyphs on all layouts)
-                val sunriseStr = formatInstantTime(solarLighting.sunriseBeforeNoon?.instantUtc, zoneId)
-                val sunsetStr = formatInstantTime(solarLighting.sunsetAfterNoon?.instantUtc, zoneId)
+                val sunriseStr = formatInstantTime(context, solarLighting.sunriseBeforeNoon?.instantUtc, zoneId)
+                val sunsetStr = formatInstantTime(context, solarLighting.sunsetAfterNoon?.instantUtc, zoneId)
 
-                if (solarLighting.sunriseBeforeNoon?.instantUtc != null) {
-                    remoteViews.setTextViewText(R.id.tv_widget_sunrise, "↑ $sunriseStr")
-                    remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.VISIBLE)
-                } else {
-                    remoteViews.setViewVisibility(R.id.tv_widget_sunrise, View.GONE)
-                }
-
-                if (solarLighting.sunsetAfterNoon?.instantUtc != null) {
-                    remoteViews.setTextViewText(R.id.tv_widget_sunset, "↓ $sunsetStr")
-                    remoteViews.setViewVisibility(R.id.tv_widget_sunset, View.VISIBLE)
-                } else {
-                    remoteViews.setViewVisibility(R.id.tv_widget_sunset, View.GONE)
-                }
+                val withAmPm = !DateFormat.is24HourFormat(context)
+                val sunriseText = solarLighting.sunriseBeforeNoon?.let { "↑ $sunriseStr" }
+                val sunsetText = solarLighting.sunsetAfterNoon?.let { "↓ $sunsetStr" }
+                remoteViews.setTimePair(R.id.tv_widget_sunrise, R.id.tv_widget_sunset, sunriseText, sunsetText, withAmPm)
 
                 // Compute Active Natural Light Period (2x1, 4x1, 4x2)
                 if (layoutId == R.layout.widget_layout_4x2 || layoutId == R.layout.widget_layout_4x1 || layoutId == R.layout.widget_layout_2x1) {
@@ -238,39 +227,23 @@ class WidgetSyncWorker(
                     )
                     val todaySolunar = solunarSummaries.firstOrNull()
 
-                    val riseStr = formatInstantTime(todaySolunar?.moonrise, zoneId)
-                    val setStr = formatInstantTime(todaySolunar?.moonset, zoneId)
+                    val riseStr = formatInstantTime(context, todaySolunar?.moonrise, zoneId)
+                    val setStr = formatInstantTime(context, todaySolunar?.moonset, zoneId)
 
-                    if (todaySolunar?.moonrise != null) {
-                        val moonriseText = if (layoutId == R.layout.widget_layout_2x1) {
-                            "↑ $riseStr"
-                        } else {
-                            val riseLabel = context.getString(R.string.label_moonrise)
-                            context.getString(R.string.widget_labeled_value, riseLabel, riseStr)
-                        }
-                        remoteViews.setTextViewText(R.id.tv_widget_moonrise, moonriseText)
-                        remoteViews.setViewVisibility(R.id.tv_widget_moonrise, View.VISIBLE)
-                    } else {
-                        remoteViews.setViewVisibility(R.id.tv_widget_moonrise, View.GONE)
+                    val is2x1 = layoutId == R.layout.widget_layout_2x1
+                    val moonriseText = todaySolunar?.moonrise?.let {
+                        if (is2x1) "↑ $riseStr" else context.getString(R.string.widget_labeled_value, context.getString(R.string.label_moonrise), riseStr)
                     }
-
-                    if (todaySolunar?.moonset != null) {
-                        val moonsetText = if (layoutId == R.layout.widget_layout_2x1) {
-                            "↓ $setStr"
-                        } else {
-                            val setLabel = context.getString(R.string.label_moonset)
-                            context.getString(R.string.widget_labeled_value, setLabel, setStr)
-                        }
-                        remoteViews.setTextViewText(R.id.tv_widget_moonset, moonsetText)
-                        remoteViews.setViewVisibility(R.id.tv_widget_moonset, View.VISIBLE)
-                    } else {
-                        remoteViews.setViewVisibility(R.id.tv_widget_moonset, View.GONE)
+                    val moonsetText = todaySolunar?.moonset?.let {
+                        if (is2x1) "↓ $setStr" else context.getString(R.string.widget_labeled_value, context.getString(R.string.label_moonset), setStr)
                     }
+                    // The other widgets have a line for each
+                    remoteViews.setTimePair(R.id.tv_widget_moonrise, R.id.tv_widget_moonset, moonriseText, moonsetText, is2x1 && withAmPm)
 
                     // 4x2 Feature Toggles & Lunar Timings Row
                     if (layoutId == R.layout.widget_layout_4x2) {
-                        val transitStr = formatInstantTime(todaySolunar?.transit, zoneId)
-                        val nadirStr = formatInstantTime(todaySolunar?.nadir, zoneId)
+                        val transitStr = formatInstantTime(context, todaySolunar?.transit, zoneId)
+                        val nadirStr = formatInstantTime(context, todaySolunar?.nadir, zoneId)
                         val transitLabel = context.getString(R.string.label_transit)
                         val nadirLabel = context.getString(R.string.label_nadir)
 
@@ -293,8 +266,8 @@ class WidgetSyncWorker(
                         val activeDarkSkyWindow = currentDarkSkyWindow ?: upcomingDarkSkyWindow
 
                         if (activeDarkSkyWindow != null) {
-                            val startStr = formatInstantTime(activeDarkSkyWindow.startUtc, zoneId)
-                            val endStr = formatInstantTime(activeDarkSkyWindow.endUtc, zoneId)
+                            val startStr = formatInstantTime(context, activeDarkSkyWindow.startUtc, zoneId)
+                            val endStr = formatInstantTime(context, activeDarkSkyWindow.endUtc, zoneId)
                             val text = context.getString(R.string.widget_labeled_value, darkSkyLabel, "$startStr - $endStr")
                             remoteViews.setTextViewText(R.id.tv_widget_dark_sky_period, text)
                         } else {
@@ -369,12 +342,8 @@ class WidgetSyncWorker(
             appWidgetManager.updateAppWidget(appWidgetId, remoteViews)
         }
 
-        private fun formatInstantTime(instant: Instant?, zoneId: ZoneId): String {
-            if (instant == null) return "——"
-            val zdt = ZonedDateTime.ofInstant(AstroDisplayTime.nearestMinute(instant), zoneId)
-            val formatter = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
-            return zdt.format(formatter)
-        }
+        private fun formatInstantTime(context: Context, instant: Instant?, zoneId: ZoneId): String =
+            if (instant == null) "——" else timeOfDay(context, instant, zoneId)
     }
 
     override suspend fun doWork(): Result {

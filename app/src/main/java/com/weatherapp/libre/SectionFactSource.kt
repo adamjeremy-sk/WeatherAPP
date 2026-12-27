@@ -109,7 +109,7 @@ class SectionFactSource(
             val none = context.getString(if (isPolarNight) R.string.phase_polar_night else R.string.widget_no_dark_sky)
             return SectionFact(none, none)
         }
-        val (from, to) = time(window.startUtc, inputs) to time(window.endUtc, inputs)
+        val (from, to) = unbroken(time(window.startUtc, inputs)) to unbroken(time(window.endUtc, inputs))
         val quality = window.getLocalizedQualityLabel(context)
         return SectionFact(
             context.getString(R.string.fact_hours, from, to, quality), context.getString(R.string.cd_fact_dark_sky, from, to, quality), window.endUtc
@@ -133,7 +133,7 @@ class SectionFactSource(
             }
             return SectionFact(context.getString(name), context.getString(name))
         }
-        val (from, to) = time(darkest.startUtc, inputs) to time(darkest.endUtc, inputs)
+        val (from, to) = unbroken(time(darkest.startUtc, inputs)) to unbroken(time(darkest.endUtc, inputs))
         val category = darkest.getLocalizedCategory(context)
         return SectionFact(
             context.getString(R.string.fact_hours, from, to, category), context.getString(R.string.cd_fact_night, from, to, category), left.first().endUtc

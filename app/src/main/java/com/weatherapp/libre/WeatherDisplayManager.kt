@@ -18,8 +18,6 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class WeatherDisplayManager(
     private val activity: AppCompatActivity,
@@ -292,7 +290,7 @@ class WeatherDisplayManager(
             val sourceModel = response?.sourceModelName?.ifEmpty { activeModel.idKey } ?: activeModel.idKey
 
             val formattedDateStr = if (response != null && response.fetchedAtEpochMillis > 0L) {
-                val formatter = DateTimeFormatter.ofPattern(activity.getString(R.string.date_pattern_short_time), Locale.getDefault())
+                val formatter = dateAndTimeFormatter(activity)
                 response.fetchedAt.atZone(response.placeZone()).format(formatter)
             } else {
                 activity.getString(R.string.label_unknown)

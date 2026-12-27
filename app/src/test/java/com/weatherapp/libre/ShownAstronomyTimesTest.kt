@@ -169,7 +169,7 @@ class ShownAstronomyTimesTest {
     @Test
     fun naturalLightList_showsSunriseAndSunsetRoundedUp() {
         val date = dateWithLateSeconds(::sunrise, ::sunset)
-        val rows = naturalLightRows(date, toronto, Observer(ottawa.latitude, ottawa.longitude), local("2026-01-01T12:00"))
+        val rows = naturalLightRows(date, toronto, Observer(ottawa.latitude, ottawa.longitude), local("2026-01-01T12:00"), is24Hour = true)
         fun shown(kind: SolarPhaseKind): String {
             val adapter = SolarPhaseAdapter()
             adapter.submitList(rows.filter { it.kind == kind })
@@ -433,6 +433,7 @@ class ShownAstronomyTimesTest {
 
     @Test
     fun theMoonDialogKeepsTheEnglishOrderInEnglish() {
+        ShadowSettings.set24HourTimeFormat(false)
         val dates = moonDialogDates()
         assertEquals(4, dates.size)
         for (date in dates) assertTrue(date, Regex("""[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} • \d{1,2}:\d{2} [AP]M""").matches(date))
