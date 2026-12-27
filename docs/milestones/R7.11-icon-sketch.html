@@ -1,0 +1,16 @@
+<h2 class="sr-only">The present app icon and three new versions below it, each large, in the shapes of phones, small, and as a themed icon.</h2>
+<style>.g{display:grid;grid-template-columns:120px repeat(5,minmax(0,1fr));gap:14px 10px;align-items:center;padding:1rem 0}.g>div{font-size:13px;color:var(--text-secondary)}.g b{display:block;font-weight:500;font-size:14px;color:var(--text-primary)}.g svg{display:block;margin:auto}.h{text-align:center;font-size:12px!important}</style>
+<div class="g" id="g"></div>
+<script>(function(){
+var T=23.44,O=[
+['Today','Off centre, lumpy, and the themed ring is cut off','#D0A67C','#D0A67C','#000','#000',0],
+['1. Clean','Same picture, drawn exactly','#D0A67C','#D0A67C','#000','#000',0],
+['2. Tilted','The line leans like the Earth: 23.4°','#D0A67C','#D0A67C','#000','#000',T],
+['3. Day and night','Tilted, with the colours of the globe','#D0A67C','url(#dy)','url(#nt)','#0a1430',T]];
+function disc(o,k){var q=o[0]=='Today',r=q?(k?48:31.3):30.5,i=q?(k?42.6:27.8):26.6,a='rotate('+o[6]+' 54 54)';
+ return '<g transform="'+a+'"><path d="M54 '+(54-i)+'A'+i+' '+i+' 0 0 0 54 '+(54+i)+'Z" fill="'+(k?'none':o[3])+'"/><path d="M54 '+(54-r+.4)+'A'+(r-.4)+' '+(r-.4)+' 0 0 1 54 '+(54+r-.4)+'Z" fill="'+(k||o[4])+'"/></g><circle cx="54" cy="54" r="'+((r+i)/2)+'" fill="none" stroke="'+(k||o[5])+'" stroke-width="'+(r-i)+'"/>'+(o[0][0]=='3'&&!k?'<g transform="'+a+'"><path d="M54 '+(54-i)+'V'+(54+i)+'" stroke="#ff9d4d" stroke-width="1.6"/></g><g fill="#ffd98a"><circle cx="66" cy="45" r="1"/><circle cx="70" cy="52" r=".8"/><circle cx="63" cy="60" r=".9"/><circle cx="69" cy="62" r=".7"/><circle cx="60" cy="69" r=".8"/></g>':'')}
+var D='<defs><linearGradient id="dy" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#ffb347"/></linearGradient><linearGradient id="nt" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#1f3a78"/><stop offset=".45" stop-color="#0d1c44"/><stop offset="1" stop-color="#0a1430"/></linearGradient></defs>',n=0;
+function ic(o,s,m,t){var id='m'+(n++),w={c:'<circle cx="54" cy="54" r="36"/>',q:'<rect x="18" y="18" width="72" height="72" rx="24"/>',s:'<rect x="18" y="18" width="72" height="72" rx="13"/>'}[m];return '<svg width="'+s+'" height="'+s+'" viewBox="18 18 72 72" role="img" aria-label="'+o[0]+'">'+D+'<clipPath id="'+id+'">'+w+'</clipPath><g clip-path="url(#'+id+')"><path d="M0 0h108v108H0z" fill="'+(t?'#d3e3fd':o[2])+'"/>'+disc(o,t?'#0b3a82':0)+'</g></svg>'}
+var h='<div></div>'+['Google Play','Round','Rounded','Small','Themed'].map(function(t){return'<div class="h">'+t+'</div>'}).join('');
+O.forEach(function(o){h+='<div><b>'+o[0]+'</b>'+o[1]+'</div>'+[ic(o,96,'s'),ic(o,72,'c'),ic(o,72,'q'),ic(o,36,'c'),ic(o,72,'c',1)].map(function(x){return'<div>'+x+'</div>'}).join('')});
+document.getElementById('g').innerHTML=h})()</script>
