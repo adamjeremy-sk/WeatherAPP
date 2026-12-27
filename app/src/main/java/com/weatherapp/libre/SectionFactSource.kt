@@ -65,7 +65,7 @@ class SectionFactSource(
         val hour = HourlyMapper.build36HourList(HourlyMapper.mapHourly(inputs.forecast), inputs.moment, inputs.zoneId)
             .filterIsInstance<HourlyListItem.HourRow>().firstOrNull { !it.isCurrentHour && it.forecast.temperature != null }?.forecast ?: return null
         val time = time(hour.time, inputs)
-        val temperature = UnitUtils.formatTemp(hour.temperature ?: return null, inputs.unitSystem)
+        val temperature = UnitUtils.formatTemp(context, hour.temperature ?: return null, inputs.unitSystem)
         val chance = hour.precipitationProbability?.takeIf { it > 0 } ?: return SectionFact(
             context.getString(R.string.fact_next_hour, time, temperature), context.getString(R.string.cd_fact_next_hour, time, temperature), hour.time
         )
@@ -81,8 +81,8 @@ class SectionFactSource(
             inputs.forecast, inputs.place.latitude, inputs.place.longitude, context.getString(R.string.date_pattern_short),
             Clock.fixed(inputs.moment, ZoneOffset.UTC), withSun = false
         ).find { it.dayOffset == 1 } ?: return null
-        val high = UnitUtils.formatTemp(day.tempMax ?: return null, inputs.unitSystem)
-        val low = UnitUtils.formatTemp(day.tempMin ?: return null, inputs.unitSystem)
+        val high = UnitUtils.formatTemp(context, day.tempMax ?: return null, inputs.unitSystem)
+        val low = UnitUtils.formatTemp(context, day.tempMin ?: return null, inputs.unitSystem)
         return SectionFact(context.getString(R.string.fact_tomorrow, high, low), context.getString(R.string.cd_fact_tomorrow, high, low))
     }
 

@@ -4,8 +4,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
 import java.util.Locale
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "en")
 class FeelsLikeHeroTest {
 
     @Test
@@ -14,7 +20,7 @@ class FeelsLikeHeroTest {
         val apparentTemps = listOf(0.0, 21.5, -10.3, 35.7)
 
         for (temp in apparentTemps) {
-            val formattedTemp = UnitUtils.formatTempPrecise(temp, UnitSystem.METRIC)
+            val formattedTemp = UnitUtils.formatTempPrecise(RuntimeEnvironment.getApplication(), temp, UnitSystem.METRIC)
             val expectedString = String.format(Locale.US, "Feels like %1\$s", formattedTemp)
 
             val directExpected = String.format(Locale.US, "Feels like %.1f°C", temp)
@@ -28,7 +34,7 @@ class FeelsLikeHeroTest {
         val apparentTemps = listOf(0.0, 21.5, -10.0, 37.0)
 
         for (temp in apparentTemps) {
-            val formattedTemp = UnitUtils.formatTempPrecise(temp, UnitSystem.US_CUSTOMARY)
+            val formattedTemp = UnitUtils.formatTempPrecise(RuntimeEnvironment.getApplication(), temp, UnitSystem.US_CUSTOMARY)
             val expectedString = String.format(Locale.US, "Feels like %1\$s", formattedTemp)
 
             val fahrenheit = temp * 9 / 5 + 32

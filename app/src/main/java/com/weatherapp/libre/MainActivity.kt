@@ -331,6 +331,7 @@ class MainActivity : AppCompatActivity() {
         themeManager.inlineSolarPhaseAdapter = solarAdapter
 
         astronomyManager.setupUI()
+        nameWeekdays(binding.root)
 
         val hourlyDisplayManager = HourlyDisplayManager(this, locationPreferences)
         hourlyDisplayManager.setupRecyclerView()

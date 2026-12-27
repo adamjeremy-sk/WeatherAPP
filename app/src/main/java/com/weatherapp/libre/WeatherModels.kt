@@ -1,5 +1,6 @@
 package com.weatherapp.libre
 
+import android.content.Context
 import androidx.annotation.Keep
 import com.google.gson.annotations.SerializedName
 import java.time.Instant
@@ -31,13 +32,10 @@ data class LocationItem(
             }
         }
 
-    val regionAndCountryText: String
-        get() {
-            val parts = mutableListOf<String>()
-            if (!admin1.isNullOrBlank()) parts.add(admin1)
-            if (!country.isNullOrBlank()) parts.add(country)
-            return if (parts.isNotEmpty()) parts.joinToString(", ") else "Lat: $latitude, Lon: $longitude"
-        }
+    /** Region and country, or the coordinates when neither is known. */
+    fun regionAndCountryText(context: Context): String =
+        listOfNotNull(admin1, country).filter { it.isNotBlank() }.joinToString(", ")
+            .ifEmpty { context.getString(R.string.place_coordinates, "$latitude", "$longitude") }
 }
 
 @Keep
@@ -50,6 +48,8 @@ data class GeocodingResult(
     val id: Long,
     val name: String,
     val admin1: String? = null,
+    /** The number of [admin1], the same in every language. */
+    @SerializedName("admin1_id") val admin1Id: Long? = null,
     val country: String? = null,
     @SerializedName("country_code") val countryCode: String? = null,
     val latitude: Double?,
@@ -241,7 +241,8 @@ data class DayForecast(
     val dayOfWeek: String,
     val formattedDate: String,
     val weatherCode: Int?,
-    val weatherDescription: String,
+    /** Not filled: `WeatherCodeUtils.getWeatherDescription` has the words for [weatherCode]. */
+    val weatherDescription: String = "",
     val iconEmoji: String,
     val tempMax: Double?,
     val tempMin: Double?,

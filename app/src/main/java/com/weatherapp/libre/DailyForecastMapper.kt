@@ -67,7 +67,6 @@ fun WeatherRepository.processTodayForecast(
     val snowfallSum = daily.snowfallSum?.getOrNull(todayIdx)
     val precipProbMax = daily.precipitationProbabilityMax?.getOrNull(todayIdx)
 
-    val weatherDescription = WeatherCodeUtils.getWeatherDescription(weatherCode)
     val current = response.current
 
     val elevation = response.elevation ?: 0.0
@@ -80,7 +79,6 @@ fun WeatherRepository.processTodayForecast(
         index = todayIdx,
         formattedDate = formattedDate,
         weatherCode = weatherCode,
-        weatherDescription = weatherDescription,
         iconEmoji = "",
         tempMax = tempMax,
         tempMin = tempMin,
@@ -148,8 +146,6 @@ fun WeatherRepository.processDailyForecast(
         val snowfallSum = daily.snowfallSum?.getOrNull(i)
         val precipProbMax = daily.precipitationProbabilityMax?.getOrNull(i)
 
-        val weatherDescription = WeatherCodeUtils.getWeatherDescription(weatherCode)
-
         val dayDate = parsedDate ?: nowLocal
         val elevation = response.elevation ?: 0.0
         val solarSummary = if (withSun) calculateSolarSummary(latitude, longitude, elevation, dayDate, response.placeZone().id) else null
@@ -162,7 +158,6 @@ fun WeatherRepository.processDailyForecast(
                 index = i,
                 formattedDate = formattedDate,
                 weatherCode = weatherCode,
-                weatherDescription = weatherDescription,
                 iconEmoji = "",
                 tempMax = tempMax,
                 tempMin = tempMin,

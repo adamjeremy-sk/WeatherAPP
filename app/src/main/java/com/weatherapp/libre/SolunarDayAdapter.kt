@@ -65,7 +65,7 @@ class SolunarDayAdapter : RecyclerView.Adapter<SolunarDayAdapter.ViewHolder>() {
             val illumPct = (item.illumination * 100).roundToInt()
             val phaseNameLocalized = item.phaseCategory?.let { cat ->
                 "${context.getString(cat.getNameRes())} ${cat.getEmoji()}"
-            } ?: item.phaseName
+            }.orEmpty()
             binding.tvSolunarDate.text = dateStr
             binding.tvSolunarPhase.text = phaseNameLocalized
             binding.tvSolunarIllumination.text = context.getString(R.string.label_percent_illuminated, illumPct)

@@ -4,6 +4,7 @@ import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.models.CapAlert
 import com.weatherapp.libre.alerts.models.CapArea
 import com.weatherapp.libre.alerts.models.CapInfo
+import java.text.Normalizer
 import java.util.Locale
 import kotlin.math.*
 
@@ -77,26 +78,38 @@ object AlertMatcher {
             }
 
             // Rule 3: by name, only for a CLC area without a shape (geometry decides otherwise)
-            if (area.polygons.isEmpty() && area.circles.isEmpty() &&
-                area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) } &&
-                areaNameMatches(area.areaDesc, location.name)
-            ) {
+            if (isKnownByNameOnly(area) && areaNameMatches(area.areaDesc, location.name)) {
                 return MatchResult(true, MatchRule.GEOCODE, area.areaDesc, info, area)
             }
         }
 
-        return null
+        // Rule 4: the name of the place came in other letters, such as "Реджайна" for Regina, so it cannot be compared with
+        // these names, which are English or French. No shape says that the warning is for elsewhere, and one too many is better
+        // than one missed. This is for a file that ECCC has not been seen to send: every recorded one has a shape for each area.
+        val unknown = info.areaList.firstOrNull(::isKnownByNameOnly)?.takeIf { hasOtherLetters(location.name) } ?: return null
+        return MatchResult(true, MatchRule.GEOCODE, unknown.areaDesc, info, unknown)
     }
+
+    /** A CLC area without a shape. */
+    private fun isKnownByNameOnly(area: CapArea): Boolean = area.polygons.isEmpty() && area.circles.isEmpty() &&
+        area.geocodes.any { it.valueName.equals("CLC", ignoreCase = true) || it.valueName.endsWith(":CLC", ignoreCase = true) }
+
+    private fun hasOtherLetters(name: String): Boolean =
+        name.any { it.isLetter() && Character.UnicodeScript.of(it.code) != Character.UnicodeScript.LATIN }
 
     private val areaNameSeparators = Regex(" - |,|;| / ")
 
-    /** True when [name] equals the whole of [areaDesc] or one of its parts, ignoring case. */
+    /** True when [name] equals the whole of [areaDesc] or one of its parts, ignoring case and accents: Regina is Régina in a French search. */
     internal fun areaNameMatches(areaDesc: String, name: String): Boolean {
-        val wanted = name.trim()
+        val wanted = withoutAccents(name)
         if (wanted.isEmpty()) return false
         return (areaDesc.split(areaNameSeparators) + areaDesc)
-            .any { it.trim().equals(wanted, ignoreCase = true) }
+            .any { withoutAccents(it).equals(wanted, ignoreCase = true) }
     }
+
+    private val accents = Regex("""\p{Mn}+""")
+
+    private fun withoutAccents(name: String): String = Normalizer.normalize(name.trim(), Normalizer.Form.NFD).replace(accents, "")
 
     /**
      * Ray-casting point-in-polygon algorithm

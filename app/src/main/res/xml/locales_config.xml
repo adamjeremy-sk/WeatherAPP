@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The languages that the user can choose for the app alone in the system settings: one line for each folder of res/ with
+     a strings.xml (AppLanguagesTest), "en" for values/ and first. Codes as on the web: "id" for values-in. -->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="en" />
+    <locale android:name="fr" />
+</locale-config>

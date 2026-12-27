@@ -360,14 +360,14 @@ class WeatherRepository(
     }
 
     /**
-     * Searches location using Open-Meteo Geocoding API.
+     * Searches location using Open-Meteo Geocoding API, in the app's language, in which the names come back too.
      */
     suspend fun searchLocations(query: String): Result<List<LocationItem>> = withContext(Dispatchers.IO) {
         if (query.isBlank()) return@withContext Result.success(emptyList())
 
         try {
             val encodedQuery = java.net.URLEncoder.encode(query.trim(), "UTF-8")
-            val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encodedQuery&count=10&language=en&format=json"
+            val url = "https://geocoding-api.open-meteo.com/v1/search?name=$encodedQuery&count=10&language=${placeSearchLanguage()}&format=json"
 
             val request = Request.Builder().url(url).get().build()
 
@@ -384,7 +384,7 @@ class WeatherRepository(
                 LocationItem(
                     id = it.id,
                     name = it.name,
-                    admin1 = it.admin1,
+                    admin1 = regionToStore(it),
                     country = it.country,
                     countryCode = it.countryCode,
                     latitude = latitude,

@@ -67,15 +67,16 @@ data class DisplayAlert(
                 .any { AlertProviderRouter.sourceForCountryCode(it) != null }
 
         private fun of(alert: UnifiedAlert, location: LocationItem, context: Context): DisplayAlert {
-            val event = alert.eventNative.uppercase(Locale.getDefault())
+            val name = eventNameShown(context, alert.eventNative)
+            val event = name.uppercase(Locale.getDefault())
             val issued = timeText(context, alert.sent, withZone = false)
             // "Until further notice" is for an alert that has no expiry at all.
             val expires = if (alert.expires == null) context.getString(R.string.alert_until_further_notice) else timeText(context, alert.expires, withZone = true)
             return DisplayAlert(
                 id = alert.id,
-                event = alert.eventNative,
+                event = name,
                 title = if (alert.isTest) context.getString(R.string.alert_test_prefix, event) else "🚨 $event",
-                headline = alert.headline ?: context.getString(R.string.alert_in_effect_for, alert.eventNative, location.displayName),
+                headline = alert.headline ?: context.getString(R.string.alert_in_effect_for, name, placeOf(alert, location)),
                 instruction = alert.instruction,
                 description = alert.description,
                 area = (alert.areaDesc ?: location.displayName).takeIf { it.isNotBlank() }?.let { context.getString(R.string.alert_label_area, it) },
@@ -94,6 +95,10 @@ data class DisplayAlert(
                 isQuiet = alert.isQuiet
             )
         }
+
+        /** What a warning without a headline is said to be for: with MeteoAlarm the area, with the others the place itself. */
+        private fun placeOf(alert: UnifiedAlert, location: LocationItem): String =
+            alert.areaDesc?.takeIf { alert.source == AlertSource.METEOALARM } ?: location.displayName
 
         /** Without the messages that one of the NWS names: a warning names its watch, and the key of the chain says what it follows. */
         private fun namesOf(alert: UnifiedAlert): Set<String> =

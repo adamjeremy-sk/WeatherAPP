@@ -1,0 +1,39 @@
+# Texts in Kotlin code that look as if a user could read them and are none: inner codes, keys, names in data (TextInCodeTest).
+# A number may only fall. When a file has none left, or is deleted, remove its line.
+# Format: <count> <path from the repository root>
+24 app/src/main/java/com/weatherapp/libre/AstronomicalModels.kt
+3 app/src/main/java/com/weatherapp/libre/AstronomyDisplayManager.kt
+8 app/src/main/java/com/weatherapp/libre/DarkSkyManager.kt
+3 app/src/main/java/com/weatherapp/libre/DarkSkyWindowAdapter.kt
+14 app/src/main/java/com/weatherapp/libre/ForecastModel.kt
+22 app/src/main/java/com/weatherapp/libre/LocationPreferences.kt
+10 app/src/main/java/com/weatherapp/libre/NightVisibilityManager.kt
+4 app/src/main/java/com/weatherapp/libre/NightVisibilityPeriodAdapter.kt
+26 app/src/main/java/com/weatherapp/libre/PlaceNames.kt
+5 app/src/main/java/com/weatherapp/libre/SectionFactSource.kt
+2 app/src/main/java/com/weatherapp/libre/SolarPhaseAdapter.kt
+3 app/src/main/java/com/weatherapp/libre/SolunarDayAdapter.kt
+12 app/src/main/java/com/weatherapp/libre/SolunarManager.kt
+3 app/src/main/java/com/weatherapp/libre/WeatherDisplayManager.kt
+3 app/src/main/java/com/weatherapp/libre/WidgetSyncWorker.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/AlertEventName.kt
+3 app/src/main/java/com/weatherapp/libre/alerts/AlertMatcher.kt
+8 app/src/main/java/com/weatherapp/libre/alerts/CapXmlParser.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/cache/GlobalAlertCache.kt
+4 app/src/main/java/com/weatherapp/libre/alerts/models/AlertLevel.kt
+7 app/src/main/java/com/weatherapp/libre/alerts/models/CapModels.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/models/UnifiedAlert.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/providers/EcccAlertReader.kt
+20 app/src/main/java/com/weatherapp/libre/alerts/providers/EcccDatamart.kt
+2 app/src/main/java/com/weatherapp/libre/alerts/providers/EcccProvider.kt
+2 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateAlertReader.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateClient.kt
+2 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateEndings.kt
+2 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateLevelFilter.kt
+3 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateQuotaInterceptor.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/providers/meteoalarm/MeteoGateShapeMatcher.kt
+10 app/src/main/java/com/weatherapp/libre/alerts/providers/nws/NwsAlertReader.kt
+1 app/src/main/java/com/weatherapp/libre/alerts/providers/nws/NwsChains.kt
+3 app/src/main/java/com/weatherapp/libre/alerts/providers/nws/NwsClient.kt
+14 app/src/main/java/com/weatherapp/libre/alerts/utils/CountryCodeMapper.kt
+9 app/src/main/java/com/weatherapp/libre/almanac/MoonAlmanacManager.kt

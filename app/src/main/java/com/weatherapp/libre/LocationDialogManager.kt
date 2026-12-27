@@ -168,7 +168,7 @@ class LocationDialogManager(
 
         for (loc in recentLocations) {
             val tv = TextView(activity).apply {
-                text = "${loc.name}, ${loc.regionAndCountryText}"
+                text = "${loc.name}, ${loc.regionAndCountryText(activity)}"
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
                 typeface = android.graphics.Typeface.DEFAULT_BOLD
                 setTextColor(palette.textPrimary)

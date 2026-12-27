@@ -2,6 +2,7 @@
 package com.weatherapp.libre.alerts.providers.meteoalarm
 
 import com.weatherapp.libre.LocationItem
+import com.weatherapp.libre.alerts.NO_EVENT_NAME
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.UnifiedAlert
@@ -28,7 +29,7 @@ object MeteoGateAlertReader {
         val severity = MeteoGateInfoChoice.severityOf(info) ?: if (endsSomething) AlertSeverity.UNKNOWN else return null
         if (!endsSomething && MeteoGateInfoChoice.hasExpired(info, nowMillis)) return null
 
-        val eventName = info.event ?: info.headline ?: "Weather Alert"
+        val eventName = info.event ?: info.headline ?: NO_EVENT_NAME
         val areaName = areaName(info, choice.area.indexArea) ?: location.displayName
         return UnifiedAlert(
             id = message.identifier ?: choice.area.alertId,
@@ -37,7 +38,8 @@ object MeteoGateAlertReader {
             locationLon = location.longitude,
             severity = severity,
             eventNative = eventName,
-            headline = info.headline ?: "$eventName in effect for $areaName",
+            // Null when there is none: the screen and the notification have words of their own for that, in the app's language.
+            headline = info.headline,
             description = info.description,
             instruction = info.instruction,
             onset = info.onset,

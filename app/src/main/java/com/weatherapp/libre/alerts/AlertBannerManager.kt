@@ -120,7 +120,7 @@ class AlertBannerManager(
     /** How many there are; an emergency among them is named above that. */
     private fun showSummary(alerts: List<DisplayAlert>) {
         val emergencies = alerts.filter { it.isEmergency }.map { it.title }.distinct()
-        val count = activity.getString(R.string.alert_banner_count, alerts.size)
+        val count = activity.resources.getQuantityString(R.plurals.alert_banner_count, alerts.size, alerts.size)
         val tapDetails = activity.getString(R.string.alert_banner_tap_details)
         val hasEmergency = emergencies.isNotEmpty()
         bannerBinding.tvAlertHeaderTitle.text = if (hasEmergency) emergencies.joinToString("\n") else count

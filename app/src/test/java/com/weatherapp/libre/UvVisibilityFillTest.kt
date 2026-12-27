@@ -285,6 +285,6 @@ class UvVisibilityFillTest {
         val visibility = byTime(gap, "hourly", "visibility").getValue("2026-12-28T12:00")
         assertTrue(uv > 0.0)
         assertEquals(UnitUtils.formatUvIndex(themed, uv), row.tvStatUvIndex.text.toString())
-        assertEquals(UnitUtils.formatVisibility(visibility, preferences.getSavedUnitSystem()), row.tvStatVisibility.text.toString())
+        assertEquals(UnitUtils.formatVisibility(context, visibility, preferences.getSavedUnitSystem()), row.tvStatVisibility.text.toString())
     }
 }

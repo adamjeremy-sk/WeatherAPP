@@ -148,7 +148,7 @@ class WidgetSyncWorker(
                 val (temperature, weatherCode) = present
 
                 val tempStr = temperature?.let {
-                    UnitUtils.formatTemp(it, unitSystem)
+                    UnitUtils.formatTemp(context, it, unitSystem)
                 } ?: context.getString(R.string.position_unavailable)
                 remoteViews.setTextViewText(R.id.tv_widget_temp, tempStr)
 
@@ -160,7 +160,7 @@ class WidgetSyncWorker(
 
                 val (maxTemp, minTemp) = todayHighLow(response, clock)
                 val highLow = context.getString(
-                    R.string.widget_high_low, UnitUtils.formatTemp(maxTemp, unitSystem), UnitUtils.formatTemp(minTemp, unitSystem)
+                    R.string.widget_high_low, UnitUtils.formatTemp(context, maxTemp, unitSystem), UnitUtils.formatTemp(context, minTemp, unitSystem)
                 )
                 remoteViews.setTextViewText(R.id.tv_widget_high_low, highLow)
 
@@ -281,7 +281,7 @@ class WidgetSyncWorker(
                                 ?: context.getString(R.string.rating_moderate)
                             remoteViews.setTextViewText(
                                 R.id.tv_widget_night_vis,
-                                "${context.getString(R.string.widget_night_vis_label)} $category"
+                                context.getString(R.string.widget_night_vis_label, category)
                             )
                             remoteViews.setViewVisibility(R.id.tv_widget_night_vis, View.VISIBLE)
                         } else {
@@ -293,7 +293,7 @@ class WidgetSyncWorker(
                                 ?: context.getString(R.string.rating_moderate)
                             remoteViews.setTextViewText(
                                 R.id.tv_widget_solunar,
-                                "${context.getString(R.string.widget_solunar_label)} $rating"
+                                context.getString(R.string.widget_solunar_label, rating)
                             )
                             remoteViews.setViewVisibility(R.id.tv_widget_solunar, View.VISIBLE)
                         } else {

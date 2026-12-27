@@ -38,10 +38,10 @@ class TodayCard(
         // The code of a day is its worst weather: it belongs to the maximum of the day, not to the temperature of now
         val weatherCode: Int?
         if (currentTemp != null && day.isToday) {
-            binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(currentTemp, unitSystem)
+            binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(activity, currentTemp, unitSystem)
             weatherCode = current.weatherCode ?: day.weatherCode
         } else {
-            binding.tvCurrentTemp.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
+            binding.tvCurrentTemp.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
             weatherCode = day.weatherCode
         }
         binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
@@ -52,14 +52,14 @@ class TodayCard(
 
         val apparentTemp = current?.apparentTemperature
         if (apparentTemp != null && WeatherDisplayManager.shouldShowFeelsLike(day.isToday, apparentTemp)) {
-            binding.tvFeelsLike.text = activity.getString(R.string.feels_like_format, UnitUtils.formatTempPrecise(apparentTemp, unitSystem))
+            binding.tvFeelsLike.text = activity.getString(R.string.feels_like_format, UnitUtils.formatTempPrecise(activity, apparentTemp, unitSystem))
             binding.tvFeelsLike.visibility = View.VISIBLE
         } else {
             binding.tvFeelsLike.visibility = View.GONE
         }
 
-        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(day.tempMax, unitSystem)
-        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(day.tempMin, unitSystem)
+        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
+        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(activity, day.tempMin, unitSystem)
         showDetails(day, current, unitSystem)
 
         val zoneId = astronomyManager.resolveZoneId(timezone)
@@ -104,16 +104,16 @@ class TodayCard(
     private fun showDetails(day: DayForecast, current: CurrentData?, unitSystem: UnitSystem) {
         val windSpeed = current?.windSpeed ?: day.windSpeedMaxKmH
         val windGust = current?.windGusts ?: day.windGustsMaxKmH
-        val gustVal = UnitUtils.formatWindGusts(windSpeed, windGust, unitSystem)
+        val gustVal = UnitUtils.formatWindGusts(activity, windSpeed, windGust, unitSystem)
         val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
 
         view(R.id.tvWindSpeed)?.text = UnitUtils.formatWindSpeed(activity, windSpeed, unitSystem, current?.windDirection)
         view(R.id.tvWindGusts)?.text = gustVal?.let { activity.getString(R.string.gusts_secondary_format, it) }
         view(R.id.tvAqi)?.text = UnitUtils.formatAqi(activity, current?.airQualityIndex ?: day.airQualityIndex)
         view(R.id.tvHumidity)?.text =
-            humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(null)
+            humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(activity, null)
         view(R.id.tvUvIndex)?.text = UnitUtils.formatUvIndex(activity, current?.uvIndex ?: day.uvIndexMax)
-        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(current?.visibilityMeters ?: day.visibilityMeters, unitSystem)
+        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(activity, current?.visibilityMeters ?: day.visibilityMeters, unitSystem)
     }
 
     private fun showSun(solar: SolarDaySummary?, zoneId: ZoneId) {
@@ -126,8 +126,7 @@ class TodayCard(
         view(R.id.tvSunset)?.text = time(solar?.sunset, R.string.label_no_sunset)
         view(R.id.tvSunriseAzimuth)?.text = activity.getString(R.string.label_rising_at, azimuth(solar?.sunriseAzimuthDegrees))
         view(R.id.tvSunsetAzimuth)?.text = activity.getString(R.string.label_setting_at, azimuth(solar?.sunsetAzimuthDegrees))
-        view(R.id.tvTotalDaylight)?.text = solar?.daylightDurationMinutes
-            ?.let { "${it / 60}h ${String.format(Locale.getDefault(), "%02dm", it % 60)}" } ?: NO_VALUE
+        view(R.id.tvTotalDaylight)?.text = solar?.daylightDurationMinutes?.let { daylightDuration(activity, it) } ?: NO_VALUE
     }
 
     private fun showMoon(moment: Instant, location: LocationItem, zoneId: ZoneId) {

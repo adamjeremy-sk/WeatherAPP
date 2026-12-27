@@ -57,13 +57,15 @@ data class SolunarDaySummary(
     val ratingLabel: String
 )
 
+// The words of the summaries above are names for the code. A word that is not known here shows nothing rather than English.
+
 fun DarkSkyWindow.getLocalizedQualityLabel(context: android.content.Context): String {
     return when (qualityLabel) {
         "Excellent" -> context.getString(R.string.rating_excellent)
         "Good" -> context.getString(R.string.rating_good)
         "Moderate" -> context.getString(R.string.rating_moderate)
         "Poor" -> context.getString(R.string.rating_poor)
-        else -> qualityLabel
+        else -> ""
     }
 }
 
@@ -72,10 +74,9 @@ fun DarkSkyWindow.getLocalizedMoonStatus(context: android.content.Context): Stri
         context.getString(R.string.label_moon_below_horizon)
     } else if (moonStatus.startsWith("Moon above horizon")) {
         val pct = moonStatus.substringAfter("(").substringBefore("%").trim()
-        val pctInt = pct.toIntOrNull() ?: 0
-        "${context.getString(R.string.label_moon_above_horizon)} (${context.getString(R.string.label_percent_illuminated, pctInt)})"
+        context.getString(R.string.label_moon_above_horizon, pct.toIntOrNull() ?: 0)
     } else {
-        moonStatus
+        ""
     }
 }
 
@@ -86,7 +87,7 @@ fun VisibilityPeriod.getLocalizedCategory(context: android.content.Context): Str
         "Low Light" -> context.getString(R.string.vis_low_light)
         "Minimal Light" -> context.getString(R.string.vis_minimal_light)
         "No Natural Light" -> context.getString(R.string.vis_no_natural_light)
-        else -> category
+        else -> ""
     }
 }
 
@@ -96,12 +97,13 @@ fun VisibilityPeriod.getLocalizedTwilightStatus(context: android.content.Context
         "Nautical Twilight" -> context.getString(R.string.phase_nautical_twilight)
         "Astronomical Twilight" -> context.getString(R.string.phase_astronomical_twilight)
         "Astronomical Night" -> context.getString(R.string.phase_night)
-        else -> twilightStatus
+        else -> ""
     }
 }
 
 fun VisibilityPeriod.getLocalizedCloudCoverStatus(context: android.content.Context): String? {
-    return cloudCoverStatus?.replace("Cloud Cover", context.getString(R.string.label_cloud_cover))
+    val percent = cloudCoverStatus?.substringBefore("%")?.toIntOrNull() ?: return null
+    return context.getString(R.string.cloud_cover_percent, percent)
 }
 
 fun SolunarPeriod.getLocalizedCenterEvent(context: android.content.Context): String {
@@ -110,7 +112,7 @@ fun SolunarPeriod.getLocalizedCenterEvent(context: android.content.Context): Str
         "Nadir" -> context.getString(R.string.label_nadir)
         "Moonrise" -> context.getString(R.string.label_moonrise)
         "Moonset" -> context.getString(R.string.label_moonset)
-        else -> centerEvent
+        else -> ""
     }
 }
 
@@ -121,6 +123,6 @@ fun SolunarDaySummary.getLocalizedRatingLabel(context: android.content.Context):
         "Fair" -> context.getString(R.string.rating_fair)
         "Moderate" -> context.getString(R.string.rating_moderate)
         "Poor" -> context.getString(R.string.rating_poor)
-        else -> ratingLabel
+        else -> ""
     }
 }

@@ -35,6 +35,13 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
+/** The languages of the app: English, and one for each values folder with a strings.xml, in the form of that folder's name. */
+val appLanguages: List<String> = listOf("en") + file("src/main/res").listFiles().orEmpty()
+    .filter { it.name.startsWith("values-") && File(it, "strings.xml").isFile }.map { it.name.removePrefix("values-") }.sorted()
+
+/** What the libraries have for the countries of these languages, such as Material's texts for French Canada. */
+val libraryRegions = listOf("en-rAU", "en-rCA", "en-rGB", "en-rIN", "es-rUS", "fr-rCA", "pt-rBR", "pt-rPT")
+
 android {
     namespace = "com.weatherapp.libre"
     compileSdk = 37
@@ -49,6 +56,11 @@ android {
         buildConfigField("String", "METEOGATE_API_KEY", "\"$meteoGateApiKey\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    androidResources {
+        // Texts of the libraries only in the app's languages, so that no screen mixes two and Android does not take one of theirs for the app's.
+        localeFilters += appLanguages + libraryRegions.filter { it.substringBefore('-') in appLanguages }
     }
 
     signingConfigs {
@@ -189,7 +201,8 @@ tasks.withType<Test>().configureEach {
         rootProject.file("config/protected.sha256"),
         rootProject.file("app/proguard-rules.pro"),
         rootProject.file("config/size-baseline.txt"),
-        rootProject.file("config/hex-baseline.txt"), rootProject.file("config/catch-baseline.txt")
+        rootProject.file("config/hex-baseline.txt"), rootProject.file("config/catch-baseline.txt"),
+        rootProject.file("config/text-baseline.txt")
     ).withPropertyName("railsConfig")
     // Rail tests read these; the release variant's sources are not compiled for a debug test run.
     inputs.files(

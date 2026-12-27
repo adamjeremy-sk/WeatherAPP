@@ -94,7 +94,7 @@ class AlertLogList(
         val row1 = createTitleRow(entry, density)
 
         val eventTv = TextView(activity).apply {
-            text = entry.alertEvent
+            text = com.weatherapp.libre.alerts.eventNameShown(activity, entry.alertEvent)
             setTextColor(palette.textPrimary)
             setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 13f)
             val lp = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
@@ -174,7 +174,7 @@ class AlertLogList(
         return row3
     }
 
-    /** The stored severity word in the phone's language; a word that is not known shows as it is stored. */
+    /** The stored severity word in the phone's language; a word that is not known shows nothing. */
     private fun severityText(stored: String): String {
         val textRes = when (stored.lowercase(java.util.Locale.ROOT)) {
             "red" -> com.weatherapp.libre.R.string.alert_severity_red
@@ -186,7 +186,7 @@ class AlertLogList(
             "severe" -> com.weatherapp.libre.R.string.alert_severity_severe
             "moderate" -> com.weatherapp.libre.R.string.rating_moderate
             "minor" -> com.weatherapp.libre.R.string.alert_severity_minor
-            else -> return stored
+            else -> return ""
         }
         return activity.getString(textRes)
     }

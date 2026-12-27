@@ -63,9 +63,7 @@ class DarkSkyWindowAdapter : RecyclerView.Adapter<DarkSkyWindowAdapter.ViewHolde
             binding.tvWindowMoonStatus.text = item.getLocalizedMoonStatus(context)
             binding.tvWindowQuality.text = item.getLocalizedQualityLabel(context)
 
-            val hours = item.durationMinutes / 60
-            val mins = item.durationMinutes % 60
-            val durationText = if (hours > 0) "${hours}h ${mins}m" else "${mins}m"
+            val durationText = shortDuration(context, item.durationMinutes)
             val indexText = context.getString(R.string.dark_sky_interference_index, item.interferenceIndex)
             binding.tvWindowDuration.text = "$durationText • $indexText"
 

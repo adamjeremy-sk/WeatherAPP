@@ -101,9 +101,9 @@ class MissingForecastValuesTest {
     fun testFormat_missingValuesShowTwoDashes() {
         val context = RuntimeEnvironment.getApplication()
         assertEquals("——", UnitUtils.formatUvIndex(context, null))
-        assertEquals("——", UnitUtils.formatVisibility(null, UnitSystem.METRIC))
-        assertEquals("——", UnitUtils.formatHumidity(null))
-        assertEquals("——", UnitUtils.formatTemp(null, UnitSystem.METRIC))
+        assertEquals("——", UnitUtils.formatVisibility(context, null, UnitSystem.METRIC))
+        assertEquals("——", UnitUtils.formatHumidity(context, null))
+        assertEquals("——", UnitUtils.formatTemp(context, null, UnitSystem.METRIC))
         assertEquals("——", UnitUtils.formatWindSpeed(context, null, UnitSystem.METRIC, 180.0))
     }
 
@@ -113,9 +113,9 @@ class MissingForecastValuesTest {
 
         val context = RuntimeEnvironment.getApplication()
         assertEquals("3.0 • Moderate", UnitUtils.formatUvIndex(context, 3.0))
-        assertEquals("10.0 km", UnitUtils.formatVisibility(10000.0, UnitSystem.METRIC))
-        assertEquals("60%", UnitUtils.formatHumidity(60))
-        assertEquals("0°C", UnitUtils.formatTemp(0.0, UnitSystem.METRIC))
+        assertEquals("10.0 km", UnitUtils.formatVisibility(context, 10000.0, UnitSystem.METRIC))
+        assertEquals("60%", UnitUtils.formatHumidity(context, 60))
+        assertEquals("0°C", UnitUtils.formatTemp(context, 0.0, UnitSystem.METRIC))
         assertEquals("10 km/h S", UnitUtils.formatWindSpeed(context, 10.0, UnitSystem.METRIC, 180.0))
     }
 
@@ -231,20 +231,20 @@ class MissingForecastValuesTest {
         assertEquals(
             "H: —— / L: ——",
             context.getString(
-                R.string.widget_high_low, UnitUtils.formatTemp(high, UnitSystem.METRIC), UnitUtils.formatTemp(low, UnitSystem.METRIC)
+                R.string.widget_high_low, UnitUtils.formatTemp(context, high, UnitSystem.METRIC), UnitUtils.formatTemp(context, low, UnitSystem.METRIC)
             )
         )
     }
 
     @Test
     fun testWeatherCode_missingIsNotClearSky() {
-        assertNotEquals("Clear Sky", WeatherCodeUtils.getWeatherDescription(null))
-        assertEquals("——", WeatherCodeUtils.getWeatherDescription(null))
+        assertNotEquals("Clear Sky", WeatherCodeUtils.getWeatherDescription(RuntimeEnvironment.getApplication(), null))
+        assertEquals("——", WeatherCodeUtils.getWeatherDescription(RuntimeEnvironment.getApplication(), null))
         assertEquals(R.drawable.ic_condition_unknown, WeatherCodeUtils.conditionIconRes(null))
 
         val response = response("GEM")
         response.daily!!.weatherCode = response.daily!!.weatherCode!!.map { null }
-        assertEquals("——", today(response).weatherDescription)
+        assertEquals("——", WeatherCodeUtils.getWeatherDescription(RuntimeEnvironment.getApplication(), today(response).weatherCode))
     }
 
     private fun aqiLevels(): List<String> = listOf(50, 100, 150, 200, 300, 301).map {

@@ -89,6 +89,12 @@ object AlertNotificationHelper {
         }
     }
 
+    /** Gives the channels their names in the app's language as it is now; Android keeps the old ones. Without channels none is made. */
+    fun renameNotificationChannels(context: Context) {
+        val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        if (notificationManager.getNotificationChannel(CHANNEL_SEVERE_ID) != null) createNotificationChannels(context)
+    }
+
     /** Posts nothing for a quiet alert, which is only shown in the app: whoever calls this, for whatever reason. */
     fun postUnifiedAlertNotification(
         context: Context,
@@ -138,11 +144,8 @@ object AlertNotificationHelper {
             }
         } ?: context.getString(R.string.alert_until_further_notice)
 
-        val eventTitle = if (isTestFixture) {
-            context.getString(R.string.alert_test_prefix, alert.eventNative)
-        } else {
-            "🚨 ${alert.eventNative}"
-        }
+        val event = eventNameShown(context, alert.eventNative)
+        val eventTitle = if (isTestFixture) context.getString(R.string.alert_test_prefix, event) else "🚨 $event"
 
         val areaDesc = alert.areaDesc ?: location.displayName
 
@@ -154,7 +157,7 @@ object AlertNotificationHelper {
         }
 
         val bigText = StringBuilder()
-            .append(alert.headline ?: context.getString(R.string.alert_in_effect_for, alert.eventNative, areaDesc)).append("\n\n")
+            .append(alert.headline ?: context.getString(R.string.alert_in_effect_for, event, areaDesc)).append("\n\n")
             .apply {
                 if (!alert.instruction.isNullOrBlank()) {
                     append(context.getString(R.string.alert_label_instructions)).append("\n").append(alert.instruction).append("\n\n")
@@ -185,7 +188,7 @@ object AlertNotificationHelper {
         val builder = NotificationCompat.Builder(context, channelId)
             .setSmallIcon(R.drawable.ic_map_pin)
             .setContentTitle(eventTitle)
-            .setContentText(alert.headline ?: context.getString(R.string.alert_in_effect, alert.eventNative))
+            .setContentText(alert.headline ?: context.getString(R.string.alert_in_effect, event))
             .setStyle(NotificationCompat.BigTextStyle().bigText(bigText))
             .setPriority(if (isSevere) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_DEFAULT)
             .setGroup(String.format(Locale.US, "WEATHER_ALERTS_%.4f_%.4f", location.latitude, location.longitude))

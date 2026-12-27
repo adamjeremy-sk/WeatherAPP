@@ -65,32 +65,6 @@ object WeatherCodeUtils {
         return if (code == null) "——" else context.getString(conditionStringRes(code))
     }
 
-    fun getWeatherDescription(code: Int?): String {
-        if (code == null) return "——"
-        return when (code) {
-            0 -> "Clear Sky"
-            1 -> "Mainly Clear"
-            2 -> "Partly Cloudy"
-            3 -> "Overcast"
-            45, 48 -> "Foggy"
-            51, 53, 55 -> "Light Drizzle"
-            56, 57 -> "Freezing Drizzle"
-            61 -> "Slight Rain"
-            63 -> "Moderate Rain"
-            65 -> "Heavy Rain"
-            66, 67 -> "Freezing Rain"
-            71 -> "Slight Snow"
-            73 -> "Moderate Snow"
-            75 -> "Heavy Snow"
-            77 -> "Snow Grains"
-            80, 81, 82 -> "Rain Showers"
-            85, 86 -> "Snow Showers"
-            95 -> "Thunderstorm"
-            96, 99 -> "Thunderstorm with Hail"
-            else -> "Varied Conditions"
-        }
-    }
-
     @Deprecated("Replaced with vector condition icons via conditionIconRes(code)")
     fun getWeatherEmoji(code: Int, isDay: Boolean = true): String {
         return ""

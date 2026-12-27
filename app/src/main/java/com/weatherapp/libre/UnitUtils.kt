@@ -7,112 +7,86 @@ import java.util.Locale
 
 object UnitUtils {
 
-    fun formatTemp(celsius: Double?, unitSystem: UnitSystem): String {
+    fun formatTemp(context: Context, celsius: Double?, unitSystem: UnitSystem): String {
         if (celsius == null) return "——"
-        return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val fahrenheit = celsius * 9 / 5 + 32
-            "${kotlin.math.round(fahrenheit).toInt()}°F"
-        } else {
-            "${kotlin.math.round(celsius).toInt()}°C"
-        }
+        return temperatureText(context, unitSystem, "${kotlin.math.round(inUnit(celsius, unitSystem)).toInt()}")
     }
 
-    fun formatTempPrecise(celsius: Double, unitSystem: UnitSystem): String {
-        return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val fahrenheit = celsius * 9 / 5 + 32
-            String.format(Locale.getDefault(), "%.1f°F", fahrenheit)
-        } else {
-            String.format(Locale.getDefault(), "%.1f°C", celsius)
-        }
-    }
+    fun formatTempPrecise(context: Context, celsius: Double, unitSystem: UnitSystem): String =
+        temperatureText(context, unitSystem, String.format(Locale.getDefault(), "%.1f", inUnit(celsius, unitSystem)))
+
+    private fun inUnit(celsius: Double, unitSystem: UnitSystem): Double =
+        if (unitSystem == UnitSystem.US_CUSTOMARY) celsius * 9 / 5 + 32 else celsius
+
+    private fun temperatureText(context: Context, unitSystem: UnitSystem, degrees: String): String =
+        context.getString(if (unitSystem == UnitSystem.US_CUSTOMARY) R.string.temperature_fahrenheit else R.string.temperature_celsius, degrees)
 
     fun shouldShowGusts(windKmh: Double?, gustKmh: Double?): Boolean {
         return gustKmh != null && (windKmh == null || gustKmh > windKmh + 3.0)
     }
 
-    fun formatWindGusts(windKmh: Double?, gustKmh: Double?, unitSystem: UnitSystem): String? {
+    fun formatWindGusts(context: Context, windKmh: Double?, gustKmh: Double?, unitSystem: UnitSystem): String? {
         if (!shouldShowGusts(windKmh, gustKmh) || gustKmh == null) return null
-        return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val gustMph = kotlin.math.round(gustKmh * 0.621371).toInt()
-            "$gustMph mph"
-        } else {
-            val gustRounded = kotlin.math.round(gustKmh).toInt()
-            "$gustRounded km/h"
-        }
+        return speedText(context, gustKmh, unitSystem)
     }
 
     /** The wind with the compass letters of the phone's language. */
-    fun formatWindSpeed(context: Context, kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String =
-        windText(kmh, unitSystem, directionDeg?.let { getDegreesToCompass(context, it) })
-
-    private fun windText(kmh: Double?, unitSystem: UnitSystem, letters: String?): String {
+    fun formatWindSpeed(context: Context, kmh: Double?, unitSystem: UnitSystem, directionDeg: Double? = null): String {
         if (kmh == null) return "——"
-        val dirText = if (letters != null) " $letters" else ""
-        return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val mph = kotlin.math.round(kmh * 0.621371).toInt()
-            "$mph mph$dirText"
-        } else {
-            val kmhRounded = kotlin.math.round(kmh).toInt()
-            "$kmhRounded km/h$dirText"
-        }
+        val speed = speedText(context, kmh, unitSystem)
+        return if (directionDeg == null) speed else context.getString(R.string.wind_with_direction, speed, getDegreesToCompass(context, directionDeg))
     }
 
-    fun formatHumidity(percent: Int?): String = formatProbability(percent)
+    private fun speedText(context: Context, kmh: Double, unitSystem: UnitSystem): String =
+        if (unitSystem == UnitSystem.US_CUSTOMARY) {
+            context.getString(R.string.speed_mph, "${kotlin.math.round(kmh * 0.621371).toInt()}")
+        } else {
+            context.getString(R.string.speed_kmh, "${kotlin.math.round(kmh).toInt()}")
+        }
 
-    fun formatCloudCover(percent: Int?): String = formatProbability(percent)
+    fun formatHumidity(context: Context, percent: Int?): String = formatProbability(context, percent)
+
+    fun formatCloudCover(context: Context, percent: Int?): String = formatProbability(context, percent)
 
     /** The UV index with its level in the phone's language. */
     fun formatUvIndex(context: Context, uv: Double?): String {
         if (uv == null) return "——"
-        return String.format(Locale.getDefault(), "%.1f • %s", uv, context.getString(uvDescriptionRes(uv)))
+        return context.getString(R.string.value_and_level, String.format(Locale.getDefault(), "%.1f", uv), context.getString(uvDescriptionRes(uv)))
     }
 
-    fun formatVisibility(meters: Double?, unitSystem: UnitSystem): String {
+    fun formatVisibility(context: Context, meters: Double?, unitSystem: UnitSystem): String {
         if (meters == null) return "——"
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val miles = meters * 0.000621371
-            String.format(Locale.getDefault(), "%.1f mi", miles)
+            context.getString(R.string.distance_mi, String.format(Locale.getDefault(), "%.1f", miles))
         } else {
             val km = meters / 1000.0
-            String.format(Locale.getDefault(), "%.1f km", km)
+            context.getString(R.string.distance_km, String.format(Locale.getDefault(), "%.1f", km))
         }
     }
 
-    fun formatPrecipitation(mm: Double, unitSystem: UnitSystem): String {
+    fun formatPrecipitation(context: Context, mm: Double, unitSystem: UnitSystem): String {
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
             val inches = mm / 25.4
-            String.format(Locale.getDefault(), "%.2f in", inches)
+            context.getString(R.string.precipitation_in, String.format(Locale.getDefault(), "%.2f", inches))
         } else {
-            String.format(Locale.getDefault(), "%.1f mm", mm)
+            context.getString(R.string.precipitation_mm, String.format(Locale.getDefault(), "%.1f", mm))
         }
     }
 
-    fun formatPrecipitation(mm: Double?, unitSystem: UnitSystem): String {
+    fun formatPrecipitation(context: Context, mm: Double?, unitSystem: UnitSystem): String {
         if (mm == null || mm == 0.0) return "——"
-        if (mm < 0.1) return "Trace"
-        return formatPrecipitation(mm, unitSystem)
+        if (mm < 0.1) return context.getString(R.string.precipitation_trace)
+        return formatPrecipitation(context, mm, unitSystem)
     }
 
-    fun formatProbability(prob: Int?): String {
+    fun formatProbability(context: Context, prob: Int?): String {
         if (prob == null) return "——"
-        return "$prob%"
-    }
-
-    fun formatCeiling(cloudCoverPct: Int, humidityPct: Int, unitSystem: UnitSystem): String {
-        if (cloudCoverPct < 25) return "Unlimited"
-        val estimatedCeilingMeters = (100 - humidityPct) * 125.0
-        val boundedMeters = estimatedCeilingMeters.coerceIn(300.0, 12000.0)
-
-        return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val feet = boundedMeters * 3.28084
-            "${(kotlin.math.round(feet / 100.0) * 100).toInt()} ft"
-        } else {
-            "${(kotlin.math.round(boundedMeters / 100.0) * 100).toInt()} m"
-        }
+        return context.getString(R.string.value_percent, prob)
     }
 
     fun formatAqi(context: Context, aqi: Int?): String {
-        return if (aqi != null) "$aqi • ${context.getString(aqiDescriptionRes(aqi))}" else "——"
+        return if (aqi != null) context.getString(R.string.value_and_level, "$aqi", context.getString(aqiDescriptionRes(aqi))) else "——"
     }
 
     private fun aqiDescriptionRes(aqi: Int): Int {

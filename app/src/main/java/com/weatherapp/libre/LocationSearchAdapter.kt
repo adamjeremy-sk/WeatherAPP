@@ -40,7 +40,7 @@ class LocationSearchAdapter(
 
         fun bind(item: LocationItem) {
             binding.tvLocationName.text = item.name
-            binding.tvLocationSubtext.text = item.regionAndCountryText
+            binding.tvLocationSubtext.text = item.regionAndCountryText(binding.root.context)
 
             binding.tvLocationName.setTextColor(palette.textPrimary)
             binding.tvLocationSubtext.setTextColor(palette.textSecondary)

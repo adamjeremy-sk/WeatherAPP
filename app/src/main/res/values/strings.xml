@@ -1,142 +1,168 @@
 <resources>
+    <!--
+      For translators. Copy this file to values-<language>/ without this comment, and leave every name="..." as it is.
+      %1$s, %2$d and the like stand for something that the app puts in: keep each one, in the order that your sentence needs.
+      In a text that has them a percent sign is %%. A line break is \n, an apostrophe \', a quotation mark \", and & is &amp;.
+      <plurals> need the forms of your language (one, few, many, other; StringFilesTest says which). Use the number in each of them.
+      A comment is about the text below it and, where they belong together, those that follow it. "•" and "|" only separate.
+      Texts in capitals here stay in capitals; the app writes dates in capitals by itself where it needs them.
+    -->
+    <!-- The name of the app, the same in every language. -->
     <string name="app_name">WeatherAPP</string>
-    <string name="app_website_base" translatable="false">https://www.weatherapplibre.ca</string>
-    <string name="support_email" translatable="false">adamhainstock@tutamail.com</string>
     <string name="menu_item_share_title">Share This Project</string>
     <string name="share_chooser_title">Share WeatherAPP Libre</string>
+    <!-- What the user sends to others. %1$s and %2$s are web addresses. -->
     <string name="share_message_body">Try WeatherAPP Libre — a private, ad-free weather and natural-light planner with official alerts from Environment Canada, MeteoAlarm and the U.S. National Weather Service.\n\nDownload on the Play Store: %1$s\nVisit the website: %2$s</string>
+    <!-- %1$s is the version, such as 0.11.0. -->
     <string name="about_page_title">About WeatherAPP v%1$s</string>
     <string name="alerts_settings_switch_title">Severe Weather Notifications</string>
+    <!-- "Warnings, watches, and advisories" are the three levels of official warnings in North America, the strongest first. -->
     <string name="alerts_settings_switch_desc">Receive severe weather warnings, watches, and advisories for the places on your tabs. Advisories of the United States are shown in the app only. Severe weather notifications additionally require notifications to be enabled for WeatherAPP in Android system settings.</string>
     <string name="alert_consent_title">Severe Weather Alerts</string>
     <string name="alert_consent_message">WeatherAPP can monitor official severe weather warnings from Environment and Climate Change Canada (ECCC), MeteoAlarm (Europe), the U.S. National Weather Service (NWS), and other regional meteorological services in the background and notify you when severe weather threatens your location.\n\nBackground monitoring and notifications are optional and strictly opt-in. Would you like to enable weather alert notifications?</string>
+    <!-- Two buttons side by side under alert_consent_message: short. -->
     <string name="alert_consent_btn_enable">Enable Alerts</string>
     <string name="alert_consent_btn_no_thanks">No Thanks</string>
+    <!-- Under the temperature on the main page, one line. %1$s is a temperature with its unit, "21.5°C". -->
     <string name="feels_like_format">Feels like %1$s</string>
+    <!-- "Rise" and "Set" of the Sun or the Moon, here as short labels before a direction or a time, one above the other in half the width of a day card: "Rise 89° (E)", "Set 18:45 (248° W)". Not the verb "to set up". -->
     <string name="position_rise_format">Rise %1$s</string>
     <string name="position_set_format">Set %1$s</string>
+    <!-- In the place of "Rise ..." and "Set ..." on a day on which the Moon does not rise or set. Same width. -->
     <string name="position_no_rise">No Rise</string>
     <string name="position_no_set">No Set</string>
+    <!-- Dashes for a value that is not known; the same in every language. -->
     <string name="position_unavailable">——</string>
+    <!-- A dash for a direction that is not known; the same in every language. -->
     <string name="azimuth_unavailable">—</string>
+    <!-- %1$s is a speed with a direction, "14 km/h W". The gusts stand on the line below. -->
     <string name="wind_line_format">Wind: %1$s</string>
     <string name="gusts_line_format">Gusts %1$s</string>
+    <!-- Behind the wind on the same line, in brackets. %1$s is a speed. -->
     <string name="gusts_inline_format">(Gusts %1$s)</string>
+    <!-- Small line under the wind speed on the main page. %1$s is a speed. -->
     <string name="gusts_secondary_format">Gusts: %1$s</string>
     <string name="title_theme">Theme</string>
+    <!-- The part of the main page that is always on top. -->
     <string name="subtab_current_weather">Current Weather</string>
     <string name="title_seven_day_forecast">7-Day Forecast</string>
+    <!-- The settings screen for the order of the sections of the main page. -->
     <string name="title_organize_menu">Menu Organization</string>
     <string name="desc_organize_menu">Reorder the sections of the main page, hide some, and choose the one that is open at the start.</string>
     <string name="organize_menu_explanation">Drag the handle of a row to move its section on the main page. Use the switch to show or hide it. Long-press a row to have its section open when the app starts; long-press it again to start with all sections closed.</string>
+    <!-- Small label on the row of the section that is open when the app starts: "Default". -->
     <string name="badge_default">Default</string>
+    <!-- %1$s is the name of a section, such as "Hourly Forecast" (the subtab_..._dropdown texts). -->
     <string name="toast_default_set">Open when the app starts: %1$s</string>
     <string name="toast_default_cleared">All sections are closed when the app starts</string>
+    <!-- The cd_ texts are for a screen reader and are never seen. %1$s is the name of a section. This one: the section that is open when the app starts. -->
     <string name="cd_menu_row_start_section">%1$s, start section</string>
+    <!-- The state of a section, read after its name: it is shown or hidden on the main page. -->
     <string name="cd_menu_row_shown">shown</string>
     <string name="cd_menu_row_hidden">hidden</string>
+    <!-- Read as what a double tap or a long press does: "Double-tap to ... hide it". "It" is the section. -->
     <string name="cd_menu_row_action_hide">hide it</string>
     <string name="cd_menu_row_action_show">show it</string>
+    <!-- "Double-tap and hold to ... open it when the app starts". -->
     <string name="cd_menu_row_action_choose">open it when the app starts</string>
     <string name="cd_menu_row_action_unchoose">start with all sections closed</string>
     <string name="cd_menu_row_action_up">Move up</string>
     <string name="cd_menu_row_action_down">Move down</string>
+    <!-- %1$s is the name of a section, %2$d its new place, %3$d how many rows there are. -->
     <string name="cd_menu_row_moved">%1$s, now number %2$d of %3$d</string>
     <string name="btn_reset_default">Reset to Default</string>
+    <!-- A separator is an empty space between groups of sections. -->
     <string name="label_num_separators">Number of Separators</string>
     <string name="label_separator">Separator</string>
+    <!-- The settings about how the app works, in the side menu. -->
     <string name="title_settings">System</string>
     <string name="title_system">System</string>
     <string name="title_behaviour">Behaviour</string>
+    <!-- The screen with the pages about the app. Short. -->
     <string name="title_info">Info</string>
     <string name="title_weather_models">Weather Models</string>
     <string name="title_widgets">Widgets</string>
     <string name="desc_widgets_card">Configure home screen widget appearance and behavior.</string>
     <string name="title_widgets_settings">Widget Settings</string>
+    <!-- The name of the side menu that slides in. -->
     <string name="drawer_title">Drawer</string>
+    <!-- The snippet_ texts are one line each under an entry of the side menu. -->
     <string name="snippet_theme">Palettes, colours, and appearance.</string>
     <string name="snippet_settings">Behaviour, cache, locations, notifications, and models.</string>
+    <!-- The names of the pages as in their own titles below. -->
     <string name="snippet_info">About, Roadmap, User Manual, Lunar Almanac, and project resources.</string>
     <string name="snippet_donate">Support continued development.</string>
     <string name="snippet_rate">Rate and review on the Play Store.</string>
     <string name="snippet_share">Share WeatherAPP with others.</string>
+    <!-- The list of the warnings that the phone received. -->
     <string name="alert_log_title">Alert Log</string>
     <string name="alert_log_desc">View history of received weather alerts.</string>
+    <!-- Three ways to sort, on a button: short. -->
     <string name="alert_log_sort_newest">Newest First</string>
     <string name="alert_log_sort_oldest">Oldest First</string>
     <string name="alert_log_sort_severity">By Severity</string>
     <string name="alert_log_clear">Clear Log</string>
+    <!-- Two choices, on a button: short. A test is a made-up warning. -->
     <string name="alert_log_filter_show_all">Show All</string>
     <string name="alert_log_filter_hide_tests">Hide Tests</string>
     <string name="alert_log_cleared">Alert log cleared</string>
+    <!-- Small badge on a made-up warning, in capitals. -->
     <string name="alert_log_test_badge">TEST</string>
-    <string name="alert_log_sort">Sort</string>
-    <string name="alert_log_filter">Filter</string>
     <string name="alert_log_clear_confirm">Clear all alert log entries?</string>
 
     <!-- Sub-Tab Navigation Titles -->
+    <!-- "Solunar" is the theory of anglers and hunters that animals are more active at certain positions of Sun and Moon; most languages keep the word. Here: the title above the rating of a day. -->
     <string name="subtab_solunar">Solunar Activity</string>
 
     <!-- Dropdown Options -->
-    <string name="option_tonight">Tonight</string>
-    <string name="option_next_7_nights">Next 7 Nights</string>
-    <string name="option_today">Today</string>
+    <!-- In the place of the name of the day in the 7-day list. One line in a narrow column. -->
     <string name="option_tomorrow">Tomorrow</string>
-    <string name="option_next_7_days">Next 7 Days</string>
 
     <!-- Classification & Rating Labels -->
-    <string name="quality_excellent">Excellent</string>
-    <string name="quality_good">Good</string>
-    <string name="quality_moderate">Moderate</string>
-    <string name="quality_poor">Poor</string>
+    <!-- A rating between "Poor" and "Good"; see rating_excellent. -->
     <string name="rating_fair">Fair</string>
 
-    <string name="category_no_natural_light">No Natural Light</string>
-    <string name="category_minimal_light">Minimal Light</string>
-    <string name="category_low_light">Low Light</string>
-    <string name="category_moderate_light">Moderate Light</string>
-    <string name="category_bright_night">Bright Night</string>
-
     <!-- Empty States & Notices -->
-    <string name="empty_dark_sky">No true astronomical darkness available for the selected night.</string>
-    <string name="empty_night_vis">Night visibility data unavailable for the selected night.</string>
-    <string name="empty_solunar">Solunar activity data unavailable for the selected date.</string>
-    <string name="notice_cloud_data_cached">Includes cached weather cloud cover data.</string>
-    <string name="notice_cloud_data_unavailable">Cloud cover data unavailable - showing clear sky estimate.</string>
 
     <!-- App Update Strings -->
     <string name="toast_checking_updates">Checking for WeatherAPP updates…</string>
     <string name="title_update_notification">Update Notification</string>
-    <string name="msg_update_available">A new version of WeatherAPP is available on the Google Play Store.\n\nYour current version is v%1$s and the latest version is v%2$s.</string>
-    <string name="btn_update_now">Update Now</string>
     <string name="btn_not_now">Not Now</string>
+    <!-- There is no newer version. -->
     <string name="title_app_up_to_date">WeatherAPP is Up to Date</string>
-    <string name="msg_app_up_to_date">You are running the latest version of WeatherAPP (v%1$s).\n\nNo new updates are available at this time.</string>
     <string name="title_check_play_store">Check Play Store for Updates</string>
     <string name="msg_check_play_store">Would you like to open the Google Play Store page to check for WeatherAPP updates?</string>
     <string name="btn_open_play_store">Open Play Store</string>
+    <!-- A thank-you after the app was opened 500 times. -->
     <string name="title_milestone_500_launches">🎉 500 App Launches!</string>
-    <string name="msg_milestone_500_launches">Thank you for using WeatherAPP! You have opened WeatherAPP 500 times.\n\nAs a 100% free, ad-free application, if you enjoy using WeatherAPP, please consider leaving a review or rating on the Google Play Store!</string>
+    <string name="msg_milestone_500_launches">Thank you for using WeatherAPP! You have opened WeatherAPP 500 times.\n\nWeatherAPP has no ads. If you enjoy using WeatherAPP, please consider leaving a review or rating on the Google Play Store!</string>
     <string name="btn_leave_review">Leave a Review</string>
     <string name="btn_maybe_later">Maybe Later</string>
+    <!-- Ko-fi is the name of a website for donations. Three buttons stand together here: short. -->
     <string name="btn_donate_kofi">Donate (Ko-fi)</string>
     <string name="toast_could_not_open_browser">Could not open browser</string>
 
     <!-- Astronomy / Solar Strings -->
+    <!-- The names of the sections of the main page: a row each, one line. They stand in sentences of the settings too, in the basic form. -->
     <string name="subtab_hourly_dropdown">Hourly Forecast</string>
     <string name="subtab_natural_light_dropdown">Natural Light</string>
+    <!-- The hours without Sun, twilight and moonlight. The widget writes "True Dark Sky: 21:45 - 04:12" with it. -->
     <string name="subtab_dark_sky_dropdown">True Dark Sky</string>
     <string name="subtab_night_vis_dropdown">Night Visibility</string>
     <string name="subtab_solunar_dropdown">Solunar Activity</string>
+    <!-- The phase lasts all day (midnight sun or polar night) and so has no beginning. -->
     <string name="toast_continuous_event_alarm_error">Cannot set alarm for continuous event</string>
     <string name="title_set_solar_alarm">Set Solar Alarm</string>
-    <string name="msg_set_solar_alarm">Set a system alarm for %1$d minutes before %2$s (%3$s)?\n\nAlarm time: %4$s</string>
+    <!-- %1$d minutes, chosen by the user; %2$s the name of a phase in its basic form, such as "Golden Hour" or "Sunset" (the phase_ texts); %3$s when it begins; %4$s when the alarm rings. If your language would need another case for the name, build the sentence around it: "... %1$d minutes before the event: %2$s (%3$s)?" -->
+    <plurals name="msg_set_solar_alarm">
+        <item quantity="one">Set a system alarm for %1$d minute before %2$s (%3$s)?\n\nAlarm time: %4$s</item>
+        <item quantity="other">Set a system alarm for %1$d minutes before %2$s (%3$s)?\n\nAlarm time: %4$s</item>
+    </plurals>
+    <!-- An extra line when the place is in another time zone. %1$s is a time. -->
     <string name="msg_alarm_time_on_phone">Time on this phone: %1$s</string>
     <string name="btn_set_alarm">Set Alarm</string>
 
     <!-- Easter Egg Strings -->
-    <string name="toast_snowfall_activated">❄️ Snowfall Effect Activated!</string>
-    <string name="toast_heat_shimmer_activated">🔥 Extreme Heat Mirage Shimmer Activated!</string>
 
     <!-- Location Dialog Strings -->
     <string name="error_searching_location">Error searching location.</string>
@@ -147,6 +173,7 @@
     <!-- Settings Dialog Strings -->
     <string name="toast_sticky_tabs_pinned">Location tabs pinned as sticky</string>
     <string name="toast_sticky_tabs_scroll">Location tabs set to scroll with page</string>
+    <!-- A location tab is one of up to four places side by side at the top of the main page. -->
     <string name="option_1_tab_title">1 Location Tab</string>
     <string name="option_1_tab_desc">Displays a single location tab on the main page.</string>
     <string name="option_2_tabs_title">2 Location Tabs (Default)</string>
@@ -155,51 +182,56 @@
     <string name="option_3_tabs_desc">Pins three location tabs for multi-city switching.</string>
     <string name="option_4_tabs_title">4 Location Tabs</string>
     <string name="option_4_tabs_desc">Pins four location tabs for multi-city monitoring.</string>
+    <!-- %1$d is 1 to 4. -->
     <string name="toast_tab_count_updated">Tab count updated to %1$d</string>
+    <!-- %1$s is the name of a weather model, "GEM (Environment Canada)", which does not change. -->
     <string name="toast_model_set">Model set to %1$s</string>
+    <!-- This button and the two texts after it are in the test version only. -->
     <string name="btn_send_test_alert">Send Test Weather Alert</string>
     <string name="toast_test_alert_injected">Injected &amp; Dispatched: %1$s</string>
     <string name="toast_test_alert_failed">Failed to inject %1$s</string>
+    <!-- TTL is "time to live": for how long a stored forecast is used. %1$s is one of the ttl_..._title texts, "60 Minutes (1 Hour - Default)"; put it behind a colon if it would need another case. -->
     <string name="toast_cache_ttl_set">Cache TTL set to %1$s</string>
+    <!-- How fast the dates change while a volume button is held. %1$s is one of the volume_speed_ texts. -->
     <string name="label_cycling_speed">Cycling Speed: %1$s</string>
     <string name="toast_units_updated">Units updated</string>
     <string name="toast_reset_default_settings">Reset to default settings</string>
 
     <!-- Solunar Strings -->
+    <!-- Two times, or "No Rise" and "No Set". -->
     <string name="solunar_moonrise_moonset">Moonrise: %1$s • Moonset: %2$s</string>
+    <!-- Transit: the Moon is at its highest; nadir: at its lowest, under the feet. %1$s and %2$s are times. -->
     <string name="solunar_transit_nadir">Transit: %1$s • Nadir: %2$s</string>
+    <!-- Short for "major periods": the longer times of day in which fish and game are said to be active. %1$s is a list of times. Not a military rank. -->
     <string name="solunar_major_periods">Major: %1$s</string>
+    <!-- Short for "minor periods", the shorter ones. -->
     <string name="solunar_minor_periods">Minor: %1$s</string>
 
     <!-- Weather Display Strings -->
+    <!-- Behind the date and the time: "SEP 29 • 13:43 • Local Time", the time at the place, not on the phone. -->
     <string name="label_local_time">Local Time</string>
     <string name="toast_failed_load_weather">Failed to load weather data</string>
     <string name="error_forecast_not_loaded">The forecast could not be loaded. Check the connection and try again.</string>
+    <!-- In the place of a list of times of the Sun or the Moon. -->
     <string name="note_waiting_for_forecast">These times appear when the forecast has loaded.</string>
+    <!-- The last line of the hourly list. A model is a weather model. -->
     <string name="hourly_data_ends">Hourly data ends here for this model</string>
+    <!-- %1$s is a date with a time: the forecast on the screen was fetched then. -->
     <string name="header_forecast_from">Forecast from %1$s</string>
     <string name="title_current_moon_phase">Current Moon Phase</string>
     <string name="btn_close">Close</string>
 
     <!-- Layout Strings -->
-    <string name="title_golden_hour">Golden Hour</string>
-    <string name="tip_volume_key_date_cycle">Tip: Use Volume Up / Down buttons to cycle days (hold to rapid cycle)</string>
-    <string name="title_local_community_events">Local Community Events</string>
-    <string name="tab_past_events">Past Events</string>
-    <string name="tab_upcoming_events">Upcoming Events</string>
-    <string name="empty_local_events">No local events found for this location.</string>
 
+    <!-- Open-Meteo.com asks for this line; its name stays. -->
     <string name="accreditation_open_meteo">Weather data provided by Open-Meteo.com</string>
     <string name="btn_retry">Retry</string>
+    <!-- Closes a message or a warning. -->
     <string name="btn_dismiss">Dismiss</string>
     <string name="title_donate">Donate</string>
+    <!-- In the Play Store. -->
     <string name="title_rate_review">Rate &amp; Review</string>
     <string name="title_user_manual">User Manual</string>
-    <string name="snippet_user_manual">Read application documentation.</string>
-
-    <string name="title_radar">Weather Radar</string>
-    <string name="title_solar_events">Solar Events</string>
-    <string name="empty_solar_events">No astronomical events found.</string>
 
     <string name="title_about_weatherapp">About WeatherAPP</string>
     <string name="subtitle_about_weatherapp">Privacy-First Multi-Model Weather &amp; Solar Intelligence</string>
@@ -223,18 +255,22 @@
 
     <string name="desc_behaviour">Configure application units and gesture control behaviour.</string>
     <string name="label_units">Units</string>
+    <!-- The choice of units: °C, km/h and km stay as they are, unless your language writes the units otherwise. -->
     <string name="label_unit_metric_full">Metric (°C, km/h, km)</string>
     <string name="label_unit_metric">Metric</string>
+    <!-- With the volume buttons of the phone the user goes from date to date. -->
     <string name="title_volume_key_date_cycling">Volume Key Date Cycling</string>
     <string name="desc_volume_key_date_cycling">Use hardware volume keys to rapidly cycle dates in Natural Light and Lunar Calendar.</string>
 
     <string name="title_cache_settings">Data Cache Settings</string>
     <string name="desc_cache_settings">Configure in-memory forecast caching and API query optimization.</string>
+    <!-- TTL: see toast_cache_ttl_set. -->
     <string name="title_enable_cache_ttl">Enable Forecast Data Cache (TTL)</string>
     <string name="desc_enable_cache_ttl">Reuses recent forecast data when switching back to previously viewed cities.</string>
     <string name="title_cache_ttl_duration">Cache TTL Duration (Time-To-Live)</string>
     <string name="title_why_ttl_caching">Why TTL Caching is Used</string>
     <string name="desc_why_ttl_caching">Time-To-Live (TTL) caching temporarily preserves weather responses in memory. When you switch between city tabs, cached data loads instantly without sending redundant network queries to weather servers.</string>
+    <!-- 503 is the number of an error of a server. -->
     <string name="title_api_rate_limiting_warning">⚠️ API Rate Limiting &amp; 503 Warning</string>
     <string name="desc_api_rate_limiting_warning">Disabling the cache or setting a very short TTL duration causes fresh network requests on every city switch. Frequent rapid switching may trigger HTTP 503 rate-limit errors from weather providers.</string>
 
@@ -245,16 +281,18 @@
     <string name="desc_licenses_sources">Attribution for open source software, libraries, and weather APIs.</string>
     <string name="title_privacy_policy">Privacy Policy</string>
     <string name="desc_privacy_policy">Read our privacy policy and data collection transparency.</string>
+    <!-- The page with the plans for the app. -->
     <string name="title_weatherapp_roadmap">Production Roadmap</string>
     <string name="desc_weatherapp_roadmap">Explore planned features and future developments.</string>
+    <!-- The name of an information page. -->
     <string name="title_lunar_almanac">Lunar Almanac</string>
     <string name="desc_lunar_almanac">Explore lunar phases, astronomical events, and moonrise data.</string>
     <string name="title_changelog">Changelog</string>
-    <string name="desc_changelog">View release notes and version history.</string>
     <string name="desc_user_manual">Read detailed application user manual and documentation.</string>
 
     <string name="title_licenses_data_sources">Licenses &amp; Data Sources</string>
     <string name="desc_licenses_data_sources">Data providers, open-source libraries, and APIs utilized by this application:</string>
+    <!-- The names of the services and models stay; "Environment Canada" may be translated. -->
     <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
     <string name="source_eccc_desc">Provides GEM (Global Environmental Multiscale) numerical weather forecast models, MSC CAP-CP severe weather warning feeds, and Canadian radar overlays under the Open Government Licence - Canada.</string>
     <string name="source_open_meteo_title">Open-Meteo Weather &amp; Geocoding API</string>
@@ -266,8 +304,10 @@
     <string name="source_android_libraries_title">Android Open Source Libraries</string>
     <string name="source_android_libraries_desc">Built using Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp, and AndroidX libraries licensed under the Apache 2.0 License.</string>
 
+    <!-- Weather models: computer models that make forecasts. -->
     <string name="title_models">Models</string>
     <string name="desc_models">Choose default forecast model for weather calculations.</string>
+    <!-- Models from Canada, the USA and Europe, beside the "Chinese Models". -->
     <string name="header_western_models">Western Models</string>
     <string name="header_chinese_models">Chinese Models</string>
     <string name="header_automatic_model_switching">Automatic Model Switching</string>
@@ -280,6 +320,7 @@
 
     <string name="title_choose_location">Choose Location</string>
     <string name="desc_choose_location">Search for any city worldwide</string>
+    <!-- Grey text in the empty search field. -->
     <string name="hint_search_city">Search city or town…</string>
     <string name="empty_location_search">No locations found. Try another search term.</string>
     <string name="btn_cancel">Cancel</string>
@@ -299,35 +340,44 @@
     <string name="title_number_of_location_tabs">Number of Location Tabs</string>
 
     <string name="desc_theme_settings">Select your preferred application appearance.</string>
+    <!-- The theme follows the setting of the phone. -->
     <string name="title_system_default_theme">System Default Theme</string>
     <string name="desc_system_default_theme">Automatically follow your phone\'s system dark and light theme settings.</string>
     <string name="header_light_themes">Light Themes</string>
     <string name="header_dark_themes">Dark Themes</string>
 
+    <!-- From here to label_uv_index: small titles above a value in a card, mostly half the width of the screen. One line, about 18 letters. -->
     <string name="label_moon_phase">Moon Phase</string>
+    <!-- The time from sunrise to sunset. -->
     <string name="label_total_daylight">Total Daylight</string>
     <string name="label_sunrise_sunset">Sunrise &amp; Sunset</string>
     <string name="label_wind_speed">Wind Speed</string>
+    <!-- The compass directions in which the Sun rises and sets. -->
     <string name="label_sun_position">Sun Position</string>
     <string name="label_moon_position">Moon Position</string>
+    <!-- Short for "chance of precipitation", beside label_precipitation. Not "luck". One word if you can. -->
     <string name="label_precipitation_probability">Chance</string>
-    <string name="precipitation_none">——</string>
+    <!-- In the place of an amount of rain or snow: too little to measure, under 0.1 mm. It stands in a small pill: one short word. Not "to trace". -->
     <string name="precipitation_trace">Trace</string>
 
     <string name="label_feels_like">Feels Like</string>
     <string name="label_humidity">Humidity</string>
+    <!-- The temperature at which dew forms. -->
     <string name="label_dew_point">Dew Point</string>
     <string name="label_precipitation">Precipitation</string>
     <string name="label_cloud_cover">Cloud Cover</string>
     <string name="label_visibility">Visibility</string>
     <string name="label_uv_index">UV Index</string>
 
+    <!-- Under a warning: who sent it. CAP-CP is the name of a data format. -->
     <string name="source_eccc_protocol">Source: Environment and Climate Change Canada (ECCC / CAP-CP Protocol)</string>
     <string name="source_meteoalarm">Source: MeteoAlarm (EU)</string>
     <string name="source_nws">Source: U.S. National Weather Service (NWS)</string>
+    <!-- Small line under the length of the day. -->
     <string name="label_sunlight_duration">Sunlight duration</string>
     <string name="label_moon_phase_cycle">Moon Phase &amp; Cycle</string>
 
+    <!-- The highest and the lowest temperature of the day, above each value. One short word: "High", "Low" or "Max", "Min". -->
     <string name="label_high">High</string>
     <string name="label_low">Low</string>
     <string name="label_air_quality">Air Quality</string>
@@ -335,22 +385,25 @@
     <string name="label_sunset">Sunset</string>
 
     <!-- Content Descriptions -->
+    <!-- The cd_ texts are for a screen reader and are never seen: what a button does or what a picture is. -->
     <string name="cd_back">Back</string>
     <string name="cd_prev_day">Previous Day</string>
     <string name="cd_next_day">Next Day</string>
     <string name="cd_calendar">Calendar</string>
     <string name="cd_open_settings">Open Settings</string>
+    <!-- The mark that shows a place on a map. -->
     <string name="cd_location_pin">Location Pin</string>
-    <string name="cd_arrow_right">Arrow Right</string>
     <string name="cd_minus">Minus</string>
     <string name="cd_plus">Plus</string>
     <string name="cd_drag_handle">Drag Handle</string>
     <string name="cd_dark_sky_icon">Dark Sky Icon</string>
     <string name="cd_visibility_icon">Visibility Icon</string>
+    <!-- The check mark at the place that is chosen. -->
     <string name="cd_active_check">Active Location Checkmark</string>
     <string name="cd_settings_header">Settings Header</string>
     <string name="cd_daily_high_icon">Daily High Icon</string>
     <string name="cd_daily_low_icon">Daily Low Icon</string>
+    <!-- The button that ends the hot air that shimmers over the page; the next one ends the falling snow. -->
     <string name="cd_dismiss_shimmer">Dismiss Shimmer Effect</string>
     <string name="cd_dismiss_snow">Dismiss Snow Effect</string>
     <string name="cd_sunrise_icon">Sunrise Icon</string>
@@ -360,16 +413,27 @@
     <string name="cd_location_icon">Location Icon</string>
 
     <!-- Extracted Strings for Localization -->
+    <!-- The screen that lists what the app has stored for a while ("cached"). -->
     <string name="title_cached_data_inspector">Cached Data Inspector</string>
     <string name="msg_no_cached_files_found">No cached files or weather data found.</string>
     <string name="btn_clear_all_cache">Clear All Cache</string>
     <string name="toast_cache_cleared">Cache cleared. Pull down to refresh.</string>
+    <!-- B is short for bytes: 512 B. -->
     <string name="cache_bytes_format">%1$d B</string>
+    <!-- A badge for where something is stored, shown in capitals: in a file, or in the preferences ("Prefs") of the app. Short. -->
     <string name="cache_source_file">File</string>
     <string name="cache_source_prefs">Prefs</string>
-    <string name="cache_file_size_bytes">File size: %1$d bytes</string>
-    <string name="cache_binary_file_bytes">Binary file (%1$d bytes)</string>
+    <plurals name="cache_file_size_bytes">
+        <item quantity="one">File size: %1$d byte</item>
+        <item quantity="other">File size: %1$d bytes</item>
+    </plurals>
+    <!-- Not a text file, so only its size is shown. -->
+    <plurals name="cache_binary_file_bytes">
+        <item quantity="one">Binary file (%1$d byte)</item>
+        <item quantity="other">Binary file (%1$d bytes)</item>
+    </plurals>
 
+    <!-- The ttl_ texts: for how long a stored forecast is used before a new one is fetched. The titles stand in toast_cache_ttl_set too. -->
     <string name="ttl_30_min_title">30 Minutes</string>
     <string name="ttl_30_min_desc">Refreshes weather data if older than 30 minutes.</string>
     <string name="ttl_60_min_title">60 Minutes (1 Hour - Default)</string>
@@ -387,81 +451,98 @@
 
     <string name="title_roadmap">Production Roadmap</string>
 
+    <!-- On a button: short. -->
     <string name="units_us_short">US (°F, mph, mi)</string>
     <string name="units_metric_short">Metric (°C, km/h, km)</string>
     <string name="units_us_long">US Customary (°F, mph, miles)</string>
     <string name="units_metric_long">Metric (°C, km/h, km)</string>
 
+    <!-- Small line under the air quality. %% is one percent sign on the screen; put a space before it if your language does. -->
     <string name="humidity_label_format">Humidity: %1$d%%</string>
+    <!-- In the place of a time behind "Moonrise:", and the next one behind "Moonset:". -->
     <string name="moon_no_rise">Moon does not rise today</string>
     <string name="moon_no_set">Moon does not set today</string>
+    <!-- %1$s is the name of a phase with its picture, "Full Moon 🌕". -->
     <string name="moon_phase_label">Phase: %1$s</string>
+    <!-- %1$s is label_percent_illuminated, "84% illuminated". -->
     <string name="moon_illumination_label">Illumination: %1$s</string>
+    <!-- Days since the new moon. %1$s always has one decimal, "14.2", so use the form of "days" for such a number. -->
     <string name="moon_age_label">Moon Age: %1$s days</string>
+    <!-- %1$s is a number with thousands separated, "384,400". -->
     <string name="moon_distance_label">Distance: %1$s km</string>
+    <!-- %1$s is a time with a direction, or moon_no_rise. -->
     <string name="moonrise_label">Moonrise: %1$s</string>
     <string name="moonset_label">Moonset: %1$s</string>
+    <!-- Above a list of dates, each written with the next text. -->
     <string name="upcoming_moon_phases_label">Upcoming Moon Phases:</string>
+    <!-- A line of that list: %1$s is a picture with the name of a phase, %2$s a date with a time. -->
+    <string name="upcoming_moon_phase_line">• %1$s: %2$s</string>
     <string name="title_data_information">Data Information</string>
+    <!-- %1$s is a date with a time, or "Unknown"; %2$s the short name of a weather model. -->
     <string name="msg_data_information">Cached: %1$s\nSource: %2$s</string>
     <string name="note_uv_from_best_match">UV index from Open-Meteo\'s best match</string>
     <string name="note_visibility_from_best_match">Visibility from Open-Meteo\'s best match</string>
     <string name="note_uv_visibility_from_best_match">UV index and visibility from Open-Meteo\'s best match</string>
 
     <!-- Moon Watcher & Lunar Eclipses -->
-    <string name="title_moon_watcher">Moon Watcher</string>
     <string name="title_lunar_calendar">Lunar Calendar</string>
+    <!-- How much of the Moon is lit. -->
     <string name="illumination_percentage_format">%1$d%%</string>
     <string name="eclipse_penumbral">Penumbral Lunar Eclipse</string>
     <string name="eclipse_partial">Partial Lunar Eclipse</string>
+    <!-- "Blood Moon" is the popular name for the red Moon of a total eclipse. -->
     <string name="eclipse_total">Total Lunar Eclipse (Blood Moon)</string>
+    <!-- How deep the Moon is in the shadow of the Earth: a term of astronomy, "Magnitude: 1.18". -->
     <string name="label_eclipse_magnitude">Magnitude: %1$.2f</string>
-    <string name="label_eclipse_peak">Peak Totality: %1$s</string>
+    <!-- The badge_ texts stand in small coloured badges at a day of the lunar calendar, several beside each other: as short as you can. A supermoon is a full moon close to the Earth. -->
     <string name="badge_supermoon">Supermoon</string>
     <string name="badge_blood_moon">Blood Moon</string>
-    <string name="label_viewing_score">Viewing Score</string>
-    <string name="label_viewing_score_format">Viewing Score: %1$d%%</string>
+    <!-- How good the night is for looking at the sky; "imaging" is taking photographs. -->
     <string name="score_excellent_desc">Excellent conditions for observing &amp; imaging</string>
     <string name="score_good_desc">Good conditions for observing</string>
     <string name="score_poor_desc">Low visibility due to cloud cover or bright skies</string>
     <string name="label_eclipse_event">Lunar Eclipse Event</string>
+    <!-- The times at which the stages of an eclipse begin and end. -->
     <string name="title_eclipse_contacts">Eclipse Contact Times</string>
-    <string name="label_contact_p1">P1 (Penumbral Start)</string>
-    <string name="label_contact_u1">U1 (Partial Start)</string>
-    <string name="label_contact_u2">U2 (Totality Start)</string>
-    <string name="label_contact_u3">U3 (Totality End)</string>
-    <string name="label_contact_u4">U4 (Partial End)</string>
-    <string name="label_contact_p4">P4 (Penumbral End)</string>
+    <!-- %1$,d is a number with thousands separated; keep the comma in it. -->
     <string name="label_moon_distance_km">Distance: %1$,d km</string>
-    <string name="label_moon_semidiameter">Apparent Diameter: %1$.1f\'</string>
+    <!-- Title above the two times. -->
     <string name="label_moon_timings">Moonrise &amp; Moonset</string>
+    <!-- Title above the distance and the age of the Moon. -->
     <string name="label_lunar_geometry">Lunar Geometry</string>
+    <!-- Before and after the shown stretch of the lunar calendar. -->
     <string name="cd_prev_month">Previous Month</string>
     <string name="cd_next_month">Next Month</string>
-    <string name="day_sun">Sun</string>
-    <string name="day_mon">Mon</string>
-    <string name="day_tue">Tue</string>
-    <string name="day_wed">Wed</string>
-    <string name="day_thu">Thu</string>
-    <string name="day_fri">Fri</string>
-    <string name="day_sat">Sat</string>
+    <!-- As moon_age_label; the number has one decimal. -->
     <string name="moon_age_format">Moon Age: %1$.1f days</string>
+    <!-- How high the Moon is, and in which direction, when it is at its highest. In degrees. -->
     <string name="transit_alt_format">Transit Altitude: %1$.1f°</string>
     <string name="transit_az_format">Transit Azimuth: %1$.1f°</string>
-    <string name="next_phase_countdown_format">Next Phase: %1$s (in %2$d days)</string>
-    <string name="transit_label">Transit: %1$s (Alt: %2$.1f°, Az: %3$.1f°)</string>
+    <!-- %1$s is the name of a phase, %2$d a number of days: "Next Phase: Full Moon (in 4 days)". 0 can occur. -->
+    <plurals name="next_phase_countdown_format">
+        <item quantity="one">Next Phase: %1$s (in %2$d day)</item>
+        <item quantity="other">Next Phase: %1$s (in %2$d days)</item>
+    </plurals>
+    <!-- The moment at which the phase is exact: "Peak: 14:32" stands behind the percentage at a full, new or half moon. Short. Not a mountain. -->
     <string name="label_phase_peak_time">Peak: %1$s</string>
     <string name="title_lunar_reminder_lead">Lunar Event Reminder Lead Time</string>
+    <!-- For a reminder in the calendar app of the phone. -->
     <string name="desc_lunar_reminder_lead">Suggested time before a major moon event to set your calendar reminder.</string>
+    <!-- The description of an entry in the calendar app. %1$d is how much of the Moon is lit, %2$s one of the lead_time_ texts, "2 Hours". -->
     <string name="calendar_event_desc_format">Illumination: %1$d%%. Suggested Reminder: %2$s before event.</string>
+    <!-- The title of a week, in capitals: %1$s and %2$s are the first and the last day ("MAR 16"), %3$s the year. -->
     <string name="week_of_format">WEEK OF %1$s - %2$s, %3$s</string>
-    <string name="badge_today">TODAY</string>
+    <!-- The second full moon in a month. -->
     <string name="badge_blue_moon">Blue Moon</string>
+    <!-- The full moon nearest to the beginning of autumn. -->
     <string name="badge_harvest_moon">Harvest Moon</string>
-    <string name="label_ad_short">AD:</string>
+    <!-- "AD" is short for "apparent diameter", how large the Moon looks. %1$s is a number with its sign, "32.4'". Little room, about 10 letters in all. Not a date. -->
+    <string name="label_ad_short">AD: %1$s</string>
     <string name="cd_jump_to_today">Jump to Today</string>
     <string name="cd_filter_special_events">Filter Special Lunar Events</string>
+    <!-- A title in capitals: the list of the days with a badge. -->
     <string name="title_special_lunar_events">SPECIAL LUNAR EVENTS</string>
+    <!-- ms are milliseconds, the time between two dates. -->
     <string name="volume_speed_1">Speed 1: Very Slow / Deliberate (250ms)</string>
     <string name="volume_speed_2">Speed 2: Slow (200ms)</string>
     <string name="volume_speed_3">Speed 3: Moderate (160ms)</string>
@@ -469,31 +550,36 @@
     <string name="volume_speed_5">Speed 5: Fast (80ms)</string>
     <string name="volume_speed_6">Speed 6: Faster (50ms)</string>
     <string name="volume_speed_7">Speed 7: Instantaneous / Rapid (30ms)</string>
+    <!-- The "map" is a list of the special days of the Moon in the next three years. -->
     <string name="cd_generate_lunar_map">Generate 3-Year Lunar Map</string>
     <string name="title_generate_lunar_map">Generate 3-Year Lunar Map</string>
     <string name="msg_generate_lunar_map_warning">Generating a 3-year forward-looking lunar event map requires intensive calculations and may take a short time. Proceed?</string>
     <string name="btn_proceed">Proceed</string>
+    <!-- %1$d is how far it is, in percent. -->
     <string name="status_lunar_cache_progress">Generating 3-Year Lunar Map... %1$d%%</string>
+    <!-- The kind of a lunar eclipse. "Penumbral" is in the half shadow of the Earth. Very short, see badge_supermoon. -->
     <string name="badge_penumbral_eclipse">Penumbral</string>
     <string name="badge_partial_eclipse">Partial</string>
     <string name="badge_total_eclipse">Total</string>
+    <!-- A full moon far from the Earth. -->
     <string name="badge_micromoon">Micromoon</string>
-    <string name="badge_lunar_moonbow">Moonbow</string>
-    <string name="badge_lunar_halo">Lunar Halo</string>
-    <string name="badge_lunar_corona">Lunar Corona</string>
-    <string name="badge_lunar_parselene">Parselene</string>
-    <string name="badge_lunar_glory">Lunar Glory</string>
     <string name="cd_select_date">Select Date</string>
+    <!-- %1$s is the name of a place. -->
     <string name="cd_widget_tab_selected">%1$s, selected</string>
+    <!-- The state of a row that opens and closes, read after its name. -->
     <string name="cd_state_expanded">expanded</string>
     <string name="cd_state_collapsed">collapsed</string>
+    <!-- A rainbow made by the light of the Moon. -->
     <string name="lunar_moonbow_likely">Lunar Moonbow Likely (%1$d%%)</string>
     <string name="lunar_halo_possible">Lunar Halo Possible (%1$d%%)</string>
+    <!-- Coloured rings close around the Moon. -->
     <string name="lunar_corona_possible">Lunar Corona Possible (%1$d%%)</string>
+    <!-- A bright spot beside the Moon, also called a mock moon. -->
     <string name="lunar_parselene_possible">Parselene (Mock Moon) Possible (%1$d%%)</string>
     <string name="lunar_atmospheric_unlikely_single">Atmospheric Lunar Phenomena Unlikely Today</string>
 
     <!-- Weather Conditions (Step 1) -->
+    <!-- The condition_ texts: the weather in two or three words, from the clearest to the worst. They also stand in the smallest widget: short. -->
     <string name="condition_clear_sky">Clear Sky</string>
     <string name="condition_mainly_clear">Mainly Clear</string>
     <string name="condition_partly_cloudy">Partly Cloudy</string>
@@ -513,19 +599,20 @@
     <string name="condition_snow_showers">Snow Showers</string>
     <string name="condition_thunderstorm">Thunderstorm</string>
     <string name="condition_thunderstorm_hail">Thunderstorm with Hail</string>
+    <!-- For a kind of weather that the app does not know. -->
     <string name="condition_varied">Varied Conditions</string>
 
     <!-- Metrics & Attributions (Step 1) -->
+    <!-- Under the name of the place: where the forecast comes from. -->
     <string name="msg_source_gem_model">Source: Environment Canada GEM Model</string>
-    <string name="label_source_gem">Source: GEM</string>
+    <!-- Small line under the time of sunrise. %1$s is a direction: "Rising at 92° (E)". -->
     <string name="label_rising_at">Rising at %1$s</string>
     <string name="label_setting_at">Setting at %1$s</string>
+    <!-- How much of the Moon is lit. -->
     <string name="label_percent_illuminated">%1$d%% illuminated</string>
-    <string name="label_distance">Distance:</string>
 
     <!-- Moon Phases & Lunar Metrics (Step 2) -->
-    <string name="label_phase_format">Phase: %1$s</string>
-    <string name="label_illumination_format">Illumination: %1$d%% illuminated</string>
+    <!-- The eight phases of the Moon, in the basic form. "Waxing" is growing, "waning" shrinking; "crescent" is less than half, "gibbous" more. -->
     <string name="phase_new_moon">New Moon</string>
     <string name="phase_waxing_crescent">Waxing Crescent</string>
     <string name="phase_first_quarter">First Quarter</string>
@@ -536,38 +623,51 @@
     <string name="phase_waning_crescent">Waning Crescent</string>
 
     <!-- Natural Light Phases & Sub-Tabs (Step 3) -->
+    <!-- The phases of daylight, in the basic form. The three twilights are terms of astronomy, after how far the Sun is below the horizon: civil the brightest, astronomical the darkest. -->
     <string name="phase_night">Night</string>
     <string name="phase_astronomical_twilight">Astronomical Twilight</string>
     <string name="phase_nautical_twilight">Nautical Twilight</string>
+    <!-- Words of photographers for the light just before sunrise and after sunset. -->
     <string name="phase_blue_hour">Blue Hour</string>
     <string name="phase_civil_twilight">Civil Twilight</string>
     <string name="phase_sunrise">Sunrise</string>
+    <!-- Words of photographers for the warm light while the Sun is low. -->
     <string name="phase_golden_hour">Golden Hour</string>
     <string name="phase_daytime">Daytime</string>
     <string name="phase_sunset">Sunset</string>
     <string name="phase_midnight_sun">Midnight Sun</string>
     <string name="phase_polar_night">Polar Night</string>
+    <!-- In the place of the times of a phase, in one or two lines. -->
     <string name="solar_label_midnight_sun">Continuous Daylight (Sun does not set)</string>
     <string name="solar_label_polar_night">Polar Night (Sun does not rise)</string>
+    <!-- In the narrow column in which other rows have a duration such as "58m": sunrise and sunset are a moment and have none. One short word ("moment"). Not a party. -->
     <string name="solar_duration_event">Event</string>
+    <!-- The three twilights in the smallest widget: shortened to about 12 letters. -->
     <string name="widget_phase_civil_twilight">C. Twilight</string>
     <string name="widget_phase_nautical_twilight">N. Twilight</string>
     <string name="widget_phase_astronomical_twilight">A. Twilight</string>
     <string name="label_today">Today</string>
+    <!-- In the place of the name of a day whose date is not known: "Day 3". -->
     <string name="label_day_n">Day %1$d</string>
 
     <!-- Night Visibility & Solunar Labels (Step 4) -->
+    <!-- How much light the night has, from bright to dark. In a sentence it stands behind "Night Visibility:". -->
     <string name="vis_bright_night">Bright Night</string>
     <string name="vis_moderate_light">Moderate Light</string>
     <string name="vis_low_light">Low Light</string>
     <string name="vis_minimal_light">Minimal Light</string>
     <string name="vis_no_natural_light">No Natural Light</string>
     <string name="label_moon_below_horizon">Moon below horizon</string>
-    <string name="label_moon_above_horizon">Moon above horizon</string>
+    <!-- %1$d is how much of the Moon is lit. -->
+    <string name="label_moon_above_horizon">Moon above horizon (%1$d%% illuminated)</string>
+    <!-- How much of the sky is covered with clouds. -->
+    <string name="cloud_cover_percent">%1$d%% Cloud Cover</string>
+    <!-- Four ratings, for the quality of a dark sky and for a day of solunar activity: agree with a word such as "quality" or "rating" if your language has genders. -->
     <string name="rating_excellent">Excellent</string>
     <string name="rating_good">Good</string>
     <string name="rating_moderate">Moderate</string>
     <string name="rating_poor">Poor</string>
+    <!-- The Moon at its highest and, next, at its lowest: see solunar_transit_nadir. In brackets behind two times. -->
     <string name="label_transit">Transit</string>
     <string name="label_nadir">Nadir</string>
     <string name="label_moonrise">Moonrise</string>
@@ -576,7 +676,7 @@
     <!-- Settings: Cache, Models, Themes (Step 5) -->
     <string name="title_cached_data">Cached Data</string>
     <string name="desc_cached_data">Inspect and clear local storage</string>
-    <string name="label_minutes">minutes</string>
+    <!-- The model_ texts: names of weather models, which stay; what stands in brackets may be translated. -->
     <string name="model_gem_title">GEM (Environment Canada)</string>
     <string name="model_gem_desc">Official Environment Canada GEM global forecast model</string>
     <string name="model_gfs_title">NOAA Global Forecast System</string>
@@ -584,10 +684,12 @@
     <string name="model_ecmwf_title">ECMWF (European Centre)</string>
     <string name="model_ecmwf_desc">European Centre for Medium-Range Weather Forecasts (25km)</string>
     <string name="model_gefs_title">GEFS Ensemble (NOAA)</string>
+    <!-- An ensemble is a group of forecasts that are run together. -->
     <string name="model_gefs_desc">NOAA Global Ensemble Forecast System (30 member ensemble)</string>
     <string name="model_cma_title">CMA-GFS (China)</string>
     <string name="model_cma_desc">China Meteorological Administration Global Forecast System</string>
 
+    <!-- The names of the colour themes. Light and Dark are ordinary words, the others names: translate them or keep them, as it sounds best. -->
     <string name="theme_light_title">Light</string>
     <string name="theme_light_desc">Clean light background and high contrast typography</string>
     <string name="theme_dark_title">Dark</string>
@@ -602,8 +704,10 @@
     <string name="theme_crema_desc">Warm creamy off-white background with soft brown accents.</string>
     <string name="theme_frost_title">Frost</string>
     <string name="theme_frost_desc">Cool icy slate blue background</string>
+    <!-- The name of a style of design around 2008. It stays. -->
     <string name="theme_frutiger_aero_title">Frutiger Aero</string>
     <string name="theme_frutiger_aero_desc">Crisp eco-futurist sky white with aero turquoise</string>
+    <!-- The name of a version of Ubuntu Linux, whose colours it has. It stays. -->
     <string name="theme_hardy_heron_title">Hardy Heron</string>
     <string name="theme_hardy_heron_desc">Deep human espresso brown with Ubuntu orange</string>
     <string name="theme_jade_title">Jade</string>
@@ -615,90 +719,128 @@
     <string name="btn_ok">OK</string>
 
     <!-- Widget Strings -->
+    <!-- The names in the list of widgets of the phone; 4x2 is the size. -->
     <string name="widget_name_4x2">Weather &amp; Astronomy (4x2)</string>
     <string name="widget_name_4x1">Weather Tabs (4x1)</string>
     <string name="widget_name_2x1">Weather Current (2x1)</string>
-    <string name="widget_config_title">Widget Configuration</string>
-    <string name="widget_config_theme">Widget Theme</string>
     <string name="widget_theme_system">System Theme</string>
-    <string name="widget_theme_boutique">Match App Theme (Boutique)</string>
     <string name="widget_theme_source_title">Widget Theme</string>
+    <!-- The widget has the colours that are chosen in the app. -->
     <string name="widget_theme_follow">Follow App Theme</string>
     <string name="widget_theme_custom">Custom Theme</string>
     <string name="widget_theme_system_desc">Matches your device\'s system light or dark appearance.</string>
     <string name="widget_theme_follow_desc">Matches the theme currently applied in the app.</string>
+    <!-- %1$s is the name of a theme. -->
     <string name="widget_theme_currently">Currently: %1$s</string>
     <string name="widget_theme_not_set">Theme not set</string>
     <string name="widget_select_custom">Select Theme</string>
-    <string name="widget_config_features">Feature Options (4x2 Widget)</string>
-    <string name="widget_show_night_vis">Show Night Visibility Score</string>
-    <string name="widget_show_solunar">Show Solunar Activity</string>
-    <string name="widget_btn_save">Add Widget</string>
-    <string name="widget_night_vis_label">Night Visibility:</string>
-    <string name="widget_solunar_label">Solunar Activity:</string>
+    <!-- A line of the large widget, about 35 letters in all. %1$s is one of the vis_ texts. -->
+    <string name="widget_night_vis_label">Night Visibility: %1$s</string>
+    <!-- As the line before; %1$s is one of the rating_ texts. -->
+    <string name="widget_solunar_label">Solunar Activity: %1$s</string>
+    <!-- In the place of the weather, in the smallest widget too: short. -->
     <string name="widget_loading">Loading weather...</string>
     <string name="widget_no_data">No cached weather data</string>
+    <!-- In the place of the hours of the true dark sky. -->
     <string name="widget_no_dark_sky">No True Dark Sky tonight</string>
     <string name="widget_opacity_title">Widget Opacity</string>
     <string name="widget_opacity_desc">Adjust the transparency of the widget background.</string>
     <string name="widget_opacity_format">%1$d%%</string>
+    <!-- Two scores from 0 to 100 for a night: for looking at stars and, "Selenic", at the Moon. -->
     <string name="lunar_score_dual_format">Stellar: %1$d  |  Selenic: %2$d</string>
 
     <!-- Alert notifications, their channels and the banner -->
+    <!-- The names of two kinds of notifications in the settings of the phone. -->
     <string name="alert_channel_severe_name">Severe weather alerts</string>
     <string name="alert_channel_severe_desc">Warnings from official weather services</string>
     <string name="alert_channel_default_name">Weather watches and statements</string>
     <string name="alert_channel_default_desc">Watches, advisories and special weather statements from official weather services</string>
+    <!-- In the place of a date behind "Expires:". -->
     <string name="alert_until_further_notice">Until further notice</string>
+    <!-- On a line of its own above a text of the weather service: what to do. -->
     <string name="alert_label_instructions">Instructions:</string>
     <string name="alert_label_description">Description:</string>
+    <!-- %1$s are names of places from the weather service, often English. -->
     <string name="alert_label_area">Area: %1$s</string>
+    <!-- %1$s is a date with a time, or alert_until_further_notice. -->
     <string name="alert_label_expires">Expires: %1$s</string>
+    <!-- %1$s and %2$s are dates with times. -->
     <string name="alert_label_issued_expires">Issued: %1$s • Expires: %2$s</string>
+    <!-- %1$s is the name of a warning in the words of the weather service, often English; %2$s one or more names of places. Neither can be changed: write the sentence so that both can stay in their basic form, with a colon if need be. -->
     <string name="alert_in_effect_for">%1$s in effect for %2$s</string>
+    <!-- As the text before, without the place. -->
     <string name="alert_in_effect">%1$s in effect</string>
+    <!-- For the rare warning that came without a name. -->
+    <string name="alert_event_unnamed">Weather Alert</string>
+    <!-- For a made-up warning. %1$s is its name. -->
     <string name="alert_test_prefix">TEST — %1$s</string>
-    <string name="alert_banner_count">🚨 %1$d ACTIVE WEATHER ALERTS</string>
+    <!-- In capitals on the banner of the main page; %1$d is 2 or more. -->
+    <plurals name="alert_banner_count">
+        <item quantity="one">🚨 %1$d ACTIVE WEATHER ALERT</item>
+        <item quantity="other">🚨 %1$d ACTIVE WEATHER ALERTS</item>
+    </plurals>
     <string name="alert_banner_tap_details">Tap to view details</string>
+    <!-- In the place of the name of one weather service. -->
     <string name="alert_banner_multiple_sources">Multiple alert sources</string>
     <string name="alert_details_title">Active Weather Alerts</string>
+    <!-- %1$s is the name of a warning. -->
     <string name="cd_dismiss_alert">Dismiss: %1$s</string>
 
     <!-- Severity of an alert in the alert log -->
+    <!-- How serious a warning is, by the colour that the service gives it. -->
     <string name="alert_severity_red">Red</string>
     <string name="alert_severity_orange">Orange</string>
     <string name="alert_severity_yellow">Yellow</string>
     <string name="alert_severity_info">Information</string>
     <string name="alert_severity_unknown">Unknown</string>
+    <!-- How serious a warning is, in words. "Minor" is a small danger. -->
     <string name="alert_severity_extreme">Extreme</string>
     <string name="alert_severity_severe">Severe</string>
     <string name="alert_severity_minor">Minor</string>
 
     <!-- Astronomy lists, sun times and the solar alarm -->
+    <!-- How much the Moon disturbs the dark, from 0 to 100. -->
     <string name="dark_sky_interference_index">Index %1$d/100</string>
+    <!-- In the place of the time at the current hour of the hourly list: 72 dp wide, about 9 letters. -->
     <string name="label_now">Now</string>
-    <string name="hourly_precip_chance_description">, precipitation chance %1$d percent</string>
+    <!-- For a screen reader, behind the time, the weather and the temperature of an hour. -->
+    <plurals name="hourly_precip_chance_description">
+        <item quantity="one">precipitation chance %1$d percent</item>
+        <item quantity="other">precipitation chance %1$d percent</item>
+    </plurals>
+    <!-- In the place of the times behind "Major:" or "Minor:": none. -->
     <string name="solunar_no_period">None</string>
+    <!-- In the place of the time of sunrise and of sunset. Half the width of the screen. -->
     <string name="label_no_sunrise">No Sunrise</string>
     <string name="label_no_sunset">No Sunset</string>
+    <!-- In the place of a date behind "Cached:". -->
     <string name="label_unknown">Unknown</string>
+    <!-- Latitude and longitude, in the place of the region when a found place has none. -->
+    <string name="place_coordinates">Lat: %1$s, Lon: %2$s</string>
     <string name="note_night_midnight_sun">Continuous daylight (Sun does not set)</string>
     <string name="note_night_polar_night">Polar night (Sun remains below horizon)</string>
     <string name="note_dark_sky_midnight_sun">Continuous daylight (Sun does not set) • No night sky darkness</string>
     <string name="note_dark_sky_polar_night">Polar night • Continuous winter darkness</string>
+    <!-- -18° is how far the Sun has to be below the horizon. -->
     <string name="note_dark_sky_no_astro_darkness">No true astronomical darkness (Sun remains above -18° twilight boundary)</string>
     <string name="note_dark_sky_unavailable">No true astronomical darkness available for the selected night.</string>
     <string name="note_night_vis_unavailable">Night visibility data unavailable for the selected night.</string>
+    <!-- %1$s is a time: "it will ring at the next 18:21". -->
     <string name="msg_alarm_no_date">The clock app knows only the time, not the date: it will ring at the next %1$s.</string>
     <string name="toast_alarm_app_not_opened">Could not open the alarm app</string>
 
     <!-- Widgets -->
+    <!-- The highest and the lowest temperature in every widget: "H: 22°C / L: 12°C". H and L are short for high and low. The smallest widget has room for about 18 letters in all: use one letter or "Max"/"Min". -->
     <string name="widget_high_low">H: %1$s / L: %2$s</string>
+    <!-- A label and its value: "Moonrise: 18:45". Only the colon and the spaces are yours. -->
     <string name="widget_labeled_value">%1$s: %2$s</string>
+    <!-- The date_pattern_ texts are no words but the order of a date: EEE is the short name of the day, MMM that of the month, d the day, yyyy the year. Keep these letters, change their order and what stands between them: "EEE, d MMM". Words go between two \': "d \'de\' MMM". The names come from the phone. -->
     <string name="date_pattern_short">EEE, MMM d</string>
     <string name="date_pattern_short_year">EEE, MMM d, yyyy</string>
+    <!-- The six levels of the American air quality index (AQI), behind its number: "23 • Good". Half the width of the screen. -->
     <string name="aqi_good">Good</string>
     <string name="aqi_moderate">Moderate</string>
+    <!-- Unhealthy for sensitive groups, such as people with asthma. -->
     <string name="aqi_sensitive">Sensitive</string>
     <string name="aqi_unhealthy">Unhealthy</string>
     <string name="aqi_very_unhealthy">Very Unhealthy</string>
@@ -708,6 +850,7 @@
     <!-- Lunar calendar dates, calendar entry, UV level and compass -->
     <string name="date_pattern_day">MMM d</string>
     <string name="date_pattern_day_year">MMM d, yyyy</string>
+    <!-- These stand only in calendar_event_desc_format, in the place of %2$s: use the form that is right there. -->
     <plurals name="lead_time_minutes">
         <item quantity="one">%1$d Minute</item>
         <item quantity="other">%1$d Minutes</item>
@@ -716,12 +859,13 @@
         <item quantity="one">%1$d Hour</item>
         <item quantity="other">%1$d Hours</item>
     </plurals>
+    <!-- The five levels of the UV index, behind its number: "2.4 • Low". -->
     <string name="uv_low">Low</string>
     <string name="uv_moderate">Moderate</string>
     <string name="uv_high">High</string>
     <string name="uv_very_high">Very High</string>
     <string name="uv_extreme">Extreme</string>
-    <!-- Every 45 degrees, clockwise from north -->
+    <!-- The compass directions in one or two letters, every 45 degrees clockwise from north: N, NE, E ... Always eight. -->
     <string-array name="compass_letters">
         <item>N</item>
         <item>NE</item>
@@ -733,22 +877,54 @@
         <item>NW</item>
     </string-array>
 
+    <!-- Numbers with their units, durations, and a value with its level -->
+    <!-- %1$s is a number. Write the space between the number and the unit, and the unit, as your language does; the values stand in narrow columns. "%%" is one percent sign. -->
+    <string name="temperature_celsius">%1$s°C</string>
+    <string name="temperature_fahrenheit">%1$s°F</string>
+    <!-- Kilometres and miles per hour. -->
+    <string name="speed_kmh">%1$s km/h</string>
+    <string name="speed_mph">%1$s mph</string>
+    <!-- %1$s is a speed, %2$s one of the compass_letters: "14 km/h W". -->
+    <string name="wind_with_direction">%1$s %2$s</string>
+    <!-- Kilometres and miles. -->
+    <string name="distance_km">%1$s km</string>
+    <string name="distance_mi">%1$s mi</string>
+    <!-- Millimetres and inches of rain or melted snow. -->
+    <string name="precipitation_mm">%1$s mm</string>
+    <string name="precipitation_in">%1$s in</string>
+    <string name="value_percent">%1$d%%</string>
+    <!-- A number and its level: "2.4 • Low". The same in every language. -->
+    <string name="value_and_level">%1$s • %2$s</string>
+    <!-- h and m are short for hours and minutes: "8h 05m". One line in a narrow column. -->
+    <string name="duration_hours_minutes">%1$sh %2$sm</string>
+    <string name="duration_minutes">%1$sm</string>
+
     <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
+    <!-- %1$s is a time, %2$s a temperature. -->
     <string name="fact_next_hour">%1$s • %2$s</string>
     <string name="cd_fact_next_hour">at %1$s, %2$s</string>
+    <!-- As above; "precip." is short for the chance of precipitation. One line, about 28 letters in all. -->
     <string name="fact_next_hour_precipitation">%1$s • %2$s • %3$d%% precip.</string>
     <string name="cd_fact_next_hour_precipitation">at %1$s, %2$s, chance of precipitation %3$d%%</string>
+    <!-- %1$s is the highest temperature, %2$s the lowest. -->
     <string name="fact_tomorrow">Tomorrow: %1$s / %2$s</string>
     <string name="cd_fact_tomorrow">tomorrow, high %1$s, low %2$s</string>
+    <!-- %1$s is a phase of daylight, %2$s a time: "Daytime until 16:19". -->
     <string name="fact_light_until">%1$s until %2$s</string>
+    <!-- "Sunset at 16:19". -->
     <string name="fact_light_event">%1$s at %2$s</string>
+    <!-- From %1$s to %2$s; %3$s is the quality of the dark sky or how much light the night has. -->
     <string name="fact_hours">%1$s – %2$s • %3$s</string>
     <string name="cd_fact_dark_sky">from %1$s to %2$s, quality: %3$s</string>
+    <!-- The darkest hours of the night; %3$s is one of the vis_ texts. -->
     <string name="cd_fact_night">darkest from %1$s to %2$s: %3$s</string>
+    <!-- %1$d is a rating from 0 to 100, %2$s one of the rating_ texts. -->
     <string name="fact_solunar">%1$d • %2$s</string>
     <string name="cd_fact_solunar">rating %1$d out of 100, %2$s</string>
+    <!-- %1$s is a phase of the Moon, %2$s a date. -->
     <string name="fact_moon">%1$s • %2$s</string>
     <string name="cd_fact_moon">next phase: %1$s, %2$s</string>
+    <!-- %2$s is a time. -->
     <string name="fact_moon_today">%1$s today, %2$s</string>
     <string name="cd_fact_moon_today">next phase: %1$s today at %2$s</string>
 </resources>

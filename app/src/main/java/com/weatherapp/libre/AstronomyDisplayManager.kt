@@ -501,7 +501,7 @@ class AstronomyDisplayManager(
         // The clock app reads hour and minute in the phone's zone
         val phoneZdt = ZonedDateTime.ofInstant(alarmInstant, ZoneId.systemDefault())
         val phoneFormatted = phoneZdt.format(formatter)
-        var message = activity.getString(R.string.msg_set_solar_alarm, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted)
+        var message = activity.resources.getQuantityString(R.plurals.msg_set_solar_alarm, leadMins, leadMins, item.getDisplayName(activity), phaseFormatted, alarmFormatted)
         if (phoneFormatted != alarmFormatted) message += "\n" + activity.getString(R.string.msg_alarm_time_on_phone, phoneFormatted)
         val notWithinADay = !alarmInstant.isAfter(now) || alarmInstant.isAfter(now.plusSeconds(86_400))
         if (notWithinADay) message += "\n" + activity.getString(R.string.msg_alarm_no_date, phoneFormatted) // the intent has no date

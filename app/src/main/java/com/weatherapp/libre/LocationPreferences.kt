@@ -265,10 +265,10 @@ class LocationPreferences(val context: Context) {
         }
     }
 
+    /** By the country code, the same in every language; by the name only for a place saved without one. */
     fun isChinaLocation(location: LocationItem): Boolean {
-        val country = location.country?.trim() ?: ""
-        return country.equals("China", ignoreCase = true) ||
-            country.equals("CN", ignoreCase = true) ||
+        val country = (location.countryCode?.trim()?.ifEmpty { null } ?: location.country?.trim()).orEmpty()
+        return country.equals("CN", ignoreCase = true) ||
             country.equals("PRC", ignoreCase = true) ||
             country.contains("China", ignoreCase = true)
     }

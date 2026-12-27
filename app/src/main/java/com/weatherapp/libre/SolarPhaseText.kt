@@ -31,6 +31,6 @@ object SolarPhaseText {
     /** The duration, or the "event" label for sunrise and sunset, which are instants. */
     fun duration(context: Context, item: SolarPhaseDetail): String = when (item.kind) {
         SolarPhaseKind.SUNRISE, SolarPhaseKind.SUNSET -> context.getString(R.string.solar_duration_event)
-        else -> item.durationText
+        else -> engineDuration(context, item.durationText)
     }
 }

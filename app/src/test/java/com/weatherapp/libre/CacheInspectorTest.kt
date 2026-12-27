@@ -34,6 +34,8 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = "en")
 class CacheInspectorTest {
 
     @get:Rule
@@ -135,7 +137,7 @@ class CacheInspectorTest {
         val dummyLongValue = "X".repeat(100) // 100 characters long
         fakePrefs.edit().putString("global_alerts_loc_1.0000_1.0000", dummyLongValue).commit()
 
-        val fakeContext = object : ContextWrapper(null) {
+        val fakeContext = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
             override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
                 return fakePrefs
             }
@@ -167,7 +169,7 @@ class CacheInspectorTest {
         val testFile = File(tempDir, "cached_file.json")
         testFile.writeText("{\"file_key\":\"file_payload_content\"}")
 
-        val fakeContext = object : ContextWrapper(null) {
+        val fakeContext = object : ContextWrapper(RuntimeEnvironment.getApplication()) {
             override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
                 return fakePrefs
             }
@@ -208,7 +210,7 @@ class CacheInspectorTest {
     }
 
     /** Keeps one prefs map per file name, as Android does, so that a wrong file name is visible. */
-    private class PerFileContext(private val cache: File) : ContextWrapper(null) {
+    private class PerFileContext(private val cache: File) : ContextWrapper(RuntimeEnvironment.getApplication()) {
         private val prefsByName = mutableMapOf<String?, TestSharedPreferences>()
 
         override fun getSharedPreferences(name: String?, mode: Int): SharedPreferences {
@@ -305,13 +307,22 @@ class CacheInspectorTest {
         // Two rows per forecast, as when it was two entries of the settings file; no row for the folder of the files.
         assertEquals(
             listOf(
-                InspectedCacheEntry("File Cache", "disk_cache_json_key", json.take(60), json.length.toLong()),
-                InspectedCacheEntry("File Cache", "disk_cache_time_key", "1766000000000", 13L),
-                InspectedCacheEntry("File Cache", "disk_cache_json_untimed", "{}", 2L)
+                InspectedCacheEntry("File", "disk_cache_json_key", json.take(60), json.length.toLong()),
+                InspectedCacheEntry("File", "disk_cache_time_key", "1766000000000", 13L),
+                InspectedCacheEntry("File", "disk_cache_json_untimed", "{}", 2L)
             ),
             entries
         )
         assertEquals(listOf(json, "1766000000000", "{}"), entries.map { CacheInspector.readFullContent(context, it) })
+    }
+
+    @Test
+    fun aFileThatHoldsNothingSaysItsSize() {
+        val context = PerFileContext(tempFolder.newFolder("cache"))
+        File(context.cacheDir, "empty").createNewFile()
+        File(context.cacheDir, "folder").mkdir()
+        assertEquals(setOf("empty", "folder"), CacheInspector.inspectAll(context).map { it.key }.toSet())
+        assertEquals("File size: 0 bytes", CacheInspector.inspectAll(context).single { it.key == "empty" }.snippet)
     }
 
     @Test

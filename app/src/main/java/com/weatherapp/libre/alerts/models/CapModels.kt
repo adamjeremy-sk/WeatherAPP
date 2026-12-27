@@ -1,5 +1,6 @@
 package com.weatherapp.libre.alerts.models
 
+import com.weatherapp.libre.alerts.NO_EVENT_NAME
 import java.time.Instant
 
 data class CapAlert(
@@ -39,7 +40,7 @@ fun isActualStatus(status: String?): Boolean = status.isNullOrBlank() || status.
 data class CapInfo(
     val language: String = "en-CA",
     val category: String = "Met",
-    val event: String = "Weather Alert",
+    val event: String = NO_EVENT_NAME,
     val urgency: String = "Immediate", // Immediate, Expected, Future, Past, Unknown
     val severity: String = "Severe", // Extreme, Severe, Moderate, Minor, Unknown
     val certainty: String = "Observed", // Observed, Likely, Possible, Unlikely, Unknown

@@ -10,7 +10,6 @@ import com.weatherapp.libre.lunar.MoonEvent
 import com.weatherapp.libre.lunar.getEmoji
 import com.weatherapp.libre.lunar.getNameRes
 import java.time.ZoneId
-import java.util.Locale
 import kotlin.math.roundToInt
 
 class DayForecastAdapter(
@@ -97,8 +96,8 @@ class DayForecastAdapter(
             val localizedDesc = WeatherCodeUtils.getWeatherDescription(binding.root.context, item.weatherCode)
             binding.tvWeatherDesc.text = localizedDesc
 
-            binding.tvTempHigh.text = UnitUtils.formatTemp(item.tempMax, unitSystem)
-            binding.tvTempMin.text = UnitUtils.formatTemp(item.tempMin, unitSystem)
+            binding.tvTempHigh.text = UnitUtils.formatTemp(binding.root.context, item.tempMax, unitSystem)
+            binding.tvTempMin.text = UnitUtils.formatTemp(binding.root.context, item.tempMin, unitSystem)
 
             val p = palette
             if (p != null) {
@@ -130,13 +129,7 @@ class DayForecastAdapter(
             val solar = item.solarSummary
 
             val durationMins = solar?.daylightDurationMinutes
-            if (durationMins != null) {
-                val h = durationMins / 60
-                val m = durationMins % 60
-                binding.tvExpandedDaylight.text = "${h}h ${String.format(Locale.getDefault(), "%02dm", m)}"
-            } else {
-                binding.tvExpandedDaylight.text = "——"
-            }
+            binding.tvExpandedDaylight.text = if (durationMins != null) daylightDuration(context, durationMins) else "——"
 
             fun formatInst(inst: java.time.Instant?): String {
                 if (inst == null) return "——"
@@ -149,7 +142,7 @@ class DayForecastAdapter(
 
             val windVal = UnitUtils.formatWindSpeed(context, item.windSpeedMaxKmH, unitSystem, item.windDirectionDominant)
             val windLine = context.getString(R.string.wind_line_format, windVal)
-            val gustVal = UnitUtils.formatWindGusts(item.windSpeedMaxKmH, item.windGustsMaxKmH, unitSystem)
+            val gustVal = UnitUtils.formatWindGusts(context, item.windSpeedMaxKmH, item.windGustsMaxKmH, unitSystem)
             if (gustVal != null) {
                 val gustsLine = context.getString(R.string.gusts_line_format, gustVal)
                 binding.tvExpandedWindUv.text = joinTwoLines(windLine, gustsLine)
@@ -157,8 +150,8 @@ class DayForecastAdapter(
                 binding.tvExpandedWindUv.text = windLine
             }
 
-            binding.tvExpandedPrecipSum.text = UnitUtils.formatPrecipitation(item.precipitationSumMm, unitSystem)
-            binding.tvExpandedPrecipProb.text = UnitUtils.formatProbability(item.precipitationProbabilityMax)
+            binding.tvExpandedPrecipSum.text = UnitUtils.formatPrecipitation(context, item.precipitationSumMm, unitSystem)
+            binding.tvExpandedPrecipProb.text = UnitUtils.formatProbability(context, item.precipitationProbabilityMax)
 
             val srAz = solar?.sunriseAzimuthDegrees
             val ssAz = solar?.sunsetAzimuthDegrees

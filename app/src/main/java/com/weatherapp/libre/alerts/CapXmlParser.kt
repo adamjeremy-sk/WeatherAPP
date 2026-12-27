@@ -139,7 +139,7 @@ object CapXmlParser {
 
         var language = "en-CA"
         var category = "Met"
-        var event = "Weather Alert"
+        var event = NO_EVENT_NAME
         var urgency = "Immediate"
         var severity = "Severe"
         var certainty = "Observed"

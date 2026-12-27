@@ -4,6 +4,7 @@ package com.weatherapp.libre.alerts.providers
 import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.alerts.AlertMatcher
 import com.weatherapp.libre.alerts.CapInfoChoice
+import com.weatherapp.libre.alerts.NO_EVENT_NAME
 import com.weatherapp.libre.alerts.models.AlertSeverity
 import com.weatherapp.libre.alerts.models.AlertSource
 import com.weatherapp.libre.alerts.models.CapAlert
@@ -39,7 +40,7 @@ internal object EcccAlertReader {
             locationLat = location.latitude,
             locationLon = location.longitude,
             severity = severityOf(info),
-            eventNative = shown.event.ifBlank { shown.headline ?: "Weather Alert" },
+            eventNative = shown.event.ifBlank { shown.headline ?: NO_EVENT_NAME },
             // Null when there is none: the screen and the notification have a text of their own for that, in both languages.
             headline = shown.headline?.takeIf { it.isNotBlank() },
             description = shown.description,

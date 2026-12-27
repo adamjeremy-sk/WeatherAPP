@@ -156,13 +156,13 @@ class HourlyForecastAdapter(
             val conditionText = WeatherCodeUtils.getWeatherDescription(binding.root.context, code)
             binding.tvHourlyConditionText.text = conditionText
 
-            val tempText = forecast.temperature?.let { UnitUtils.formatTemp(it, unitSystem) } ?: "——"
+            val tempText = forecast.temperature?.let { UnitUtils.formatTemp(context, it, unitSystem) } ?: "——"
             binding.tvHourlyTemp.text = tempText
 
             val precipProb = forecast.precipitationProbability
             if (precipProb != null && precipProb > 0) {
                 binding.layoutPrecip.visibility = View.VISIBLE
-                binding.tvPrecipProb.text = "$precipProb%"
+                binding.tvPrecipProb.text = UnitUtils.formatProbability(context, precipProb)
             } else {
                 binding.layoutPrecip.visibility = View.GONE
             }
@@ -170,7 +170,7 @@ class HourlyForecastAdapter(
             val precipAmt = forecast.precipitation
             if (precipAmt != null && precipAmt > 0.0) {
                 binding.tvHourlyPrecipPill.visibility = View.VISIBLE
-                binding.tvHourlyPrecipPill.text = UnitUtils.formatPrecipitation(precipAmt, unitSystem)
+                binding.tvHourlyPrecipPill.text = UnitUtils.formatPrecipitation(context, precipAmt, unitSystem)
             } else {
                 binding.tvHourlyPrecipPill.visibility = View.GONE
             }
@@ -209,14 +209,12 @@ class HourlyForecastAdapter(
                 binding.tvStatUvIndex.setTextColor(p.textPrimary)
             }
 
-            val precipSummary = if (precipProb != null && precipProb > 0) {
-                context.getString(R.string.hourly_precip_chance_description, precipProb)
-            } else {
-                ""
-            }
+            val precipSummary = precipProb?.takeIf { it > 0 }
+                ?.let { context.resources.getQuantityString(R.plurals.hourly_precip_chance_description, it, it) }
+            val spoken = listOfNotNull(timeText, conditionText, tempText, precipSummary).joinToString(", ")
             ExpandCollapseHelper.setupExpandableAccessibility(
                 binding.cardHourlyRow,
-                "$timeText, $conditionText, $tempText$precipSummary",
+                spoken,
                 isExpanded
             )
 
@@ -229,7 +227,7 @@ class HourlyForecastAdapter(
                     ExpandCollapseHelper.togglePanel(binding.layoutExpandedPanel, newExpanded == forecast.time, binding.cardHourlyRow)
                     ExpandCollapseHelper.setupExpandableAccessibility(
                         binding.cardHourlyRow,
-                        "$timeText, $conditionText, $tempText$precipSummary",
+                        spoken,
                         newExpanded == forecast.time
                     )
                     notifyItemChanged(pos)
@@ -238,17 +236,18 @@ class HourlyForecastAdapter(
         }
 
         private fun bindStatGrid(forecast: HourlyForecast) {
+            val context = binding.root.context
             val feelsLike = forecast.apparentTemperature
             if (feelsLike != null) {
                 binding.boxFeelsLike.visibility = View.VISIBLE
-                binding.tvStatFeelsLike.text = UnitUtils.formatTemp(feelsLike, unitSystem)
+                binding.tvStatFeelsLike.text = UnitUtils.formatTemp(context, feelsLike, unitSystem)
             } else {
                 binding.boxFeelsLike.visibility = View.GONE
             }
 
             binding.boxWind.visibility = View.VISIBLE
             val baseWind = UnitUtils.formatWindSpeed(binding.root.context, forecast.windSpeed, unitSystem, forecast.windDirection)
-            val gustVal = UnitUtils.formatWindGusts(forecast.windSpeed, forecast.windGusts, unitSystem)
+            val gustVal = UnitUtils.formatWindGusts(context, forecast.windSpeed, forecast.windGusts, unitSystem)
             if (gustVal != null) {
                 val gustInline = binding.root.context.getString(R.string.gusts_inline_format, gustVal)
                 binding.tvStatWind.text = "$baseWind $gustInline"
@@ -257,21 +256,21 @@ class HourlyForecastAdapter(
             }
 
             binding.boxHumidity.visibility = View.VISIBLE
-            binding.tvStatHumidity.text = UnitUtils.formatHumidity(forecast.humidity)
+            binding.tvStatHumidity.text = UnitUtils.formatHumidity(context, forecast.humidity)
 
             val dew = forecast.dewPoint
             if (dew != null) {
                 binding.boxDewPoint.visibility = View.VISIBLE
-                binding.tvStatDewPoint.text = UnitUtils.formatTemp(dew, unitSystem)
+                binding.tvStatDewPoint.text = UnitUtils.formatTemp(context, dew, unitSystem)
             } else {
                 binding.boxDewPoint.visibility = View.GONE
             }
 
             binding.boxCloudCover.visibility = View.VISIBLE
-            binding.tvStatCloudCover.text = UnitUtils.formatCloudCover(forecast.cloudCover)
+            binding.tvStatCloudCover.text = UnitUtils.formatCloudCover(context, forecast.cloudCover)
 
             binding.boxVisibility.visibility = View.VISIBLE
-            binding.tvStatVisibility.text = UnitUtils.formatVisibility(forecast.visibility, unitSystem)
+            binding.tvStatVisibility.text = UnitUtils.formatVisibility(context, forecast.visibility, unitSystem)
 
             // A missing UV index shows as such; a real zero (night) keeps the box hidden.
             val uv = forecast.uvIndex

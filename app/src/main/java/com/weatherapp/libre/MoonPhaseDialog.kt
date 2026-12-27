@@ -32,7 +32,7 @@ class MoonPhaseDialog(private val activity: AppCompatActivity, private val locat
         val upcomingLines = upcomingPhases.take(4).map { ev ->
             val localTimeStr = AstroDisplayTime.nearestMinute(ev.instantUtc).atZone(zoneId).format(formatter)
             val phaseNameStr = "${ev.type.getEmoji()} ${activity.getString(ev.type.getNameRes())}"
-            "• $phaseNameStr: $localTimeStr"
+            activity.getString(R.string.upcoming_moon_phase_line, phaseNameStr, localTimeStr)
         }
 
         val todayDate = targetInstant.atZone(zoneId).toLocalDate()
@@ -47,8 +47,8 @@ class MoonPhaseDialog(private val activity: AppCompatActivity, private val locat
         val lines = mutableListOf(
             activity.getString(R.string.moon_phase_label, formatted.phaseNameWithEmoji),
             activity.getString(R.string.moon_illumination_label, formatted.illuminationText),
-            activity.getString(R.string.moon_age_label, String.format(Locale.US, "%.1f", currMoonInfo.ageDays)),
-            activity.getString(R.string.moon_distance_label, String.format(Locale.US, "%,.0f", currMoonInfo.geocentricDistanceKm)),
+            activity.getString(R.string.moon_age_label, String.format(Locale.getDefault(), "%.1f", currMoonInfo.ageDays)),
+            activity.getString(R.string.moon_distance_label, String.format(Locale.getDefault(), "%,.0f", currMoonInfo.geocentricDistanceKm)),
             "",
             activity.getString(R.string.moonrise_label, eventText(MoonEventType.MOONRISE, R.string.moon_no_rise)),
             activity.getString(R.string.moonset_label, eventText(MoonEventType.MOONSET, R.string.moon_no_set))

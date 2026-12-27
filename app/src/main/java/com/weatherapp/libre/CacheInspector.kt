@@ -3,6 +3,7 @@ package com.weatherapp.libre
 import android.content.Context
 import android.util.Log
 import androidx.annotation.Keep
+import androidx.annotation.PluralsRes
 import com.weatherapp.libre.alerts.AlertNotificationHelper
 import com.weatherapp.libre.alerts.AlertTime
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
@@ -25,8 +26,8 @@ object CacheInspector {
 
     fun inspectAll(context: Context): List<InspectedCacheEntry> {
         val entries = mutableListOf<InspectedCacheEntry>()
-        val fileSourceStr = try { context.resources?.getString(R.string.cache_source_file) ?: "File Cache" } catch (e: Throwable) { "File Cache" }
-        val prefsSourceStr = try { context.resources?.getString(R.string.cache_source_prefs) ?: "SharedPreferences" } catch (e: Throwable) { "SharedPreferences" }
+        val fileSourceStr = context.getString(R.string.cache_source_file)
+        val prefsSourceStr = context.getString(R.string.cache_source_prefs)
 
         // 1. Files in context.cacheDir
         val cacheFiles = try { context.cacheDir?.listFiles() } catch (e: Throwable) { null } ?: emptyArray()
@@ -37,10 +38,10 @@ object CacheInspector {
                 if (file.isFile && file.canRead() && size > 0) {
                     file.readText().take(60)
                 } else {
-                    try { context.resources?.getString(R.string.cache_file_size_bytes, size) ?: "$size bytes" } catch (e: Throwable) { "$size bytes" }
+                    bytesText(context, R.plurals.cache_file_size_bytes, size)
                 }
             } catch (e: Throwable) {
-                try { context.resources?.getString(R.string.cache_binary_file_bytes, size) ?: "Binary file ($size bytes)" } catch (e: Throwable) { "Binary file ($size bytes)" }
+                bytesText(context, R.plurals.cache_binary_file_bytes, size)
             }
             entries.add(
                 InspectedCacheEntry(
@@ -82,6 +83,9 @@ object CacheInspector {
 
         return entries
     }
+
+    private fun bytesText(context: Context, @PluralsRes text: Int, size: Long): String =
+        context.resources.getQuantityString(text, size.coerceAtMost(Int.MAX_VALUE.toLong()).toInt(), size)
 
     fun readFullContent(context: Context, entry: InspectedCacheEntry): String {
         // 1. Try file in cacheDir
