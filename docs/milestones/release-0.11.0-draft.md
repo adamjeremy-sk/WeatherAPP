@@ -9,7 +9,7 @@ Warnings for a new country and a new main page, and no break with old data: by S
 - Everything is on one page now. The current weather stays on top. The hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below it. Tap one to open it, and tap it again to close it.
 - Each closed section already shows its key fact, such as the next hour or tonight's dark sky window.
 - The lists are wider, and an open section has the whole screen.
-- **Organize Menu** sets the order of the sections, which ones are hidden, and which one is open when the app starts. Your old settings are kept.
+- **Menu Organization** in the settings sets the order of the sections, which ones are hidden, and which one is open when the app starts. Your old settings are kept.
 - With a screen reader you can move the sections too.
 
 ### Alerts
@@ -59,9 +59,9 @@ No answer changes. In the note for "Location > Approximate location": coordinate
 > - **True Dark Sky:** The hours of astronomical darkness and how much the Moon disturbs them. *The row shows the next window tonight.*
 > - **Solunar Activity:** Major and minor activity periods of wildlife. *The row shows today's rating.*
 >
-> ### Organize Menu
+> ### Menu Organization
 >
-> Navigate to **Settings > Behaviour > Organize Menu** to arrange the sections.
+> Open the drawer, then **System > Menu Organization**, to arrange the sections.
 >
 > - **Reorder:** Drag the handle on the left of a row up or down. With a screen reader, use the actions "Move up" and "Move down".
 > - **Hide:** Use the switch on the right to hide a section, for example Solunar Activity if you never use it.
@@ -71,19 +71,20 @@ No answer changes. In the note for "Location > Approximate location": coordinate
 The part "7-Day Forecast Placement" goes.
 
 **Other sections of the manual:**
-- Section 1, "just below the main menu": "just below the place name".
-- Section 6: "**Organize Menu:** Set the order of the sections, hide sections, and choose the one that is open at the start (see Section 2)."; new after **Units**: "**Time format:** The app follows the 12-hour or 24-hour setting of your phone."
-- Section 7: "**Long-Press a Row in Organize Menu:** Opens that section when the app starts."; the volume keys work "while Natural Light or the Lunar Calendar is open".
+- Section 1, line 15, "just below the main menu": "just below the place name".
+- Section 6, line 143: "**Menu Organization:** Set the order of the sections, hide sections, and choose the one that is open at the start (see Section 2)."; new after **Units**: "**Time format:** The app follows the 12-hour or 24-hour setting of your phone."
+- Section 7, line 156: "**Long-Press a Row in Menu Organization:** Opens that section when the app starts; a second long press takes the choice away."; the volume keys work "while Natural Light or the Lunar Calendar is open".
 
 **Section 5**:
 - "Official weather alerts are supported for locations in Canada, through Environment and Climate Change Canada (ECCC), in the United States and its territories, through the National Weather Service (NWS), and in the European countries of the MeteoAlarm network."
-- After "You get one notification per alert": "For the United States this applies to warnings and watches. Advisories and statements are shown in the app without a notification, and the texts are in English."
+- After "You get one notification per alert": "For the United States this applies to warnings, watches, civil emergency messages and evacuation orders. Advisories and statements are shown in the app without a notification, and the texts are in English."
 - "your phone alerts again only if the severity increases" (line 126) becomes: "your phone alerts again only if the warning becomes more serious, for example when a U.S. tornado warning becomes a tornado emergency".
-- Testing Alerts: "a test ECCC, MeteoAlarm or NWS alert".
+- "For supported regions (currently Canada and participating European countries)" (line 125) becomes: "In all supported countries".
+- **Testing Alerts** (line 127) goes. The test alerts exist only in our own test builds, so nobody with the app from Google Play can do this. The sentence was wrong before 0.11.0 too.
 
 ## 5. Other pages
 - **Roadmap** 1.3: "For Australia, we are examining the warnings of the Bureau of Meteorology." The sentence on the United States goes to 2.1: "Official warnings cover Canada, through Environment and Climate Change Canada, the United States, through the National Weather Service, and the European countries in the MeteoAlarm network." Section 3: "recorded messages from Environment Canada, MeteoAlarm and the National Weather Service".
-- **About** section 3: "from Environment and Climate Change Canada, from the National Weather Service in the United States and, in Europe, from the national services in the MeteoAlarm network". Section 7: the same three.
+- **About** line 50: "The sections of the main page can be rearranged, and you can hide those you do not use" instead of "The menu can be rearranged to show only the pages you use". Section 3: "from Environment and Climate Change Canada, from the National Weather Service in the United States and, in Europe, from the national services in the MeteoAlarm network". Section 7: the same three.
 - **Licences** section 3: the NWS among the named services, and a new 3.3: "United States alerts are fetched from the National Weather Service (api.weather.gov). Source: NOAA / National Weather Service. License: public domain. The National Weather Service does not endorse this app." Line 43 says that the app does not alter severity: true for Canada and Europe; for the United States it needs "A U.S. warning with the highest damage threat is shown in red."
 - **Website, start page**: a row "U.S. National Weather Service | The coordinates of your places in the United States | Only with alerts on and a place there"; "by Environment Canada, by the U.S. National Weather Service or by one of Europe's national weather services"; "Each warning produces a single notification" stays true; "sounds again only when the severity increases" (`website/home.html` line 77) becomes "sounds again only when it becomes more serious". New screenshots of the main page and the pages that look different.
 - **README**: the NWS among the features and under Data Attribution.
@@ -92,15 +93,15 @@ The part "7-Day Forecast Placement" goes.
 ## 6. Questions for Adam
 1. The texts above: as they stand, or changed?
 1b. New words inside the app, already in the code and easy to change, English and French, are listed in section 8.
-1c. The screen is called "Menu Organization" and is reached by "Organize Menu", although there is no menu any more. Leave the name (proposal: yes, people know it), or call both "Organize Sections"?
-2. People who already turned alerts on: from this version on, the coordinates of their places in the United States go to the National Weather Service. The question they answered named ECCC, MeteoAlarm "and other regional meteorological services". Proposal: do not ask again; the changelog and the privacy policy say it.
+1c. The settings screen is called "Menu Organization", although there is no menu any more. Keep the name (proposal: yes, people know it), or call it "Page Organization" / « Organisation de la page »?
+2. People who already turned alerts on: from this version on, the coordinates of their places in the United States go to the National Weather Service. The question they answered named ECCC, MeteoAlarm "and other regional meteorological services". Proposal: do not ask again; the changelog and the privacy policy say it. The app looks for alerts in the background, so this can begin before they open the updated app. The new privacy policy is therefore online before you upload the version (step 3 before step 5).
 
 ## 7. Steps
-1. Orchestrator: final read by a fresh reader; pictures of the new main page to Adam.
-2. Adam: phone checks in `for-adam.md` on a signed release build.
-3. Adam: this draft.
-4. Orchestrator: version 0.11.0, VC34, all pages, in one commit.
-5. Adam: `git pull`, build and sign the release, upload it to Google Play.
+1. Done 2026-12-26: final read by a fresh reader (one fault, being fixed: a new warning was off the screen while a section was open); pictures of the new main page to Adam.
+2. Adam: this draft.
+3. Orchestrator: version 0.11.0, VC34, all pages, in one commit. It publishes the website and the privacy policy.
+4. Adam: build and sign the release, phone checks (end of `for-adam.md`).
+5. Adam: upload it to Google Play.
 
 ## 8. New words in the app
 | Where | English | French |
@@ -109,10 +110,11 @@ The part "7-Day Forecast Placement" goes.
 | Row of 7-day | Tomorrow: 21°C / 1°C | Demain : 21°C / 1°C |
 | Row of Natural Light | Golden Hour until 4:46 PM | Heure dorée jusqu'à 16:46 |
 | Row of Lunar Calendar | Last Quarter • Dec 30; on its day: Full Moon today, 6:28 PM | Dernier quartier • 30 déc.; Pleine lune aujourd'hui à 18:28 |
-| Organize Menu, explanation | Drag the handle of a row to move its section on the main page. Use the switch to show or hide it. Long-press a row to have its section open when the app starts; long-press it again to start with all sections closed. | Faites glisser la poignée d'une ligne pour déplacer sa section sur la page principale. Utilisez l'interrupteur pour l'afficher ou la masquer. Appuyez longuement sur une ligne pour que sa section soit ouverte au démarrage ; appuyez de nouveau longuement pour que toutes les sections soient fermées. |
-| Organize Menu, messages | Open when the app starts: Hourly Forecast; All sections are closed when the app starts | Section ouverte au démarrage : Prévisions horaires; Toutes les sections sont fermées au démarrage |
-| Settings, line under Organize Menu | Reorder the sections of the main page, hide some, and choose the one that is open at the start. | Réorganisez les sections de la page principale, masquez-en et choisissez celle qui est ouverte au démarrage. |
+| Menu Organization, explanation | Drag the handle of a row to move its section on the main page. Use the switch to show or hide it. Long-press a row to have its section open when the app starts; long-press it again to start with all sections closed. | Faites glisser la poignée d'une ligne pour déplacer sa section sur la page principale. Utilisez l'interrupteur pour l'afficher ou la masquer. Appuyez longuement sur une ligne pour que sa section soit ouverte au démarrage ; appuyez de nouveau longuement pour que toutes les sections soient fermées. |
+| Menu Organization, messages | Open when the app starts: Hourly Forecast; All sections are closed when the app starts | Section ouverte au démarrage : Prévisions horaires; Toutes les sections sont fermées au démarrage |
+| Settings, line under Menu Organization | Reorder the sections of the main page, hide some, and choose the one that is open at the start. | Réorganisez les sections de la page principale, masquez-en et choisissez celle qui est ouverte au démarrage. |
 | Alert settings, new sentence | Advisories of the United States are shown in the app only. | Les avis des États-Unis sont affichés dans l'application seulement. |
+| Alert settings, corrected: the app watches all tabs | ... for the places on your tabs (was: for your active city) | ... pour les lieux de vos onglets (was: pour votre ville active) |
 | Question about alerts, new name in the list | the U.S. National Weather Service (NWS) | see `alert_consent_message` in `values-fr/strings.xml` |
 | Title of an emergency | TORNADO EMERGENCY, FLASH FLOOD EMERGENCY | the same: the service's own names |
 | Share text | ... with official alerts from Environment Canada, MeteoAlarm and the U.S. National Weather Service. | see `share_message_body` |
