@@ -151,11 +151,24 @@ One release. Prompts: `docs/milestones/R6.*-prompt.md`. Public texts wait for th
 | R6.7 | The new main page: sections that open in place | CODE / HIGH (settings) | Second reader; Adam sees pictures | ☑ 2026-12-26 (Opus Coder, 5 fixes); second reader twice, PASS WITH NOTES, notes fixed; 1,798 tests with R6.6; phone checks: the focus of TalkBack after "Move up", how the start feels |
 | R6.8 | **N-64** Every time of day follows the phone's 12/24-hour setting (Adam, 2026-12-24 14:22). Today the astronomy lists and the widget always write 16:18, and some headers and the alert times go by the language | CODE / ORD | A table test of every place that writes a time; pictures | ☑ 2026-12-26 (Sonnet Coder); no expected time changed; tried at 00:05, 08:45, 16:21 and 23:58 |
 | R6.9 | Final read by a fresh reader, texts for Adam, version 0.11.0 (VC34) | DOCS + CODE | Adam's phone checks | ☑ 2026-12-27: 0.11.0 on `main`, website live; the final reader: ready. With it R6.9a (a new warning is on the screen, also with a section open), 1,877 tests. Adam: signed build, phone checks, upload |
-| later | **N-65** (R6.7 Coder, pictures of 2026-12-26) the switches and "Reset to Default" of most settings screens are purple, not in the colours of the theme; only the switch of the alerts screen is tinted. **N-66** (same) with letters at 200 % the location tabs cut "Edmonton" and several tiles of the current weather and all three widgets cut their text | IDEA / LOW | | ☐ Adam decides whether for 0.11.0 or later |
-| later | **N-70** (screenshots of 2026-12-26; older than R6) "Clear Sky" and "Mainly Clear" have the picture of a sun at night too; the forecast says whether it is day (`is_day`) | IDEA / LOW | | ☐ |
-| later | **N-69** (R6.8) a widget takes a changed 12/24-hour setting at its next redraw, an hour at most, or when the app is opened; Android's broadcast `ACTION_TIME_CHANGED` could do it at once, if it reaches a receiver in the manifest | IDEA | Tried on a phone | ☐ |
-| later | **N-68** (R6.7 Coder) the widget's line for Night Visibility takes the first period of the night, mostly the bright dusk; the main page takes the darkest that is left. The two can differ on one phone | IDEA | | ☐ |
+| later | **N-65** (R6.7 Coder, pictures of 2026-12-26) the switches and "Reset to Default" of most settings screens are purple, not in the colours of the theme; only the switch of the alerts screen is tinted. **N-66** (same) with letters at 200 % the location tabs cut "Edmonton" and several tiles of the current weather and all three widgets cut their text | IDEA / LOW | | ▶ R7.3 (Adam, 2026-12-27: all in 0.11.0) |
+| later | **N-70** (screenshots of 2026-12-26; older than R6) "Clear Sky" and "Mainly Clear" have the picture of a sun at night too; the forecast says whether it is day (`is_day`) | IDEA / LOW | | ▶ R7.4 |
+| later | **N-69** (R6.8) a widget takes a changed 12/24-hour setting at its next redraw, an hour at most, or when the app is opened; Android's broadcast `ACTION_TIME_CHANGED` could do it at once, if it reaches a receiver in the manifest | IDEA | Tried on a phone | ▶ R7.4 |
+| later | **N-68** (R6.7 Coder) the widget's line for Night Visibility takes the first period of the night, mostly the bright dusk; the main page takes the darkest that is left. The two can differ on one phone | IDEA | | ▶ R7.4 |
 | R6.7 | **N-67** (R6.6 Coder) `WidgetRedrawTest` and `WidgetFollowUpTest` failed now and then: the sync that placing a widget asks for never ends in the tests, so "loading" was right | TEST / LOW | The tests end that sync themselves | ☑ with R6.7 (2026-12-26) |
+
+## R7 — The rest of version 0.11.0 (Adam, 2026-12-27)
+0.11.0 (VC34) was not uploaded to Google Play yet, so all of this goes into the same version. Code gates are pushed as they pass; public texts, website and screenshots wait for Adam's yes.
+
+| ID | Task | Kind / Risk | Done when | Status |
+|---|---|---|---|---|
+| R7.1 | **N-71** (Adam, on his phone) GEM, ECMWF and CMA-GFS give no UV index or visibility: the gaps are filled from Open-Meteo's best match, and the app says so | CODE / ORD | Tests on recorded answers | ▶ |
+| R7.2 | **N-72** The current weather opens and closes too, on its own; open at every fresh start | CODE / ORD | Tests; pictures | ▶ |
+| R7.3 | **N-65, N-66** The theme's colours on every switch and button; no text cut off at 200 %; a measuring tool for the new languages | CODE / ORD | The tool over every screen and widget | ☐ after R7.2 |
+| R7.4 | **N-70, N-68, N-69** Night icons; the widget says the same night as the main page; widgets follow the 12/24-hour setting at once | CODE / ORD | Tests; pictures | ☐ after R7.1 |
+| R7.5 | **N-73** No English left in the code: every text the user sees comes from the string files | CODE / ORD | A rail test | ☐ |
+| R7.6 | **N-74** German, Spanish, Indonesian, Brazilian Portuguese and Russian | CODE / HIGH (texts about warnings and consent) | Second reader per language; the measuring tool | ☐ |
+| R7.7 | Final read, texts for Adam (licences page: the UV index does not come from the Air Quality API), screenshots | DOCS + CODE | Adam's yes | ☐ |
 
 ## Standing rules while this plan runs
 - One milestone at a time; a review before the next (AI_ONBOARDING §2.7).

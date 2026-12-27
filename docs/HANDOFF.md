@@ -4,12 +4,12 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-27 01:15. **Milestone R6 is closed.** |
-| App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33), until Adam uploads the new one. |
+| Updated | 2026-12-27 11:35. **Milestone R7: more goes into 0.11.0.** |
+| App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33). 0.11.0 was NOT uploaded; Adam waits for R7 and keeps the number 0.11.0 (VC34). |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 1,877 on `main` (2026-12-27), 0 failures, 12 skipped (pictures and measurements). |
-| In work | Nothing. |
-| Next action | (1) Adam: signed release build, phone checks (last table of `docs/milestones/for-adam.md`), upload, the Google Play screenshots and the note in the Data safety form. (2) What the phone checks find. (3) No milestone is planned; proposal in `R6-review.md`: the findings N-65, N-66 and N-68 to N-70 as a small 0.11.1, then the meteor showers of the roadmap. |
+| In work | R7 (ACTION_PLAN): R7.1 then R7.4 in `copies/r7.1`, R7.2 then R7.3 in `copies/r7.2`; then R7.5, R7.6 (five languages), R7.7. Prompts: `docs/milestones/R7.*-prompt.md`. |
+| Next action | (1) Finish R7. (2) Texts, website and new screenshots to Adam; publish only after his yes. (3) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload, Data safety note. |
 | Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
@@ -52,6 +52,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 21:47: the texts of 0.11.0 are approved (as sent at 21:05); people who said yes to alerts are not asked again; the screen keeps the name "Menu Organization".
 - 21:48: new screenshots for the website and for Google Play (made that evening; tool in `docs/tools/website-screenshots/`).
 - 2026-12-27, 00:46: the last changed sentences approved, and his yes to publish 0.11.0.
+
+**2026-12-27 (Adam)**
+- 11:18 to 11:26: UV index and visibility are filled from Open-Meteo's best match; the current weather opens and closes on its own, open at every fresh start; all five known faults (N-65, N-66, N-68, N-69, N-70) and translations into German, Spanish, Indonesian, Brazilian Portuguese (for every Portuguese phone) and Russian: all in 0.11.0 (VC34), no 0.11.1.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
