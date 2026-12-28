@@ -4,11 +4,11 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-27 21:22. **Milestone R7: more goes into 0.11.0.** |
+| Updated | 2026-12-27 21:55. **Milestone R7: more goes into 0.11.0.** |
 | App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33). 0.11.0 was NOT uploaded; Adam waits for R7 and keeps the number 0.11.0 (VC34). |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 2,284 on `main` (77295de, 2026-12-27), 0 failures, 46 skipped (pictures and measurements). |
-| In work | R7: on `main` are the globe as front page (R7.8 step 1), the charts' data and their hours view, R7.10 and the icon. In `copies/r7.8c`: "Play the day", then tablets (R7.13); in `copies/r7.9c`: the charts' other three views. Then R7.12, R7.7. Prompts: `docs/milestones/R7.*-prompt.md`. R8 (0.12.0) is research only. |
+| In work | R7: on `main` are the globe as front page (R7.8 step 1), the charts' data and their hours view, R7.10 and the icon. In `copies/r7.8c`: "Play the day"; in `copies/r7.9c`: the charts' other three views. Then R7.12, R7.7. Prompts: `docs/milestones/R7.*-prompt.md`. R8 (0.12.0) is research only. |
 | Next action | (1) Finish R7. (2) Texts, website and new screenshots to Adam; publish only after his yes. (3) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload, Data safety note. |
 | Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
@@ -64,6 +64,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 17:10 to 17:14: a new app icon, "Orbit" (R7.11); pictures for Google Play (feature image, phone, tablet, foldable) and new ones on the website (R7.12); a layout for tablets and unfolded phones (R7.13).
 - 18:27: the row "Current Weather" goes; the globe with everything around it is always open and is the front page; time and date stand above it. This ends what he asked at 11:25 (opens and closes).
 - 19:05: he likes the charts' hours view; his words for its lines: "Actual", "Forecast (Historical)", "Forecast".
+- 21:54: the layout for tablets and foldables (R7.13) waits for **0.11.1**, with its screenshots.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
