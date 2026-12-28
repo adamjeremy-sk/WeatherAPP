@@ -113,7 +113,7 @@ class BehaviourScreenTest : MainScreenSettingsTestBase() {
         val dialog = openScreen()
 
         assertShows(dialog, "Comportement", "Unités", "Métrique (°C, km/h, km)")
-        assertTrue(dialog.textOf(R.id.tvVolumeSpeedLabel).startsWith("Vitesse de défilement : "))
+        assertTrue(dialog.textOf(R.id.tvVolumeSpeedLabel).startsWith("Vitesse de défilement\u00a0: "))
         dialog.press(R.id.btnUnitsChoice)
         assertEquals("Unités américaines (°F, mph, miles)", dialog.textOf(R.id.tvUnitsDesc))
         assertTrue(ShadowToast.showedToast("Unités mises à jour"))

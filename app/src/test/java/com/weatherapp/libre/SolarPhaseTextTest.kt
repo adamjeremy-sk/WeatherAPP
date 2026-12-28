@@ -188,7 +188,7 @@ class SolarPhaseTextTest {
     @Test
     @Config(qualifiers = "fr")
     fun testAlarmQuestion_french() = assertEquals(
-        "Définir une alarme système 10 minutes avant : Coucher du soleil (18:30) ?\n\nHeure de l'alarme : 18:20", alarmQuestion()
+        "Définir une alarme système 10 minutes avant\u00a0: Coucher du soleil (18:30)\u00a0?\n\nHeure de l'alarme\u00a0: 18:20", alarmQuestion()
     )
 
     @Test

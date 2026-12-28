@@ -63,6 +63,6 @@ class UvVisibilityNoteTest {
     fun bothAreNamedInFrench() {
         val line = boxLines("both").drop(2).single()
 
-        assertEquals("Indice UV et visibilité : « best match » d’Open-Meteo", line)
+        assertEquals("Indice UV et visibilité\u00a0: «\u00a0best match\u00a0» d’Open-Meteo", line)
     }
 }

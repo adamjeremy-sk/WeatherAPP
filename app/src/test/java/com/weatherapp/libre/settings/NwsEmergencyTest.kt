@@ -251,7 +251,7 @@ class NwsEmergencyTest : MainScreenSettingsTestBase() {
         assertEquals(
             listOf(
                 "🚨 TORNADO EMERGENCY", "🚨 2 ALERTES MÉTÉO EN VIGUEUR", "Touchez pour voir les détails",
-                "Source : National Weather Service des États-Unis (NWS)"
+                "Source\u00a0: National Weather Service des États-Unis (NWS)"
             ),
             bannerTexts(DULUTH)
         )

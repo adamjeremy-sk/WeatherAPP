@@ -7,7 +7,7 @@ WeatherAPP Libre: hora dorada
 El tiempo en un globo terráqueo vivo: hora dorada, cielo oscuro y sin rastreo.
 
 ## Full description
-Abres WeatherAPP Libre y ves la Tierra, con tu lugar en el centro. En el lado iluminado es de día ahora mismo. En el lado oscuro brillan las ciudades. El sol y la luna están donde se encuentran en este preciso instante.
+Abres WeatherAPP Libre y ves la Tierra, con tu lugar en el centro. En el lado iluminado es de día ahora mismo. En el lado oscuro brillan las ciudades. El sol y la luna aparecen justo donde están en este momento.
 
 Toca «Reproducir el día» y las próximas 24 horas pasan en 20 segundos. La luz recorre el globo, y con ella cambian la temperatura y el cielo, hora a hora.
 

@@ -7,7 +7,7 @@ WeatherAPP Libre: hora dorada
 Tu clima en un globo terráqueo vivo: hora dorada, cielos oscuros y sin rastreo.
 
 ## Full description
-Abres WeatherAPP Libre y ves la Tierra, con tu lugar en el centro. En el lado iluminado es de día ahora mismo. En el lado oscuro brillan las ciudades. El sol y la luna están donde se encuentran en este preciso momento.
+Abres WeatherAPP Libre y ves la Tierra, con tu lugar en el centro. En el lado iluminado es de día ahora mismo. En el lado oscuro brillan las ciudades. El sol y la luna aparecen justo donde están en este momento.
 
 Toca «Reproducir el día» y las próximas 24 horas pasan en 20 segundos. La luz recorre el globo, y con ella cambian la temperatura y el cielo, hora por hora.
 
@@ -24,7 +24,7 @@ Environment Canada (GEM), el Centro Europeo (ECMWF), la NOAA (GFS y GEFS) y la A
 PARA QUIENES TOMAN FOTOS
 • La hora dorada, la hora azul y todas las demás fases de la luz, al minuto, para cualquier lugar y fecha.
 • Mantén presionada una fase para poner una alarma antes de que empiece.
-• La dirección por donde sale y se pone el sol.
+• La dirección por la que sale y se pone el sol.
 
 PARA QUIENES MIRAN LAS ESTRELLAS
 • Las horas de oscuridad total, cuando ni el sol ni la luna estorban.
@@ -35,7 +35,7 @@ PARA LA PESCA Y LA CAZA
 • Los tradicionales períodos solunares de cada día, mayores y menores.
 
 AVISOS OFICIALES
-Si los activas, recibes los avisos oficiales de Canadá (Environment Canada), de Estados Unidos (Servicio Nacional de Meteorología) y de los países europeos de MeteoAlarm, en las palabras de quienes los emitieron. Para la mayoría de los países de América Latina todavía no hay avisos en la app. La app nunca inventa un aviso propio. Cuando el tiempo sea peligroso, sigue también las indicaciones de las autoridades de tu zona.
+Si los activas, recibes los avisos oficiales de Canadá (Environment Canada), de Estados Unidos (Servicio Nacional de Meteorología) y de los países europeos de MeteoAlarm, con las palabras de quienes los emitieron. Para la mayoría de los países de América Latina todavía no hay avisos en la app. La app nunca inventa un aviso propio. Cuando el tiempo sea peligroso, sigue también las indicaciones de las autoridades de tu zona.
 
 SOLO TUYA
 • Sin anuncios, sin cuenta, sin herramientas de análisis.

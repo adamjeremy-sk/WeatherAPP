@@ -102,10 +102,10 @@ class NwsAlertScreensTest : MainScreenSettingsTestBase() {
         assertHolds(
             detailsTexts(),
             "🚨 WINTER STORM WARNING",
-            "Consignes :\nIf you must travel, keep an extra flashlight",
-            "Description :\n* WHAT...Heavy snow.",
-            "Région : Carlton/South St. Louis; Pine\nÉmis : mar. 30 déc. • 10:30 • Expire : mer. 31 déc. • 19:00 EST",
-            "Source : National Weather Service des États-Unis (NWS)"
+            "Consignes\u00a0:\nIf you must travel, keep an extra flashlight",
+            "Description\u00a0:\n* WHAT...Heavy snow.",
+            "Région\u00a0: Carlton/South St. Louis; Pine\nÉmis\u00a0: mar. 30 déc. • 10:30 • Expire\u00a0: mer. 31 déc. • 19:00 EST",
+            "Source\u00a0: National Weather Service des États-Unis (NWS)"
         )
     }
 
@@ -158,6 +158,6 @@ class NwsAlertScreensTest : MainScreenSettingsTestBase() {
 
         val manager = app.getSystemService(NotificationManager::class.java)
         val text = manager.activeNotifications.single().notification.extras.getCharSequence(Notification.EXTRA_BIG_TEXT).toString()
-        assertHolds(text, "Expire : mer. 31 déc. • 19:00 EST\nSource : National Weather Service des États-Unis (NWS)")
+        assertHolds(text, "Expire\u00a0: mer. 31 déc. • 19:00 EST\nSource\u00a0: National Weather Service des États-Unis (NWS)")
     }
 }

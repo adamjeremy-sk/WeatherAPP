@@ -700,15 +700,15 @@
     <string name="chart_no_rain">Kein Regen oder Schnee in diesen Stunden</string>
     <string name="chart_rain_not_known">Regen und Schnee dieser Stunden sind nicht bekannt</string>
     <string name="chart_key_happened">Gemessen</string>
-    <string name="chart_key_before">Vorhersage (früher)</string>
+    <string name="chart_key_before">Vorhersage vom Vortag</string>
     <string name="chart_part_forecast">Vorhersage</string>
     <string name="chart_key_of_model">Vergangene Stunden laut Modell (%1$s)</string>
     <string name="chart_part_past">Vergangene Stunden</string>
     <string name="chart_key_gusts">Böen</string>
-    <string name="chart_tap_hint">Tippe auf das Diagramm, um eine Stunde zu sehen.</string>
+    <string name="chart_tap_hint">Tippe auf das Diagramm, um die Werte einer Stunde zu sehen.</string>
     <string name="chart_it_was">Gemessen: %1$s</string>
     <string name="chart_forecast">Vorhersage: %1$s</string>
-    <string name="chart_forecast_before">Vorhersage (früher): %1$s</string>
+    <string name="chart_forecast_before">Vorhersage vom Vortag: %1$s</string>
     <string name="chart_model_says">Laut Modell: %1$s</string>
     <string name="chart_chance">Wahrscheinlichkeit %1$d&#8239;%%</string>
     <string name="chart_no_value">Kein Wert für diese Stunde</string>
@@ -725,7 +725,7 @@
     <string name="chart_day_dry">%1$s: weder Regen noch Schnee</string>
     <string name="chart_station">Gemessen an der Station %1$s, %2$s entfernt.</string>
     <string name="chart_no_station">Keine Wetterstation in der Nähe: Die vergangenen Stunden stammen vom Modell %1$s.</string>
-    <string name="chart_rain_not_measured">Die Station meldet nicht den ganzen Regen und Schnee: Die blasseren Balken vergangener Stunden stammen vom Modell %1$s.</string>
+    <string name="chart_rain_not_measured">Die Station meldet nicht allen Niederschlag: Die blasseren Balken vergangener Stunden stammen vom Modell %1$s.</string>
     <string name="chart_no_record">Für %1$s gibt es keine Aufzeichnung der früheren Vorhersagen.</string>
     <string name="chart_data_of">Daten: %1$s.</string>
     <string name="chart_forecast_of">Vorhersage: %1$s, von %2$s.</string>
@@ -761,7 +761,7 @@
     <string name="chart_normal_not_adjusted">Normal (nicht an eine Station angepasst): %1$s</string>
     <string name="chart_warmer_than_normal">%1$s wärmer als normal</string>
     <string name="chart_colder_than_normal">%1$s kälter als normal</string>
-    <string name="chart_as_normal">so warm wie normal</string>
+    <string name="chart_as_normal">wie normal</string>
     <string name="chart_record_high">Wärmerekord: %1$s (%2$s)</string>
     <string name="chart_record_low">Kälterekord: %1$s (%2$s)</string>
     <string name="chart_warmest">Am wärmsten seit 1996: %1$s (%2$s)</string>
@@ -779,7 +779,7 @@
     <string name="chart_basis_not_adjusted">Normalwerte: 1996 bis 2025, nicht an eine Station angepasst.</string>
     <string name="chart_basis_estimate">Normalwerte: geschätzt aus den Jahren 1996 bis 2025.</string>
     <string name="chart_records_of">Rekorde: %1$s.</string>
-    <string name="chart_range_loading">Die Normalwerte sind unterwegs. Beim ersten Mal dauert das einige Minuten; danach bleiben sie auf diesem Smartphone.</string>
+    <string name="chart_range_loading">Die Normalwerte werden geladen. Beim ersten Mal dauert das einige Minuten; danach bleiben sie auf diesem Smartphone.</string>
     <string name="chart_range_tomorrow">Die Normalwerte können heute nicht geladen werden. Die App versucht es morgen noch einmal.</string>
     <string name="cd_month_before">Vorheriger Monat</string>
     <string name="cd_month_after">Nächster Monat</string>
@@ -799,8 +799,8 @@
     <string name="chart_scores_question">Wie weit lag die Temperatur, die für den nächsten Tag vorhergesagt war, hier im Durchschnitt daneben?</string>
     <string name="chart_last_days">Letzte %1$d Tage</string>
     <string name="chart_name_and_value">%1$s: %2$s</string>
-    <string name="chart_scores_closest">%1$s lag in den letzten %2$d Tagen am nächsten.</string>
-    <string name="chart_scores_equal">%1$s lagen in den letzten %2$d Tagen etwa gleich nah.</string>
+    <string name="chart_scores_closest">%1$s war in den letzten %2$d Tagen am genauesten.</string>
+    <string name="chart_scores_equal">%1$s waren in den letzten %2$d Tagen etwa gleich genau.</string>
     <string name="chart_scores_yours">Die Vorhersage, die du verwendest</string>
     <string name="chart_scores_not_yours">Die Vorhersage, die du verwendest (%1$s), wird hier nicht verglichen.</string>
     <string name="chart_scores_against">Verglichen mit dem Thermometer der Station %1$s, %2$s entfernt.</string>

@@ -366,7 +366,7 @@ class WidgetSettingsScreenTest : CacheScreensTestBase() {
 
         for (text in listOf(
             "Paramètres des widgets", "Thème du widget", "Thème du système", "Suivre le thème de l'application",
-            "Thème personnalisé", "Actuellement : Sombre", "Opacité du widget",
+            "Thème personnalisé", "Actuellement\u00a0: Sombre", "Opacité du widget",
             "Ajustez la transparence de l'arrière-plan du widget.", "70\u00a0%"
         )) assertTrue("$text in $texts", text in texts)
     }

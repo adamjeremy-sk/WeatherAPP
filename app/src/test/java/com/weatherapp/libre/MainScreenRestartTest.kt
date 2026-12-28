@@ -148,7 +148,7 @@ class MainScreenRestartTest {
         val day = Regex("""\p{Ll}{3}\. \d{1,2} [\p{Ll}.]+""")
         assertTrue("${dividers()}", dividers().size >= 2 && dividers().all { day.matches(it) })
         val data = dataInformation()
-        assertTrue(data, Regex("""Mis en cache : ${day.pattern} • \d{2}:\d{2}""").matches(data))
+        assertTrue(data, Regex("""Mis en cache\u00a0: ${day.pattern} • \d{2}:\d{2}""").matches(data))
     }
 
     /** The eighth and last day of the forecast is today, so fewer than 36 hours are left. */

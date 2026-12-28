@@ -275,9 +275,9 @@ class SectionFactSourceTest {
     fun theNextPhaseInFrench() {
         val (before, onTheDay) = listOf("2026-12-26T12:00", "2026-12-23T12:00").map { fact(InlineSubTab.LUNAR_CALENDAR, inputs(at(it)))!! }
         assertEquals("Dernier quartier • 30 déc.", before.text)
-        assertEquals("prochaine phase : Dernier quartier, 30 déc.", before.spoken)
+        assertEquals("prochaine phase\u00a0: Dernier quartier, 30 déc.", before.spoken)
         assertEquals("Pleine lune aujourd'hui à 18:28", onTheDay.text)
-        assertEquals("prochaine phase : Pleine lune aujourd'hui à 18:28", onTheDay.spoken)
+        assertEquals("prochaine phase\u00a0: Pleine lune aujourd'hui à 18:28", onTheDay.spoken)
     }
 
     /** The hours come first, so that large letters cut the word and not them. */

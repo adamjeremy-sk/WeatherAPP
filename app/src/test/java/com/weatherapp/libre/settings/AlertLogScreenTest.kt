@@ -187,7 +187,7 @@ class AlertLogScreenTest : CacheScreensTestBase() {
         pick(dialog, "Plus anciennes d'abord", "Par gravité")
         pick(dialog, "Tout afficher", "Masquer les tests")
         assertEquals(listOf("Alma", "Caen"), dialog.places())
-        assertEquals("Effacer toutes les entrées du journal des alertes ?", askToClear(dialog, DialogInterface.BUTTON_POSITIVE, "Effacer le journal"))
+        assertEquals("Effacer toutes les entrées du journal des alertes\u00a0?", askToClear(dialog, DialogInterface.BUTTON_POSITIVE, "Effacer le journal"))
         assertEquals("Journal des alertes effacé", ShadowToast.getTextOfLatestToast())
     }
 

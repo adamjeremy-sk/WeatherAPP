@@ -7,16 +7,16 @@ WeatherAPP Libre: Golden Hour
 Cuaca di bola dunia yang hidup: golden hour, langit gelap, dan tanpa pelacakan.
 
 ## Full description
-Buka WeatherAPP Libre dan Anda melihat Bumi, dengan lokasi Anda di tengahnya. Di sisi yang terang, sekarang sedang siang. Di sisi yang gelap, lampu kota menyala. Matahari dan Bulan berada tepat di posisinya saat ini juga.
+Buka WeatherAPP Libre dan Anda melihat Bumi, dengan lokasi Anda di tengahnya. Di sisi yang terang, sekarang sedang siang. Di sisi yang gelap, lampu kota menyala. Matahari dan Bulan berada tepat di posisi sebenarnya saat ini.
 
-Ketuk “Putar satu hari” dan 24 jam ke depan berlalu dalam 20 detik. Cahaya bergerak melintasi bola dunia, dan suhu serta langit ikut berubah, jam demi jam.
+Ketuk “Tayangkan satu hari” dan 24 jam ke depan berlalu dalam 20 detik. Cahaya bergerak melintasi bola dunia, dan suhu serta langit ikut berubah, jam demi jam.
 
 SEBERAPA TEPAT PRAKIRAANNYA?
 Kebanyakan aplikasi cuaca tidak pernah memberi tahu Anda. Aplikasi ini memberi tahu.
 • Lihat apa yang terukur di dekat Anda berdampingan dengan apa yang diprakirakan sehari sebelumnya.
 • Bandingkan minggu ini dengan nilai normal serta dengan hari terpanas dan terdingin sejak 1996.
 • Lihat sebulan penuh seperti kalender: hari yang hangat berwarna oranye, hari yang dingin berwarna biru.
-• Cari tahu prakiraan mana yang paling mendekati di tempat tinggal Anda, lalu beralihlah ke sana.
+• Cari tahu prakiraan mana yang paling mendekati di tempat tinggal Anda, lalu beralihlah ke prakiraan itu.
 
 LIMA PRAKIRAAN UNTUK DIPILIH
 Environment Canada (GEM), Pusat Eropa (ECMWF), NOAA (GFS dan GEFS), dan Administrasi Meteorologi Tiongkok (CMA-GFS). Anda selalu tahu prakiraan mana yang sedang Anda lihat. 36 jam secara terperinci dan tujuh hari dalam sekali pandang, dengan angin, embusan, kelembapan, kualitas udara, indeks UV, dan jarak pandang.
@@ -52,10 +52,10 @@ DAN JUGA
 
 Posisi Matahari dan Bulan dihitung di ponsel Anda dan diuji dengan tabel Observatorium Angkatan Laut AS.
 
-WeatherAPP Libre dibuat oleh satu orang di Kanada. Pertanyaan dan ide Anda kami sambut: adamhainstock@tutamail.com
+WeatherAPP Libre dibuat oleh satu orang di Kanada. Pertanyaan dan ide Anda saya sambut: adamhainstock@tutamail.com
 
 ## What's new
-Baru: bola dunia dengan lokasi Anda di tengahnya, yang menampilkan siang dan malam, Matahari dan Bulan seperti keadaannya sekarang. Putar satu hari untuk melihat 24 jam ke depan.
+Baru: bola dunia dengan lokasi Anda di tengahnya, yang menampilkan siang dan malam, Matahari dan Bulan seperti keadaannya sekarang. Tayangkan satu hari untuk melihat 24 jam ke depan.
 
 Grafik baru: yang terukur di samping yang diprakirakan, nilai normal, rekor, dan prakiraan yang paling mendekati di tempat Anda.
 

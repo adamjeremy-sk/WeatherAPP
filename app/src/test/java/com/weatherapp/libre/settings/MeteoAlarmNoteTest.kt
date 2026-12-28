@@ -95,7 +95,7 @@ class MeteoAlarmNoteTest : MainScreenSettingsTestBase() {
     fun inFrenchItIsNamedInFrench() {
         val texts = detailsOf(alert(AlertSource.METEOALARM).copy(senderName = "METEO-FRANCE")).texts()
 
-        assertTrue("$texts", "Source : MeteoAlarm (UE)\nÉmis par : METEO-FRANCE" in texts)
+        assertTrue("$texts", "Source\u00a0: MeteoAlarm (UE)\nÉmis par\u00a0: METEO-FRANCE" in texts)
     }
 
     @Test

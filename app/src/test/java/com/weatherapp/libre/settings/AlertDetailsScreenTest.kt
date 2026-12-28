@@ -320,7 +320,7 @@ class AlertDetailsScreenTest : MainScreenSettingsTestBase() {
         val screen = tapBanner()
 
         assertShows(screen, "Alertes météo en vigueur", "Ignorer")
-        assertTrue(screen.texts().any { "Consignes :\nDo tornado" in it && "Description :\nAbout tornado" in it })
-        assertEquals("Ignorer : tornado", screen.dismissButtons().first().contentDescription)
+        assertTrue(screen.texts().any { "Consignes\u00a0:\nDo tornado" in it && "Description\u00a0:\nAbout tornado" in it })
+        assertEquals("Ignorer\u00a0: tornado", screen.dismissButtons().first().contentDescription)
     }
 }

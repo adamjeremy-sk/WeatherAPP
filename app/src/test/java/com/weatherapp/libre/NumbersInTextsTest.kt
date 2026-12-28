@@ -81,7 +81,7 @@ class NumbersInTextsTest {
     @Config(qualifiers = "fr")
     fun oneAndMoreInFrench() {
         val days = listOf(0, 1, 2).map { context.resources.getQuantityString(R.plurals.next_phase_countdown_format, it, "Pleine lune", it) }
-        assertEquals(listOf(0, 1, 2).map { "Prochaine phase : Pleine lune (dans $it ${if (it < 2) "jour" else "jours"})" }, days)
+        assertEquals(listOf(0, 1, 2).map { "Prochaine phase\u00a0: Pleine lune (dans $it ${if (it < 2) "jour" else "jours"})" }, days)
     }
 
     // The dialog of the Moon
@@ -107,8 +107,8 @@ class NumbersInTextsTest {
     @Config(qualifiers = "fr")
     fun theMoonDialogHasFrenchNumbersInFrench() {
         val lines = moonDialog()
-        assertTrue(lines[2], Regex("Âge de la lune : \\d+,\\d jours").matches(lines[2]))
-        assertTrue(lines[3], Regex("Distance : 3\\d\\d[\\u00a0\\u202f]\\d{3} km").matches(lines[3]))
+        assertTrue(lines[2], Regex("Âge de la lune\u00a0: \\d+,\\d jours").matches(lines[2]))
+        assertTrue(lines[3], Regex("Distance\u00a0: 3\\d\\d[\\u00a0\\u202f]\\d{3} km").matches(lines[3]))
     }
 
     // A place without a region
@@ -124,5 +124,5 @@ class NumbersInTextsTest {
 
     @Test
     @Config(qualifiers = "fr")
-    fun andInFrenchWithFrenchWords() = assertEquals("Lat. : 38.5, long. : 57.25", nowhere.regionAndCountryText(context))
+    fun andInFrenchWithFrenchWords() = assertEquals("Lat.\u00a0: 38.5, long.\u00a0: 57.25", nowhere.regionAndCountryText(context))
 }

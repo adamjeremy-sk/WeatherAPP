@@ -232,8 +232,8 @@ class ShownAstronomyTimesTest {
         )
         adapter.submitList(listOf(day), zoneId = toronto)
         val row = adapter.row(expand = View.NO_ID)
-        assertEquals("Majeure : Aucune", row.textOf(R.id.tvSolunarMajorPeriods))
-        assertEquals("Mineure : Aucune", row.textOf(R.id.tvSolunarMinorPeriods))
+        assertEquals("Majeure\u00a0: Aucune", row.textOf(R.id.tvSolunarMajorPeriods))
+        assertEquals("Mineure\u00a0: Aucune", row.textOf(R.id.tvSolunarMinorPeriods))
     }
 
     @Test

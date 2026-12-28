@@ -1,7 +1,7 @@
 # Google Play listing, German
 
 ## Title
-WeatherAPP Libre
+WeatherAPP Libre: Wetterglobus
 
 ## Short description
 Wetter auf einem lebendigen Globus: Goldene Stunde, Sternenhimmel, kein Tracking
@@ -16,7 +16,7 @@ Die meisten Wetter-Apps verraten es dir nie. Diese schon.
 • Sieh, was in deiner Nähe gemessen wurde, und daneben, was am Tag zuvor vorhergesagt war.
 • Vergleiche die Woche mit den Normalwerten und mit den wärmsten und kältesten Tagen seit 1996.
 • Sieh den ganzen Monat als Kalender, warme Tage in Orange, kalte in Blau.
-• Finde heraus, welche Vorhersage bei dir am nächsten dran war, und wechsle zu ihr.
+• Finde heraus, welche Vorhersage bei dir am genauesten war, und wechsle zu ihr.
 
 FÜNF VORHERSAGEN ZUR AUSWAHL
 Environment Canada (GEM), das Europäische Zentrum (ECMWF), die NOAA (GFS und GEFS) und der chinesische Wetterdienst (CMA-GFS). Du siehst immer, welche du gerade vor dir hast. 36 Stunden im Detail, sieben Tage auf einen Blick, mit Wind, Böen, Luftfeuchtigkeit, Luftqualität, UV-Index und Sichtweite.
@@ -37,7 +37,7 @@ ZUM ANGELN UND JAGEN
 AMTLICHE WARNUNGEN
 Wenn du sie einschaltest, bekommst du die amtlichen Warnungen für die europäischen Länder von MeteoAlarm, für Kanada (Environment Canada) und für die USA (National Weather Service), im Wortlaut derer, die sie herausgegeben haben. Die App erfindet nie eine eigene Warnung. Bitte halte dich bei gefährlichem Wetter auch an die Behörden vor Ort.
 
-GANZ DEINE SACHE
+NUR FÜR DICH
 • Keine Werbung, kein Konto, keine Analysedienste.
 • Kein Zugriff auf deinen Standort. Du wählst deine Orte nach Namen aus.
 • Du zahlst einmal. Es gibt kein Abo.
@@ -50,13 +50,13 @@ UND AUSSERDEM
 • Auch für große Schrift und Screenreader gemacht.
 • Auf Deutsch, Englisch, Französisch, Spanisch, Portugiesisch, Russisch und Indonesisch. Das Handbuch und die Infoseiten gibt es nur auf Englisch.
 
-Die Positionen von Sonne und Mond werden auf deinem Smartphone berechnet und sind an den Tabellen des U.S. Naval Observatory geprüft.
+Die Positionen von Sonne und Mond werden auf deinem Smartphone berechnet und sind anhand der Tabellen des U.S. Naval Observatory geprüft.
 
 WeatherAPP Libre wird von einem einzigen Menschen in Kanada gemacht. Fragen und Ideen sind willkommen: adamhainstock@tutamail.com
 
 ## What's new
 Neu: ein Globus mit deinem Ort in der Mitte. Er zeigt Tag und Nacht, Sonne und Mond, wie sie gerade sind. Spiel den Tag ab und sieh dir die nächsten 24 Stunden an.
 
-Neue Diagramme: Gemessenes neben Vorhergesagtem, Normalwerte, Rekorde und welche Vorhersage bei dir am nächsten dran ist.
+Neue Diagramme: Gemessenes neben Vorhergesagtem, Normalwerte, Rekorde und welche Vorhersage bei dir am genauesten ist.
 
 Amtliche Warnungen für die USA. Deutsch, Spanisch, Indonesisch, Portugiesisch und Russisch. Alles auf einer Seite und ein neu gezeichnetes Symbol.

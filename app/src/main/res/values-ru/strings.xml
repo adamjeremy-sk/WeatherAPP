@@ -716,15 +716,15 @@
     <string name="chart_no_rain">В эти часы нет ни дождя, ни снега</string>
     <string name="chart_rain_not_known">О дожде и снеге в эти часы нет данных</string>
     <string name="chart_key_happened">Измерено</string>
-    <string name="chart_key_before">Прогноз (прежний)</string>
+    <string name="chart_key_before">Прогноз накануне</string>
     <string name="chart_part_forecast">Прогноз</string>
     <string name="chart_key_of_model">Прошедшие часы по модели (%1$s)</string>
     <string name="chart_part_past">Прошедшие часы</string>
     <string name="chart_key_gusts">Порывы</string>
-    <string name="chart_tap_hint">Нажмите на график, чтобы увидеть любой час.</string>
+    <string name="chart_tap_hint">Нажмите на график, чтобы увидеть значения за любой час.</string>
     <string name="chart_it_was">Измерено: %1$s</string>
     <string name="chart_forecast">Прогноз: %1$s</string>
-    <string name="chart_forecast_before">Прогноз (прежний): %1$s</string>
+    <string name="chart_forecast_before">Прогноз накануне: %1$s</string>
     <string name="chart_model_says">По модели: %1$s</string>
     <string name="chart_chance">Вероятность %1$d&#8239;%%</string>
     <string name="chart_no_value">Нет значения для этого часа</string>
@@ -766,7 +766,7 @@
     <string name="chart_key_high">Максимум</string>
     <string name="chart_key_low">Минимум</string>
     <string name="chart_key_of_model_days">Прошедшие дни по модели (%1$s)</string>
-    <string name="chart_key_extremes">Теплее и холоднее всего, 1996–2025</string>
+    <string name="chart_key_extremes">Экстремумы, 1996–2025</string>
     <string name="chart_part_normal">Норма</string>
     <string name="chart_part_records">Рекорды</string>
     <string name="chart_part_past_days">Прошедшие дни</string>
@@ -796,7 +796,7 @@
     <string name="chart_basis_estimate">Норма: оценка за 1996–2025 годы.</string>
     <string name="chart_records_of">Рекорды: %1$s.</string>
     <string name="chart_range_loading">Данные о норме загружаются. В первый раз это занимает несколько минут, потом они остаются на этом телефоне.</string>
-    <string name="chart_range_tomorrow">Сегодня данные о норме загрузить нельзя. Приложение повторит попытку завтра.</string>
+    <string name="chart_range_tomorrow">Сегодня загрузить данные о норме не получится. Приложение повторит попытку завтра.</string>
     <string name="cd_month_before">Предыдущий месяц</string>
     <string name="cd_month_after">Следующий месяц</string>
     <string name="chart_month_so_far">С начала месяца: %1$s</string>

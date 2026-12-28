@@ -131,7 +131,7 @@ class PlaceInAnotherZoneTest {
         val message = openAlarmQuestion(newActivity(), ahead = Duration.ofDays(3)).message()
         assertTrue(
             message,
-            message.endsWith("\nL'application Horloge ne connaît que l'heure, pas la date : l'alarme sonnera au prochain 10:21.")
+            message.endsWith("\nL'application Horloge ne connaît que l'heure, pas la date\u00a0: l'alarme sonnera au prochain 10:21.")
         )
     }
 
@@ -177,8 +177,8 @@ class PlaceInAnotherZoneTest {
     fun alarmQuestion_namesBothTimesInFrench() {
         phoneIn(regina)
         assertEquals(
-            "Définir une alarme système 10 minutes avant : Coucher du soleil (18:31) ?\n\n" +
-                "Heure de l'alarme : 18:21\nHeure sur ce téléphone : 10:21",
+            "Définir une alarme système 10 minutes avant\u00a0: Coucher du soleil (18:31)\u00a0?\n\n" +
+                "Heure de l'alarme\u00a0: 18:21\nHeure sur ce téléphone\u00a0: 10:21",
             openAlarmQuestion(newActivity()).message()
         )
     }

@@ -437,7 +437,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
         assertTrue(ShadowToast.showedToast("Réinitialisé aux paramètres par défaut"))
 
         latest().longPress("DARK_SKY")
-        assertTrue(ShadowToast.showedToast("Section ouverte au démarrage : Ciel noir véritable"))
+        assertTrue(ShadowToast.showedToast("Section ouverte au démarrage\u00a0: Ciel noir véritable"))
         latest().longPress("DARK_SKY")
         assertTrue(ShadowToast.showedToast("Toutes les sections sont fermées au démarrage"))
     }

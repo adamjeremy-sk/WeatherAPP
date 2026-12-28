@@ -148,7 +148,7 @@ class KeyFactsOnScreenTest {
     fun theFactsAreThoseOfThePagesInFrench() {
         screen.open()
         checkFactsAreThoseOfThePages(
-            edmonton, edmontonZone, "jusqu'à", "Demain :", "précip. 30 %", "Aucun ciel vraiment noir ce soir", screen.main.getString(R.string.date_pattern_day)
+            edmonton, edmontonZone, "jusqu'à", "Demain\u00a0:", "précip. 30\u00a0%", "Aucun ciel vraiment noir ce soir", screen.main.getString(R.string.date_pattern_day)
         )
     }
 
@@ -258,7 +258,7 @@ class KeyFactsOnScreenTest {
         awaitFacts()
         assertEquals("Prévisions sur 7 jours, demain, maximum 21°C, minimum 1°C, réduit", screen.button(InlineSubTab.SEVEN_DAY).contentDescription)
         val hourly = screen.button(InlineSubTab.HOURLY).contentDescription
-        assertTrue("$hourly", Regex("""Prévisions horaires, à \d\d:\d\d, \d+°C, probabilité de précipitations 30 %, réduit""").matches(hourly))
+        assertTrue("$hourly", Regex("""Prévisions horaires, à \d\d:\d\d, \d+°C, probabilité de précipitations 30\u00a0%, réduit""").matches(hourly))
     }
 
     // Seen

@@ -706,17 +706,17 @@
     <string name="chart_yesterday">Ayer</string>
     <string name="chart_name_and_date">%1$s, %2$s</string>
     <string name="chart_no_rain">Sin lluvia ni nieve en estas horas</string>
-    <string name="chart_rain_not_known">No se conocen la lluvia ni la nieve de estas horas</string>
+    <string name="chart_rain_not_known">Sin datos de lluvia ni nieve para estas horas</string>
     <string name="chart_key_happened">Medido</string>
-    <string name="chart_key_before">Pronóstico (anterior)</string>
+    <string name="chart_key_before">Pronóstico de la víspera</string>
     <string name="chart_part_forecast">Pronóstico</string>
     <string name="chart_key_of_model">Horas pasadas según el modelo (%1$s)</string>
     <string name="chart_part_past">Horas pasadas</string>
     <string name="chart_key_gusts">Rachas</string>
-    <string name="chart_tap_hint">Toca el gráfico para ver una hora.</string>
+    <string name="chart_tap_hint">Toca el gráfico para ver los valores de una hora.</string>
     <string name="chart_it_was">Medido: %1$s</string>
     <string name="chart_forecast">Pronóstico: %1$s</string>
-    <string name="chart_forecast_before">Pronóstico (anterior): %1$s</string>
+    <string name="chart_forecast_before">Pronóstico de la víspera: %1$s</string>
     <string name="chart_model_says">Según el modelo: %1$s</string>
     <string name="chart_chance">Probabilidad: %1$d&#8239;%%</string>
     <string name="chart_no_value">Sin valor para esta hora</string>
@@ -752,7 +752,7 @@
     <string name="date_pattern_month_year">LLLL \'de\' yyyy</string>
     <string name="cd_chart_preview_days">Gráfico de los próximos días, de %1$s a %2$s</string>
     <string name="chart_no_rain_days">Sin lluvia ni nieve en estos días</string>
-    <string name="chart_rain_not_known_days">No se conocen la lluvia ni la nieve de estos días</string>
+    <string name="chart_rain_not_known_days">Sin datos de lluvia ni nieve para estos días</string>
     <string name="chart_tap_hint_days">Toca un día para ver más.</string>
     <string name="chart_no_value_day">Sin valor para este día</string>
     <string name="chart_key_high">Máxima</string>
@@ -769,7 +769,7 @@
     <string name="chart_normal_not_adjusted">Normal (sin ajustar a una estación): %1$s</string>
     <string name="chart_warmer_than_normal">%1$s más cálido de lo normal</string>
     <string name="chart_colder_than_normal">%1$s más frío de lo normal</string>
-    <string name="chart_as_normal">igual a lo normal</string>
+    <string name="chart_as_normal">dentro de lo normal</string>
     <string name="chart_record_high">Récord de calor: %1$s (%2$s)</string>
     <string name="chart_record_low">Récord de frío: %1$s (%2$s)</string>
     <string name="chart_warmest">Lo más cálido desde 1996: %1$s (%2$s)</string>
@@ -787,7 +787,7 @@
     <string name="chart_basis_not_adjusted">Valores normales: de 1996 a 2025, sin ajustar a una estación.</string>
     <string name="chart_basis_estimate">Valores normales: una estimación de 1996 a 2025.</string>
     <string name="chart_records_of">Récords: %1$s.</string>
-    <string name="chart_range_loading">Los valores normales están en camino. La primera vez esto tarda unos minutos; después se quedan en este teléfono.</string>
+    <string name="chart_range_loading">Los valores normales se están cargando. La primera vez esto tarda unos minutos; después se quedan en este teléfono.</string>
     <string name="chart_range_tomorrow">Hoy no se pueden cargar los valores normales. La app lo intentará de nuevo mañana.</string>
     <string name="cd_month_before">Mes anterior</string>
     <string name="cd_month_after">Mes siguiente</string>
@@ -804,7 +804,7 @@
     <string name="chart_warmer_side">Naranja: más cálido</string>
     <string name="chart_month_key_colours">Máxima y mínima de cada día, con el color según su distancia de lo normal.</string>
     <string name="chart_month_key_frames">Marco continuo: hoy. Discontinuo: pronóstico.</string>
-    <string name="chart_scores_question">¿Cuánto se desviaba aquí, en promedio, la temperatura pronosticada para el día siguiente?</string>
+    <string name="chart_scores_question">¿Cuánto falló aquí, en promedio, el pronóstico de temperatura para el día siguiente?</string>
     <string name="chart_last_days">Últimos %1$d días</string>
     <string name="chart_name_and_value">%1$s: %2$s</string>
     <string name="chart_scores_closest">%1$s fue el que más se acercó en los últimos %2$d días.</string>

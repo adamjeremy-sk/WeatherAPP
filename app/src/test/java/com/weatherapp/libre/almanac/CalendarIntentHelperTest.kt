@@ -99,7 +99,7 @@ class CalendarIntentHelperTest {
     fun theDescriptionNamesTheLeadTimeThatWasSetInFrench() {
         assertEquals(
             listOf("0 minute", "1 minute", "45 minutes", "1 heure", "90 minutes", "2 heures", "12 heures", "24 heures", "48 heures", "72 heures"),
-            leadTimes(0, 1, 45, 60, 90, 120, 720, 1440, 2880, 4320, before = "Rappel suggéré : ", after = " avant l'événement.")
+            leadTimes(0, 1, 45, 60, 90, 120, 720, 1440, 2880, 4320, before = "Rappel suggéré\u00a0: ", after = " avant l'événement.")
         )
     }
 }

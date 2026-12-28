@@ -154,7 +154,7 @@
     <string name="hourly_data_ends">Data per jam model ini berakhir di sini</string>
     <string name="header_forecast_from">Prakiraan dari %1$s</string>
     <string name="label_forecast_for">Prakiraan untuk %1$s</string>
-    <string name="btn_play_day">Putar satu hari</string>
+    <string name="btn_play_day">Tayangkan satu hari</string>
     <string name="btn_pause">Jeda</string>
     <string name="cd_day_bar">24 jam ke depan</string>
     <string name="title_current_moon_phase">Fase Bulan saat ini</string>
@@ -692,15 +692,15 @@
     <string name="chart_no_rain">Tidak ada hujan atau salju pada jam-jam ini</string>
     <string name="chart_rain_not_known">Hujan dan salju pada jam-jam ini tidak diketahui</string>
     <string name="chart_key_happened">Terukur</string>
-    <string name="chart_key_before">Prakiraan (sebelumnya)</string>
+    <string name="chart_key_before">Prakiraan sehari sebelumnya</string>
     <string name="chart_part_forecast">Prakiraan</string>
     <string name="chart_key_of_model">Jam yang telah lewat menurut model (%1$s)</string>
     <string name="chart_part_past">Jam yang telah lewat</string>
     <string name="chart_key_gusts">Embusan</string>
-    <string name="chart_tap_hint">Ketuk grafik untuk melihat jam mana pun.</string>
+    <string name="chart_tap_hint">Ketuk grafik untuk melihat nilai pada jam mana pun.</string>
     <string name="chart_it_was">Terukur: %1$s</string>
     <string name="chart_forecast">Prakiraan: %1$s</string>
-    <string name="chart_forecast_before">Prakiraan (sebelumnya): %1$s</string>
+    <string name="chart_forecast_before">Prakiraan sehari sebelumnya: %1$s</string>
     <string name="chart_model_says">Menurut model: %1$s</string>
     <string name="chart_chance">Peluang %1$d%%</string>
     <string name="chart_no_value">Tidak ada nilai untuk jam ini</string>
@@ -788,7 +788,7 @@
     <string name="chart_warmer_side">Oranye: lebih hangat</string>
     <string name="chart_month_key_colours">Suhu tertinggi dan terendah tiap hari, diwarnai menurut selisihnya dari normal.</string>
     <string name="chart_month_key_frames">Bingkai penuh: hari ini. Putus-putus: prakiraan.</string>
-    <string name="chart_scores_question">Seberapa jauh rata-rata selisih suhu yang diprakirakan untuk hari berikutnya di sini?</string>
+    <string name="chart_scores_question">Rata-rata, seberapa jauh prakiraan suhu untuk hari berikutnya meleset di sini?</string>
     <string name="chart_last_days">%1$d hari terakhir</string>
     <string name="chart_name_and_value">%1$s: %2$s</string>
     <string name="chart_scores_closest">%1$s paling mendekati dalam %2$d hari terakhir.</string>

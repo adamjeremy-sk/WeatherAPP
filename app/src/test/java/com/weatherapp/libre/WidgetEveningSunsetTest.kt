@@ -77,11 +77,11 @@ class WidgetEveningSunsetTest {
             if (layout == R.layout.widget_layout_2x1) continue // It shows arrows for the Moon.
             val rise = widget.findViewById<TextView>(R.id.tv_widget_moonrise).text.toString()
             val set = widget.findViewById<TextView>(R.id.tv_widget_moonset).text.toString()
-            assertTrue(rise, rise.startsWith("Lever de lune : "))
-            assertTrue(set, set.startsWith("Coucher de lune : "))
+            assertTrue(rise, rise.startsWith("Lever de lune\u00a0: "))
+            assertTrue(set, set.startsWith("Coucher de lune\u00a0: "))
             if (layout != R.layout.widget_layout_4x2) continue
             val timings = widget.findViewById<TextView>(R.id.tv_widget_lunar_timings).text.toString()
-            assertTrue(timings, timings.startsWith("Transit : ") && "  •  Nadir : " in timings)
+            assertTrue(timings, timings.startsWith("Transit\u00a0: ") && "  •  Nadir\u00a0: " in timings)
         }
     }
 

@@ -7,7 +7,7 @@ WeatherAPP Libre : heure dorée
 Votre météo sur un globe vivant : heure dorée, ciel noir et aucun pistage.
 
 ## Full description
-Ouvrez WeatherAPP Libre : voici la Terre, avec votre lieu au centre. Du côté éclairé, il fait jour en ce moment même. Du côté de la nuit, les villes brillent. Le Soleil et la Lune sont là où ils se trouvent à l’instant.
+Ouvrez WeatherAPP Libre : voici la Terre, avec votre lieu au centre. Du côté éclairé, il fait jour. Du côté de la nuit, les villes brillent. Le Soleil et la Lune apparaissent là où ils se trouvent en ce moment même.
 
 Touchez « Dérouler la journée » et les 24 prochaines heures défilent en 20 secondes. La lumière glisse sur le globe, et la température et le ciel changent avec elle, heure par heure.
 
@@ -35,7 +35,7 @@ POUR LA PÊCHE ET LA CHASSE
 • Les périodes solunaires traditionnelles de chaque jour, majeures et mineures.
 
 ALERTES OFFICIELLES
-Si vous les activez, vous recevez les alertes officielles pour les pays européens de MeteoAlarm, le Canada (Environnement Canada) et les États-Unis (National Weather Service), dans les mots mêmes de ceux qui les ont émises. L’appli n’invente jamais d’alerte. En cas de temps dangereux, suivez aussi les consignes des autorités locales.
+Si vous les activez, vous recevez les alertes officielles pour les pays européens de MeteoAlarm, le Canada (Environnement Canada) et les États-Unis (National Weather Service), dans les termes mêmes de ceux qui les ont émises. L’appli n’invente jamais d’alerte. En cas de temps dangereux, suivez aussi les consignes des autorités locales.
 
 RIEN QU’À VOUS
 • Pas de publicité, pas de compte, pas d’outils d’analyse.

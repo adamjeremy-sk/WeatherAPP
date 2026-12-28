@@ -97,12 +97,12 @@ class AlertTextLocaleTest {
         val notification = posted(alert())
 
         assertEquals(
-            "Orage en vigueur pour Ottawa-Centre\n\nConsignes :\nRestez à l'abri\n\nRégion : Ottawa-Centre\n" +
-                "Expire : mer. 31 déc. • 18:00 CST\n" +
-                "Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)",
+            "Orage en vigueur pour Ottawa-Centre\n\nConsignes\u00a0:\nRestez à l'abri\n\nRégion\u00a0: Ottawa-Centre\n" +
+                "Expire\u00a0: mer. 31 déc. • 18:00 CST\n" +
+                "Source\u00a0: Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)",
             notification.bigText()
         )
-        assertEquals(2, notification.bigText().split("Source :").size)
+        assertEquals(2, notification.bigText().split("Source\u00a0:").size)
         assertEquals("Orage en vigueur", notification.summary())
         assertEquals("🚨 Orage", notification.title())
     }
@@ -115,8 +115,8 @@ class AlertTextLocaleTest {
         )
 
         assertEquals(
-            "Orage en vigueur pour Ottawa-Centre\n\nDescription :\nFortes pluies\n\nRégion : Ottawa-Centre\n" +
-                "En vigueur jusqu'à nouvel ordre\nSource : MeteoAlarm (UE)",
+            "Orage en vigueur pour Ottawa-Centre\n\nDescription\u00a0:\nFortes pluies\n\nRégion\u00a0: Ottawa-Centre\n" +
+                "En vigueur jusqu'à nouvel ordre\nSource\u00a0: MeteoAlarm (UE)",
             notification.bigText()
         )
         assertEquals("TEST — Orage", notification.title())
@@ -167,7 +167,7 @@ class AlertTextLocaleTest {
         assertEquals("🚨 2 ALERTES MÉTÉO EN VIGUEUR", banner.tvAlertHeaderTitle.text.toString())
         assertEquals("Touchez pour voir les détails", banner.tvAlertHeadline.text.toString())
         assertEquals(
-            "Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)", banner.tvAlertSource.text.toString()
+            "Source\u00a0: Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)", banner.tvAlertSource.text.toString()
         )
     }
 
@@ -200,7 +200,7 @@ class AlertTextLocaleTest {
     @Test
     @Config(qualifiers = "fr")
     fun frenchBanner_showsTheAreaAndBothTimes() = assertEquals(
-        "Région : Ottawa-Centre\nÉmis : mar. 30 déc. • 09:30 • Expire : mer. 31 déc. • 18:00 CST",
+        "Région\u00a0: Ottawa-Centre\nÉmis\u00a0: mar. 30 déc. • 09:30 • Expire\u00a0: mer. 31 déc. • 18:00 CST",
         banner(alert()).tvAlertDetails.text.toString()
     )
 
@@ -214,7 +214,7 @@ class AlertTextLocaleTest {
     @Test
     @Config(qualifiers = "fr")
     fun frenchBanner_withoutAnExpirySaysSoInWordsOfItsOwn() = assertEquals(
-        "Région : Ottawa-Centre\nÉmis : mar. 30 déc. • 09:30 • En vigueur jusqu'à nouvel ordre",
+        "Région\u00a0: Ottawa-Centre\nÉmis\u00a0: mar. 30 déc. • 09:30 • En vigueur jusqu'à nouvel ordre",
         banner(alert(expires = null)).tvAlertDetails.text.toString()
     )
 

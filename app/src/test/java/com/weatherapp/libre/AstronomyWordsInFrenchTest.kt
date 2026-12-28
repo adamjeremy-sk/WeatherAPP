@@ -135,7 +135,7 @@ class AstronomyWordsInFrenchTest {
 
     @Test
     fun theNextPhaseIsNamedInFrench() {
-        assertEquals("Prochaine phase : Pleine lune (dans 3 jours)", nextPhase())
+        assertEquals("Prochaine phase\u00a0: Pleine lune (dans 3 jours)", nextPhase())
     }
 
     @Test
