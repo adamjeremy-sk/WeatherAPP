@@ -1,6 +1,6 @@
 # 0.11.0: the texts that still need Adam's yes (2026-12-27, night)
 
-**Approved by Adam as sent, 2026-12-27 22:00.** The video goes to his channel: https://www.youtube.com/channel/UC-u9mloPRztLIw3N67JGpcA
+**Approved by Adam as sent, 2026-12-27 22:00.** Changed after that, because he wanted another place for the charts (22:40): the two sentences that say how to open them. The video goes to his channel: https://www.youtube.com/channel/UC-u9mloPRztLIw3N67JGpcA
 
 Only what is new or changed since his yes of 16:27. The release date becomes the day of publishing. "Before" is what stands there today, or what he approved at 16:27.
 
@@ -23,7 +23,7 @@ Gone: "The current weather opens and closes too, independently of the other sect
 
 ### Charts (new part, after "Main page")
 
-> - A new screen, turned sideways to use the full width of your phone. Open it from the small chart in the hourly or the 7-day forecast.
+> - A new screen, turned sideways to use the full width of your phone. Open it with the row **Charts** on the main page.
 > - **Hours:** yesterday, today and tomorrow. You see what was measured beside what had been forecast the day before. Tap any hour to read it in words.
 > - **Days:** the past week and the days ahead, with the normal values for the time of year and the warmest and coldest since 1996.
 > - **Month:** a calendar that colours each day by how far it was from normal.
@@ -52,7 +52,7 @@ Gone: "The current weather opens and closes too, independently of the other sect
 
 ### New in section 3, "Charts"
 
-> Open the **Hourly Forecast** or the **7-Day Forecast** and tap the small chart at its top. The charts open on a screen of their own, turned sideways.
+> Tap the row **Charts** on the main page. The charts open on a screen of their own, turned sideways.
 >
 > - **Hours:** The solid line is what a weather station measured. The thin dotted line is what had been forecast for the same hours one day earlier. The dashed line is the forecast.
 > - **Days:** High and low of the past week and of the days ahead. The grey band shows the normal values, and the short marks the warmest and the coldest since 1996.
