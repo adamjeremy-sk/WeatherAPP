@@ -190,7 +190,8 @@ class FakeMeteoGate(private val nowMillis: () -> Long, private val pageSize: Int
         identifier: String = "cap.$id",
         onsetMillis: Long? = null,
         sender: String = "sender@test",
-        hasExpiry: Boolean = true
+        hasExpiry: Boolean = true,
+        senderName: String? = null
     ) {
         val messageLink = "https://files.test/warnings/$id.json"
         val shapeLink = "https://files.test/features/$id-$area.geojson"
@@ -227,6 +228,7 @@ class FakeMeteoGate(private val nowMillis: () -> Long, private val pageSize: Int
                     language = language,
                     event = "Wind ($language)",
                     headline = "Warning $identifier",
+                    senderName = senderName,
                     onset = onsetMillis?.let { Instant.ofEpochMilli(it).toString() },
                     expires = if (hasExpiry) Instant.ofEpochMilli(expiresMillis).toString() else null,
                     parameter = listOf(MeteoGateCapParameter("awareness_level", level)) +

@@ -566,6 +566,8 @@
     <string name="alert_in_effect_until_further_notice">Berlaku hingga pemberitahuan lebih lanjut</string>
     <string name="alert_label_issued_expires">Diterbitkan: %1$s • Berlaku hingga: %2$s</string>
     <string name="alert_label_issued_no_end">Diterbitkan: %1$s • Berlaku hingga pemberitahuan lebih lanjut</string>
+    <string name="alert_label_issued">Issued: %1$s</string>
+    <string name="alert_label_issued_by">Issued by: %1$s</string>
     <string name="alert_in_effect_for">%1$s berlaku untuk %2$s</string>
     <string name="alert_in_effect">%1$s berlaku</string>
     <string name="alert_event_unnamed">Peringatan cuaca</string>
@@ -577,6 +579,7 @@
     <string name="alert_banner_multiple_sources">Beberapa sumber peringatan</string>
     <string name="alert_details_title">Peringatan cuaca aktif</string>
     <string name="cd_dismiss_alert">Tutup: %1$s</string>
+    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Merah</string>

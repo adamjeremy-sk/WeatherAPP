@@ -125,6 +125,17 @@ class EveryScreenPictureTest {
         }
     }
 
+    /** At full size: a Canadian warning and a European one. */
+    @Test
+    fun theWarnings() {
+        for ((language, letters) in listOf("en" to 1f, "fr" to 1f, "en" to 2f)) {
+            Look(language, letters).set()
+            open(LocationPreferences.THEME_LIGHT).second.visit({ it == "warning-details" }) { _, root ->
+                save("warnings-$language-x${letters.toInt()}", draw(root, BoutiqueThemeEngine.LIGHT_PALETTE.background))
+            }
+        }
+    }
+
     @Test
     fun everythingInEnglish() = everything("all-en", LocationPreferences.THEME_CREMA)
 

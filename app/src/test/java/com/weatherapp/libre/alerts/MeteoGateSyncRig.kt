@@ -72,12 +72,13 @@ class MeteoGateSyncRig(
         msgType: String = "Alert",
         days: IntRange = 1..2,
         sender: String = "sender@test",
-        area: Int = 0
+        area: Int = 0,
+        senderName: String? = null
     ) {
         // Listed although it starts in 2099: the days only say how the warnings follow each other.
         service.alwaysActive += id
         service.addWarning(
-            id, sentMillis, shape = shape, level = level, type = type, msgType = msgType, area = area, sender = sender,
+            id, sentMillis, shape = shape, level = level, type = type, msgType = msgType, area = area, sender = sender, senderName = senderName,
             references = references.joinToString(" ") { "sender@test,cap.$it,2026-12-14T19:00:00+00:00" }.ifEmpty { null },
             // GlobalAlertCache drops expired alerts by the real clock, so everything expires in 2099.
             onsetMillis = day(days.first), expiresMillis = day(days.last)

@@ -2,16 +2,26 @@
 package com.weatherapp.libre.alerts
 
 import android.app.Dialog
+import android.content.ActivityNotFoundException
+import android.content.Intent
 import android.content.SharedPreferences
 import android.content.res.ColorStateList
+import android.net.Uri
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.URLSpan
 import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.R
+import com.weatherapp.libre.UrlConfig
 import com.weatherapp.libre.alerts.cache.GlobalAlertCache
 import com.weatherapp.libre.databinding.DialogAlertDetailsBinding
 import com.weatherapp.libre.databinding.SectionAlertBannerBinding
+import com.weatherapp.libre.databinding.SectionMeteoalarmNoteBinding
 import com.weatherapp.libre.settings.getAaaTitleColor
 import com.weatherapp.theme.BoutiqueThemeEngine
 import com.weatherapp.theme.ColorPalette
@@ -86,7 +96,7 @@ class AlertDetailsScreen(
 
         card.tvAlertHeaderTitle.text = alert.title
         card.tvAlertHeadline.text = alert.headline
-        card.tvAlertSource.text = alert.source
+        card.tvAlertSource.text = listOfNotNull(alert.source, alert.issuer).joinToString("\n")
 
         val instructions = alert.instruction?.takeIf { it.isNotBlank() }?.let { "${activity.getString(R.string.alert_label_instructions)}\n$it" }
         val description = alert.description?.takeIf { it.isNotBlank() }?.let { "${activity.getString(R.string.alert_label_description)}\n$it" }
@@ -94,12 +104,39 @@ class AlertDetailsScreen(
         card.tvAlertInstructions.text = body
         card.tvAlertInstructions.visibility = if (body.isEmpty()) View.GONE else View.VISIBLE
 
-        val details = listOfNotNull(alert.area, alert.times ?: alert.expiry).joinToString("\n")
+        val details = listOfNotNull(alert.area, alert.times ?: alert.issuedOnly ?: alert.expiry).joinToString("\n")
         card.tvAlertDetails.text = details
         card.tvAlertDetails.visibility = if (details.isEmpty()) View.GONE else View.VISIBLE
 
+        if (alert.isFromMeteoAlarm) addMeteoAlarmNote(card, open.palette)
+
         card.btnDismissAlert.contentDescription = activity.getString(R.string.cd_dismiss_alert, alert.event)
         card.btnDismissAlert.setOnClickListener { onDismissAlert(alert.id) }
+    }
+
+    /** What MeteoAlarm's terms ask for under its warnings: its disclaimer, with the address of its website as a link. */
+    private fun addMeteoAlarmNote(card: SectionAlertBannerBinding, palette: ColorPalette) {
+        val note = SectionMeteoalarmNoteBinding.inflate(activity.layoutInflater, card.tvAlertSource.parent as ViewGroup, true)
+        note.tvMeteoAlarmNoteTitle.setTextColor(palette.textSecondary)
+        note.tvMeteoAlarmNote.setTextColor(palette.textSecondary)
+        note.tvMeteoAlarmNote.setLinkTextColor(palette.textPrimary)
+
+        val text = SpannableString(activity.getString(R.string.meteoalarm_disclaimer))
+        val address = Uri.parse(UrlConfig.URL_METEOALARM).host.orEmpty()
+        for (found in Regex.fromLiteral(address).findAll(text)) {
+            text.setSpan(URLSpan(UrlConfig.URL_METEOALARM), found.range.first, found.range.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        note.tvMeteoAlarmNote.text = text
+        // The whole text, not only the address: a line of small letters is too low to be touched.
+        note.tvMeteoAlarmNote.setOnClickListener { openMeteoAlarm() }
+    }
+
+    private fun openMeteoAlarm() {
+        try {
+            activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UrlConfig.URL_METEOALARM)))
+        } catch (e: ActivityNotFoundException) {
+            Toast.makeText(activity, activity.getString(R.string.toast_could_not_open_browser), Toast.LENGTH_SHORT).show()
+        }
     }
 
     /** Listens to the stored warnings from its opening to its closing. */

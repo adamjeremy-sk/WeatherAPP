@@ -22,7 +22,9 @@ data class UnifiedAlert(
     val isTest: Boolean = false,
     val chainKey: String? = null,
     /** Shown in the app only and never as a notification, such as an advisory of the NWS; false in entries older than the field. */
-    val isQuiet: Boolean = false
+    val isQuiet: Boolean = false,
+    /** The service that issued a warning of MeteoAlarm, in its own words; null for the others, without one, and in entries older than the field. */
+    val senderName: String? = null
 )
 
 @Keep

@@ -769,6 +769,10 @@
     <string name="alert_label_issued_expires">Issued: %1$s • Expires: %2$s</string>
     <!-- The same for a warning whose end is not known yet. %1$s is a date with a time. -->
     <string name="alert_label_issued_no_end">Issued: %1$s • In effect until further notice</string>
+    <!-- The same where the end cannot be read. %1$s is a date with a time. -->
+    <string name="alert_label_issued">Issued: %1$s</string>
+    <!-- %1$s is the name of the national weather service that issued a European warning, in its own words. -->
+    <string name="alert_label_issued_by">Issued by: %1$s</string>
     <!-- %1$s is the name of a warning in the words of the weather service, often English; %2$s one or more names of places. Neither can be changed: write the sentence so that both can stay in their basic form, with a colon if need be. -->
     <string name="alert_in_effect_for">%1$s in effect for %2$s</string>
     <!-- As the text before, without the place. -->
@@ -788,6 +792,10 @@
     <string name="alert_details_title">Active Weather Alerts</string>
     <!-- %1$s is the name of a warning. -->
     <string name="cd_dismiss_alert">Dismiss: %1$s</string>
+    <!-- The line above a note in English that MeteoAlarm, the European warning service, wants under its warnings. -->
+    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
+    <!-- Not translated: MeteoAlarm's terms (section 5, last updated 15/03/2024) ask for this disclaimer word for word. Do not change it. -->
+    <string name="meteoalarm_disclaimer" translatable="false">Time delays between this website and the www.meteoalarm.org website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to www.meteoalarm.org.</string>
 
     <!-- Severity of an alert in the alert log -->
     <!-- How serious a warning is, by the colour that the service gives it. -->

@@ -160,7 +160,8 @@ class EveryScreen(private val screen: MainScreenHarness) {
 
     private fun dialogs(): List<Pair<String, () -> Unit>> = listOf(
         "warning-details" to {
-            GlobalAlertCache.writeAlertsForLocation(screen.app, edmonton, listOf(warning("a")))
+            // One of each kind: under a European one stands more.
+            GlobalAlertCache.writeAlertsForLocation(screen.app, edmonton, listOf(warning("a"), warning("b").copy(source = AlertSource.METEOALARM, senderName = "Meteorologisk Institutt")))
             screen.preferences.saveAlertConsentState(LocationPreferences.ALERT_CONSENT_OPT_IN)
             main.weatherDisplayManager.updateAlertBanner()
             main.binding.layoutAlertBanner.root.performClick()

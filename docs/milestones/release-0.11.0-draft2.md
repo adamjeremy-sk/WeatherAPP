@@ -58,3 +58,7 @@ Before: "The screens, the widgets and the notifications are available in English
 
 ## 7. Google Play listing
 If the text names the languages or the features of the main page, the same as above. For readers of the new languages: official warnings exist for Canada, the United States and the European countries of MeteoAlarm; there are none for Russia, Indonesia, Brazil and most of Latin America.
+
+## Added 2026-12-27, evening: licences page, section 3.2 (R7.10), not approved yet
+Takes the place of "Delays and discrepancies may exist; always refer to official national sources for critical safety information.":
+> **Note from MeteoAlarm:** Time delays between this website and the [www.meteoalarm.org](https://www.meteoalarm.org/) website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to [www.meteoalarm.org](https://www.meteoalarm.org/).

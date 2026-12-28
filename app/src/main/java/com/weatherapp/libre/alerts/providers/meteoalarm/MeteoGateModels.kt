@@ -80,6 +80,7 @@ data class MeteoGateCapInfo(
     @SerializedName("language") val language: String? = null,
     @SerializedName("event") val event: String? = null,
     @SerializedName("headline") val headline: String? = null,
+    @SerializedName("senderName") val senderName: String? = null,
     @SerializedName("severity") val severity: String? = null,
     @SerializedName("onset") val onset: String? = null,
     @SerializedName("expires") val expires: String? = null,

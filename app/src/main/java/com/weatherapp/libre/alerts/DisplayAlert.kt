@@ -32,8 +32,14 @@ data class DisplayAlert(
     val severity: AlertSeverity,
     val isEmergency: Boolean,
     val source: String,
+    /** MeteoAlarm asks for a note and a link under its warnings. */
+    val isFromMeteoAlarm: Boolean,
+    /** The service that issued a warning of MeteoAlarm; null for the others, and when it is not known. */
+    val issuer: String?,
     /** When it was issued and when it expires; null when one of the two cannot be told. */
     val times: String?,
+    /** When it was issued, for a warning from MeteoAlarm whose end cannot be read; null for all others. */
+    val issuedOnly: String?,
     /** When it expires, or null when that cannot be told. */
     val expiry: String?,
     /** How serious it is: more than its [severity] for an emergency. */
@@ -87,11 +93,15 @@ data class DisplayAlert(
                     AlertSource.NWS -> context.getString(R.string.source_nws)
                     else -> alert.source.name
                 },
+                isFromMeteoAlarm = alert.source == AlertSource.METEOALARM,
+                issuer = alert.senderName?.takeIf { alert.source == AlertSource.METEOALARM }?.let { context.getString(R.string.alert_label_issued_by, it) },
                 times = when {
                     issued == null -> null
                     alert.expires == null -> context.getString(R.string.alert_label_issued_no_end, issued)
                     else -> expires?.let { context.getString(R.string.alert_label_issued_expires, issued, it) }
                 },
+                issuedOnly = issued?.takeIf { alert.source == AlertSource.METEOALARM && alert.expires != null && expires == null }
+                    ?.let { context.getString(R.string.alert_label_issued, it) },
                 // "Until further notice" is for an alert that has no expiry at all.
                 expiry = if (alert.expires == null) {
                     context.getString(R.string.alert_in_effect_until_further_notice)

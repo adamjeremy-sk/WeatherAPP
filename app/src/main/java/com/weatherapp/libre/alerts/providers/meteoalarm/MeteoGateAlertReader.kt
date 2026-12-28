@@ -9,6 +9,8 @@ import com.weatherapp.libre.alerts.models.UnifiedAlert
 
 object MeteoGateAlertReader {
 
+    private const val LONGEST_SENDER_NAME = 120
+
     /**
      * The alert of [message] at [location], which [areas] hold, from the block that [MeteoGateInfoChoice] picks. Null for a
      * green warning, one of unknown level, and one that expired by [nowMillis], unless it is a Cancel. [isEnded] is for a
@@ -48,8 +50,17 @@ object MeteoGateAlertReader {
             msgType = message.msgType ?: "Alert",
             references = MeteoGateReplacements.referencedIds(message.references),
             sent = message.sent,
-            isTest = false
+            isTest = false,
+            senderName = info.senderName?.trim()?.takeIf { it.isNotEmpty() }?.let(::cutAtAWord)
         )
+    }
+
+    /** [name] as it is, or up to its last whole word and "…" when it is longer than [LONGEST_SENDER_NAME]. */
+    private fun cutAtAWord(name: String): String {
+        if (name.length <= LONGEST_SENDER_NAME) return name
+        val room = LONGEST_SENDER_NAME - 1
+        val start = name.take(room)
+        return (if (name[room].isWhitespace()) start else start.substringBeforeLast(' ')).trimEnd() + "…"
     }
 
     /** The name of the area numbered [index], or of the only area; never that of another area. */

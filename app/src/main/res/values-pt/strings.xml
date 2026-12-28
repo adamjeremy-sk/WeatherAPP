@@ -574,6 +574,8 @@
     <string name="alert_in_effect_until_further_notice">Em vigor até segunda ordem</string>
     <string name="alert_label_issued_expires">Emissão: %1$s • Em vigor até: %2$s</string>
     <string name="alert_label_issued_no_end">Emissão: %1$s • Em vigor até segunda ordem</string>
+    <string name="alert_label_issued">Issued: %1$s</string>
+    <string name="alert_label_issued_by">Issued by: %1$s</string>
     <string name="alert_in_effect_for">%1$s em vigor para %2$s</string>
     <string name="alert_in_effect">%1$s em vigor</string>
     <string name="alert_event_unnamed">Alerta meteorológico</string>
@@ -587,6 +589,7 @@
     <string name="alert_banner_multiple_sources">Várias fontes de alertas</string>
     <string name="alert_details_title">Alertas meteorológicos ativos</string>
     <string name="cd_dismiss_alert">Dispensar: %1$s</string>
+    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Vermelho</string>

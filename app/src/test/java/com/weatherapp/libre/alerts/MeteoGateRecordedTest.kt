@@ -99,6 +99,17 @@ class MeteoGateRecordedTest {
         assertEquals("Haute-Savoie", avalanches("fr").areaDesc)
     }
 
+    /** In the words of the message, whose Norwegian and English blocks name the service differently. */
+    @Test
+    fun theServiceThatIssuedAWarningIsNamed() {
+        val honningsvag = place("Honningsvag", "NO", 70.9821, 25.9704)
+
+        assertEquals(setOf("METEO-FRANCE"), alertsAt(annecy, "fr").map { it.senderName }.toSet())
+        assertEquals(listOf("Meteorologisk Institutt"), alertsAt(honningsvag, "nb").map { it.senderName })
+        assertEquals(listOf("MET Norway"), alertsAt(honningsvag, "de").map { it.senderName })
+        assertEquals(setOf("Hnms Forecaster"), alertsAt(place("Mytilene", "GR", 39.11, 26.5547)).map { it.senderName }.toSet())
+    }
+
     // MeteoAlarm tags Norwegian "no"; a phone set to Norwegian says "nb" or "nn".
     @Test
     fun norwegianPhoneGetsNorwegianTexts() {

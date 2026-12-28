@@ -570,6 +570,8 @@
     <string name="alert_in_effect_until_further_notice">Gültig bis auf Weiteres</string>
     <string name="alert_label_issued_expires">Ausgegeben: %1$s • Gültig bis: %2$s</string>
     <string name="alert_label_issued_no_end">Ausgegeben: %1$s • Gültig bis auf Weiteres</string>
+    <string name="alert_label_issued">Issued: %1$s</string>
+    <string name="alert_label_issued_by">Issued by: %1$s</string>
     <string name="alert_in_effect_for">%1$s gültig für %2$s</string>
     <string name="alert_in_effect">Derzeit gültig: %1$s</string>
     <string name="alert_event_unnamed">Wetterwarnmeldung</string>
@@ -582,6 +584,7 @@
     <string name="alert_banner_multiple_sources">Warnmeldungen mehrerer Quellen</string>
     <string name="alert_details_title">Aktive Wetterwarnmeldungen</string>
     <string name="cd_dismiss_alert">Ausblenden: %1$s</string>
+    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Rot</string>
