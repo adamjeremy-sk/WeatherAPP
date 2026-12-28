@@ -1,4 +1,6 @@
 # 0.11.0, second part: public texts for Adam (2026-12-27)
+
+**To change before the release (Adam, 2026-12-27 18:27): the current weather no longer opens and closes. Every sentence below that says so goes (changelog, manual, roadmap).**
 Only what changes. "Before" stands where a sentence is replaced. The release date becomes the day of publishing.
 
 ## 1. Changelog (`changelog.md`, `docs/changelog.txt`)
