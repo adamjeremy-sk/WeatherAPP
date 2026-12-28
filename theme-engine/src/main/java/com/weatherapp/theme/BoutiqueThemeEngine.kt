@@ -26,7 +26,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#0369A1"),
-        globe = GlobePalettes.LIGHT
+        globe = GlobePalettes.LIGHT,
+        chart = ChartPalettes.LIGHT
     )
 
     val DARK_PALETTE = ColorPalette(
@@ -47,7 +48,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#FF9900"),
         alertModerate = Color.parseColor("#FFCC00"),
         alertMinor = Color.parseColor("#38BDF8"),
-        globe = GlobePalettes.DARK
+        globe = GlobePalettes.DARK,
+        chart = ChartPalettes.DARK
     )
 
     val CREMA_PALETTE = ColorPalette(
@@ -68,7 +70,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#0369A1"),
-        globe = GlobePalettes.CREMA
+        globe = GlobePalettes.CREMA,
+        chart = ChartPalettes.CREMA
     )
 
     val CHARCOAL_PALETTE = ColorPalette(
@@ -91,7 +94,8 @@ object BoutiqueThemeEngine {
         alertMinor = Color.parseColor("#64B5F6"),
         precipitation = Color.parseColor("#4FC3F7"),
         precipitationBg = Color.parseColor("#01579B"),
-        globe = GlobePalettes.CHARCOAL
+        globe = GlobePalettes.CHARCOAL,
+        chart = ChartPalettes.CHARCOAL
     )
 
     val COBALT_PALETTE = ColorPalette(
@@ -114,7 +118,8 @@ object BoutiqueThemeEngine {
         alertMinor = Color.parseColor("#38BDF8"),
         precipitation = Color.parseColor("#4FC3F7"),
         precipitationBg = Color.parseColor("#01579B"),
-        globe = GlobePalettes.COBALT
+        globe = GlobePalettes.COBALT,
+        chart = ChartPalettes.COBALT
     )
 
     val JADE_PALETTE = ColorPalette(
@@ -137,7 +142,8 @@ object BoutiqueThemeEngine {
         alertMinor = Color.parseColor("#2DD4BF"),
         precipitation = Color.parseColor("#4FC3F7"),
         precipitationBg = Color.parseColor("#01579B"),
-        globe = GlobePalettes.JADE
+        globe = GlobePalettes.JADE,
+        chart = ChartPalettes.JADE
     )
 
     val AURORA_PALETTE = ColorPalette(
@@ -160,7 +166,8 @@ object BoutiqueThemeEngine {
         alertMinor = Color.parseColor("#818CF8"),
         precipitation = Color.parseColor("#4FC3F7"),
         precipitationBg = Color.parseColor("#01579B"),
-        globe = GlobePalettes.AURORA
+        globe = GlobePalettes.AURORA,
+        chart = ChartPalettes.AURORA
     )
 
     val TERRACOTTA_PALETTE = ColorPalette(
@@ -181,7 +188,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#0369A1"),
-        globe = GlobePalettes.TERRACOTTA
+        globe = GlobePalettes.TERRACOTTA,
+        chart = ChartPalettes.TERRACOTTA
     )
 
     val FROST_PALETTE = ColorPalette(
@@ -202,7 +210,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#034078"),
-        globe = GlobePalettes.FROST
+        globe = GlobePalettes.FROST,
+        chart = ChartPalettes.FROST
     )
 
     val ORANGE_GROVE_PALETTE = ColorPalette(
@@ -223,7 +232,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#0369A1"),
-        globe = GlobePalettes.ORANGE_GROVE
+        globe = GlobePalettes.ORANGE_GROVE,
+        chart = ChartPalettes.ORANGE_GROVE
     )
 
     val FRUTIGER_AERO_PALETTE = ColorPalette(
@@ -244,7 +254,8 @@ object BoutiqueThemeEngine {
         alertSevere = Color.parseColor("#C2410C"),
         alertModerate = Color.parseColor("#92400E"),
         alertMinor = Color.parseColor("#00C4B0"),
-        globe = GlobePalettes.FRUTIGER_AERO
+        globe = GlobePalettes.FRUTIGER_AERO,
+        chart = ChartPalettes.FRUTIGER_AERO
     )
 
     val HARDY_HERON_PALETTE = ColorPalette(
@@ -267,7 +278,8 @@ object BoutiqueThemeEngine {
         alertMinor = Color.parseColor("#4EA8DE"),
         precipitation = Color.parseColor("#4FC3F7"),
         precipitationBg = Color.parseColor("#01579B"),
-        globe = GlobePalettes.HARDY_HERON
+        globe = GlobePalettes.HARDY_HERON,
+        chart = ChartPalettes.HARDY_HERON
     )
 
     fun getPalette(isDarkMode: Boolean): ColorPalette {

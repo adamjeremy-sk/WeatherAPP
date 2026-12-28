@@ -35,7 +35,7 @@ class MonthTest {
     @Test
     fun aCanadianMonthIsItsClimateStationsFinishedDays() = runBlocking {
         val values = month(regina, december).value()
-        assertEquals("REGINA INTL", (values.source as PastSource.Thermometer).stationName)
+        assertEquals("Regina International", (values.source as PastSource.Thermometer).stationName)
         // The 1st to yesterday.
         assertEquals((1..26).map(december::atDay), values.days.map { it.date })
         assertEquals(6.2, values.days.first().temperatureMax!!, 0.0)
@@ -47,7 +47,7 @@ class MonthTest {
     @Test
     fun aUsMonthIsTheClimateCentersDays() = runBlocking {
         val values = month(bismarck, november).value()
-        assertEquals("Bismarck Arpt", (values.source as PastSource.Thermometer).stationName)
+        assertEquals("Bismarck Airport", (values.source as PastSource.Thermometer).stationName)
         assertEquals(30, values.days.size)
         // 64 and 51 degrees Fahrenheit.
         assertEquals(17.777778, values.days.first().temperatureMax!!, 1e-5)

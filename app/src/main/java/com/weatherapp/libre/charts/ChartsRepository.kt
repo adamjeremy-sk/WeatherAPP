@@ -57,12 +57,12 @@ class ChartsRepository(
     private val months = MonthBooks(cache, store, source, { stations }, now)
 
     /** The coming days of [model] and its own values for the days that have passed. Asked again after an hour. */
-    suspend fun model(place: ChartPlace, model: ForecastModel): ChartPart<ModelSeries> = part {
+    suspend fun model(place: ChartPlace, model: ForecastModel): ChartPart<ModelSeries> = partOfDays {
         ChartPart.Loaded(series(place, model))
     }
 
     /** The last 7 full days and today so far: of a thermometer where one fits and has readings, else of the model. */
-    suspend fun happened(place: ChartPlace, model: ForecastModel): ChartPart<Happened> = part {
+    suspend fun happened(place: ChartPlace, model: ForecastModel): ChartPart<Happened> = partOfDays {
         val dates = fullDays(place, PAST_DAYS)
         val observed = readings.observed(place, dates + today(place))
         ChartPart.Loaded(if (observed == null) ofModel(place, model, dates) else ofThermometers(place, model, dates, observed))
@@ -111,16 +111,16 @@ class ChartsRepository(
     }
 
     /** What [model] forecast a day ahead for the last 7 days and today. An ensemble has no such record. */
-    suspend fun forecastBefore(place: ChartPlace, model: ForecastModel): ChartPart<List<HourValues>> = part {
-        if (model.isEnsemble) return@part ChartPart.NotAvailable
+    suspend fun forecastBefore(place: ChartPlace, model: ForecastModel): ChartPart<List<HourValues>> = partOfDays {
+        if (model.isEnsemble) return@partOfDays ChartPart.NotAvailable
         val today = today(place)
         ChartPart.Loaded(previous(place, model, fullDays(place, PAST_DAYS) + today))
     }
 
     /** How far off four models were here. Only against a thermometer: by its own values a model would grade itself. */
-    suspend fun scores(place: ChartPlace): ChartPart<Scores> = part {
+    suspend fun scores(place: ChartPlace): ChartPart<Scores> = partOfDays {
         val dates = fullDays(place, SCORE_DAYS)
-        val thermometers = readings.observed(place, dates) ?: return@part ChartPart.NotAvailable
+        val thermometers = readings.observed(place, dates) ?: return@partOfDays ChartPart.NotAvailable
         val observed = thermometers.hours.temperatures()
         // Named after the station of most hours.
         val station = if (thermometers.climateDates.size * 2 > dates.size) thermometers.climate else thermometers.airport
@@ -146,7 +146,7 @@ class ChartsRepository(
      * The finished days of [month], the running month or one of the 12 before. In Canada the climate station's, in the
      * United States the climate centers', else those of [model], which go back 92 days.
      */
-    suspend fun month(place: ChartPlace, month: YearMonth, model: ForecastModel): ChartPart<MonthValues> = part {
+    suspend fun month(place: ChartPlace, month: YearMonth, model: ForecastModel): ChartPart<MonthValues> = partOfDays {
         months.load(place, month, model)?.let { ChartPart.Loaded(it) } ?: ChartPart.NotAvailable
     }
 
@@ -200,6 +200,16 @@ class ChartsRepository(
             // An answer that is not what the service documents.
             failed(e)
         }
+    }
+
+    /** A [part] whose days are all kept by [cache]: when it fails, what is stored of it is given, with its age. */
+    private suspend fun <T> partOfDays(load: suspend () -> ChartPart<T>): ChartPart<T> {
+        val fresh = part(load)
+        if (fresh != ChartPart.Failed) return fresh
+        val storedOnly = StoredOnly()
+        val stored = withContext(storedOnly) { part(load) }
+        val asOf = storedOnly.asOf
+        return if (stored is ChartPart.Loaded && asOf != null) ChartPart.Stored(stored.value, asOf) else stored
     }
 
     private fun failed(e: Throwable): ChartPart<Nothing> {

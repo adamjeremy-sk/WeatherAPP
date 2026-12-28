@@ -27,6 +27,13 @@
             </intent-filter>
         </activity>
 
+        <!-- On its side on a phone; the screen itself lets a tablet go. It draws itself for every size, so a turn does not build it again. -->
+        <activity
+            android:name=".charts.screen.ChartsActivity"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
+            android:exported="false"
+            android:screenOrientation="userLandscape" />
+
         <receiver
             android:name=".WeatherWidgetProvider4x2"
             android:exported="true"

@@ -67,20 +67,20 @@ class Stations(private val all: List<Station>) {
         /** Lower than the lowest and higher than the highest airport; 9999 is a source's mark for "not known". */
         private val ELEVATIONS = -500..9000
 
-        /** A row with a position or height outside the ranges is left out: it would answer for a place it is not at. */
-        fun parse(text: String): Stations = Stations(
+        /** A row with a position or height outside the ranges is left out: it would answer for a place it is not at. So is one without a name. */
+        fun parse(text: String, names: StationNames = StationNames()): Stations = Stations(
             text.lineSequence().filter { it.isNotEmpty() }.mapNotNull { line ->
                 val cells = line.split('\t')
                 val station = Station(
                     StationKind.valueOf(cells[0]), cells[1], cells[2].toDouble(), cells[3].toDouble(),
-                    cells[4].toIntOrNull(), cells[5], cells.getOrElse(6) { "" }
+                    cells[4].toIntOrNull(), names.written(cells[5]), cells.getOrElse(6) { "" }.let { if (cells[0] == "R") names.written(it) else it }
                 )
                 station.takeIf {
-                    it.latitude in LATITUDES && it.longitude in LONGITUDES && (it.elevation == null || it.elevation in ELEVATIONS)
+                    it.name.isNotEmpty() && it.latitude in LATITUDES && it.longitude in LONGITUDES && (it.elevation == null || it.elevation in ELEVATIONS)
                 }
             }.toList()
         )
 
-        fun bundled(context: Context): Stations = context.assets.open(ASSET).use { parse(it.reader().readText()) }
+        fun bundled(context: Context): Stations = context.assets.open(ASSET).use { parse(it.reader().readText(), StationNames.of(context)) }
     }
 }

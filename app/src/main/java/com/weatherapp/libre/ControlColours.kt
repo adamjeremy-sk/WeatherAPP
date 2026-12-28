@@ -86,6 +86,14 @@ class ControlColours(private val palette: ColorPalette, private val ground: Int 
         button.rippleColor = ColorStateList.valueOf(ColorUtils.setAlphaComponent(palette.surfaceCard, RIPPLE))
     }
 
+    /** One of several buttons of which one is chosen: that one is filled. */
+    fun choice(button: MaterialButton) {
+        button.backgroundTintList = states(off = Color.TRANSPARENT, on = filled(palette.brandPrimary))
+        button.setTextColor(states(off = quietText, on = palette.surfaceCard))
+        button.strokeColor = states(quiet)
+        button.rippleColor = ColorStateList.valueOf(veil(RIPPLE))
+    }
+
     /** A small coloured label, as "Supermoon" or "TEST": [colour] is its ground. */
     fun badge(label: TextView, colour: Int) {
         label.setTextColor(palette.surfaceCard)

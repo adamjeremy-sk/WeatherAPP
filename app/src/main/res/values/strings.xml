@@ -938,4 +938,85 @@
     <!-- %2$s is a time. -->
     <string name="fact_moon_today">%1$s today, %2$s</string>
     <string name="cd_fact_moon_today">next phase: %1$s today at %2$s</string>
+
+    <!-- The charts screen: a chart of the hours of one place, on its side. -->
+    <!-- The button that opens the charts, beside a small chart of the next two days. -->
+    <string name="charts_open">Charts</string>
+    <!-- What a screen reader says of the small chart: %1$s is the lowest, %2$s the highest temperature. -->
+    <string name="cd_chart_preview">Chart of the next 48 hours, from %1$s to %2$s</string>
+    <!-- What the chart is of: three buttons side by side, short. -->
+    <string name="chart_temperature">Temperature</string>
+    <string name="chart_rain_and_snow">Rain and snow</string>
+    <string name="chart_wind">Wind</string>
+    <!-- Beside the line of the present in the chart, very short. -->
+    <string name="chart_now">Now</string>
+    <string name="chart_yesterday">Yesterday</string>
+    <!-- %1$s is "Yesterday", "Today", "Tomorrow" or a date, %2$s a date or a time: "Yesterday, Sat, Dec 26", "Today, 3:00 PM". -->
+    <string name="chart_name_and_date">%1$s, %2$s</string>
+    <!-- In the middle of the chart when there is nothing to draw. -->
+    <string name="chart_no_rain">No rain or snow in these hours</string>
+    <string name="chart_rain_not_known">Rain and snow of these hours are not known</string>
+    <!-- The key: what the lines and bars of the chart are, one or two words each, for all charts. They also stand after chart_loading, chart_failed and chart_stored. -->
+    <!-- The thick line, or the full bars: what a weather station really measured in the hours that are past. Never used for the values of a model. -->
+    <string name="chart_key_happened">Actual</string>
+    <!-- The thin dotted line: what the forecast had said one day earlier for the same hour, to hold against what was measured. "Historical" = an old forecast, not a forecast about history. -->
+    <string name="chart_key_before">Forecast (Historical)</string>
+    <!-- The dashed line, or the paler bars: what is forecast for the hours to come. -->
+    <string name="chart_part_forecast">Forecast</string>
+    <!-- Values of past hours that no station measured: they are by the forecast model %1$s, "GEM". -->
+    <string name="chart_key_of_model">Past hours by the model (%1$s)</string>
+    <!-- Only after chart_loading, chart_failed and chart_stored, while it is not known whether a station or a model has these hours. -->
+    <string name="chart_part_past">Past hours</string>
+    <string name="chart_key_gusts">Gusts</string>
+    <string name="chart_tap_hint">Tap the chart for any hour.</string>
+    <!-- One hour in words, parts of one line: "Yesterday, 3:00 PM  Actual: -7.4°C  Forecast (Historical): -2.4°C  5.0° colder than forecast". The words are those of chart_key_happened, chart_key_before and chart_part_forecast; %1$s is a value with its unit. -->
+    <string name="chart_it_was">Actual: %1$s</string>
+    <string name="chart_forecast">Forecast: %1$s</string>
+    <string name="chart_forecast_before">Forecast (Historical): %1$s</string>
+    <!-- Rain or snow of a past hour that no station measured. -->
+    <string name="chart_model_says">By the model: %1$s</string>
+    <!-- The chance of rain or snow. -->
+    <string name="chart_chance">Chance %1$d%%</string>
+    <string name="chart_no_value">No value for this hour</string>
+    <!-- How far the forecast was off. %1$s is "5.0°", "8 km/h" or "1.2 mm". -->
+    <string name="chart_warmer">%1$s warmer than forecast</string>
+    <string name="chart_colder">%1$s colder than forecast</string>
+    <string name="chart_more_wind">%1$s more wind than forecast</string>
+    <string name="chart_less_wind">%1$s less wind than forecast</string>
+    <string name="chart_more_rain">%1$s more than forecast</string>
+    <string name="chart_less_rain">%1$s less than forecast</string>
+    <string name="chart_as_forecast">As forecast</string>
+    <!-- For a screen reader, one sentence for a day; %1$s is "Yesterday", "Today" or "Tomorrow". -->
+    <string name="chart_day_range">%1$s: from %2$s to %3$s</string>
+    <string name="chart_day_up_to">%1$s: up to %2$s</string>
+    <string name="chart_day_total">%1$s: %2$s in all</string>
+    <string name="chart_day_dry">%1$s: no rain or snow</string>
+    <!-- Where the values are from, sentences in small letters under the chart. %1$s is a weather station, %2$s how far away it is. -->
+    <string name="chart_station">Measured at %1$s, %2$s away.</string>
+    <!-- %1$s is a forecast model. -->
+    <string name="chart_no_station">No weather station near: past hours are by the model %1$s.</string>
+    <string name="chart_rain_not_measured">The station doesn\'t report all rain and snow: the paler bars of past hours are by the model %1$s.</string>
+    <string name="chart_no_record">%1$s has no record of what it forecast.</string>
+    <!-- %1$s names one or more services. -->
+    <string name="chart_data_of">Data: %1$s.</string>
+    <!-- %1$s is the forecast model the user chose, "GEM"; %2$s is the service it comes from, "Open-Meteo.com". -->
+    <string name="chart_forecast_of">Forecast: %1$s, by %2$s.</string>
+    <!-- Names of the services, the same in every language. -->
+    <string name="source_name_airports" translatable="false">NOAA Aviation Weather Center</string>
+    <string name="source_name_open_meteo" translatable="false">Open-Meteo.com</string>
+    <!-- Parts of the names of weather stations, which are names and the same in every language: "Regina International Airport". -->
+    <string name="station_word_international" translatable="false">International</string>
+    <string name="station_word_airport" translatable="false">Airport</string>
+    <string name="station_word_municipal" translatable="false">Municipal</string>
+    <string name="station_word_regional" translatable="false">Regional</string>
+    <string name="source_name_eccc">Environment and Climate Change Canada</string>
+    <!-- %1$s is one or more of chart_key_happened, chart_part_past, chart_key_before and chart_part_forecast. -->
+    <string name="chart_loading">Loading: %1$s</string>
+    <string name="chart_failed">Could not be loaded: %1$s</string>
+    <!-- Without a network. %2$s is a day and a time. -->
+    <string name="chart_stored">Not up to date: %1$s, as of %2$s</string>
+    <string name="chart_try_again">Try again</string>
+    <!-- A button that shows the values of the chart as rows of text, and the one that goes back to the chart. -->
+    <string name="chart_show_list">Show as a list</string>
+    <string name="chart_show_chart">Show the chart</string>
 </resources>

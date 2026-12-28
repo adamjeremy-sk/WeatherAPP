@@ -1,6 +1,7 @@
 // Keeps what was received day by day, so that a day of the past is asked for once and the running day once an hour.
 package com.weatherapp.libre.charts
 
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.time.Duration
@@ -22,7 +23,7 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
      * The readings of [dates], those that are there. [fetch] gets the dates that have to be asked for: those never
      * received, and, an hour after the last time, those received before they were [settledAfter] past their end; null
      * means that they never settle. A date that [fetch] leaves out keeps what it had, or is kept as having nothing. What [fetch] throws
-     * is thrown here, and nothing changes. Days older than [daysKept] are dropped from the file; with null none are.
+     * is thrown here, and nothing changes. Under [StoredOnly] nothing is asked for. Days older than [daysKept] are dropped from the file; with null none are.
      */
     suspend fun days(
         name: String,
@@ -33,6 +34,11 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
         fetch: suspend (List<LocalDate>) -> Map<LocalDate, DayReadings>
     ): Map<LocalDate, DayReadings> = locks.getOrPut(name) { Mutex() }.withLock {
         val pieces = decode(store.read(name)).toMutableMap()
+        val storedOnly = currentCoroutineContext()[StoredOnly]
+        if (storedOnly != null) {
+            storedOnly.note(dates.mapNotNull { pieces[it]?.fetchedAt })
+            return@withLock dates.mapNotNull { date -> pieces[date]?.let { date to it.readings } }.toMap()
+        }
         val moment = now()
         val due = dates.filter { date ->
             val piece = pieces[date] ?: return@filter true

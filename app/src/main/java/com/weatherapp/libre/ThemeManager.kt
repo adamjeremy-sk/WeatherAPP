@@ -169,6 +169,7 @@ class ThemeManager(
         forecastAdapter?.setPalette(palette)
         inlineSolarPhaseAdapter?.setPalette(palette)
         hourlyForecastAdapter?.setPalette(palette)
+        (activity as? MainActivity)?.astronomyManager?.hourlyDisplayManager?.setPalette(palette)
         (activity as? MainActivity)?.astronomyManager?.updatePalette(palette)
         (activity as? MainActivity)?.mainSections?.setPalette(palette)
 

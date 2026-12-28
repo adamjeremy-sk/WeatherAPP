@@ -17,11 +17,11 @@ class StationsTest {
     @Test
     fun canmoreNeverGetsTheStationOnTheRidge() {
         val fitting = names(StationKind.C, 51.089, -115.359, 1309.0)
-        assertEquals("BANFF CS", fitting.first())
-        assertTrue(fitting.toString(), "NAKISKA RIDGETOP" !in fitting)
-        assertTrue(names(StationKind.R, 51.089, -115.359, 1309.0).none { "NAKISKA" in it })
+        assertEquals("Banff CS", fitting.first())
+        assertTrue(fitting.toString(), "Nakiska Ridgetop" !in fitting)
+        assertTrue(names(StationKind.R, 51.089, -115.359, 1309.0).none { "Nakiska" in it })
         // It is 20 km away: only the height rules it out.
-        assertTrue("NAKISKA RIDGETOP" in names(StationKind.C, 51.089, -115.359, null))
+        assertTrue("Nakiska Ridgetop" in names(StationKind.C, 51.089, -115.359, null))
     }
 
     @Test
@@ -38,7 +38,7 @@ class StationsTest {
 
     @Test
     fun torontoIqaluitDenverAndHonoluluGetTheirNearest() {
-        assertEquals("TORONTO CITY", names(StationKind.C, 43.6535, -79.3839, 91.0).first())
+        assertEquals("Toronto City", names(StationKind.C, 43.6535, -79.3839, 91.0).first())
         assertEquals("CXTO", stations.fitting(StationKind.A, 43.6535, -79.3839, 91.0).first().station.id)
         assertEquals("2402592", stations.fitting(StationKind.C, 63.7467, -68.517, 34.0).first().station.id)
         assertEquals("KBKF", stations.fitting(StationKind.A, 39.7392, -104.9847, 1609.0).first().station.id)

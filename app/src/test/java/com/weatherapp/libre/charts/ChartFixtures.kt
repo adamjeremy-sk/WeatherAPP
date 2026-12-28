@@ -78,7 +78,10 @@ class FakeServices {
         now += wait
     }
 
-    private fun answer(url: String): String = when {
+    /** Another answer for an address, or null for the recorded one. */
+    var instead: (String) -> String? = { null }
+
+    private fun answer(url: String): String = instead(url) ?: when {
         "rcc-acis" in url -> when {
             "\"sid\":\"KBIS\"" !in url -> """{"error":"no data available"}"""
             "smry" in url -> fixture("acis_kbis_records.json.gz")

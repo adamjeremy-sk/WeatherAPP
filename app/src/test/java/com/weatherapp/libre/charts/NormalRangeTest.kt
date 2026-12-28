@@ -59,7 +59,7 @@ class NormalRangeTest {
     fun reginasRangeIsTheThirtyYearsMovedToItsAirport() = runBlocking {
         val range = charts.normalRange(regina).value()
         assertEquals(366, range.days.size)
-        assertEquals("REGINA INTL", (range.basis as RangeBasis.Adjusted).stationName)
+        assertEquals("Regina International", (range.basis as RangeBasis.Adjusted).stationName)
         check(range, MonthDay.of(12, 27), -9.391464, -19.053713, 4.657647, 1999, -35.474602, 2021)
         check(range, MonthDay.of(2, 29), -6.426631, -16.405569, 9.482014, 2020, -20.721691, 1996)
         check(range, MonthDay.of(1, 1), -9.663734, -19.600135, 4.341822, 1997, -36.324579, 2022)
@@ -149,7 +149,7 @@ class NormalRangeTest {
     @Test
     fun aUsStationsRangeIsItsOfficialNormalsAndNoArchiveIsAsked() = runBlocking {
         val range = charts.normalRange(bismarck).value()
-        assertEquals("Bismarck Arpt", (range.basis as RangeBasis.Official).stationName)
+        assertEquals("Bismarck Airport", (range.basis as RangeBasis.Official).stationName)
         assertEquals(366, range.days.size)
         check(range, MonthDay.of(12, 27), -4.444444, -15.0, 8.333333, 1999, -31.666667, 2017)
         check(range, MonthDay.of(2, 29), 0.555556, -11.111111, 8.888889, 2020, -21.111111, 1996)

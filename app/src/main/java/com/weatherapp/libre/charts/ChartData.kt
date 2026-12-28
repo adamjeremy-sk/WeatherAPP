@@ -157,6 +157,9 @@ data class Records(val source: RecordSource, val days: Map<MonthDay, RecordDay>)
 sealed interface ChartPart<out T> {
     data class Loaded<T>(val value: T) : ChartPart<T>
 
+    /** The service did not answer: what was stored before, as of [asOf]. */
+    data class Stored<T>(val value: T, val asOf: Instant) : ChartPart<T>
+
     /** There is nothing to have: not for this place or model, or not today. */
     data object NotAvailable : ChartPart<Nothing>
 

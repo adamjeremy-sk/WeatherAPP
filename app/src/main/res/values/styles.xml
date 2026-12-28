@@ -105,4 +105,15 @@
         <item name="android:layout_weight">0</item>
         <item name="android:gravity">center</item>
     </style>
+
+    <!-- One of the choices above a chart -->
+    <style name="ChartChoice" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13sp</item>
+    </style>
 </resources>

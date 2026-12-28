@@ -16,6 +16,10 @@ fun timeFormatter(is24Hour: Boolean): DateTimeFormatter =
 /** [timeFormatter] as the phone is set. */
 fun timeFormatter(context: Context): DateTimeFormatter = timeFormatter(DateFormat.is24HourFormat(context))
 
+/** A full hour where there is little room, as under a chart: 16:00 or 4 PM. */
+fun hourFormatter(context: Context): DateTimeFormatter =
+    DateTimeFormatter.ofPattern(if (DateFormat.is24HourFormat(context)) "HH:mm" else "h a", Locale.getDefault())
+
 /** [instant] on the clock of [zoneId], as the nearest minute, like every sun and moon time of the lists. */
 fun timeOfDay(context: Context, instant: Instant, zoneId: ZoneId): String =
     AstroDisplayTime.nearestMinute(instant).atZone(zoneId).format(timeFormatter(context))

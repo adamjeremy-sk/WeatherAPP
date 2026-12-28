@@ -7,13 +7,13 @@ object UnitUtils {
 
     fun formatTemp(context: Context, celsius: Double?, unitSystem: UnitSystem): String {
         if (celsius == null) return "——"
-        return temperatureText(context, unitSystem, "${kotlin.math.round(inUnit(celsius, unitSystem)).toInt()}")
+        return temperatureText(context, unitSystem, "${kotlin.math.round(temperatureInUnit(celsius, unitSystem)).toInt()}")
     }
 
     fun formatTempPrecise(context: Context, celsius: Double, unitSystem: UnitSystem): String =
-        temperatureText(context, unitSystem, String.format(Locale.getDefault(), "%.1f", inUnit(celsius, unitSystem)))
+        temperatureText(context, unitSystem, String.format(Locale.getDefault(), "%.1f", temperatureInUnit(celsius, unitSystem)))
 
-    private fun inUnit(celsius: Double, unitSystem: UnitSystem): Double =
+    fun temperatureInUnit(celsius: Double, unitSystem: UnitSystem): Double =
         if (unitSystem == UnitSystem.US_CUSTOMARY) celsius * 9 / 5 + 32 else celsius
 
     private fun temperatureText(context: Context, unitSystem: UnitSystem, degrees: String): String =
@@ -35,9 +35,13 @@ object UnitUtils {
         return if (directionDeg == null) speed else context.getString(R.string.wind_with_direction, speed, getDegreesToCompass(context, directionDeg))
     }
 
+    fun speedInUnit(kmh: Double, unitSystem: UnitSystem): Double = if (unitSystem == UnitSystem.US_CUSTOMARY) kmh * 0.621371 else kmh
+
+    fun precipitationInUnit(mm: Double, unitSystem: UnitSystem): Double = if (unitSystem == UnitSystem.US_CUSTOMARY) mm / 25.4 else mm
+
     private fun speedText(context: Context, kmh: Double, unitSystem: UnitSystem): String =
         if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            context.getString(R.string.speed_mph, "${kotlin.math.round(kmh * 0.621371).toInt()}")
+            context.getString(R.string.speed_mph, "${kotlin.math.round(speedInUnit(kmh, unitSystem)).toInt()}")
         } else {
             context.getString(R.string.speed_kmh, "${kotlin.math.round(kmh).toInt()}")
         }
@@ -65,8 +69,7 @@ object UnitUtils {
 
     fun formatPrecipitation(context: Context, mm: Double, unitSystem: UnitSystem): String {
         return if (unitSystem == UnitSystem.US_CUSTOMARY) {
-            val inches = mm / 25.4
-            context.getString(R.string.precipitation_in, String.format(Locale.getDefault(), "%.2f", inches))
+            context.getString(R.string.precipitation_in, String.format(Locale.getDefault(), "%.2f", precipitationInUnit(mm, unitSystem)))
         } else {
             context.getString(R.string.precipitation_mm, String.format(Locale.getDefault(), "%.1f", mm))
         }
