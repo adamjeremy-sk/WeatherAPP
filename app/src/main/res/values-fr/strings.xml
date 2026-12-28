@@ -668,9 +668,9 @@
     <string name="cd_fact_moon_today">prochaine phase&#160;: %1$s aujourd\'hui à %2$s</string>
 
     <string name="charts_open">Graphiques</string>
-    <string name="charts_row_closest">%1$s a été le plus proche cette semaine</string>
-    <string name="charts_row_equal">Presque à égalité : %1$s</string>
-    <string name="charts_row_question">La prévision était-elle bonne ?</string>
+    <string name="charts_row_closest">Le plus juste cette semaine&#160;: %1$s</string>
+    <string name="charts_row_equal">Presque à égalité&#160;: %1$s</string>
+    <string name="charts_row_question">La prévision était-elle bonne&#160;?</string>
     <string name="chart_temperature">Température</string>
     <string name="chart_rain_and_snow">Pluie et neige</string>
     <string name="chart_wind">Vent</string>
@@ -815,7 +815,7 @@
     <string name="chart_info_reading">Comment lire ce graphique</string>
     <string name="chart_info_values">D\'où viennent les valeurs</string>
     <string name="chart_info_services">Services</string>
-    <string name="chart_scores_shorter">Plus la barre est courte, plus la prévision était proche.</string>
+    <string name="chart_scores_shorter">Plus la barre est courte, plus la prévision était juste.</string>
     <string name="chart_key_extremes_short">Extrêmes</string>
     <string name="chart_scale_colder">plus froid</string>
     <string name="chart_scale_warmer">plus chaud</string>

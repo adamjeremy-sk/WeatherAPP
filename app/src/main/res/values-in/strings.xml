@@ -682,6 +682,9 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Grafik</string>
+    <string name="charts_row_closest">%1$s paling tepat minggu ini</string>
+    <string name="charts_row_equal">Hampir seimbang: %1$s</string>
+    <string name="charts_row_question">Seberapa tepat prakiraannya?</string>
     <string name="chart_temperature">Suhu</string>
     <string name="chart_rain_and_snow">Presipitasi</string>
     <string name="chart_wind">Angin</string>
@@ -823,4 +826,12 @@
         <item>di barat</item>
         <item>di barat laut</item>
     </string-array>
+    <string name="chart_info">Tentang data ini</string>
+    <string name="chart_info_reading">Cara membaca grafik</string>
+    <string name="chart_info_values">Dari mana nilai ini berasal</string>
+    <string name="chart_info_services">Layanan</string>
+    <string name="chart_scores_shorter">Makin pendek batangnya, makin tepat prakiraannya.</string>
+    <string name="chart_key_extremes_short">Ekstrem</string>
+    <string name="chart_scale_colder">lebih dingin</string>
+    <string name="chart_scale_warmer">lebih hangat</string>
 </resources>

@@ -690,6 +690,9 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Diagramme</string>
+    <string name="charts_row_closest">Diese Woche am genauesten: %1$s</string>
+    <string name="charts_row_equal">Etwa gleich genau: %1$s</string>
+    <string name="charts_row_question">Wie gut war die Vorhersage?</string>
     <string name="chart_temperature">Temperatur</string>
     <string name="chart_rain_and_snow">Niederschlag</string>
     <string name="chart_wind">Wind</string>
@@ -772,7 +775,7 @@
     <string name="chart_no_station_days">Keine Wetterstation in der Nähe: Die vergangenen Tage stammen vom Modell %1$s.</string>
     <string name="chart_days_not_measured">Was die Station nicht meldet, stammt vom Modell %1$s: die blasseren Balken vergangener Tage.</string>
     <string name="chart_basis_adjusted">1996 bis 2025, an die Station %1$s angepasst.</string>
-    <string name="chart_basis_official">Die amtlichen der Station %1$s.</string>
+    <string name="chart_basis_official">Amtliche Werte der Station %1$s.</string>
     <string name="chart_basis_not_adjusted">1996 bis 2025, nicht an eine Station angepasst.</string>
     <string name="chart_basis_estimate">Geschätzt aus den Jahren 1996 bis 2025.</string>
     <string name="chart_records_of">Rekorde: %1$s.</string>
@@ -831,4 +834,12 @@
         <item>im Westen</item>
         <item>im Nordwesten</item>
     </string-array>
+    <string name="chart_info">Über diese Daten</string>
+    <string name="chart_info_reading">So liest du das Diagramm</string>
+    <string name="chart_info_values">Woher die Werte stammen</string>
+    <string name="chart_info_services">Dienste</string>
+    <string name="chart_scores_shorter">Je kürzer der Balken, desto genauer war die Vorhersage.</string>
+    <string name="chart_key_extremes_short">Extremwerte</string>
+    <string name="chart_scale_colder">kälter</string>
+    <string name="chart_scale_warmer">wärmer</string>
 </resources>

@@ -706,6 +706,9 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Графики</string>
+    <string name="charts_row_closest">Точнее всего за неделю: %1$s</string>
+    <string name="charts_row_equal">Почти наравне: %1$s</string>
+    <string name="charts_row_question">Насколько точным был прогноз?</string>
     <string name="chart_temperature">Температура</string>
     <string name="chart_rain_and_snow">Осадки</string>
     <string name="chart_wind">Ветер</string>
@@ -847,4 +850,12 @@
         <item>на западе</item>
         <item>на северо-западе</item>
     </string-array>
+    <string name="chart_info">Об этих данных</string>
+    <string name="chart_info_reading">Как читать график</string>
+    <string name="chart_info_values">Откуда взяты значения</string>
+    <string name="chart_info_services">Службы погоды</string>
+    <string name="chart_scores_shorter">Чем короче полоса, тем точнее был прогноз.</string>
+    <string name="chart_key_extremes_short">Экстремумы</string>
+    <string name="chart_scale_colder">холоднее</string>
+    <string name="chart_scale_warmer">теплее</string>
 </resources>

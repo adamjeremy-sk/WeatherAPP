@@ -698,6 +698,9 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Gráficos</string>
+    <string name="charts_row_closest">O mais certeiro desta semana: %1$s</string>
+    <string name="charts_row_equal">Quase empatados: %1$s</string>
+    <string name="charts_row_question">A previsão acertou?</string>
     <string name="chart_temperature">Temperatura</string>
     <string name="chart_rain_and_snow">Precipitação</string>
     <string name="chart_wind">Vento</string>
@@ -780,7 +783,7 @@
     <string name="chart_no_station_days">Nenhuma estação meteorológica por perto: os dias passados são do modelo %1$s.</string>
     <string name="chart_days_not_measured">O que a estação não informa é do modelo %1$s: as barras mais claras dos dias passados.</string>
     <string name="chart_basis_adjusted">De 1996 a 2025, ajustados à estação %1$s.</string>
-    <string name="chart_basis_official">Os oficiais da estação %1$s.</string>
+    <string name="chart_basis_official">Valores oficiais da estação %1$s.</string>
     <string name="chart_basis_not_adjusted">De 1996 a 2025, sem ajuste a uma estação.</string>
     <string name="chart_basis_estimate">Uma estimativa de 1996 a 2025.</string>
     <string name="chart_records_of">Recordes: %1$s.</string>
@@ -839,4 +842,12 @@
         <item>a oeste</item>
         <item>a noroeste</item>
     </string-array>
+    <string name="chart_info">Sobre estes dados</string>
+    <string name="chart_info_reading">Como ler o gráfico</string>
+    <string name="chart_info_values">De onde vêm os valores</string>
+    <string name="chart_info_services">Serviços</string>
+    <string name="chart_scores_shorter">Quanto mais curta a barra, mais a previsão acertou.</string>
+    <string name="chart_key_extremes_short">Extremos</string>
+    <string name="chart_scale_colder">mais frio</string>
+    <string name="chart_scale_warmer">mais quente</string>
 </resources>
