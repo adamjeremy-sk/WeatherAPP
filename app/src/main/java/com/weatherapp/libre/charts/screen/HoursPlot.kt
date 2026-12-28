@@ -2,10 +2,9 @@
 package com.weatherapp.libre.charts.screen
 
 import android.text.TextPaint
-import com.weatherapp.libre.globe.LightAtPlace
 
 /** A text that is written at [x], in pixels from the first hour, and at the height [y] of its base line. */
-class PlacedText(val text: String, val x: Float, val y: Float, val width: Float, val light: LightAtPlace = LightAtPlace.DAY)
+class PlacedText(val text: String, val x: Float, val y: Float, val width: Float, val isAtNight: Boolean = false)
 
 /** A day above the chart: its long name where there is room, else the short one. */
 class DayName(val start: Float, val end: Float, val long: String, val longWidth: Float, val short: String, val shortWidth: Float)
@@ -21,7 +20,7 @@ class HoursPlot(
     val table: HoursTable,
     val measure: Measure,
     val words: ChartWords,
-    val bands: List<LightBand>,
+    private val nights: List<Night>,
     val area: PlotArea,
     small: TextPaint,
     strong: TextPaint
@@ -64,13 +63,13 @@ class HoursPlot(
     val beforeLine = ChartLine.through(before, area.hourWidth)
     val forecastLine = ChartLine.through(forecast, area.hourWidth)
 
-    /** Left edge of each light, and the end of the last. */
-    val bandEdges = FloatArray(bands.size + 1) { i -> table.positionOf(if (i < bands.size) bands[i].start else bands.last().end) * area.hourWidth }
+    /** The left and the right edge of each night, one after the other. */
+    val nightEdges = FloatArray(nights.size * 2) { i -> table.positionOf(nights[i / 2].run { if (i % 2 == 0) start else end }) * area.hourWidth }
 
     /** False while nothing is there: a scale without values would say something that is not known. */
     val hasValues = listOf(happened, before, forecast, modelRain).any { line -> line.any { !it.isNaN() } }
 
-    val lightOfNow: LightAtPlace = bands.last { it.start <= table.now }.light
+    val isNowAtNight: Boolean = nights.any { table.now in it }
 
     val scaleHeights = FloatArray(scale.lines.size) { yOf(scale.lines[it]) }
     val scaleTexts = scale.lines.map { words.onAxis(measure, it, scale.step) }
@@ -124,8 +123,7 @@ class HoursPlot(
         val text = words.onChart(measure, value, (hour.happened ?: hour.forecast)?.isWholeDegrees == true)
         val x = (if (measure == Measure.PRECIPITATION) i - 0.5f else i.toFloat()) * area.hourWidth
         val width = paint.measureText(text)
-        val light = bands.last { it.start <= hour.time }.light
-        return PlacedText(text, x, places.baseLine(x, width, height, isAbove), width, light)
+        return PlacedText(text, x, places.baseLine(x, width, height, isAbove), width, isAtNight = nights.any { hour.time in it })
     }
 
     private fun PlacedText.touches(other: PlacedText, size: Float) =

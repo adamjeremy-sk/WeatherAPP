@@ -65,13 +65,10 @@ class DaysPainter(resources: Resources) {
     /** As high as a chart has to be, so that its lines can be told apart. */
     val leastHeight: Int get() = (dp(LEAST_DRAWING_DP) + top + foot).toInt()
 
-    /** Of the small chart on the main page: its letters have their own room. */
-    val smallHeight: Int get() = (dp(SMALL_DRAWING_DP) + strong.textSize * 3 + top + foot).toInt()
-
-    /** The room beside the drawing for the names; a small chart has [withScale] false and no numbers at its side. */
-    fun area(width: Int, height: Int, words: ChartWords, measure: Measure, days: Int, withScale: Boolean = true): PlotArea {
-        val widest = if (withScale) listOf("-88°", "888", words.unit(measure)).maxOf(small::measureText) + dp4 * 3 else 0f
-        return PlotArea(widest, top, width.toFloat() - if (withScale) dp4 else 0f, height - foot, days)
+    /** The room beside the drawing for the names. */
+    fun area(width: Int, height: Int, words: ChartWords, measure: Measure, days: Int): PlotArea {
+        val widest = listOf("-88°", "888", words.unit(measure)).maxOf(small::measureText)
+        return PlotArea(widest + dp4 * 3, top, width - dp4, height - foot, days)
     }
 
     /** [picked] is -1 when no day is picked. */
@@ -80,10 +77,10 @@ class DaysPainter(resources: Resources) {
         val area = plot.area
         val isRain = plot.measure == Measure.PRECIPITATION
         val hasScale = plot.hasValues && (!isRain || plot.hasRain == true)
-        if (hasScale && area.left > 0) drawScaleTexts(canvas, plot)
+        if (hasScale) drawScaleTexts(canvas, plot)
         canvas.save()
         canvas.translate(area.left, 0f)
-        if (plot.table.todayIndex >= 0) drawColumn(canvas, plot, plot.table.todayIndex, colours.day, isEdge = false)
+        if (plot.table.todayIndex >= 0) drawColumn(canvas, plot, plot.table.todayIndex, colours.today, isEdge = false)
         drawGrid(canvas, plot, colours, hasScale)
         if (plot.measure == Measure.TEMPERATURE) {
             drawTemperatures(canvas, plot, colours)
@@ -190,14 +187,13 @@ class DaysPainter(resources: Resources) {
 
     /** With the ground around it, so that a line does not go through it. */
     private fun drawNumber(canvas: Canvas, number: DayNumber, colours: ChartColors) {
-        around.color = if (number.isOnBand) colours.normal else if (number.isToday) colours.day else ground
+        around.color = if (number.isOnBand) colours.normal else if (number.isToday) colours.today else ground
         drawMiddle(canvas, number.text, number.text.y, around)
         drawMiddle(canvas, number.text, number.text.y, strong)
     }
 
     private companion object {
         const val LEAST_DRAWING_DP = 160f
-        const val SMALL_DRAWING_DP = 64f
         const val GRID_ALPHA = 60
         const val MONTH_ALPHA = 160
     }

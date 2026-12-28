@@ -18,7 +18,7 @@ import java.time.temporal.ChronoUnit
 /** A drag moves the hours; after a long press, or from the picked hour, it goes from hour to hour. */
 class HoursChartView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
-    private class Content(val table: HoursTable, val bands: List<LightBand>, val measure: Measure, val words: ChartWords)
+    private class Content(val table: HoursTable, val nights: List<Night>, val measure: Measure, val words: ChartWords)
 
     private val painter = HoursPainter(resources)
     private var content: Content? = null
@@ -50,8 +50,8 @@ class HoursChartView @JvmOverloads constructor(context: Context, attrs: Attribut
         invalidate()
     }
 
-    fun show(table: HoursTable, bands: List<LightBand>, measure: Measure, words: ChartWords) {
-        content = Content(table, bands, measure, words)
+    fun show(table: HoursTable, nights: List<Night>, measure: Measure, words: ChartWords) {
+        content = Content(table, nights, measure, words)
         now = table.now
         plot = null
         prepare()
@@ -70,7 +70,7 @@ class HoursChartView @JvmOverloads constructor(context: Context, attrs: Attribut
         if (width == 0 || height == 0) return
         val area = painter.area(width, height, content.words, content.measure)
         if (area.width <= 0 || area.height <= 0) return
-        val new = HoursPlot(content.table, content.measure, content.words, content.bands, area, painter.small, painter.strong)
+        val new = HoursPlot(content.table, content.measure, content.words, content.nights, area, painter.small, painter.strong)
         val yesterday = new.table.dayStarts[1].second
         plot = new
         scrollToPixel((firstInSight?.let(new.table::positionOf) ?: yesterday) * area.hourWidth)

@@ -1,28 +1,52 @@
-// Writes under a chart what is picked or the key, where it is all from, and what is missing.
+// Writes the one line under a chart: what is picked or the key, and in a few words what is missing.
 package com.weatherapp.libre.charts.screen
 
 import android.graphics.Typeface
 import android.view.View
+import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.WholeWordsTextView
 import com.weatherapp.libre.databinding.ActivityChartsBinding
 import com.weatherapp.theme.ColorPalette
 
 class ChartFoot(private val binding: ActivityChartsBinding, private val palette: ColorPalette) {
 
+    private val flow = binding.flowChartWords
     private val density = binding.root.resources.displayMetrics.density
 
     init {
-        binding.tvChartNotes.setTextColor(palette.textSecondary)
+        ControlColours(palette, palette.background).colourAll(binding.layoutChartTroubles)
         binding.tvChartTroubles.setTextColor(palette.textPrimary)
+        binding.btnChartAbout.setColorFilter(palette.textPrimary)
+        binding.btnChartListAbout.setColorFilter(palette.textPrimary)
     }
 
-    fun write(foot: Foot) {
-        binding.flowChartWords.removeAllViews()
-        foot.words.forEach(::add)
-        binding.tvChartNotes.text = foot.notes.joinToString(" ")
-        binding.tvChartTroubles.text = foot.troubles.joinToString("\n")
-        binding.tvChartTroubles.visibility = if (foot.troubles.isEmpty()) View.GONE else View.VISIBLE
-        binding.btnChartTryAgain.visibility = if (foot.canTryAgain) View.VISIBLE else View.GONE
+    /** The hint how a chart is used is left out where [isHintNeeded] is false. */
+    fun write(foot: Foot, isHintNeeded: Boolean) {
+        // What is missing stands after the words, and stays there
+        flow.removeViews(0, flow.childCount - 1)
+        val troubles = foot.troubles
+        binding.tvChartTroubles.text = troubles.lines.joinToString("\n")
+        binding.tvChartTroubles.visibility = if (troubles.lines.isEmpty()) View.GONE else View.VISIBLE
+        binding.pbChart.visibility = if (troubles.isLoading) View.VISIBLE else View.GONE
+        binding.btnChartTryAgain.visibility = if (troubles.canTryAgain) View.VISIBLE else View.GONE
+        binding.layoutChartTroubles.visibility = binding.tvChartTroubles.visibility
+
+        val words = foot.words.filter { isHintNeeded || !it.isHint }
+        val (extra, needed) = words.filterNot { it.isSpoken }.partition { it.isExtra }
+        for (word in needed) add(word)
+        val height = heightOfTheWords()
+        for (word in extra) {
+            add(word)
+            if (heightOfTheWords() > height) flow.removeViewAt(flow.childCount - 2)
+        }
+        flow.contentDescription = words.joinToString(", ") { it.text }.takeIf { words.size > flow.childCount - 1 }
+        binding.btnChartAbout.visibility = if (foot.about.isEmpty()) View.INVISIBLE else View.VISIBLE
+        binding.btnChartListAbout.visibility = binding.btnChartAbout.visibility
+    }
+
+    private fun heightOfTheWords(): Int = flow.run {
+        measure(View.MeasureSpec.makeMeasureSpec(width, if (width > 0) View.MeasureSpec.EXACTLY else View.MeasureSpec.UNSPECIFIED), View.MeasureSpec.UNSPECIFIED)
+        measuredHeight
     }
 
     private fun add(word: FootWord) {
@@ -33,7 +57,7 @@ class ChartFoot(private val binding: ActivityChartsBinding, private val palette:
         if (word.isStrong) view.typeface = Typeface.DEFAULT_BOLD
         view.compoundDrawablePadding = (KEY_GAP_DP * density).toInt()
         word.sample?.let { view.setCompoundDrawablesRelativeWithIntrinsicBounds(KeySample(it, palette.chart, density), null, null, null) }
-        binding.flowChartWords.addView(view)
+        flow.addView(view, flow.childCount - 1)
     }
 
     private companion object {

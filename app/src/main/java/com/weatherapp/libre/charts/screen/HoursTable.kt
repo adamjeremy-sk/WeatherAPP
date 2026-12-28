@@ -71,13 +71,6 @@ class HoursTable(val place: ChartPlace, val now: Instant, val hours: List<ChartH
         /** Readings are up to this late: the hours between the last one and now are the model's, shown as forecast. */
         private val READINGS_ARE_LATE: Duration = Duration.ofHours(3)
 
-        /** The forecast in hand alone, from the hour that it is now, for so many hours; null where it does not reach that far. */
-        fun ofForecast(place: ChartPlace, now: Instant, forecast: List<HourValues>, count: Int): HoursTable? {
-            val hours = forecast.filter { it.time.plus(1, ChronoUnit.HOURS) > now }.take(count)
-            if (hours.size < count || hours.none { it.temperature != null }) return null
-            return HoursTable(place, now, hours.map { ChartHour(it.time, happened = null, isMeasured = false, ofModel = null, before = null, forecast = it) })
-        }
-
         /** Each part is null until it is there; the hours of the others stand without it. */
         fun of(
             place: ChartPlace,

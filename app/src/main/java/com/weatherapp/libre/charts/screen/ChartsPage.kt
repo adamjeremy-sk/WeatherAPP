@@ -16,11 +16,34 @@ class ChartsState(val place: ChartPlace, val now: Instant, val model: ForecastMo
     val today: LocalDate = now.atZone(place.zone).toLocalDate()
 }
 
-/** A word or two under a chart, with a [sample] of what it names. */
-class FootWord(val text: String, val isStrong: Boolean = false, val sample: Sample? = null)
+/**
+ * A word or two under a chart, with a [sample] of what it names. An [isExtra] one is only seen where it needs no further
+ * line, an [isSpoken] one never; a screen reader has them all. An [isHint] says how the chart is used, until it was used.
+ */
+class FootWord(
+    val text: String,
+    val isStrong: Boolean = false,
+    val sample: Sample? = null,
+    val isExtra: Boolean = false,
+    val isSpoken: Boolean = false,
+    val isHint: Boolean = false
+)
 
-/** [words]: the key or what is picked. [notes]: where it is from. [troubles]: what is not there yet or not new. */
-class Foot(val words: List<FootWord>, val notes: List<String>, val troubles: List<String>, val canTryAgain: Boolean)
+/** Some paragraphs under a small heading, in the panel "About this data". */
+class AboutSection(val title: String, val paragraphs: List<String>)
+
+/** [words]: the key or what is picked. [about]: how to read it and where it is from, for the panel. [troubles]: what is not there yet or not new. */
+class Foot(val words: List<FootWord>, val about: List<AboutSection>, val troubles: Troubles)
+
+/** [isLoading]: something is on its way. [canTryAgain]: something did not come. */
+class Troubles(val lines: List<String>, val isLoading: Boolean, val canTryAgain: Boolean) {
+
+    /** The service can refuse the normal values for a day: that is said, but another try today would not help. */
+    fun withRefused(context: Context, range: ChartPart<*>?): Troubles {
+        if (range != ChartPart.NotAvailable) return this
+        return Troubles(lines + context.getString(R.string.chart_failed, context.getString(R.string.chart_part_normal)), isLoading, canTryAgain)
+    }
+}
 
 /** The values of a chart as rows of text; each is written when it is seen. [first] is the one to begin with. */
 class ChartRows(val count: Int, val first: Int, val title: (Int) -> String, val text: (Int) -> String)
@@ -43,15 +66,29 @@ interface ChartsPage {
     fun restore(state: Bundle) = Unit
 }
 
-/** In one line for each state: what is on its way, failed, or stored at the same time. [parts] have the texts of their names. */
-fun troublesOf(context: Context, words: ChartWords, parts: List<Pair<ChartPart<*>?, Int>>): List<String> = parts
-    .filterNot { (part, _) -> part is ChartPart.Loaded || part == ChartPart.NotAvailable }
-    .groupBy({ (part, _) -> if (part is ChartPart.Stored) part.asOf else part }, { (_, name) -> context.getString(name) })
-    .map { (state, names) ->
-        val named = names.joinToString(", ")
-        when (state) {
-            null -> context.getString(R.string.chart_loading, named)
-            is Instant -> context.getString(R.string.chart_stored, named, words.dayAndTime(state))
-            else -> context.getString(R.string.chart_failed, named)
+/** In a few words for each state: what is on its way, failed, or stored at the same time. [parts] have the texts of their names. */
+fun troublesOf(context: Context, words: ChartWords, parts: List<Pair<ChartPart<*>?, Int>>): Troubles {
+    fun isOnItsWay(part: ChartPart<*>?) = part == null || (part is ChartPart.Stored && part.isOnItsWay)
+    val lines = parts.filterNot { (part, _) -> part is ChartPart.Loaded || part == ChartPart.NotAvailable }
+        .groupBy({ (part, _) -> if (isOnItsWay(part)) null else (part as? ChartPart.Stored)?.asOf ?: part }, { (_, name) -> context.getString(name) })
+        .map { (state, names) ->
+            val named = names.joinToString(", ")
+            when (state) {
+                null -> context.getString(R.string.chart_loading, named)
+                is Instant -> context.getString(R.string.chart_stored, named, words.dayAndTime(state))
+                else -> context.getString(R.string.chart_failed, named)
+            }
         }
-    }
+    return Troubles(lines, parts.any { (part, _) -> isOnItsWay(part) }, parts.any { (part, _) -> part.hasFailed })
+}
+
+/** The paragraphs that there are, under the text [title]; null where there is none. */
+fun sectionOf(context: Context, title: Int, vararg paragraphs: String?): AboutSection? =
+    paragraphs.filterNotNull().takeIf { it.isNotEmpty() }?.let { AboutSection(context.getString(title), it) }
+
+/** The names of the services, which their licences ask for, and the model of the forecast. */
+fun servicesOf(context: Context, services: Collection<Int>, forecastOf: String?): AboutSection? = sectionOf(
+    context, R.string.chart_info_services,
+    services.joinToString(", ") { context.getString(it) }.ifEmpty { null },
+    forecastOf?.let { context.getString(R.string.chart_forecast_of, it, context.getString(R.string.source_name_open_meteo)) }
+)

@@ -941,10 +941,14 @@
     <string name="cd_fact_moon_today">next phase: %1$s today at %2$s</string>
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
-    <!-- The button that opens the charts, beside a small chart of the next two days. -->
+    <!-- The row of the main page that opens the charts: its name, and under it one of the next three texts. -->
     <string name="charts_open">Charts</string>
-    <!-- What a screen reader says of the small chart: %1$s is the lowest, %2$s the highest temperature. -->
-    <string name="cd_chart_preview">Chart of the next 48 hours, from %1$s to %2$s</string>
+    <!-- %1$s is the name of a forecast model, "GEM": its forecasts of the last 7 days were the nearest to what the weather station measured. -->
+    <string name="charts_row_closest">%1$s was the closest forecast this week</string>
+    <!-- %1$s are several models, "ECMWF, GEM, GFS", whose forecasts were too near to each other to name a best one. Short: it stands on one line, and so does the text before it. -->
+    <string name="charts_row_equal">About equally close: %1$s</string>
+    <!-- While it is not known. An invitation to look, not a complaint. -->
+    <string name="charts_row_question">How good was the forecast?</string>
     <!-- What the chart is of: three buttons side by side, short. -->
     <string name="chart_temperature">Temperature</string>
     <string name="chart_rain_and_snow">Rain and snow</string>
@@ -998,8 +1002,6 @@
     <string name="chart_no_station">No weather station near: past hours are by the model %1$s.</string>
     <string name="chart_rain_not_measured">The station doesn\'t report all rain and snow: the paler bars of past hours are by the model %1$s.</string>
     <string name="chart_no_record">%1$s has no record of what it forecast.</string>
-    <!-- %1$s names one or more services. -->
-    <string name="chart_data_of">Data: %1$s.</string>
     <!-- %1$s is the forecast model the user chose, "GEM"; %2$s is the service it comes from, "Open-Meteo.com". -->
     <string name="chart_forecast_of">Forecast: %1$s, by %2$s.</string>
     <!-- Names of the services, the same in every language. -->
@@ -1033,8 +1035,6 @@
     <string name="chart_view_forecasts">Forecasts</string>
     <!-- LLLL is the name of the month standing alone, yyyy the year. As the date_pattern_ texts above: keep the letters, change the order. -->
     <string name="date_pattern_month_year">LLLL yyyy</string>
-    <!-- What a screen reader says of the small chart: %1$s is the lowest, %2$s the highest temperature. -->
-    <string name="cd_chart_preview_days">Chart of the coming days, from %1$s to %2$s</string>
     <string name="chart_no_rain_days">No rain or snow in these days</string>
     <string name="chart_rain_not_known_days">Rain and snow of these days are not known</string>
     <string name="chart_tap_hint_days">Tap a day for more.</string>
@@ -1081,11 +1081,11 @@
     <!-- %1$s is a forecast model. -->
     <string name="chart_no_station_days">No weather station near: past days are by the model %1$s.</string>
     <string name="chart_days_not_measured">What the station doesn\'t report is by the model %1$s: the paler bars of past days.</string>
-    <!-- %1$s is a weather station. -->
-    <string name="chart_basis_adjusted">Normal values: 1996 to 2025, adjusted to the station %1$s.</string>
-    <string name="chart_basis_official">Normal values: the official ones of %1$s.</string>
-    <string name="chart_basis_not_adjusted">Normal values: 1996 to 2025, not adjusted to a station.</string>
-    <string name="chart_basis_estimate">Normal values: an estimate from 1996 to 2025.</string>
+    <!-- Under the heading chart_part_normal, which is not said again: what the normal values are. %1$s is a weather station. -->
+    <string name="chart_basis_adjusted">1996 to 2025, adjusted to the station %1$s.</string>
+    <string name="chart_basis_official">The official ones of %1$s.</string>
+    <string name="chart_basis_not_adjusted">1996 to 2025, not adjusted to a station.</string>
+    <string name="chart_basis_estimate">An estimate from 1996 to 2025.</string>
     <!-- %1$s is a weather station or an area with official records. -->
     <string name="chart_records_of">Records: %1$s.</string>
     <!-- While the normal values are on their way: they are asked for slowly, so as not to burden a free service, and only once for a place. -->
@@ -1165,4 +1165,16 @@
         <item>in the west</item>
         <item>in the northwest</item>
     </string-array>
+    <!-- A round button with an i, spoken, and the title of the panel that it opens: how the chart is read and where its values are from. -->
+    <string name="chart_info">About this data</string>
+    <!-- Small headings in that panel. The third stands over the names of the weather services. -->
+    <string name="chart_info_reading">How to read this</string>
+    <string name="chart_info_values">Where the values are from</string>
+    <string name="chart_info_services">Services</string>
+    <string name="chart_scores_shorter">The shorter the bar, the closer the forecast was.</string>
+    <!-- In the key of the days, one word for chart_key_extremes: the highest and lowest temperature this day of the year had in 30 years. -->
+    <string name="chart_key_extremes_short">Extremes</string>
+    <!-- At the two ends of a strip of colours, very short: colder and warmer than normal. -->
+    <string name="chart_scale_colder">colder</string>
+    <string name="chart_scale_warmer">warmer</string>
 </resources>

@@ -1,13 +1,13 @@
-// The colours of the charts under one theme: the light of the place behind them, the lines and bars, and what is written on them.
+// The colours of the charts under one theme: the ground, the lines and bars, and what is written on them.
 package com.weatherapp.theme
 
 data class ChartColors(
-    /** The grounds, by the light at the place. What stands on them can be told from each of the four. */
+    /** The ground of the hours: one quiet colour, a little darker from sunset to sunrise, to be felt more than seen. */
     val night: Int,
-    val twilight: Int,
-    val golden: Int,
     val day: Int,
-    /** What happened, and the forecast that goes on from it. */
+    /** The column of today among the days, and the ground of a sentence on a chart. */
+    val today: Int,
+    /** What happened, and the forecast that goes on from it: the accent of the theme. */
     val happened: Int,
     /** What was forecast the day before. */
     val before: Int,

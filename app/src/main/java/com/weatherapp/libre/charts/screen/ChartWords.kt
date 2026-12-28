@@ -18,8 +18,8 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.round
 
-/** A part of a sentence about an hour; the [isStrong] ones say the most. */
-class Word(val text: String, val isStrong: Boolean = false)
+/** A part of a sentence about an hour or a day; the [isStrong] ones say the most, the [isExtra] ones can be left out where there is no room. */
+class Word(val text: String, val isStrong: Boolean = false, val isExtra: Boolean = false)
 
 class ChartWords(private val context: Context, private val units: UnitSystem, private val zone: ZoneId, private val today: LocalDate) {
 

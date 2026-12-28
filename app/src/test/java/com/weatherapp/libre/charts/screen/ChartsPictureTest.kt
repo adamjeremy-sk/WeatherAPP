@@ -14,6 +14,13 @@ import com.weatherapp.libre.edmonton
 import com.weatherapp.libre.edmontonZone
 import com.weatherapp.libre.minutesAgo
 import com.weatherapp.libre.storeForecast
+import android.view.View
+import android.view.ViewGroup
+import com.weatherapp.libre.Look
+import com.weatherapp.libre.charts.ChartStore
+import com.weatherapp.libre.endOfLook
+import java.time.LocalDate
+import java.util.Locale
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -165,34 +172,36 @@ class ChartsPictureTest {
         save("hours-list")
     }
 
-    /** The hourly section of the main page with the small chart, light and dark, and with the largest letters. */
+    /** The main page with the row of the charts, all sections closed. */
     @Test
-    @Config(qualifiers = "en-w360dp-h740dp-xhdpi")
+    @Config(qualifiers = "en-w360dp-h1000dp-xhdpi")
     fun theWayIn() {
-        for ((name, theme, letters) in listOf(
-            Triple("light", LocationPreferences.THEME_LIGHT, 1f), Triple("dark", LocationPreferences.THEME_DARK, 1f), Triple("light-x2", LocationPreferences.THEME_LIGHT, 2f)
+        val localeBefore = Locale.getDefault()
+        for ((name, theme, look) in listOf(
+            Triple("light", LocationPreferences.THEME_LIGHT, Look("en", 1f)), Triple("dark", LocationPreferences.THEME_DARK, Look("en", 1f)),
+            Triple("de-x2", LocationPreferences.THEME_LIGHT, Look("de", 2f))
         )) {
-            RuntimeEnvironment.setFontScale(letters)
+            look.set()
             val main = MainScreenHarness()
             main.setAnimations(false)
             main.preferences.saveThemeMode(theme)
             main.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.0)
+            val store = ChartStore(main.app)
+            store.write(store.nameFor(edmonton.latitude, edmonton.longitude, "closest"), "${LocalDate.now(edmontonZone)}\t${if (name == "light") "GEM" else "ECMWF,GEM,GFS"}")
             main.open()
-            main.tap(InlineSubTab.HOURLY)
-            repeat(10) {
-                main.idle()
-                Thread.sleep(20)
-            }
-            pictures.save("way-in-$name", main.main.binding.root)
-            main.tap(InlineSubTab.HOURLY)
             main.tap(InlineSubTab.SEVEN_DAY)
+            val row = main.main.findViewById<ViewGroup>(R.id.layoutSections)
+            main.main.binding.scrollMain.scrollTo(0, row.top + (row.parent as View).top)
             repeat(10) {
                 main.idle()
                 Thread.sleep(20)
             }
-            pictures.save("way-in-days-$name", main.main.binding.root)
+            main.main.binding.scrollMain.scrollTo(0, 100_000)
+            main.idle()
+            pictures.save("way-in-$name", main.main.binding.root)
             main.close()
         }
+        endOfLook(localeBefore)
     }
 
     @Test

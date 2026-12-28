@@ -131,76 +131,76 @@
                     layout="@layout/chart_scores" />
             </FrameLayout>
 
+            <!-- One line; with large letters its words take more -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
                 android:paddingStart="16dp"
-                android:paddingEnd="8dp"
-                android:paddingTop="2dp"
-                android:paddingBottom="4dp">
+                android:paddingEnd="4dp">
 
-                <LinearLayout
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/flowChartWords"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:accessibilityLiveRegion="polite"
+                    app:chipSpacingHorizontal="16dp"
+                    app:chipSpacingVertical="2dp">
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/flowChartWords"
-                        android:layout_width="match_parent"
+                    <!-- ChartFoot puts the words before this one -->
+                    <LinearLayout
+                        android:id="@+id/layoutChartTroubles"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:accessibilityLiveRegion="polite"
-                        app:chipSpacingHorizontal="16dp"
-                        app:chipSpacingVertical="2dp" />
-
-                    <TextView
-                        android:id="@+id/tvChartTroubles"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:accessibilityLiveRegion="polite"
-                        android:textSize="13sp"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
                         android:visibility="gone"
-                        tools:text="Loading: what happened"
-                        tools:visibility="visible" />
+                        tools:visibility="visible">
 
-                    <TextView
-                        android:id="@+id/tvChartNotes"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:textSize="12sp"
-                        tools:text="Thermometer: Regina Intl Arpt, 4.4 km away." />
-                </LinearLayout>
+                        <ProgressBar
+                            android:id="@+id/pbChart"
+                            style="?android:attr/progressBarStyleSmall"
+                            android:layout_width="14dp"
+                            android:layout_height="14dp"
+                            android:layout_marginEnd="6dp"
+                            android:importantForAccessibility="no" />
 
-                <LinearLayout
-                    android:id="@+id/layoutChartButtons"
+                        <TextView
+                            android:id="@+id/tvChartTroubles"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textSize="14sp"
+                            tools:text="Loading: Normal values" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnChartTryAgain"
+                            style="@style/Widget.Material3.Button.TextButton"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:minHeight="48dp"
+                            android:text="@string/chart_try_again"
+                            android:visibility="gone" />
+                    </LinearLayout>
+                </com.google.android.material.chip.ChipGroup>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnChartList"
+                    style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
-                    android:gravity="end"
-                    android:orientation="vertical">
+                    android:minHeight="48dp"
+                    android:text="@string/chart_show_list" />
 
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnChartTryAgain"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/chart_try_again"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnChartList"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:minHeight="48dp"
-                        android:text="@string/chart_show_list" />
-                </LinearLayout>
+                <ImageButton
+                    android:id="@+id/btnChartAbout"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/chart_info"
+                    android:src="@drawable/ic_info" />
             </LinearLayout>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
@@ -220,14 +220,28 @@
             android:layout_weight="1"
             android:paddingHorizontal="16dp" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnChartDrawn"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginEnd="8dp"
-            android:minHeight="48dp"
-            android:text="@string/chart_show_chart" />
+            android:gravity="end|center_vertical"
+            android:orientation="horizontal"
+            android:paddingEnd="4dp">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btnChartDrawn"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:minHeight="48dp"
+                android:text="@string/chart_show_chart" />
+
+            <ImageButton
+                android:id="@+id/btnChartListAbout"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/chart_info"
+                android:src="@drawable/ic_info" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -55,11 +55,11 @@ class ChartDay(
 
     /**
      * How much warmer the day was than normal, the mean of its high and low. Null where that is not to be said: a range
-     * that does not fit the thermometers here, or a past day that none of them measured as days are measured.
+     * that does not fit the thermometers here, or a past day that none of them measured.
      */
     val fromNormal: Double?
         get() {
-            if (!isRangeOfStations || (origin != Origin.MEASURED && origin != Origin.FORECAST)) return null
+            if (!isRangeOfStations || origin == Origin.OF_MODEL) return null
             return ((high ?: return null) + (low ?: return null) - (normal ?: return null).meanMax - normal.meanMin) / 2
         }
 }
@@ -89,13 +89,22 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
         /** All days of a month; the finished ones of [values], and in the running month the coming ones of the model. */
         fun of(state: ChartsState, dates: List<LocalDate>, values: MonthValues?): DaysTable {
             val origin = if (values?.source is PastSource.Thermometer) Origin.MEASURED else Origin.OF_MODEL
-            val past = values?.days.orEmpty().associate { it.date to (it to origin) }
+            val inTheBook = values?.days.orEmpty().associate { it.date to (it to origin) }
+            val past = inTheBook + if (values == null) emptyMap() else notYetInTheBook(state, dates.filter { it < state.today && it !in inTheBook })
             return DaysTable(state.today, days(dates, state.today, past, state.parts.series.valueOrNull(), state.parts), isComplete = values != null)
         }
 
-        /** Of the forecast in hand alone, without anything that would have to be asked for. */
-        fun ofForecast(today: LocalDate, forecast: List<DayValues>) =
-            DaysTable(today, forecast.map { ChartDay(it.date, it, Origin.FORECAST, ofModel = null, normal = null, record = null, isRangeOfStations = false) })
+        /** The book of a day comes hours after its end: until then it is made of the station's hourly readings, or it is the model's. */
+        private fun notYetInTheBook(state: ChartsState, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
+            val happened = state.parts.happened.valueOrNull()
+            val hours = happened?.takeIf { it.source is PastSource.Thermometer }?.hours.orEmpty().groupBy { it.time.atZone(state.place.zone).toLocalDate() }
+            val ofModel = state.parts.series.valueOrNull()?.days.orEmpty().associateBy { it.date }
+            return dates.mapNotNull { date ->
+                AirportReadings.fromHours(date, hours[date].orEmpty())?.let { date to (it to Origin.FROM_HOURS) }
+                    // Not before it is known that there are no readings
+                    ?: ofModel[date]?.takeIf { state.parts.happened != null }?.let { date to (it to Origin.OF_MODEL) }
+            }.toMap()
+        }
 
         private fun days(dates: List<LocalDate>, today: LocalDate, past: Map<LocalDate, Pair<DayValues, Origin>>, series: ModelSeries?, parts: ChartsParts): List<ChartDay> {
             val ofModel = series?.days.orEmpty().associateBy { it.date }

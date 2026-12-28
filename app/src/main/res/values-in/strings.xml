@@ -682,7 +682,6 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Grafik</string>
-    <string name="cd_chart_preview">Grafik 48 jam ke depan, dari %1$s hingga %2$s</string>
     <string name="chart_temperature">Suhu</string>
     <string name="chart_rain_and_snow">Presipitasi</string>
     <string name="chart_wind">Angin</string>
@@ -719,7 +718,6 @@
     <string name="chart_no_station">Tidak ada stasiun cuaca di dekat sini: jam yang telah lewat berasal dari model %1$s.</string>
     <string name="chart_rain_not_measured">Stasiun tidak melaporkan semua hujan dan salju: batang yang lebih pucat pada jam yang telah lewat berasal dari model %1$s.</string>
     <string name="chart_no_record">Tidak ada catatan prakiraan sebelumnya dari %1$s.</string>
-    <string name="chart_data_of">Data: %1$s.</string>
     <string name="chart_forecast_of">Prakiraan: %1$s, dari %2$s.</string>
     <string name="source_name_eccc">Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada</string>
     <string name="chart_loading">Memuat: %1$s</string>
@@ -734,7 +732,6 @@
     <string name="chart_view_month">Bulan</string>
     <string name="chart_view_forecasts">Prakiraan</string>
     <string name="date_pattern_month_year">LLLL yyyy</string>
-    <string name="cd_chart_preview_days">Grafik hari-hari mendatang, dari %1$s hingga %2$s</string>
     <string name="chart_no_rain_days">Tidak ada hujan atau salju pada hari-hari tersebut</string>
     <string name="chart_rain_not_known_days">Hujan dan salju pada hari-hari tersebut tidak diketahui</string>
     <string name="chart_tap_hint_days">Ketuk satu hari untuk melihat lebih banyak.</string>
@@ -766,10 +763,10 @@
     <string name="chart_from_hours_note">Suhu tertinggi dan terendah dari pengukuran tiap jam.</string>
     <string name="chart_no_station_days">Tidak ada stasiun cuaca di dekat sini: hari yang telah lewat berasal dari model %1$s.</string>
     <string name="chart_days_not_measured">Yang tidak dilaporkan stasiun berasal dari model %1$s: batang yang lebih pucat pada hari yang telah lewat.</string>
-    <string name="chart_basis_adjusted">Nilai normal: 1996 hingga 2025, disesuaikan dengan stasiun %1$s.</string>
-    <string name="chart_basis_official">Nilai normal: nilai resmi stasiun %1$s.</string>
-    <string name="chart_basis_not_adjusted">Nilai normal: 1996 hingga 2025, tidak disesuaikan dengan stasiun.</string>
-    <string name="chart_basis_estimate">Nilai normal: estimasi dari 1996 hingga 2025.</string>
+    <string name="chart_basis_adjusted">1996 hingga 2025, disesuaikan dengan stasiun %1$s.</string>
+    <string name="chart_basis_official">Nilai resmi stasiun %1$s.</string>
+    <string name="chart_basis_not_adjusted">1996 hingga 2025, tidak disesuaikan dengan stasiun.</string>
+    <string name="chart_basis_estimate">Estimasi dari 1996 hingga 2025.</string>
     <string name="chart_records_of">Rekor: %1$s.</string>
     <string name="chart_range_loading">Nilai normal sedang dimuat. Untuk pertama kali ini memerlukan beberapa menit; setelah itu nilainya tersimpan di ponsel ini.</string>
     <string name="chart_range_tomorrow">Nilai normal tidak dapat dimuat hari ini. Aplikasi akan mencoba lagi besok.</string>

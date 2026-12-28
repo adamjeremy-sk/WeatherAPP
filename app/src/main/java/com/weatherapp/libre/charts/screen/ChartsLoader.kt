@@ -40,16 +40,18 @@ fun <T> ChartPart<T>?.valueOrNull(): T? = when (this) {
 }
 
 /** Whether the service did not answer, so that it is worth another try. */
-val ChartPart<*>?.hasFailed: Boolean get() = this == ChartPart.Failed || this is ChartPart.Stored
+val ChartPart<*>?.hasFailed: Boolean get() = this == ChartPart.Failed || (this is ChartPart.Stored && !isOnItsWay)
 
 class ChartsLoader(
     private val scope: CoroutineScope,
     private val charts: ChartsRepository,
     private val place: ChartPlace,
     private val model: ForecastModel,
+    /** The forecast that the main page shows: it is there before anything is asked. */
+    private val inHand: ChartPart.Stored<ModelSeries>,
     private val onChange: () -> Unit
 ) {
-    var parts = ChartsParts()
+    var parts = ChartsParts(series = inHand.copy(isOnItsWay = true))
         private set(value) {
             field = value
             onChange()
@@ -92,9 +94,18 @@ class ChartsLoader(
     /** The answer comes first and is put into the [parts] of that moment: others can have come while it was on its way. */
     private fun ask(part: Part): Unit = start(part) {
         when (part) {
-            Part.SERIES -> charts.model(place, model).let { parts = parts.copy(series = it) }
-            Part.HAPPENED -> charts.happened(place, model).let { parts = parts.copy(happened = it) }
-            Part.BEFORE -> charts.forecastBefore(place, model).let { parts = parts.copy(before = it) }
+            Part.SERIES -> {
+                charts.stored { model(place, model) }?.let { if (it.asOf > inHand.asOf && parts.series !is ChartPart.Loaded) parts = parts.copy(series = it) }
+                charts.model(place, model).let { parts = parts.copy(series = if (it == ChartPart.Failed) inHand else it) }
+            }
+            Part.HAPPENED -> {
+                charts.stored { happened(place, model) }?.let { if (parts.happened == null) parts = parts.copy(happened = it) }
+                charts.happened(place, model).let { parts = parts.copy(happened = it) }
+            }
+            Part.BEFORE -> {
+                charts.stored { forecastBefore(place, model) }?.let { if (parts.before == null) parts = parts.copy(before = it) }
+                charts.forecastBefore(place, model).let { parts = parts.copy(before = it) }
+            }
             Part.RECORDS -> charts.records(place, ALL_DAYS).let { parts = parts.copy(records = it) }
             Part.SCORES -> charts.scores(place).let { parts = parts.copy(scores = it) }
             Part.RANGE -> {

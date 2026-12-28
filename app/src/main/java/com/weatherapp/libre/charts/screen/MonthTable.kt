@@ -3,10 +3,8 @@ package com.weatherapp.libre.charts.screen
 
 import java.time.DayOfWeek
 import java.time.YearMonth
-import java.time.temporal.WeekFields
-import java.util.Locale
 
-class MonthTable(val month: YearMonth, val table: DaysTable, val firstDayOfWeek: DayOfWeek = WeekFields.of(Locale.getDefault()).firstDayOfWeek) {
+class MonthTable(val month: YearMonth, val table: DaysTable, val firstDayOfWeek: DayOfWeek) {
 
     val days: List<ChartDay> get() = table.days
     val weekdays: List<DayOfWeek> = List(DAYS_A_WEEK) { firstDayOfWeek.plus(it.toLong()) }
@@ -22,16 +20,17 @@ class MonthTable(val month: YearMonth, val table: DaysTable, val firstDayOfWeek:
     /** The day at a place of the calendar, null where there is none. */
     fun indexAt(week: Int, column: Int): Int? = (week * DAYS_A_WEEK + column - before).takeIf { it in days.indices }
 
-    /** The days that have passed; those of them that have a high and a low. */
+    /** The days that have passed; those of them that have a high and a low. In a station's month the model's days do not count. */
     val passed: Int = days.count { !it.isForecast }
-    private val known = days.filter { !it.isForecast && it.high != null && it.low != null }
+    private val isOfAStation = days.any { it.origin == Origin.MEASURED && it.high != null }
+    private val known = days.filter { !it.isForecast && it.high != null && it.low != null && !(isOfAStation && it.origin == Origin.OF_MODEL) }
     val knownDays: Int = known.size
     val meanHigh: Double? = known.mapNotNull { it.high }.takeIf { it.isNotEmpty() }?.average()
     val meanLow: Double? = known.mapNotNull { it.low }.takeIf { it.isNotEmpty() }?.average()
 
     /** The mean over the days that can be held against normal; null where none can, or where too few are known to speak of the month. */
     val fromNormal: Double? = known.mapNotNull { it.fromNormal }
-        .takeIf { it.isNotEmpty() && it.size == known.size && it.size >= passed * LEAST_SHARE }?.average()
+        .takeIf { it.isNotEmpty() && it.size >= passed * LEAST_SHARE }?.average()
 
     companion object {
         const val DAYS_A_WEEK = 7

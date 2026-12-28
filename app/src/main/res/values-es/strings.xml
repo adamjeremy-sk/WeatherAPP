@@ -698,7 +698,6 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Gráficos</string>
-    <string name="cd_chart_preview">Gráfico de las próximas 48 horas, de %1$s a %2$s</string>
     <string name="chart_temperature">Temperatura</string>
     <string name="chart_rain_and_snow">Precipitación</string>
     <string name="chart_wind">Viento</string>
@@ -735,7 +734,6 @@
     <string name="chart_no_station">No hay ninguna estación meteorológica cerca: las horas pasadas son del modelo %1$s.</string>
     <string name="chart_rain_not_measured">La estación no informa de toda la lluvia ni de toda la nieve: las barras más pálidas de las horas pasadas son del modelo %1$s.</string>
     <string name="chart_no_record">No hay registro de los pronósticos anteriores de %1$s.</string>
-    <string name="chart_data_of">Datos: %1$s.</string>
     <string name="chart_forecast_of">Pronóstico: %1$s, de %2$s.</string>
     <string name="source_name_eccc">Ministerio de Medio Ambiente y Cambio Climático de Canadá</string>
     <string name="chart_loading">Cargando: %1$s</string>
@@ -750,7 +748,6 @@
     <string name="chart_view_month">Mes</string>
     <string name="chart_view_forecasts">Pronósticos</string>
     <string name="date_pattern_month_year">LLLL \'de\' yyyy</string>
-    <string name="cd_chart_preview_days">Gráfico de los próximos días, de %1$s a %2$s</string>
     <string name="chart_no_rain_days">Sin lluvia ni nieve en estos días</string>
     <string name="chart_rain_not_known_days">Sin datos de lluvia ni nieve para estos días</string>
     <string name="chart_tap_hint_days">Toca un día para ver más.</string>
@@ -782,10 +779,10 @@
     <string name="chart_from_hours_note">Máxima y mínima según mediciones por hora.</string>
     <string name="chart_no_station_days">No hay ninguna estación meteorológica cerca: los días pasados son del modelo %1$s.</string>
     <string name="chart_days_not_measured">Lo que la estación no informa es del modelo %1$s: las barras más pálidas de los días pasados.</string>
-    <string name="chart_basis_adjusted">Valores normales: de 1996 a 2025, ajustados a la estación %1$s.</string>
-    <string name="chart_basis_official">Valores normales: los oficiales de la estación %1$s.</string>
-    <string name="chart_basis_not_adjusted">Valores normales: de 1996 a 2025, sin ajustar a una estación.</string>
-    <string name="chart_basis_estimate">Valores normales: una estimación de 1996 a 2025.</string>
+    <string name="chart_basis_adjusted">De 1996 a 2025, ajustados a la estación %1$s.</string>
+    <string name="chart_basis_official">Los oficiales de la estación %1$s.</string>
+    <string name="chart_basis_not_adjusted">De 1996 a 2025, sin ajustar a una estación.</string>
+    <string name="chart_basis_estimate">Una estimación de 1996 a 2025.</string>
     <string name="chart_records_of">Récords: %1$s.</string>
     <string name="chart_range_loading">Los valores normales se están cargando. La primera vez esto tarda unos minutos; después se quedan en este teléfono.</string>
     <string name="chart_range_tomorrow">Hoy no se pueden cargar los valores normales. La app lo intentará de nuevo mañana.</string>

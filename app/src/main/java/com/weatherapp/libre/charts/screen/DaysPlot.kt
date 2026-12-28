@@ -23,8 +23,7 @@ class DaysPlot(
     val words: ChartWords,
     val area: PlotArea,
     small: TextPaint,
-    strong: TextPaint,
-    withNormals: Boolean = true
+    strong: TextPaint
 ) {
     val dayWidth = area.hourWidth
 
@@ -35,15 +34,15 @@ class DaysPlot(
 
     private fun inUnits(value: Double?) = value?.let { words.inUnits(measure, it) }
 
-    val scale: ValueScale = if (isTemperature) ofTemperatures(small, strong, withNormals) else ValueScale.around(
+    val scale: ValueScale = if (isTemperature) ofTemperatures(small, strong) else ValueScale.around(
         days.flatMap { day -> listOfNotNull(inUnits(day.bar(measure)), inUnits(day.gustKmh.takeIf { measure == Measure.WIND })) },
         fromZero = true, least = words.leastRange(measure)
     )
 
     /** As far as the extremes go, and so much beyond the highs and lows that their numbers have room. */
-    private fun ofTemperatures(small: TextPaint, strong: TextPaint, withNormals: Boolean): ValueScale {
+    private fun ofTemperatures(small: TextPaint, strong: TextPaint): ValueScale {
         val own = days.flatMap { listOfNotNull(inUnits(it.high), inUnits(it.low)) }
-        val beside = if (withNormals) days.flatMap { listOf(it.normal?.meanMax, it.normal?.meanMin, it.record?.high, it.record?.low) }.mapNotNull(::inUnits) else emptyList()
+        val beside = days.flatMap { listOf(it.normal?.meanMax, it.normal?.meanMin, it.record?.high, it.record?.low) }.mapNotNull(::inUnits)
         val all = own + beside
         val lowest = all.minOrNull() ?: 0.0
         val highest = maxOf(all.maxOrNull() ?: 0.0, lowest + words.leastRange(measure))
@@ -69,8 +68,8 @@ class DaysPlot(
 
     val highs = heights { it.high.takeIf { isTemperature } }
     val lows = heights { it.low.takeIf { isTemperature } }
-    val warmest = heights { it.record?.high.takeIf { isTemperature && withNormals } }
-    val coldest = heights { it.record?.low.takeIf { isTemperature && withNormals } }
+    val warmest = heights { it.record?.high.takeIf { isTemperature } }
+    val coldest = heights { it.record?.low.takeIf { isTemperature } }
 
     val bars: List<DayBar?> = days.map { day ->
         val value = inUnits(day.bar(measure)).takeUnless { isTemperature } ?: return@map null
@@ -92,8 +91,8 @@ class DaysPlot(
     val lowLines = split(lows)
 
     /** The band between the normal high and low, null until they are there. */
-    private val bandTop = heights { it.normal?.meanMax.takeIf { isTemperature && withNormals } }
-    private val bandFoot = heights { it.normal?.meanMin.takeIf { isTemperature && withNormals } }
+    private val bandTop = heights { it.normal?.meanMax.takeIf { isTemperature } }
+    private val bandFoot = heights { it.normal?.meanMin.takeIf { isTemperature } }
     val normalBand: Path? = if ((bandTop + bandFoot).any { it.isNaN() }) null else Path().apply {
         val top = bandTop
         val foot = bandFoot
@@ -133,14 +132,16 @@ class DaysPlot(
     }.regular(small.textSize / 3)
     val dayNames: List<PlacedText> = days.indices.map { i ->
         val isToday = days[i].date == table.today
-        val text = if (isToday) words.shortDay(days[i].date) else days[i].date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+        val weekday = days[i].date.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault())
+        // Where the word for today is wider than its column it would put out the names beside it: its ground marks it too
+        val text = if (isToday) words.shortDay(days[i].date).takeIf { strong.measureText(it) <= dayWidth } ?: weekday else weekday
         val width = (if (isToday) strong else small).measureText(text)
         i to PlacedText(text, middle(i).coerceIn(width / 2, maxOf(width / 2, area.width - width / 2)), 0f, width)
     }.regular(small.textSize / 4)
 
     val values: List<DayNumber> = if (isTemperature) temperatures(strong) else amounts(strong)
 
-    /** Every day, or every second or third counted from today, so that no two of them touch; today comes first, and its longer name puts out its neighbours'. */
+    /** Every day, or every second or third counted from today, so that no two of them touch; today comes first. */
     private fun List<Pair<Int, PlacedText>>.regular(gap: Float): List<PlacedText> {
         val today = find { it.first == table.todayIndex }?.second
         val others = filter { it.second !== today }

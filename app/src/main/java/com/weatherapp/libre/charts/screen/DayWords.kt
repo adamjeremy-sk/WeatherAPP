@@ -5,6 +5,7 @@ import android.content.Context
 import com.weatherapp.libre.R
 import com.weatherapp.libre.UnitSystem
 import com.weatherapp.libre.UnitUtils
+import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.NormalRange
 import com.weatherapp.libre.charts.PastSource
 import com.weatherapp.libre.charts.RangeBasis
@@ -54,16 +55,16 @@ class DayWords(private val context: Context, private val units: UnitSystem, priv
         val low = day.low
         val list = if (high == null || low == null) noValue().toMutableList() else mutableListOf(Word(named(day.origin, highAndLow(high, low))))
         if (day.origin == Origin.FROM_HOURS) list += Word(text(R.string.chart_from_hours))
-        day.normal?.let { list += Word(text(normalName(), highAndLow(it.meanMax, it.meanMin))) }
         day.fromNormal?.let { list += Word(fromNormal(it), isStrong = true) }
+        day.normal?.let { list += Word(text(normalName(), highAndLow(it.meanMax, it.meanMin)), isExtra = true) }
         val source = records?.source ?: return list
         // Extremes that were moved with the range were read by no thermometer
         val isMoved = (source as? RecordSource.ThirtyYears)?.isMoved == true
         fun value(celsius: Double) = if (isMoved) text(R.string.chart_about, UnitUtils.formatTemp(context, celsius, units)) else degrees(celsius)
         val (highest, lowest) = if (source is RecordSource.ThirtyYears) R.string.chart_warmest to R.string.chart_coldest else R.string.chart_record_high to R.string.chart_record_low
         day.record?.run {
-            if (this.high != null && highYear != null) list += Word(text(highest, value(this.high), highYear.toString()))
-            if (this.low != null && lowYear != null) list += Word(text(lowest, value(this.low), lowYear.toString()))
+            if (this.high != null && highYear != null) list += Word(text(highest, value(this.high), highYear.toString()), isExtra = true)
+            if (this.low != null && lowYear != null) list += Word(text(lowest, value(this.low), lowYear.toString()), isExtra = true)
         }
         return list
     }
@@ -100,8 +101,14 @@ class DayWords(private val context: Context, private val units: UnitSystem, priv
         null -> null
     }
 
-    /** What the normal values and the records can be held against, and who has them. */
-    fun normals(): List<String> = listOfNotNull(
+    /** What the normal values are made of and can be held against, whose the records are, and [more]; also while they are on their way. */
+    fun normals(part: ChartPart<NormalRange>?, vararg more: String?): AboutSection? = sectionOf(
+        context, R.string.chart_part_normal,
+        when (part) {
+            null -> text(R.string.chart_range_loading)
+            ChartPart.NotAvailable -> text(R.string.chart_range_tomorrow)
+            else -> null
+        },
         when (val basis = range?.basis) {
             is RangeBasis.Adjusted -> text(R.string.chart_basis_adjusted, basis.stationName)
             is RangeBasis.Official -> text(R.string.chart_basis_official, basis.stationName)
@@ -113,8 +120,16 @@ class DayWords(private val context: Context, private val units: UnitSystem, priv
             is RecordSource.Area -> text(R.string.chart_records_of, if (Locale.getDefault().language == Locale.FRENCH.language) source.frenchName else source.name)
             is RecordSource.Station -> text(R.string.chart_records_of, source.name)
             is RecordSource.ThirtyYears, null -> null
-        }
+        },
+        *more
     )
+
+    /** A picked day with all that is known of it: under the chart there is not always room. */
+    fun allOf(day: ChartDay, measure: Measure) = AboutSection(words.day(day.date), about(day, measure).map { it.text })
+
+    /** The day and what it was, for the line under a chart. */
+    fun footOf(day: ChartDay, measure: Measure): List<FootWord> =
+        listOf(FootWord(words.day(day.date), isStrong = true)) + about(day, measure).map { FootWord(it.text, it.isStrong, isExtra = it.isExtra) }
 
     private companion object {
         const val CM_PER_INCH = 2.54

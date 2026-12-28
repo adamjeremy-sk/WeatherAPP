@@ -2,6 +2,7 @@
 package com.weatherapp.libre.charts.screen
 
 import android.content.pm.ActivityInfo
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
@@ -12,12 +13,14 @@ import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.R
 import com.weatherapp.libre.UnitSystem
 import com.weatherapp.libre.charts.ChartPlace
+import com.weatherapp.libre.charts.ChartStore
 import com.weatherapp.libre.charts.FakeServices
 import com.weatherapp.libre.charts.berlin
 import com.weatherapp.libre.charts.lhasa
 import com.weatherapp.libre.charts.regina
 import com.weatherapp.libre.cutTexts
 import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
+import com.weatherapp.theme.BoutiqueThemeEngine
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -29,8 +32,10 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowSettings
 import java.time.Duration
+import java.time.LocalDate
 import java.time.ZonedDateTime
 
 @RunWith(RobolectricTestRunner::class)
@@ -93,15 +98,29 @@ class ChartsActivityTest {
         val screen = open().awaitAll()
         screen.touch(screen.xOf(24 + 9))
         assertEquals(listOf("Today, 9:00 AM", "Actual: -8°C"), screen.words().take(2))
-        assertTrue("${screen.words()}", screen.words().last().matches(Regex("""\d+° (warmer|colder) than forecast|As forecast""")))
+        assertTrue("${screen.words()}", screen.words()[screen.words().size - 2].matches(Regex("""\d+° (warmer|colder) than forecast|As forecast""")))
+        // The Sun rose at 8:58
+        assertEquals("Golden Hour", screen.words().last())
     }
 
     @Test
     fun theSourcesAreNamed() {
         val screen = open().awaitAll()
-        assertEquals("Measured at Regina International Airport, 4.4 km away. Data: NOAA Aviation Weather Center, Environment and Climate Change Canada. Forecast: GEM, by Open-Meteo.com.", screen.text(R.id.tvChartNotes))
+        assertEquals(
+            """
+            About this data
+            How to read this
+            Tap the chart for any hour.
+            Where the values are from
+            Measured at Regina International Airport, 4.4 km away.
+            Services
+            NOAA Aviation Weather Center, Environment and Climate Change Canada
+            Forecast: GEM, by Open-Meteo.com.
+            Close
+            """.trimIndent(), screen.about()
+        )
         screen.tap(R.id.btnRain)
-        assertTrue("The station doesn't report all rain and snow: the paler bars of past hours are by the model GEM." in screen.text(R.id.tvChartNotes))
+        assertTrue("The station doesn't report all rain and snow: the paler bars of past hours are by the model GEM." in screen.about())
         assertEquals(listOf("Past hours by the model (GEM)", "Forecast (Historical)", "Forecast"), screen.words().take(3))
         assertEquals("Rain and snow. Yesterday: no rain or snow. Today: no rain or snow. Tomorrow: no rain or snow", screen.chart().contentDescription)
     }
@@ -109,7 +128,7 @@ class ChartsActivityTest {
     @Test
     fun withoutAThermometerItIsTheModelAndIsHeldAgainstNothing() {
         val screen = open(lhasa).awaitAll()
-        assertTrue(screen.text(R.id.tvChartNotes).startsWith("No weather station near: past hours are by the model CMA-GFS."))
+        assertTrue("No weather station near: past hours are by the model CMA-GFS." in screen.about())
         assertEquals("Past hours by the model (CMA-GFS)", screen.words().first())
         screen.touch(screen.xOf(15))
         assertTrue("${screen.words()}", screen.words()[1].startsWith("By the model: "))
@@ -121,7 +140,7 @@ class ChartsActivityTest {
     @Test
     fun anEnsembleSaysThatItHasNoRecord() {
         val screen = open(berlin, ForecastModel.GEFS).awaitAll()
-        assertTrue("GEFS has no record of what it forecast." in screen.text(R.id.tvChartNotes))
+        assertTrue("GEFS has no record of what it forecast." in screen.about())
         assertEquals(listOf("Actual", "Forecast"), screen.words().take(2))
         assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
     }
@@ -130,12 +149,11 @@ class ChartsActivityTest {
     fun aPartThatFailsLeavesTheOthersAndCanBeTriedAgain() {
         services.broken["//api.open-meteo.com"] = 500
         val screen = open().awaitAll()
-        assertEquals("Could not be loaded: Forecast", screen.text(R.id.tvChartTroubles))
+        assertEquals("Not up to date: Forecast, as of Today, 4:01 PM", screen.text(R.id.tvChartTroubles))
         assertTrue("Actual" in screen.words())
         services.broken.clear()
         screen.tap(R.id.btnChartTryAgain)
-        screen.await("the forecast") { "Forecast" in screen.words() }
-        assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.tvChartTroubles).visibility)
+        screen.await("the forecast") { screen.activity.findViewById<View>(R.id.tvChartTroubles).visibility == View.GONE }
         assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
     }
 
@@ -155,8 +173,9 @@ class ChartsActivityTest {
     fun withoutANetworkAndWithNothingStoredItSaysSo() {
         services.broken["http"] = 0
         val screen = open().awaitAll()
-        assertEquals("Could not be loaded: Past hours, Forecast (Historical), Forecast", screen.text(R.id.tvChartTroubles))
-        assertEquals(emptyList<String>(), screen.words())
+        assertEquals("Could not be loaded: Past hours, Forecast (Historical)\nNot up to date: Forecast, as of Today, 4:01 PM", screen.text(R.id.tvChartTroubles))
+        // The forecast of the main page is there all the same
+        assertEquals(listOf("Forecast", "Tap the chart for any hour."), screen.words())
     }
 
     @Test
@@ -168,14 +187,15 @@ class ChartsActivityTest {
         // It begins with the hour that it is now, and the way back is in sight under it
         assertEquals(48 + 16, (list.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition())
         val back = screen.activity.findViewById<View>(R.id.btnChartDrawn)
-        assertTrue("${list.height}", list.height > 0 && back.isShown && list.bottom <= back.top && back.bottom <= (back.parent as View).height)
+        val bar = back.parent as View
+        assertTrue("${list.height}", list.height > 0 && back.isShown && list.bottom <= bar.top && bar.bottom <= (bar.parent as View).height)
         assertEquals(18 * 24, list.adapter!!.itemCount)
 
         @Suppress("UNCHECKED_CAST")
         val adapter = list.adapter as RecyclerView.Adapter<ChartListAdapter.Row>
         val row = adapter.createViewHolder(list, 0).also { adapter.bindViewHolder(it, 24 + 15) }
         assertEquals("Yesterday, 3:00 PM", row.binding.tvChartHour.text.toString())
-        assertEquals("Actual: -7.4°C • Forecast (Historical): -2.4°C • 5.0° colder than forecast", row.binding.tvChartHourWords.text.toString())
+        assertEquals("Actual: -7.4°C • Forecast (Historical): -2.4°C • 5.0° colder than forecast • Daytime", row.binding.tvChartHourWords.text.toString())
         screen.tap(R.id.btnChartDrawn)
         assertTrue(screen.chart().isShown)
     }
@@ -205,6 +225,73 @@ class ChartsActivityTest {
         assertTrue(Duration.between(first, again.chart().firstInSight).abs() < Duration.ofMinutes(90))
     }
 
+    /** Under the chart is one line: as high as its buttons are, also after a tap, on a phone with the usual letters. */
+    @Test
+    fun underTheChartIsOneLine() {
+        val screen = open().awaitAll()
+        fun height() = (screen.activity.findViewById<View>(R.id.btnChartAbout).parent as View).height / screen.activity.resources.displayMetrics.density
+        for (view in listOf(R.id.btnViewHours, R.id.btnViewDays, R.id.btnViewMonth, R.id.btnViewForecasts)) {
+            screen.show(view)
+            assertTrue("${screen.words()}: ${height()} dp", height() <= 56)
+        }
+        screen.show(R.id.btnViewHours).touch(screen.xOf(15))
+        assertTrue("${screen.words()}: ${height()} dp", height() <= 56)
+        screen.show(R.id.btnViewDays).activity.findViewById<DaysChartView>(R.id.chartDays).pick(LocalDate.of(2026, 12, 26))
+        screen.idle()
+        assertTrue("${screen.words()}: ${height()} dp", height() <= 56)
+        // What had no room is in the panel, and a screen reader has it
+        val about = screen.about()
+        for (words in listOf("Yesterday, Sat, Dec 26", "Actual: high -6.7°C, low -16.8°C", "Warmest since 1996: about ", "Coldest since 1996: about ")) assertTrue(about, words in about)
+        assertTrue("Coldest since 1996" in screen.activity.findViewById<View>(R.id.flowChartWords).contentDescription)
+    }
+
+    @Test
+    fun theHintIsThereUntilTheFirstTapEver() {
+        val screen = open().awaitAll()
+        assertEquals("Tap the chart for any hour.", screen.words().last())
+        screen.touch(screen.xOf(15))
+        screen.touch(screen.xOf(15))
+        assertEquals(listOf("Actual", "Forecast (Historical)", "Forecast"), screen.words())
+        val store = ChartHint(ChartStore(RuntimeEnvironment.getApplication()))
+        screen.await("the note of it") { store.wasFollowed() }
+        screen.close()
+        assertEquals(listOf("Actual", "Forecast (Historical)", "Forecast"), open().awaitAll().words())
+    }
+
+    @Test
+    fun thePanelStaysOpenWhenTheScreenIsBuiltAgain() {
+        val screen = open().awaitAll()
+        screen.tap(R.id.btnChartAbout)
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+        val state = Bundle()
+        screen.controller.pause().stop().saveInstanceState(state).destroy()
+        assertFalse("No panel without its screen", ShadowDialog.getLatestDialog().isShowing)
+        ShadowDialog.reset()
+        val again = open(state = state).awaitAll()
+        assertTrue(ShadowDialog.getLatestDialog().isShowing)
+        ShadowDialog.getLatestDialog().onBackPressed()
+        again.idle()
+        assertFalse(ShadowDialog.getLatestDialog().isShowing)
+    }
+
+    /** The services do not answer before the test lets them: what the phone holds is drawn at once. */
+    @Test
+    fun theFirstDrawingDoesNotWaitForTheNetwork() {
+        val waits = java.util.concurrent.CountDownLatch(1)
+        services.instead = {
+            waits.await(20, java.util.concurrent.TimeUnit.SECONDS)
+            null
+        }
+        val screen = ChartsScreen(services).also { screen = it }.open(regina, "Here")
+        assertEquals("The colour of the page", BoutiqueThemeEngine.LIGHT_PALETTE.background, (screen.activity.window.decorView.background as ColorDrawable).color)
+        screen.await("the forecast in hand") { "Forecast" in screen.words() }
+        assertEquals("Loading: Past hours, Forecast (Historical), Forecast", screen.text(R.id.tvChartTroubles))
+        assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
+        waits.countDown()
+        screen.awaitAll()
+        assertTrue("${screen.words()}", "Actual" in screen.words())
+    }
+
     @Test
     fun theUnitsAreTheUsers() {
         val screen = ChartsScreen(services).also { screen = it }
@@ -213,7 +300,7 @@ class ChartsActivityTest {
         screen.touch(screen.xOf(15))
         // -7.4 and -2.4 degrees Celsius are 18.68 and 27.68 Fahrenheit
         assertEquals(listOf("Yesterday, 3:00 PM", "Actual: 18.7°F", "Forecast (Historical): 27.7°F", "9.0° colder than forecast"), screen.words())
-        assertTrue(screen.text(R.id.tvChartNotes).startsWith("Measured at Regina International Airport, 2.7 mi away."))
+        assertTrue("Measured at Regina International Airport, 2.7 mi away." in screen.about())
     }
 
     @Test
@@ -240,6 +327,9 @@ class ChartsActivityTest {
         for (view in listOf(R.id.btnViewDays, R.id.btnViewMonth, R.id.btnViewForecasts)) {
             screen.show(view)
             check(screen.activity.resources.getResourceEntryName(view))
+            screen.tap(R.id.btnChartAbout)
+            check("the panel", ShadowDialog.getLatestDialog().window!!.decorView)
+            ShadowDialog.getLatestDialog().dismiss()
         }
         screen.tap(R.id.btnChartList)
         val list = screen.activity.findViewById<RecyclerView>(R.id.rvChartHours)

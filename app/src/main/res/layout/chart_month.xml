@@ -93,26 +93,28 @@
                 android:layout_width="match_parent"
                 android:layout_height="12dp" />
 
-            <com.google.android.material.chip.ChipGroup
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:chipSpacingHorizontal="16dp"
-                app:chipSpacingVertical="0dp">
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/tvMonthColder"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/chart_colder_side"
+                    android:layout_weight="1"
+                    android:text="@string/chart_scale_colder"
                     android:textSize="12sp" />
 
                 <TextView
                     android:id="@+id/tvMonthWarmer"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/chart_warmer_side"
+                    android:layout_weight="1"
+                    android:gravity="end"
+                    android:text="@string/chart_scale_warmer"
                     android:textSize="12sp" />
-            </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

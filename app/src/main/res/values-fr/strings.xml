@@ -668,7 +668,9 @@
     <string name="cd_fact_moon_today">prochaine phase&#160;: %1$s aujourd\'hui à %2$s</string>
 
     <string name="charts_open">Graphiques</string>
-    <string name="cd_chart_preview">Graphique des 48 prochaines heures, de %1$s à %2$s</string>
+    <string name="charts_row_closest">%1$s a été le plus proche cette semaine</string>
+    <string name="charts_row_equal">Presque à égalité : %1$s</string>
+    <string name="charts_row_question">La prévision était-elle bonne ?</string>
     <string name="chart_temperature">Température</string>
     <string name="chart_rain_and_snow">Pluie et neige</string>
     <string name="chart_wind">Vent</string>
@@ -705,7 +707,6 @@
     <string name="chart_no_station">Aucune station météo à proximité&#160;: les heures passées proviennent du modèle %1$s.</string>
     <string name="chart_rain_not_measured">La station ne signale pas toute la pluie ni toute la neige&#160;: les barres plus pâles des heures passées proviennent du modèle %1$s.</string>
     <string name="chart_no_record">%1$s ne conserve pas ses prévisions passées.</string>
-    <string name="chart_data_of">Données&#160;: %1$s.</string>
     <string name="chart_forecast_of">Prévision&#160;: %1$s, par %2$s.</string>
     <string name="source_name_eccc">Environnement et Changement climatique Canada</string>
     <string name="chart_loading">Chargement&#160;: %1$s</string>
@@ -719,7 +720,6 @@
     <string name="chart_view_month">Mois</string>
     <string name="chart_view_forecasts">Prévisions</string>
     <string name="date_pattern_month_year">LLLL yyyy</string>
-    <string name="cd_chart_preview_days">Graphique des prochains jours, de %1$s à %2$s</string>
     <string name="chart_no_rain_days">Ni pluie ni neige pendant ces jours</string>
     <string name="chart_rain_not_known_days">Pluie et neige inconnues pour ces jours</string>
     <string name="chart_tap_hint_days">Touchez un jour pour en savoir plus.</string>
@@ -751,10 +751,10 @@
     <string name="chart_from_hours_note">Maximum et minimum d\'après les relevés horaires.</string>
     <string name="chart_no_station_days">Aucune station météo à proximité&#160;: les jours passés proviennent du modèle %1$s.</string>
     <string name="chart_days_not_measured">Ce que la station ne signale pas provient du modèle %1$s&#160;: les barres plus pâles des jours passés.</string>
-    <string name="chart_basis_adjusted">Valeurs normales&#160;: de 1996 à 2025, ajustées à la station %1$s.</string>
-    <string name="chart_basis_official">Valeurs normales&#160;: les normales officielles de %1$s.</string>
-    <string name="chart_basis_not_adjusted">Valeurs normales&#160;: de 1996 à 2025, non ajustées à une station.</string>
-    <string name="chart_basis_estimate">Valeurs normales&#160;: une estimation de 1996 à 2025.</string>
+    <string name="chart_basis_adjusted">De 1996 à 2025, ajustées à la station %1$s.</string>
+    <string name="chart_basis_official">Les normales officielles de %1$s.</string>
+    <string name="chart_basis_not_adjusted">De 1996 à 2025, non ajustées à une station.</string>
+    <string name="chart_basis_estimate">Une estimation de 1996 à 2025.</string>
     <string name="chart_records_of">Records&#160;: %1$s.</string>
     <string name="chart_range_loading">Les valeurs normales arrivent. La première fois, cela prend quelques minutes&#160;; ensuite, elles restent sur ce téléphone.</string>
     <string name="chart_range_tomorrow">Les valeurs normales ne peuvent pas être chargées aujourd\'hui. L\'application réessaiera demain.</string>
@@ -811,4 +811,12 @@
         <item>à l\'ouest</item>
         <item>au nord-ouest</item>
     </string-array>
+    <string name="chart_info">À propos de ces données</string>
+    <string name="chart_info_reading">Comment lire ce graphique</string>
+    <string name="chart_info_values">D\'où viennent les valeurs</string>
+    <string name="chart_info_services">Services</string>
+    <string name="chart_scores_shorter">Plus la barre est courte, plus la prévision était proche.</string>
+    <string name="chart_key_extremes_short">Extrêmes</string>
+    <string name="chart_scale_colder">plus froid</string>
+    <string name="chart_scale_warmer">plus chaud</string>
 </resources>

@@ -1,4 +1,4 @@
-// Draws an hours chart: the light behind it, scale, lines or bars, the line of now, the names of days and hours, and the hour that is touched.
+// Draws an hours chart: its quiet ground, scale, lines or bars, the line of now, the names of days and hours, and the hour that is touched.
 package com.weatherapp.libre.charts.screen
 
 import android.content.res.Resources
@@ -92,7 +92,7 @@ class HoursPainter(private val resources: Resources) {
         canvas.clipRect(area.left, 0f, area.right, canvas.height.toFloat())
         canvas.translate(area.left - scrolled, 0f)
         val right = scrolled + area.width
-        drawLight(canvas, plot, colours, scrolled, right, hasScale)
+        drawGround(canvas, plot, colours, scrolled, right, hasScale)
         drawDays(canvas, plot, scrolled, right)
         if (isRain) {
             if (hasRain == true) for (i in first..minOf(last + 1, plot.table.hours.lastIndex)) drawBars(canvas, plot, colours, i)
@@ -102,7 +102,7 @@ class HoursPainter(private val resources: Resources) {
             plot.forecastLine.draw(canvas, forecast, scrolled, right)
             plot.happenedLine.draw(canvas, happened, scrolled, right)
         }
-        around.color = colours.groundOf(plot.lightOfNow)
+        around.color = groundOf(colours, plot.isNowAtNight)
         drawNow(canvas, plot, nowPosition * area.hourWidth)
         if (touchedHour >= 0) drawTouched(canvas, plot, colours, touchedHour)
         if (hasRain != true && plot.table.isComplete) sentence.draw(canvas, area, scrolled, if (hasRain == false) R.string.chart_no_rain else R.string.chart_rain_not_known)
@@ -120,7 +120,7 @@ class HoursPainter(private val resources: Resources) {
             start = start.coerceIn(left + dp6 / 2, right - dp6 / 2 - value.width)
             val isOnNow = value.y < plot.area.top + strong.textSize * 2 && start < now + dp6 + nowWidth && start + value.width > now
             if (isOnNow) continue
-            around.color = colours.groundOf(value.light)
+            around.color = groundOf(colours, value.isAtNight)
             canvas.drawText(value.text, start, value.y, around)
             canvas.drawText(value.text, start, value.y, strong)
         }
@@ -139,14 +139,17 @@ class HoursPainter(private val resources: Resources) {
 
     private val dp6 = dp(6f)
 
-    private fun drawLight(canvas: Canvas, plot: HoursPlot, colours: ChartColors, left: Float, right: Float, hasScale: Boolean) {
+    private fun groundOf(colours: ChartColors, isAtNight: Boolean) = if (isAtNight) colours.night else colours.day
+
+    private fun drawGround(canvas: Canvas, plot: HoursPlot, colours: ChartColors, left: Float, right: Float, hasScale: Boolean) {
         val area = plot.area
-        for (i in plot.bands.indices) {
-            val start = plot.bandEdges[i]
-            val end = plot.bandEdges[i + 1]
-            if (end < left || start > right) continue
-            fill.color = colours.groundOf(plot.bands[i].light)
-            canvas.drawRect(maxOf(start, left), area.top, minOf(end, right), area.bottom, fill)
+        fill.color = colours.day
+        canvas.drawRect(left, area.top, right, area.bottom, fill)
+        fill.color = colours.night
+        for (i in 0 until plot.nightEdges.size / 2) {
+            val start = plot.nightEdges[i * 2]
+            val end = plot.nightEdges[i * 2 + 1]
+            if (end > left && start < right) canvas.drawRect(maxOf(start, left), area.top, minOf(end, right), area.bottom, fill)
         }
         thin.color = colours.label
         thin.alpha = GRID_ALPHA

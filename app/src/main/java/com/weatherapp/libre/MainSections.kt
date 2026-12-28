@@ -32,6 +32,7 @@ class MainSections(
     private val sections: Map<InlineSubTab, Section> =
         PAGES.mapValues { (section, pageId) -> Section(newRow(section), list.findViewById(pageId)) }
     val scroller = SectionScroller(binding.scrollMain)
+    val charts = ChartsRow(activity, list, ButtonRole)
 
     private var open = InlineSubTab.CURRENT
     private var groups: List<List<InlineSubTab>>? = null
@@ -60,8 +61,13 @@ class MainSections(
         if (shown != groups) {
             groups = shown
             list.removeAllViews()
+            val beforeCharts = CHARTS_AFTER.firstOrNull { it in shown.flatten() }
+            if (beforeCharts == null) charts.addTo(list)
             for ((number, group) in shown.withIndex()) {
-                for (section in group) add(section, isShown = true, startsNewGroup = number > 0 && section == group.first())
+                for (section in group) {
+                    add(section, isShown = true, startsNewGroup = number > 0 && section == group.first())
+                    if (section == beforeCharts) charts.addTo(list)
+                }
             }
             // The hidden ones stay in the tree: their lists are found and emptied like the others.
             for (section in sections.keys - shown.flatten().toSet()) add(section, isShown = false, startsNewGroup = false)
@@ -121,6 +127,7 @@ class MainSections(
     fun setPalette(newPalette: ColorPalette) {
         palette = newPalette
         sections.keys.forEach(::drawRow)
+        charts.setPalette(newPalette)
     }
 
     /** Null takes the fact away; its line stays free, so that nothing moves. */
@@ -158,6 +165,9 @@ class MainSections(
     private companion object {
         const val STATE = "main_sections"
         const val IS_AT_TOP = "is_at_top"
+
+        /** The charts go with the first of these that is shown; without them they are on top. */
+        val CHARTS_AFTER = listOf(InlineSubTab.SEVEN_DAY, InlineSubTab.HOURLY)
 
         val PAGES: Map<InlineSubTab, Int> = mapOf(
             InlineSubTab.HOURLY to R.id.layoutInlineHourlyContainer,

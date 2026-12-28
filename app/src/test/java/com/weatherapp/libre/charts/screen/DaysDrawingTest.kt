@@ -24,6 +24,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.sin
 
@@ -67,7 +68,11 @@ class DaysDrawingTest {
             for (names in listOf(plot.dayNames, plot.dayNumbers)) for ((i, a) in names.withIndex()) for (b in names.drop(i + 1)) {
                 assertTrue("${a.text} and ${b.text}, $letters", abs(a.x - b.x) >= (a.width + b.width) / 2)
             }
-            assertEquals("Today", plot.dayNames.first().text)
+            // The 27th is a Sunday; the word has no room in the columns of large letters
+            assertEquals(if (letters == 1f && width == 1782) "Today" else "Sun", plot.dayNames.first().text)
+            // Every column, or every second one, and so on: the names stand at equal distances
+            val places = plot.dayNames.map { (it.x / plot.dayWidth).toInt() }.sorted()
+            assertEquals("$letters, $width: $places", 1, places.zipWithNext { a, b -> b - a }.distinct().size)
         }
     }
 
@@ -92,10 +97,26 @@ class DaysDrawingTest {
         assertEquals(1f, scale.heightOf(8.2), 0f)
     }
 
+    /** In the data of CLDR the weeks of Germany, France, Spain and Russia begin on Monday, those of the U.S., Canada, Brazil and Indonesia on Sunday. */
+    @Test
+    fun theWeekIsThatOfThePhoneElseOfTheLanguage() {
+        fun first(phone: String, app: String) = FirstDayOfWeek.of(Locale.forLanguageTag(phone), Locale.forLanguageTag(app))
+        // A phone without a region, and the languages of the app's own list
+        for (language in listOf("de", "fr", "es", "ru")) assertEquals(language, DayOfWeek.MONDAY, first(language, language))
+        for (language in listOf("en", "en-US", "en-CA", "fr-CA", "pt-BR", "id")) assertEquals(language, DayOfWeek.SUNDAY, first("en", language))
+        // The region of the phone goes before the language of the app
+        assertEquals(DayOfWeek.SUNDAY, first("en-CA", "de"))
+        assertEquals(DayOfWeek.SUNDAY, first("fr-CA", "fr"))
+        assertEquals(DayOfWeek.MONDAY, first("de-DE", "en"))
+        // And what the user has set before both
+        assertEquals(DayOfWeek.MONDAY, first("en-US-u-fw-mon", "en"))
+        assertEquals(DayOfWeek.SATURDAY, first("de-DE-u-fw-sat", "de"))
+    }
+
     /** December 2026 begins on a Tuesday; February 2027 on a Monday and has 28 days. */
     @Test
     fun theWeeksBeginAsOnThePhone() {
-        fun table(month: YearMonth, first: DayOfWeek) = MonthTable(month, DaysTable.ofForecast(today, (1..month.lengthOfMonth()).map { DayValues(month.atDay(it)) }), first)
+        fun table(month: YearMonth, first: DayOfWeek) = MonthTable(month, DaysTable(today, (1..month.lengthOfMonth()).map { ChartDay(month.atDay(it), null, Origin.FORECAST, null, null, null, isRangeOfStations = false) }), first)
         val sunday = table(YearMonth.of(2026, 12), DayOfWeek.SUNDAY)
         assertEquals(DayOfWeek.SUNDAY, sunday.weekdays.first())
         assertEquals(2 to 5, sunday.columnOf(0) to sunday.weeks)
@@ -118,7 +139,7 @@ class DaysDrawingTest {
         fun day(origin: Origin, isRangeOfStations: Boolean = true) = ChartDay(today, DayValues(today, -7.0, -17.0), origin, null, normal, null, isRangeOfStations).fromNormal
         assertEquals(2.0, day(Origin.MEASURED)!!, 1e-9)
         assertEquals(2.0, day(Origin.FORECAST)!!, 1e-9)
-        assertEquals(null, day(Origin.FROM_HOURS))
+        assertEquals(2.0, day(Origin.FROM_HOURS)!!, 1e-9)
         assertEquals(null, day(Origin.OF_MODEL))
         for (origin in Origin.entries) assertEquals(null, day(origin, isRangeOfStations = false))
     }
@@ -144,7 +165,7 @@ class DaysDrawingTest {
         for (theme in THEMES) {
             val palette = BoutiqueThemeEngine.getThemePalette(theme)
             val chart = palette.chart
-            for (ground in listOf(palette.background, palette.surfaceCard, chart.normal, chart.day)) {
+            for (ground in listOf(palette.background, palette.surfaceCard, chart.normal, chart.today)) {
                 for (line in listOf(chart.high, chart.low)) assertTrue("theme $theme", ColorUtils.calculateContrast(line, ground) >= 3.0)
                 assertTrue("theme $theme: number", ColorUtils.calculateContrast(chart.value, ground) >= 4.5)
             }

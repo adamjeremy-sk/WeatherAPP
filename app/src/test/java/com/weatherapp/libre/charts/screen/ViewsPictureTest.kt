@@ -15,6 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -44,12 +45,28 @@ class ViewsPictureTest {
         screen.tap(R.id.btnTemperature)
     }
 
+    /** The panel over its view: the phone's screen is put together of both windows. */
+    private fun savePanel(name: String) {
+        screen.tap(R.id.btnChartAbout)
+        val panel = ShadowDialog.getLatestDialog()
+        repeat(5) {
+            screen.idle()
+            Thread.sleep(20)
+        }
+        pictures.save("panel-$name", panel.window!!.decorView)
+        panel.dismiss()
+        screen.idle()
+    }
+
     private fun saveAll(name: String) {
         saveDays(name)
+        savePanel("days-$name")
         screen.show(R.id.btnViewMonth)
         pictures.save("month-$name")
+        savePanel("month-$name")
         screen.show(R.id.btnViewForecasts)
         pictures.save("forecasts-$name")
+        savePanel("forecasts-$name")
     }
 
     @Test

@@ -5,7 +5,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.res.Configuration
-import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.View
@@ -25,9 +25,13 @@ import com.weatherapp.libre.R
 import com.weatherapp.libre.SystemBarContrastHelper
 import com.weatherapp.libre.ThemeManager
 import com.weatherapp.libre.WeatherRepository
+import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.ChartPlace
+import com.weatherapp.libre.charts.ChartStore
 import com.weatherapp.libre.charts.ChartsRepository
+import com.weatherapp.libre.charts.asSeries
 import com.weatherapp.libre.databinding.ActivityChartsBinding
+import com.weatherapp.libre.fetchedAt
 import com.weatherapp.theme.ColorPalette
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -48,6 +52,7 @@ class ChartsActivity : AppCompatActivity() {
     private lateinit var palette: ColorPalette
     private lateinit var list: ChartListAdapter
     private lateinit var foot: ChartFoot
+    private lateinit var about: ChartAboutDialog
     private lateinit var pages: Map<Int, ChartsPage>
 
     private var measure = Measure.TEMPERATURE
@@ -57,6 +62,11 @@ class ChartsActivity : AppCompatActivity() {
     private val page: ChartsPage get() = pages.getValue(shown)
     private val monthPage: MonthPage get() = pages.getValue(R.id.btnViewMonth) as MonthPage
     private var isList = false
+
+    /** The panel was open when the screen was built again. */
+    private var opensAbout = false
+    private val hint by lazy { ChartHint(ChartStore(applicationContext)) }
+    private var isHintNeeded = false
     private var writtenWith24Hours = false
 
     private var place: ChartPlace? = null
@@ -72,6 +82,9 @@ class ChartsActivity : AppCompatActivity() {
         preferences = LocationPreferences(this)
         AppCompatDelegate.setDefaultNightMode(ThemeManager.nightModeFor(preferences.getThemeMode()))
         super.onCreate(savedInstanceState)
+        // Before the first drawing and while the phone turns: the colour of the page, not black or white
+        palette = ColorPalette.forMode(preferences.getThemeMode(), this)
+        window.setBackgroundDrawable(ColorDrawable(palette.background))
         turnToItsSide()
         writtenWith24Hours = DateFormat.is24HourFormat(this)
         enableEdgeToEdge()
@@ -82,7 +95,7 @@ class ChartsActivity : AppCompatActivity() {
             root.setPadding(taken.left, taken.top, taken.right, taken.bottom)
             insets
         }
-        if (intent.getBooleanExtra(SHOWS_DAYS, false)) shown = R.id.btnViewDays
+        shown = lastShown
         setUp()
         savedInstanceState?.let(::restore)
         connect()
@@ -107,46 +120,31 @@ class ChartsActivity : AppCompatActivity() {
         if (DateFormat.is24HourFormat(this) != writtenWith24Hours) recreate()
     }
 
+    override fun onDestroy() {
+        about.close()
+        super.onDestroy()
+    }
+
     // The screen
 
     private fun setUp() {
-        palette = ColorPalette.forMode(preferences.getThemeMode(), this)
         binding.root.setBackgroundColor(palette.background)
         SystemBarContrastHelper.updateSystemBarContrast(this, palette.background)
         binding.btnChartsBack.setColorFilter(palette.textPrimary)
         binding.btnChartsBack.setOnClickListener { finish() }
         binding.tvChartsPlace.setTextColor(palette.textPrimary)
         foot = ChartFoot(binding, palette)
+        about = ChartAboutDialog(this, palette)
 
         val colours = ControlColours(palette, palette.background)
-        colours.colourAll(binding.layoutChartButtons)
+        colours.colourAll(binding.btnChartList)
         colours.colourAll(binding.layoutChartList)
         for (id in VIEWS + MEASURES.keys) colours.choice(binding.root.findViewById(id))
 
         list = ChartListAdapter(palette)
         binding.rvChartHours.layoutManager = LinearLayoutManager(this)
         binding.rvChartHours.adapter = list
-        setUpPages()
-    }
-
-    private fun setUpPages() {
-        binding.chartHours.setColours(palette.chart)
-        binding.chartDays.setColours(palette.chart, palette.background)
-        val month = binding.pageMonth
-        month.chartMonth.setColours(palette.chart)
-        month.viewMonthColours.background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, intArrayOf(palette.chart.cold, palette.chart.even, palette.chart.warm))
-        for (arrow in listOf(month.btnMonthBefore, month.btnMonthAfter)) arrow.setColorFilter(palette.textPrimary)
-        binding.pageScores.chartScores.setColours(palette.chart)
-        for (text in listOf(month.tvMonthName, month.tvMonthSum, binding.pageScores.tvScoresTitle, binding.pageScores.tvScoresNone)) text.setTextColor(palette.textPrimary)
-        for (text in listOf(month.tvMonthDays, month.tvMonthColder, month.tvMonthWarmer)) text.setTextColor(palette.textSecondary)
-
-        val units = preferences.getUnitSystem()
-        pages = mapOf(
-            R.id.btnViewHours to HoursPage(this, binding.chartHours, ::writeFoot),
-            R.id.btnViewDays to DaysPage(this, binding.chartDays, units, ::writeFoot),
-            R.id.btnViewMonth to MonthPage(this, month, units, ::writeFoot, ::ask),
-            R.id.btnViewForecasts to ScoresPage(this, binding.pageScores, units)
-        )
+        pages = chartsPages(this, binding, palette, preferences.getUnitSystem(), ::followed, ::ask)
     }
 
     /** The buttons, once it is known which of them are chosen. */
@@ -156,6 +154,7 @@ class ChartsActivity : AppCompatActivity() {
         binding.groupView.addOnButtonCheckedListener { _, id, isChecked ->
             if (!isChecked) return@addOnButtonCheckedListener
             shown = id
+            lastShown = id
             showPage()
             ask()
         }
@@ -170,6 +169,7 @@ class ChartsActivity : AppCompatActivity() {
             showListOrChart()
             if (isList) scrollListToFirst()
         }
+        for (button in listOf(binding.btnChartAbout, binding.btnChartListAbout)) button.setOnClickListener { openAbout() }
         binding.btnChartTryAgain.setOnClickListener { loader?.tryAgain() }
         showPage()
         showListOrChart()
@@ -197,11 +197,14 @@ class ChartsActivity : AppCompatActivity() {
         val location = preferences.getTabLocation(preferences.getActiveTabIndex())
         binding.tvChartsPlace.text = location.name
         model = preferences.getActiveModelForLocation(location)
-        val found = withContext(Dispatchers.IO) { WeatherRepository().getLastForecast(location, model, preferences) }?.let { ChartPlace.of(location, it) }
-        if (found == null) return finish() // the way in is beside the forecast, so there is one
+        val forecast = withContext(Dispatchers.IO) { WeatherRepository().getLastForecast(location, model, preferences) }
+            ?: return finish() // the way in is only there with a forecast
+        isHintNeeded = withContext(Dispatchers.IO) { !hint.wasFollowed() }
+        val found = ChartPlace.of(location, forecast)
         place = found
+        val inHand = withContext(Dispatchers.Default) { ChartPart.Stored(forecast.asSeries(model), forecast.fetchedAt) }
         val charts = charts ?: ChartsRepository(this)
-        loader = ChartsLoader(lifecycleScope, charts, found, model) { draw() }
+        loader = ChartsLoader(lifecycleScope, charts, found, model, inHand) { draw() }
         loadedAt = clock()
         ask()
     }
@@ -256,7 +259,25 @@ class ChartsActivity : AppCompatActivity() {
     /** Under the chart: what is picked, else the key; where it is all from; and what is missing. */
     private fun writeFoot() {
         val (page, state) = drawn ?: return
-        foot.write(page.foot(measure, wordsFor(state)))
+        val said = page.foot(measure, wordsFor(state))
+        foot.write(said, isHintNeeded)
+        about.update(said.about)
+        if (opensAbout) openAbout()
+    }
+
+    private fun openAbout() {
+        opensAbout = false
+        val (page, state) = drawn ?: return
+        about.open(page.foot(measure, wordsFor(state)).about)
+    }
+
+    /** A chart was tapped: from now on it is known how that is done. */
+    private fun followed() {
+        if (isHintNeeded && drawn != null) {
+            isHintNeeded = false
+            lifecycleScope.launch(Dispatchers.IO) { hint.follow() }
+        }
+        writeFoot()
     }
 
     // What stays when the screen is built again
@@ -265,6 +286,7 @@ class ChartsActivity : AppCompatActivity() {
         super.onSaveInstanceState(outState)
         outState.putString(MEASURE, measure.name)
         outState.putBoolean(IS_LIST, isList)
+        outState.putBoolean(IS_ABOUT_OPEN, about.isOpen)
         outState.putInt(VIEW, VIEWS.indexOf(shown))
         for (page in pages.values) page.save(outState)
     }
@@ -272,6 +294,7 @@ class ChartsActivity : AppCompatActivity() {
     private fun restore(state: Bundle) {
         measure = Measure.entries.first { it.name == state.getString(MEASURE) }
         isList = state.getBoolean(IS_LIST)
+        opensAbout = state.getBoolean(IS_ABOUT_OPEN)
         shown = VIEWS[state.getInt(VIEW)]
         for (page in pages.values) page.restore(state)
     }
@@ -281,8 +304,8 @@ class ChartsActivity : AppCompatActivity() {
         private const val MINUTE_MILLIS = 60_000L
         private const val MEASURE = "measure"
         private const val IS_LIST = "is_list"
+        private const val IS_ABOUT_OPEN = "is_about_open"
         private const val VIEW = "view"
-        private const val SHOWS_DAYS = "shows_days"
 
         private val MEASURES = mapOf(
             R.id.btnTemperature to Measure.TEMPERATURE,
@@ -292,8 +315,9 @@ class ChartsActivity : AppCompatActivity() {
 
         private val VIEWS = listOf(R.id.btnViewHours, R.id.btnViewDays, R.id.btnViewMonth, R.id.btnViewForecasts)
 
-        fun open(context: Context) = context.startActivity(Intent(context, ChartsActivity::class.java))
+        /** The view that was seen last, as long as the app runs. */
+        internal var lastShown = R.id.btnViewHours
 
-        fun openDays(context: Context) = context.startActivity(Intent(context, ChartsActivity::class.java).putExtra(SHOWS_DAYS, true))
+        fun open(context: Context) = context.startActivity(Intent(context, ChartsActivity::class.java))
     }
 }

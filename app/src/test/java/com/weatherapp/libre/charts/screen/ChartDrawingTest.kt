@@ -9,7 +9,6 @@ import com.weatherapp.libre.UnitSystem
 import com.weatherapp.libre.charts.HourValues
 import com.weatherapp.libre.charts.berlin
 import com.weatherapp.libre.charts.regina
-import com.weatherapp.libre.globe.LightAtPlace
 import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.libre.solar.SolarPositionEngine
 import com.weatherapp.theme.BoutiqueThemeEngine
@@ -45,20 +44,28 @@ class ChartDrawingTest {
         assertTrue(calm.low < 21.0 && calm.high >= 26.0)
     }
 
-    /** The limits are those of LightingDefinitions: 6 and -4 degrees for the golden hour, -18 for the night. */
+    /** The Sun rises and sets where its middle is 0.83 degrees under the horizon; it moves 0.25 degrees a minute at most. */
     @Test
-    fun theLightChangesWhereTheSunPassesTheLimits() {
+    fun theNightIsFromSunsetToSunrise() {
         val start = Instant.parse("2026-12-26T06:00:00Z")
         val end = start.plus(1, ChronoUnit.DAYS)
-        val bands = LightBands.between(regina, start, end)
-        val day = listOf(LightAtPlace.NIGHT, LightAtPlace.TWILIGHT, LightAtPlace.GOLDEN_HOUR, LightAtPlace.DAY, LightAtPlace.GOLDEN_HOUR, LightAtPlace.TWILIGHT, LightAtPlace.NIGHT)
-        assertEquals(day, bands.map { it.light })
-        assertEquals(start to end, bands.first().start to bands.last().end)
+        val nights = Nights.between(regina, start, end)
+        assertEquals(listOf(start, end), listOf(nights.first().start, nights.last().end))
+        assertEquals(2, nights.size)
         val observer = Observer(regina.latitude, regina.longitude, regina.elevation!!)
-        val altitudes = bands.drop(1).map { SolarPositionEngine.computeTopocentric(it.start, observer).trueAltitudeDegrees }
-        // The Sun moves 0.25 degrees a minute at most
-        for ((limit, altitude) in listOf(-18.0, -4.0, 6.0, 6.0, -4.0, -18.0).zip(altitudes)) assertEquals(limit, altitude, 0.25)
-        for ((before, after) in bands.zipWithNext()) assertEquals(before.end, after.start)
+        for (moment in listOf(nights.first().end, nights.last().start)) {
+            assertEquals(-0.83, SolarPositionEngine.computeTopocentric(moment, observer).trueAltitudeDegrees, 0.25)
+        }
+    }
+
+    /** At 70 degrees north the Sun does not set in June and does not rise in December. */
+    @Test
+    fun thePolarSummerHasNoNightAndThePolarWinterIsOne() {
+        val north = regina.copy(latitude = 70.0, longitude = 20.0, elevation = 0.0)
+        val june = Instant.parse("2026-06-21T00:00:00Z")
+        assertEquals(emptyList<Night>(), Nights.between(north, june, june.plus(3, ChronoUnit.DAYS)))
+        val december = Instant.parse("2026-12-21T00:00:00Z")
+        assertEquals(listOf(december to december.plus(3, ChronoUnit.DAYS)), Nights.between(north, december, december.plus(3, ChronoUnit.DAYS)).map { it.start to it.end })
     }
 
     private val now = Instant.parse("2026-12-27T12:00:00Z")
@@ -73,7 +80,7 @@ class ChartDrawingTest {
         view.layout(0, 0, 1782, 600)
         view.firstInSight = wanted
         for (length in listOf(90, 240)) table(length).let {
-            view.show(it, LightBands.between(berlin, it.start, it.hours.last().time), Measure.TEMPERATURE, ChartWords(app, UnitSystem.METRIC, berlin.zone, it.today))
+            view.show(it, Nights.between(berlin, it.start, it.hours.last().time), Measure.TEMPERATURE, ChartWords(app, UnitSystem.METRIC, berlin.zone, it.today))
         }
         var picked: Instant? = null
         view.onPick = { picked = it?.time }
@@ -94,8 +101,8 @@ class ChartDrawingTest {
         val app = RuntimeEnvironment.getApplication()
         val painter = HoursPainter(app.resources)
         val words = ChartWords(app, units, berlin.zone, table.today)
-        val bands = LightBands.between(berlin, table.start, hours.last().time.plus(1, ChronoUnit.HOURS))
-        return HoursPlot(table, measure, words, bands, painter.area(1782, 600, words, measure), painter.small, painter.strong)
+        val nights = Nights.between(berlin, table.start, hours.last().time.plus(1, ChronoUnit.HOURS))
+        return HoursPlot(table, measure, words, nights, painter.area(1782, 600, words, measure), painter.small, painter.strong)
     }
 
     @Test
@@ -146,14 +153,17 @@ class ChartDrawingTest {
         assertEquals(100, plot.hourAt(99.2f * plot.area.hourWidth))
     }
 
-    /** WCAG 2.2: 3 to 1 for what is drawn, 4.5 to 1 for text, on each of the four grounds; what stands beside the chart on the page too. */
+    /** WCAG 2.2: 3 to 1 for what is drawn, 4.5 to 1 for text, on each ground; what stands beside the chart on the page too. */
     @Test
     fun everyThemeCanBeRead() {
         val palettes = CurrentThemes.map(BoutiqueThemeEngine::getThemePalette)
         assertEquals(12, palettes.map { it.chart }.distinct().size)
         for ((theme, palette) in CurrentThemes.zip(palettes)) {
             val chart = palette.chart
-            for ((name, ground) in mapOf("night" to chart.night, "twilight" to chart.twilight, "golden" to chart.golden, "day" to chart.day, "page" to palette.background)) {
+            // Felt more than seen
+            assertTrue("theme $theme", ColorUtils.calculateContrast(chart.night, chart.day) in 1.1..1.2)
+            assertTrue("theme $theme: the night is the darker one", ColorUtils.calculateLuminance(chart.night) < ColorUtils.calculateLuminance(chart.day))
+            for ((name, ground) in mapOf("night" to chart.night, "day" to chart.day, "today" to chart.today, "page" to palette.background)) {
                 for (drawn in listOf(chart.happened, chart.before, chart.rain)) {
                     assertTrue("theme $theme, $name", ColorUtils.calculateContrast(drawn, ground) >= 3.0)
                 }

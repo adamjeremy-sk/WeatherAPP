@@ -26,7 +26,7 @@ class ChartSentence(private val resources: Resources) {
 
     fun setColours(colours: ChartColors) {
         paint.color = colours.value
-        fill.color = colours.day
+        fill.color = colours.today
     }
 
     /** [text] in the middle of [area], whose left edge is at [left]. */

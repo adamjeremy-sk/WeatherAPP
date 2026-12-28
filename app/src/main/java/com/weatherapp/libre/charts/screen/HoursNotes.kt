@@ -42,35 +42,36 @@ class HoursNotes(
         return entries
     }
 
-    /** Which thermometer, or that there is none; what the station does not measure; who the data are from; and the model of the forecast. */
-    fun sources(measure: Measure): List<String> {
-        val happened = parts.happened.valueOrNull()
-        val lines = mutableListOf<String>()
-        when (source) {
-            is PastSource.Thermometer -> lines += text(R.string.chart_station, source.stationName, words.distance(source.distanceKm))
-            is PastSource.ModelAnalysis -> lines += text(R.string.chart_no_station, shortName(source.model))
-            null -> Unit
-        }
-        if (measure == Measure.PRECIPITATION && source is PastSource.Thermometer && hasPastRainOf { it.modelPrecipitation }) {
-            lines += text(R.string.chart_rain_not_measured, shortName(model))
-        }
-        if (parts.before == ChartPart.NotAvailable) lines += text(R.string.chart_no_record, shortName(chosen))
+    /** How to read it; which thermometer, or that there is none; what the station does not measure; and who the data are from. */
+    fun about(measure: Measure): List<AboutSection> {
         val hasForecast = parts.series.valueOrNull() != null || parts.before.valueOrNull() != null
         val services = listOfNotNull(
             R.string.source_name_airports.takeIf { source is PastSource.Thermometer },
-            R.string.source_name_eccc.takeIf { happened?.climate != null },
+            R.string.source_name_eccc.takeIf { parts.happened.valueOrNull()?.climate != null },
             R.string.source_name_open_meteo.takeIf { source is PastSource.ModelAnalysis && !hasForecast }
         )
-        if (services.isNotEmpty()) lines += text(R.string.chart_data_of, services.joinToString(", ") { text(it) })
-        if (hasForecast) lines += text(R.string.chart_forecast_of, shortName(model), text(R.string.source_name_open_meteo))
-        return lines
+        return listOfNotNull(
+            sectionOf(context, R.string.chart_info_reading, text(R.string.chart_tap_hint)),
+            sectionOf(
+                context, R.string.chart_info_values,
+                when (source) {
+                    is PastSource.Thermometer -> text(R.string.chart_station, source.stationName, words.distance(source.distanceKm))
+                    is PastSource.ModelAnalysis -> text(R.string.chart_no_station, shortName(source.model))
+                    null -> null
+                },
+                text(R.string.chart_rain_not_measured, shortName(model))
+                    .takeIf { measure == Measure.PRECIPITATION && source is PastSource.Thermometer && hasPastRainOf { it.modelPrecipitation } },
+                text(R.string.chart_no_record, shortName(chosen)).takeIf { parts.before == ChartPart.NotAvailable }
+            ),
+            servicesOf(context, services, shortName(model).takeIf { hasForecast })
+        )
     }
 
     /** "Actual" is a thermometer's word: not before it is known that there is one. */
     private fun pastName() = if (source is PastSource.Thermometer) R.string.chart_key_happened else R.string.chart_part_past
 
-    /** What is not there or not new, in one line for each state: on its way, failed, or stored at the same time. */
-    fun troubles(): List<String> = troublesOf(
+    /** What is not there or not new, in a few words for each state: on its way, failed, or stored at the same time. */
+    fun troubles(): Troubles = troublesOf(
         context, words, listOf(parts.happened to pastName(), parts.before to R.string.chart_key_before, parts.series to R.string.chart_part_forecast)
     )
 }

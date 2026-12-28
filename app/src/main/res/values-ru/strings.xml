@@ -706,7 +706,6 @@
 
     <!-- The charts screen: a chart of the hours of one place, on its side. -->
     <string name="charts_open">Графики</string>
-    <string name="cd_chart_preview">График на ближайшие 48 часов, от %1$s до %2$s</string>
     <string name="chart_temperature">Температура</string>
     <string name="chart_rain_and_snow">Осадки</string>
     <string name="chart_wind">Ветер</string>
@@ -743,7 +742,6 @@
     <string name="chart_no_station">Рядом нет метеостанции: прошедшие часы — по модели %1$s.</string>
     <string name="chart_rain_not_measured">Станция сообщает не обо всех осадках: более бледные столбцы прошедших часов — по модели %1$s.</string>
     <string name="chart_no_record">Для %1$s нет записей прежних прогнозов.</string>
-    <string name="chart_data_of">Данные: %1$s.</string>
     <string name="chart_forecast_of">Прогноз: %1$s, источник: %2$s.</string>
     <string name="source_name_eccc">Министерство окружающей среды и изменения климата Канады</string>
     <string name="chart_loading">Загрузка: %1$s</string>
@@ -758,7 +756,6 @@
     <string name="chart_view_month">Месяц</string>
     <string name="chart_view_forecasts">Прогнозы</string>
     <string name="date_pattern_month_year">LLLL yyyy</string>
-    <string name="cd_chart_preview_days">График на ближайшие дни, от %1$s до %2$s</string>
     <string name="chart_no_rain_days">В эти дни нет ни дождя, ни снега</string>
     <string name="chart_rain_not_known_days">О дожде и снеге в эти дни нет данных</string>
     <string name="chart_tap_hint_days">Нажмите на день, чтобы узнать больше.</string>
@@ -790,10 +787,10 @@
     <string name="chart_from_hours_note">Максимум и минимум по ежечасным измерениям.</string>
     <string name="chart_no_station_days">Рядом нет метеостанции: прошедшие дни — по модели %1$s.</string>
     <string name="chart_days_not_measured">Чего не сообщает станция, взято из модели %1$s: более бледные столбцы прошедших дней.</string>
-    <string name="chart_basis_adjusted">Норма: 1996–2025 годы, с поправкой на станцию %1$s.</string>
-    <string name="chart_basis_official">Норма: официальные данные станции %1$s.</string>
-    <string name="chart_basis_not_adjusted">Норма: 1996–2025 годы, без поправки на станцию.</string>
-    <string name="chart_basis_estimate">Норма: оценка за 1996–2025 годы.</string>
+    <string name="chart_basis_adjusted">1996–2025 годы, с поправкой на станцию %1$s.</string>
+    <string name="chart_basis_official">Официальные данные станции %1$s.</string>
+    <string name="chart_basis_not_adjusted">1996–2025 годы, без поправки на станцию.</string>
+    <string name="chart_basis_estimate">Оценка за 1996–2025 годы.</string>
     <string name="chart_records_of">Рекорды: %1$s.</string>
     <string name="chart_range_loading">Данные о норме загружаются. В первый раз это занимает несколько минут, потом они остаются на этом телефоне.</string>
     <string name="chart_range_tomorrow">Сегодня загрузить данные о норме не получится. Приложение повторит попытку завтра.</string>

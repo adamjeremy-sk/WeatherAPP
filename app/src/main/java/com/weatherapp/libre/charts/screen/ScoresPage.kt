@@ -67,19 +67,24 @@ class ScoresPage(private val context: Context, private val binding: ChartScoresB
         val state = checkNotNull(state)
         val scores = scores
         val isThere = scores != null && models(scores).isNotEmpty()
-        val shown = if (scores == null || !isThere) emptyList() else listOfNotNull(
-            FootWord(closest(scores), isStrong = true),
-            if (state.model in models(scores)) FootWord(text(R.string.chart_scores_yours), sample = Sample.YOURS) else FootWord(text(R.string.chart_scores_not_yours, shortName(state.model)))
-        )
-        val notes = if (scores == null || !isThere) emptyList() else {
-            val services = listOf(R.string.source_name_airports, R.string.source_name_eccc.takeIf { state.place.isCanadian }, R.string.source_name_open_meteo)
-            listOf(
+        val troubles = troublesOf(context, words, listOf(state.parts.scores to R.string.chart_part_scores))
+        if (scores == null || !isThere) return Foot(emptyList(), emptyList(), troubles)
+        val isCompared = state.model in models(scores)
+        val services = listOfNotNull(R.string.source_name_airports, R.string.source_name_eccc.takeIf { state.place.isCanadian }, R.string.source_name_open_meteo)
+        val about = listOfNotNull(
+            sectionOf(
+                context, R.string.chart_info_reading, text(R.string.chart_scores_shorter),
+                text(R.string.chart_scores_not_yours, shortName(state.model)).takeIf { !isCompared }
+            ),
+            sectionOf(
+                context, R.string.chart_info_values,
                 text(R.string.chart_scores_against, scores.station.stationName, words.distance(scores.station.distanceKm)),
-                text(R.string.chart_scores_month_later).takeIf { scores.month == null },
-                text(R.string.chart_data_of, services.filterNotNull().joinToString(", ") { text(it) })
-            ).filterNotNull()
-        }
-        return Foot(shown, notes, troublesOf(context, words, listOf(state.parts.scores to R.string.chart_part_scores)), state.parts.scores.hasFailed)
+                text(R.string.chart_scores_month_later).takeIf { scores.month == null }
+            ),
+            servicesOf(context, services, forecastOf = null)
+        )
+        val yours = FootWord(text(R.string.chart_scores_yours), sample = Sample.YOURS).takeIf { isCompared }
+        return Foot(listOfNotNull(FootWord(closest(scores), isStrong = true), yours), about, troubles)
     }
 
     override fun rows(measure: Measure, words: ChartWords): ChartRows {

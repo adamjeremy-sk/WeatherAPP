@@ -1,9 +1,10 @@
 // Tests the days, the month and the forecasts of the charts screen with recorded answers: their numbers, what may be called normal, and what is asked when.
 package com.weatherapp.libre.charts.screen
 
-import android.content.Intent
 import android.view.View
 import androidx.recyclerview.widget.RecyclerView
+import com.google.gson.JsonArray
+import com.google.gson.JsonParser
 import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.R
 import com.weatherapp.libre.UnitSystem
@@ -11,6 +12,7 @@ import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.FakeServices
 import com.weatherapp.libre.charts.berlin
 import com.weatherapp.libre.charts.bismarck
+import com.weatherapp.libre.charts.fixture
 import com.weatherapp.libre.charts.lhasa
 import com.weatherapp.libre.charts.regina
 import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
@@ -26,6 +28,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSettings
+import java.time.Instant
 import java.time.LocalDate
 
 @RunWith(RobolectricTestRunner::class)
@@ -61,14 +64,15 @@ class ViewsTest {
     @Test
     fun aDayIsHeldAgainstTheOfficialNormalsAndRecords() {
         val screen = open(bismarck, R.id.btnViewDays)
-        val words = screen.pickDay("2026-12-26")
+        screen.pickDay("2026-12-26")
+        val words = screen.about().lines().drop(1).take(6)
         assertEquals(
-            listOf("Yesterday, Sat, Dec 26", "Actual: high 6.1°C, low -10.6°C", "Normal: high -4.4°C, low -15.0°C", "7.5° warmer than normal", "Record high 12.2°C (2005)", "Record low -38.3°C (1990)"), words
+            listOf("Yesterday, Sat, Dec 26", "Actual: high 6.1°C, low -10.6°C", "7.5° warmer than normal", "Normal: high -4.4°C, low -15.0°C", "Record high 12.2°C (2005)", "Record low -38.3°C (1990)"), words
         )
-        assertTrue(screen.text(R.id.tvChartNotes), "Normal values: the official ones of Bismarck Airport. Records: Bismarck Airport." in screen.text(R.id.tvChartNotes))
+        assertTrue(screen.about(), "Normal values\nThe official ones of Bismarck Airport.\nRecords: Bismarck Airport." in screen.about())
         // The same day again: the key
         screen.activity.findViewById<DaysChartView>(R.id.chartDays).pick(null)
-        assertEquals(listOf("High", "Low", "Actual", "Forecast", "Normal values", "Records", "Tap a day for more."), screen.words())
+        assertEquals(listOf("High", "Low", "Actual", "Forecast", "Normal values", "Records"), screen.words())
     }
 
     @Test
@@ -78,7 +82,7 @@ class ViewsTest {
         new.open(bismarck, "Here").awaitAll().show(R.id.btnViewDays)
         val words = new.pickDay("2026-12-26")
         assertEquals("Actual: high 43.0°F, low 13.0°F", words[1])
-        assertEquals("13.5° warmer than normal", words[3])
+        assertEquals("13.5° warmer than normal", words[2])
     }
 
     /** The airport measures no rain and snow; its strongest gust of that day stands in the book of the climate station. */
@@ -87,7 +91,7 @@ class ViewsTest {
         val screen = open(regina, R.id.btnViewDays)
         screen.tap(R.id.btnRain)
         assertEquals(listOf("Mon, Dec 21", "By the model: 14.2 mm", "Snow: 9.9 cm"), screen.pickDay("2026-12-21"))
-        assertTrue("What the station doesn't report is by the model GEM" in screen.text(R.id.tvChartNotes))
+        assertTrue("What the station doesn't report is by the model GEM" in screen.about())
         assertEquals(listOf("Tomorrow, Mon, Dec 28", "Forecast: 0.0 mm"), screen.pickDay("2026-12-28"))
         screen.tap(R.id.btnWind)
         val wind = screen.pickDay("2026-12-21")
@@ -95,7 +99,7 @@ class ViewsTest {
         screen.tap(R.id.btnTemperature)
         assertEquals("Actual: high -6.7°C, low -16.8°C", screen.pickDay("2026-12-26")[1])
         // The range was moved to the station, so its extremes were read by no thermometer
-        assertTrue("${screen.words()}", screen.words().any { it.startsWith("Coldest since 1996: about ") })
+        assertTrue("${screen.words()}", "Coldest since 1996: about " in screen.about())
     }
 
     /** Berlin's highs and lows are from hourly readings, its range is an estimate: nothing there is warmer or colder than normal. */
@@ -103,17 +107,19 @@ class ViewsTest {
     fun whereTheRangeDoesNotFitNothingIsCalledWarmerOrColder() {
         val screen = open(berlin, R.id.btnViewDays)
         val words = screen.pickDay("2026-12-26")
-        assertTrue("$words", "from hourly readings" in words && words.any { it.startsWith("Normal (estimate): ") })
+        assertTrue("$words", "from hourly readings" in words && "Normal (estimate): " in screen.about())
         val said = mutableListOf<String>()
         said += words
         screen.show(R.id.btnViewMonth)
-        said += listOf(screen.text(R.id.tvMonthSum), screen.text(R.id.tvMonthDays)) + screen.words()
+        said += listOf(screen.text(R.id.tvMonthSum), screen.text(R.id.tvMonthDays)) + screen.words() + screen.about().lines()
         said += rows()
+        // The model keeps seven past days: that the average is of these alone stays in sight
+        assertEquals("From 7 of 26 days.", screen.text(R.id.tvMonthDays))
         assertTrue("${said.size}", said.size > 40)
         assertEquals(emptyList<String>(), said.filter { "warmer" in it || "colder" in it || "as normal" in it })
-        assertTrue(screen.text(R.id.tvMonthDays), "The normal values here don't match a station" in screen.text(R.id.tvMonthDays))
+        assertTrue(screen.about(), "The normal values here don't match a station" in screen.about())
         // There is an airport near, it only keeps no book of days
-        assertTrue(screen.text(R.id.tvChartNotes).startsWith("No station near here has daily records: the days are by the model GEM."))
+        assertTrue("No station near here has daily records: the days are by the model GEM." in screen.about())
         assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.layoutMonthColours).visibility)
     }
 
@@ -135,7 +141,8 @@ class ViewsTest {
         val screen = open(bismarck, R.id.btnViewMonth)
         assertEquals("December 2026", screen.text(R.id.tvMonthName))
         assertEquals("So far this month: 5.1° warmer than normal", screen.text(R.id.tvMonthSum))
-        assertEquals("On average: high 4.3°C, low -8.9°C\nFrom 26 of 26 days.", screen.plain(R.id.tvMonthDays))
+        assertEquals("On average: high 4.3°C, low -8.9°C", screen.plain(R.id.tvMonthDays))
+        assertTrue(screen.about(), "From 26 of 26 days." in screen.about())
         assertEquals("December 2026. So far this month: 5.1° warmer than normal", screen.activity.findViewById<View>(R.id.chartMonth).contentDescription)
         assertEquals(31, rows().size)
         val before = screen.activity.findViewById<View>(R.id.btnMonthBefore)
@@ -153,10 +160,52 @@ class ViewsTest {
     @Test
     fun aMonthIsNotJudgedByAFewOfItsDays() {
         val screen = open(regina, R.id.btnViewMonth)
-        assertEquals("On average: high -0.4°C, low -13.0°C\nFrom 26 of 26 days.", screen.plain(R.id.tvMonthDays))
+        assertEquals("On average: high -0.4°C, low -13.0°C", screen.plain(R.id.tvMonthDays))
         screen.show(R.id.btnMonthBefore)
         assertTrue(screen.text(R.id.tvMonthSum), screen.text(R.id.tvMonthSum).startsWith("On average: "))
-        assertEquals("From 5 of 30 days.\nToo few days are known to compare the month with normal.", screen.text(R.id.tvMonthDays))
+        assertEquals("From 5 of 30 days.", screen.text(R.id.tvMonthDays))
+        val about = screen.about()
+        for (words in listOf("From 5 of 30 days.", "Too few days are known to compare the month with normal.")) assertTrue(about, words in about)
+    }
+
+    /**
+     * 22 minutes after midnight the book of the climate station does not have the 26th yet. The airport read -7 at most and
+     * -16 at least in its 24 hours, worked out from the recording apart from the app.
+     */
+    @Test
+    fun aDayThatIsNotInTheBookYetIsMadeOfTheHourlyReadings() {
+        services.now = Instant.parse("2026-12-27T06:22:00Z")
+        services.instead = { url ->
+            when {
+                "climate-hourly" in url -> """{"features":[]}"""
+                "climate-daily" in url && "skipGeometry" !in url -> withoutDaysFrom("2026-12-26")
+                else -> null
+            }
+        }
+        val screen = open(regina, R.id.btnViewMonth)
+        val row = rows()[25]
+        assertTrue(row, row.startsWith("Yesterday, Sat, Dec 26: Actual: high -7.0°C, low -16.0°C • from hourly readings"))
+        val about = screen.about()
+        for (words in listOf("From 26 of 26 days.", "NOAA Aviation Weather Center")) assertTrue(about, words in about)
+    }
+
+    /** On the 27th the recording ends at 16:01: 17 readings are too few for a day. The model had 2.5 and -10.4; it does not count for the average. */
+    @Test
+    fun withoutEnoughReadingsTheDayIsTheModels() {
+        services.now = Instant.parse("2026-12-28T06:22:00Z")
+        val screen = open(regina, R.id.btnViewMonth)
+        val row = rows()[26]
+        assertTrue(row, row.startsWith("Yesterday, Sun, Dec 27: By the model: high 2.5°C, low -10.4°C") && "than normal" !in row)
+        assertTrue(screen.about(), "From 26 of 27 days." in screen.about())
+        assertEquals("On average: high -0.4°C, low -13.0°C\nFrom 26 of 27 days.", screen.plain(R.id.tvMonthDays))
+    }
+
+    private fun withoutDaysFrom(date: String): String {
+        val answer = JsonParser.parseString(fixture("eccc_daily_regina.json")).asJsonObject
+        val kept = JsonArray()
+        answer.getAsJsonArray("features").filter { it.asJsonObject.getAsJsonObject("properties")["LOCAL_DATE"].asString < date }.forEach(kept::add)
+        answer.add("features", kept)
+        return answer.toString()
     }
 
     /** The errors of the gate's order: GEM 2.02 and 1.74, GFS 2.29 and 1.89, ECMWF 2.21 and 1.66, CMA 3.59 and 2.60. */
@@ -175,7 +224,7 @@ class ViewsTest {
 
     @Test
     fun anEnsembleIsNotAmongTheComparedAndWithoutAThermometerThereIsNoScore() {
-        assertEquals("The forecast you use, GEFS, is not compared here.", open(regina, R.id.btnViewForecasts, ForecastModel.GEFS).words().last())
+        assertTrue("The forecast you use, GEFS, is not compared here." in open(regina, R.id.btnViewForecasts, ForecastModel.GEFS).about())
         screen!!.close()
         val lhasa = open(lhasa, R.id.btnViewForecasts)
         assertEquals("There is no weather station near, so nothing to hold the forecasts against.", lhasa.text(R.id.tvScoresNone))
@@ -197,11 +246,10 @@ class ViewsTest {
 
     @Test
     fun theNormalValuesSayThatTheyAreOnTheirWayOrRefused() {
-        val onTheirWay = rangeTroubles(RuntimeEnvironment.getApplication(), ChartsParts()).single()
-        assertTrue(onTheirWay, "The first time this takes a few minutes" in onTheirWay)
         services.broken["archive-api"] = 429
         val screen = open(regina, R.id.btnViewDays)
-        assertEquals("The normal values can't be loaded today. The app tries again tomorrow.", screen.text(R.id.tvChartTroubles))
+        assertEquals("Could not be loaded: Normal values", screen.text(R.id.tvChartTroubles))
+        assertTrue("The normal values can't be loaded today. The app tries again tomorrow." in screen.about())
         assertTrue("${screen.words()}", "High" in screen.words() && "Normal values" !in screen.words())
         assertEquals("There is nothing to try again today", View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
     }
@@ -216,11 +264,13 @@ class ViewsTest {
         }
         val screen = ChartsScreen(services).also { screen = it }.open(regina, "Here").awaitAll()
         screen.tap(R.id.btnViewMonth)
-        screen.await("the days of the month") { "From 26 of 26 days." in screen.text(R.id.tvMonthDays) }
-        assertTrue("The first time this takes a few minutes" in screen.text(R.id.tvChartTroubles))
+        screen.await("the days of the month") { screen.text(R.id.tvMonthSum).startsWith("On average") }
+        assertEquals("Loading: Normal values", screen.text(R.id.tvChartTroubles))
+        assertEquals(View.VISIBLE, screen.activity.findViewById<View>(R.id.pbChart).visibility)
+        assertTrue("The first time this takes a few minutes" in screen.about())
         waits.countDown()
         screen.await("the normal values") { "than normal" in screen.text(R.id.tvMonthSum) }
-        assertTrue("From 26 of 26 days." in screen.text(R.id.tvMonthDays))
+        assertTrue("From 26 of 26 days." in screen.about())
     }
 
     @Test
@@ -237,11 +287,12 @@ class ViewsTest {
     }
 
     @Test
-    fun theSevenDaysOpenTheView() {
-        val intent = Intent().putExtra("shows_days", true)
-        val screen = ChartsScreen(services).also { screen = it }.open(regina, "Here", intent = intent)
-        screen.await("the days") { "High" in screen.words() }
-        assertEquals(View.VISIBLE, screen.activity.findViewById<View>(R.id.chartDays).visibility)
-        assertEquals(View.GONE, screen.chart().visibility)
+    fun theViewSeenLastIsTheFirstOneNextTime() {
+        open(bismarck, R.id.btnViewMonth)
+        screen!!.close()
+        val next = ChartsScreen(services).also { screen = it }.open(bismarck, "Here", isFirst = false)
+        next.await("the month") { next.text(R.id.tvMonthName) == "December 2026" }
+        assertEquals(View.GONE, next.chart().visibility)
+        assertEquals(View.VISIBLE, next.activity.findViewById<View>(R.id.chartMonth).let { (it.parent as View).visibility })
     }
 }

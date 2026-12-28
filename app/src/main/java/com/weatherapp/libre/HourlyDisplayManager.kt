@@ -4,10 +4,6 @@ import com.weatherapp.theme.ColorPalette
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.weatherapp.libre.charts.ChartPlace
-import com.weatherapp.libre.charts.screen.DaysPreview
-import com.weatherapp.libre.charts.screen.HourlyPreview
-import java.time.Instant
 
 class HourlyDisplayManager(
     private val activity: AppCompatActivity,
@@ -18,10 +14,6 @@ class HourlyDisplayManager(
     private var cachedHourlyForecasts: List<HourlyForecast> = emptyList()
     private var locationTimezoneStr: String? = null
     private var shownPlace: LocationItem? = null
-    private var chartPlace: ChartPlace? = null
-    private var daily: DailyData? = null
-    private val preview by lazy { HourlyPreview(activity) }
-    private val daysPreview by lazy { DaysPreview(activity) }
 
     fun setupRecyclerView() {
         val rv = activity.findViewById<RecyclerView>(R.id.rvInlineHourly) ?: return
@@ -33,8 +25,6 @@ class HourlyDisplayManager(
     fun updateHourlyData(response: WeatherResponse?, timezone: String?, place: LocationItem) {
         locationTimezoneStr = timezone
         shownPlace = place
-        daily = response?.daily
-        chartPlace = response?.let { ChartPlace.of(place, it) }
         cachedHourlyForecasts = response?.let(HourlyMapper::mapHourly).orEmpty()
         rebuildHourlyList()
     }
@@ -48,13 +38,9 @@ class HourlyDisplayManager(
             timezone = locationTimezoneStr,
             place = shownPlace
         )
-        preview.show(chartPlace, cachedHourlyForecasts, unitSystem, Instant.now())
-        daysPreview.show(chartPlace, daily, unitSystem, Instant.now())
     }
 
     fun setPalette(palette: ColorPalette) {
         hourlyAdapter.setPalette(palette)
-        preview.setPalette(palette)
-        daysPreview.setPalette(palette)
     }
 }

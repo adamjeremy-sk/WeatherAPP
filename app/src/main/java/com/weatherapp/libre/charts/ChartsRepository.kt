@@ -20,6 +20,7 @@ import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.net.sharedHttpClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -55,6 +56,17 @@ class ChartsRepository(
     private val normalRanges = NormalRangeLoader(store, source, { stations }, now, pause)
     private val recordBooks = RecordBooks(store, source, { stations }, now)
     private val months = MonthBooks(cache, store, source, { stations }, now)
+
+    /**
+     * What is stored of a part, however old, without any request: for the first drawing, while [ask] is on its way. Null
+     * where nothing is.
+     */
+    suspend fun <T> stored(ask: suspend ChartsRepository.() -> ChartPart<T>): ChartPart.Stored<T>? {
+        val storedOnly = StoredOnly()
+        val part = withContext(storedOnly) { ask() }
+        val asOf = storedOnly.asOf ?: return null
+        return (part as? ChartPart.Loaded)?.let { ChartPart.Stored(it.value, asOf, isOnItsWay = true) }
+    }
 
     /** The coming days of [model] and its own values for the days that have passed. Asked again after an hour. */
     suspend fun model(place: ChartPlace, model: ForecastModel): ChartPart<ModelSeries> = partOfDays {
@@ -131,7 +143,9 @@ class ChartsRepository(
             today(place).atStartOfDay(place.zone).toInstant(),
             days.toInt()
         )
-        ChartPart.Loaded(Scores((station ?: thermometers.airport ?: thermometers.climate)!!.source, score(PAST_DAYS), score(SCORE_DAYS)))
+        val week = score(PAST_DAYS)
+        if (currentCoroutineContext()[StoredOnly] == null) ClosestForecast.keep(store, place, today(place), week)
+        ChartPart.Loaded(Scores((station ?: thermometers.airport ?: thermometers.climate)!!.source, week, score(SCORE_DAYS)))
     }
 
     /**

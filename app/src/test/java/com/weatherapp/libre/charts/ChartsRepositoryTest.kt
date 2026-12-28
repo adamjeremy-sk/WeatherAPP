@@ -158,6 +158,34 @@ class ChartsRepositoryTest {
         assertTrue("P\t2026-12-20" in kept)
     }
 
+    /** Errors of the week: GEM 2.02, ECMWF 2.21, GFS 2.29, CMA-GFS 3.59; within 0.3 of the best one they count as equal. */
+    @Test
+    fun aScoreLeavesTheClosestForecastsForTheMainPage() = runBlocking {
+        val today = LocalDate.of(2026, 12, 27)
+        val store = ChartStore(app)
+        fun closest(date: LocalDate) = ClosestForecast.ofThisWeek(store, regina.latitude, regina.longitude, date)
+        assertEquals(emptyList<ForecastModel>(), closest(today))
+        charts.scores(regina).value()
+        val best = listOf(ForecastModel.GEM, ForecastModel.ECMWF, ForecastModel.GFS)
+        assertEquals(best, closest(today))
+        assertEquals(best, closest(today.plusDays(1)))
+        assertEquals("Two days later it is another week", emptyList<ForecastModel>(), closest(today.plusDays(2)))
+        assertEquals("Another place", emptyList<ForecastModel>(), ClosestForecast.ofThisWeek(store, berlin.latitude, berlin.longitude, today))
+    }
+
+    /** What the first drawing shows: also old values, and not one request. */
+    @Test
+    fun whatIsStoredComesWithoutARequest() = runBlocking {
+        assertNull(charts.stored { model(regina, ForecastModel.GEM) })
+        assertEquals(0, services.asked.size)
+        charts.model(regina, ForecastModel.GEM).value()
+        val asked = services.asked.size
+        services.now += Duration.ofHours(30)
+        val stored = charts.stored { model(regina, ForecastModel.GEM) }!!
+        assertTrue(stored.isOnItsWay && stored.asOf == recordedAt && stored.value.hours.isNotEmpty())
+        assertEquals(asked, services.asked.size)
+    }
+
     @Test
     fun aPastDayIsAskedForOnceAndAYoungOneOnceAnHour() = runBlocking {
         charts.happened(regina, ForecastModel.GEM).value()
