@@ -12,6 +12,7 @@ import com.weatherapp.libre.alerts.models.isEmergency
 import com.weatherapp.libre.alerts.providers.EcccFolderMemo
 import com.weatherapp.libre.alerts.workers.AlertSyncWorker
 import com.weatherapp.libre.alerts.workers.KnownAlert
+import com.weatherapp.libre.charts.ChartStore
 import java.time.Instant
 
 @Keep
@@ -33,6 +34,7 @@ object CacheInspector {
         val cacheFiles = try { context.cacheDir?.listFiles() } catch (e: Throwable) { null } ?: emptyArray()
         for (file in cacheFiles) {
             if (file.name == ForecastCacheStore.FOLDER_NAME) continue // the forecasts in it are listed below
+            if (file.name == ChartStore.FOLDER_NAME) continue // as are the files of the charts
             val size = file.length()
             val snippet = try {
                 if (file.isFile && file.canRead() && size > 0) {
@@ -51,6 +53,12 @@ object CacheInspector {
                     sizeBytes = size
                 )
             )
+        }
+
+        for (file in ChartStore(context).files()) {
+            val key = "${ChartStore.FOLDER_NAME}/${file.name}"
+            val snippet = ChartStore(context).read(file.name).orEmpty().take(60)
+            entries.add(InspectedCacheEntry(source = fileSourceStr, key = key, snippet = snippet, sizeBytes = file.length()))
         }
 
         // 2. Weather-specific SharedPreferences entries
