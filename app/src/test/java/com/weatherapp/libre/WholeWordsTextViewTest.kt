@@ -59,6 +59,10 @@ class WholeWordsTextViewTest {
     }
 
     @Test
+    @Config(qualifiers = "+night")
+    fun theyHaveThemAtNightToo() = theLayoutsOfTheAppHaveSuchTexts()
+
+    @Test
     fun theLayoutsOfTheAppHaveSuchTexts() {
         val activity = Robolectric.buildActivity(ThemedTestActivity::class.java).setup().get()
         val row = LayoutInflater.from(activity).inflate(R.layout.item_solar_phase, null)

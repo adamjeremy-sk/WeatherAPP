@@ -156,6 +156,10 @@
     <string name="note_waiting_for_forecast">Время появится, когда загрузится прогноз.</string>
     <string name="hourly_data_ends">Почасовые данные этой модели заканчиваются здесь</string>
     <string name="header_forecast_from">Прогноз от %1$s</string>
+    <string name="label_forecast_for">Прогноз: %1$s</string>
+    <string name="btn_play_day">Показать день</string>
+    <string name="btn_pause">Пауза</string>
+    <string name="cd_day_bar">Следующие 24 часа</string>
     <string name="title_current_moon_phase">Текущая фаза Луны</string>
     <string name="btn_close">Закрыть</string>
 
@@ -756,4 +760,31 @@
     <string name="chart_try_again">Повторить</string>
     <string name="chart_show_list">Показать списком</string>
     <string name="chart_show_chart">Показать график</string>
+
+    <string name="globe_now_day">%1$s: сейчас день.</string>
+    <string name="globe_now_golden_hour">%1$s: сейчас золотой час.</string>
+    <string name="globe_now_blue_hour">%1$s: сейчас синий час.</string>
+    <string name="globe_now_twilight">%1$s: сейчас сумерки.</string>
+    <string name="globe_now_night">%1$s: сейчас ночь.</string>
+    <string name="globe_sun_above">Солнце %1$s, %2$d° над горизонтом.</string>
+    <string name="globe_sun_at_horizon">Солнце %1$s, у горизонта.</string>
+    <string name="globe_sun_below">Солнце %1$s, %2$d° под горизонтом.</string>
+    <string name="globe_moon_above">Луна %1$s, %2$d° над горизонтом.</string>
+    <string name="globe_moon_at_horizon">Луна %1$s, у горизонта.</string>
+    <string name="globe_moon_below">Луна %1$s, %2$d° под горизонтом.</string>
+    <string name="globe_next_day">День начнётся в %1$s.</string>
+    <string name="globe_next_golden_hour">Золотой час начнётся в %1$s.</string>
+    <string name="globe_next_blue_hour">Синий час начнётся в %1$s.</string>
+    <string name="globe_next_twilight">Сумерки начнутся в %1$s.</string>
+    <string name="globe_next_night">Ночь начнётся в %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>на севере</item>
+        <item>на северо-востоке</item>
+        <item>на востоке</item>
+        <item>на юго-востоке</item>
+        <item>на юге</item>
+        <item>на юго-западе</item>
+        <item>на западе</item>
+        <item>на северо-западе</item>
+    </string-array>
 </resources>

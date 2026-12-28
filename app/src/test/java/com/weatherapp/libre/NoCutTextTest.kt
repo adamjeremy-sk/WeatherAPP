@@ -39,12 +39,13 @@ class NoCutTextTest {
     }
 
     /** The cut texts of every place in this look, each with the look. */
-    private fun cutIn(look: Look, withLongerTexts: Boolean = false): List<String> {
+    private fun cutIn(look: Look, withLongerTexts: Boolean = false, theme: Int = LocationPreferences.THEME_LIGHT): List<String> {
         screen?.close()
         look.set()
         ShadowSettings.set24HourTimeFormat(look.language != "en") // times with AM and PM are longer
         val screen = MainScreenHarness().also { this.screen = it }
         screen.setAnimations(false)
+        screen.preferences.saveThemeMode(theme)
         val places = EveryScreen(screen)
         places.store()
         screen.open()
@@ -82,6 +83,14 @@ class NoCutTextTest {
 
     @Test
     fun russian() = check("ru", inBetween = true)
+
+    /** The dark themes have a file of their own, which can differ from that of the day. */
+    @Test
+    fun germanInTheDark() = assertEquals("", cutIn(Look("de", 2f), theme = LocationPreferences.THEME_DARK).joinToString("\n"))
+
+    /** Tablets and unfolded phones have no layout of their own yet, but all can be read there. */
+    @Test
+    fun onWideWindows() = assertEquals("", listOf(Look("de", 1f, 800), Look("de", 2f, 800), Look("en", 1f, 1280)).flatMap { cutIn(it) }.joinToString("\n"))
 
     /** For the languages to come. */
     @Test

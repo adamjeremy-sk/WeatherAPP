@@ -18,7 +18,7 @@ fun AlertDialog.colour(palette: ColorPalette, messageColour: Int = palette.textS
     window?.decorView?.background?.mutate()?.setTint(palette.surfaceCard)
     findViewById<TextView>(androidx.appcompat.R.id.alertTitle)?.run {
         setTextColor(palette.textPrimary)
-        text = text.replace(BETWEEN_TWO_WORDS, "-\u200b")
+        text = breakableAtHyphens(text)
         showWhole()
     }
     findViewById<TextView>(android.R.id.message)?.run {
@@ -33,9 +33,6 @@ fun AlertDialog.colour(palette: ColorPalette, messageColour: Int = palette.textS
         }
     }
 }
-
-/** Android breaks a line after a hyphen only where the text allows it: "Update-Benachrichtigung" has no room in large letters. */
-private val BETWEEN_TWO_WORDS = Regex("""(?<=\p{L})-(?=\p{L})""")
 
 /** The library cuts a long title after two lines, and a long button after one. */
 private fun TextView.showWhole() {

@@ -169,6 +169,7 @@
                     app:tint="@color/brand_primary" />
 
                 <TextView
+                    android:id="@+id/tvAqiName"
                     style="@style/WeatherFactLabel"
                     android:text="@string/label_air_quality" />
 

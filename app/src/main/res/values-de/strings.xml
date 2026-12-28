@@ -154,6 +154,10 @@
     <string name="note_waiting_for_forecast">Diese Zeiten erscheinen, sobald die Vorhersage geladen ist.</string>
     <string name="hourly_data_ends">Hier enden die Stundenwerte dieses Modells</string>
     <string name="header_forecast_from">Vorhersage vom %1$s</string>
+    <string name="label_forecast_for">Vorhersage für %1$s</string>
+    <string name="btn_play_day">Tag abspielen</string>
+    <string name="btn_pause">Pause</string>
+    <string name="cd_day_bar">Die nächsten 24 Stunden</string>
     <string name="title_current_moon_phase">Aktuelle Mondphase</string>
     <string name="btn_close">Schließen</string>
 
@@ -740,4 +744,31 @@
     <string name="chart_try_again">Erneut versuchen</string>
     <string name="chart_show_list">Als Liste anzeigen</string>
     <string name="chart_show_chart">Diagramm anzeigen</string>
+
+    <string name="globe_now_day">In %1$s ist es Tag.</string>
+    <string name="globe_now_golden_hour">In %1$s ist Goldene Stunde.</string>
+    <string name="globe_now_blue_hour">In %1$s ist Blaue Stunde.</string>
+    <string name="globe_now_twilight">In %1$s ist Dämmerung.</string>
+    <string name="globe_now_night">In %1$s ist es Nacht.</string>
+    <string name="globe_sun_above">Die Sonne steht %1$s, %2$d° über dem Horizont.</string>
+    <string name="globe_sun_at_horizon">Die Sonne steht %1$s, am Horizont.</string>
+    <string name="globe_sun_below">Die Sonne steht %1$s, %2$d° unter dem Horizont.</string>
+    <string name="globe_moon_above">Der Mond steht %1$s, %2$d° über dem Horizont.</string>
+    <string name="globe_moon_at_horizon">Der Mond steht %1$s, am Horizont.</string>
+    <string name="globe_moon_below">Der Mond steht %1$s, %2$d° unter dem Horizont.</string>
+    <string name="globe_next_day">Der Tag beginnt um %1$s.</string>
+    <string name="globe_next_golden_hour">Die Goldene Stunde beginnt um %1$s.</string>
+    <string name="globe_next_blue_hour">Die Blaue Stunde beginnt um %1$s.</string>
+    <string name="globe_next_twilight">Die Dämmerung beginnt um %1$s.</string>
+    <string name="globe_next_night">Die Nacht beginnt um %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>im Norden</item>
+        <item>im Nordosten</item>
+        <item>im Osten</item>
+        <item>im Südosten</item>
+        <item>im Süden</item>
+        <item>im Südwesten</item>
+        <item>im Westen</item>
+        <item>im Nordwesten</item>
+    </string-array>
 </resources>

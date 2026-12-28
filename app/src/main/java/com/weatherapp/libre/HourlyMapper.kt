@@ -10,9 +10,7 @@ object HourlyMapper {
     fun mapHourly(response: WeatherResponse): List<HourlyForecast> = mapRawHourly(response.hourly, response.zoneOfTimes())
 
     /** The hour that contains [moment]; null when the forecast does not reach it, also when it lists the hour without values. */
-    fun hourAt(response: WeatherResponse, moment: Instant): HourlyForecast? = mapHourly(response)
-        .find { it.time <= moment && it.time.plus(1, ChronoUnit.HOURS) > moment }
-        ?.takeIf { it.temperature != null || it.weatherCode != null }
+    fun hourAt(response: WeatherResponse, moment: Instant): HourlyForecast? = mapHourly(response).hourAt(moment)
 
     /** The cloud cover of each hour, from 0 to 1; null when the forecast has none. */
     fun hourlyCloudCover(response: WeatherResponse): Map<Instant, Double>? =
@@ -108,3 +106,7 @@ object HourlyMapper {
         return items
     }
 }
+
+/** The hour of this forecast that contains [moment]; null when there is none, or one without values. */
+fun List<HourlyForecast>.hourAt(moment: Instant): HourlyForecast? =
+    find { it.time <= moment && it.time.plus(1, ChronoUnit.HOURS) > moment }?.takeIf { it.temperature != null || it.weatherCode != null }

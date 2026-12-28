@@ -213,6 +213,8 @@
                                 <TextView
                                     android:id="@+id/tvPlaceTime"
                                     style="@style/PlaceClockLine"
+                                    android:layout_width="match_parent"
+                                    android:fontFeatureSettings="tnum"
                                     android:fontFamily="sans-serif-medium"
                                     android:textColor="@color/text_primary"
                                     android:textSize="22sp"
@@ -232,13 +234,15 @@
 
                             </LinearLayout>
 
-                            <!-- Has no words of its own yet, so a screen reader passes it -->
+                            <!-- GlobeWords has its sentences for a screen reader -->
                             <com.weatherapp.libre.globe.GlobeView
                                 android:id="@+id/globe"
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginHorizontal="16dp"
-                                android:importantForAccessibility="no" />
+                                android:importantForAccessibility="yes" />
+
+                            <include android:id="@+id/sectionPlayDay" layout="@layout/section_play_day" />
 
                             <!-- The temperature part: a tap says where the data are from and of when -->
                             <LinearLayout

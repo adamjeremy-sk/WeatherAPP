@@ -7,6 +7,7 @@ import android.text.format.DateFormat
 import android.view.View
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.databinding.ActivityMainBinding
@@ -47,6 +48,7 @@ class WeatherDisplayManager(
 
     private val clock = PlaceClock(activity, binding)
     private val card = TodayCard(activity, binding, locationPreferences, astronomyManager)
+    private val playDay = PlayDay(binding, clock, card, dayAt = { moment -> currentResponse?.let { dayAt(it, moment) } }, showNow = ::showThePresent)
 
     /** What was drawn last: for which place, on which date there, of which day, and as the present weather or as an old forecast. */
     private var shownPlace: LocationItem? = null
@@ -76,8 +78,10 @@ class WeatherDisplayManager(
             }
             override fun onPause(owner: androidx.lifecycle.LifecycleOwner) {
                 clockHandler.removeCallbacks(clockRunnable)
+                playDay.leave()
             }
         })
+        ViewCompat.setAccessibilityDelegate(binding.globe, GlobeSpeech { zoneNamed(locationTimezone) })
         setupHeroCardClickListener()
         astronomyManager.fillSevenDays = { fillSevenDays(Instant.now()) }
     }
@@ -89,7 +93,7 @@ class WeatherDisplayManager(
 
     /** Once a minute: the time in the header, the hour that is "now", and the day, which may have changed at the place. A test gives another day as [now]. */
     internal fun followTheClock(now: Instant) {
-        showMoment(now)
+        if (playDay.isNow) showMoment(now)
         updateAlertBanner()
         if (astronomyManager.activeInlineSubTab == InlineSubTab.NATURAL_LIGHT) astronomyManager.updateInlineGoldenHourDisplay(currentLocation, now)
         val response = currentResponse ?: return
@@ -100,7 +104,7 @@ class WeatherDisplayManager(
             return
         }
         hourlyDisplayManager?.rebuildHourlyList()
-        if (isShownAsPresent) card.showMinute(now)
+        if (isShownAsPresent && playDay.isNow) card.showMinute(now)
         if (astronomyManager.activeInlineSubTab in updateFacts(now)) astronomyManager.updateActivePage(now)
     }
 
@@ -108,6 +112,12 @@ class WeatherDisplayManager(
     private fun showMoment(now: Instant) {
         clock.show(currentLocation.name, zoneNamed(locationTimezone), now)
         binding.globe.setMoment(now.toEpochMilli())
+    }
+
+    /** After a played day. */
+    private fun showThePresent() {
+        showMoment(Instant.now())
+        shownDay?.let(::updateDetailCard) ?: card.clear()
     }
 
     /** The sections whose fact is over by the time alone. */
@@ -151,7 +161,7 @@ class WeatherDisplayManager(
     fun updateLocationHeader() {
         val density = binding.root.resources.displayMetrics.density
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
-        binding.tvLocationName.text = currentLocation.displayName
+        binding.tvLocationName.text = breakableAtHyphens(currentLocation.displayName)
         binding.tvLocationName.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0)
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(binding.tvLocationName, android.content.res.ColorStateList.valueOf(palette.textPrimary))
         binding.tvLocationName.compoundDrawablePadding = (4 * density).toInt()
@@ -235,6 +245,7 @@ class WeatherDisplayManager(
         isShownAsPresent = response != null && isPresent(response, now)
         locationTimezone = response?.placeZone()?.id
         binding.globe.setPlace(EarthPoint(currentLocation.latitude, currentLocation.longitude), currentLocation.name)
+        playDay.startWith(currentLocation, zoneNamed(locationTimezone), response)
         showMoment(now)
 
         astronomyManager.setLocation(currentLocation, locationTimezone)
@@ -266,12 +277,14 @@ class WeatherDisplayManager(
     private fun momentOfTheCard(response: WeatherResponse?, now: Instant): Instant =
         if (response == null || isShownAsPresent) now else response.fetchedAt
 
-    private fun dayOfTheCard(response: WeatherResponse, now: Instant): DayForecast? = repository.processTodayForecast(
+    private fun dayOfTheCard(response: WeatherResponse, now: Instant): DayForecast? = dayAt(response, momentOfTheCard(response, now))
+
+    private fun dayAt(response: WeatherResponse, moment: Instant): DayForecast? = repository.processTodayForecast(
         response = response,
         latitude = currentLocation.latitude,
         longitude = currentLocation.longitude,
         datePattern = activity.getString(R.string.date_pattern_short),
-        clock = Clock.fixed(momentOfTheCard(response, now), ZoneOffset.UTC)
+        clock = Clock.fixed(moment, ZoneOffset.UTC)
     )
 
     private fun daysFrom(response: WeatherResponse, now: Instant): List<DayForecast> = repository.processDailyForecast(

@@ -218,6 +218,14 @@
     <string name="hourly_data_ends">Hourly data ends here for this model</string>
     <!-- %1$s is a date with a time: the forecast on the screen was fetched then. -->
     <string name="header_forecast_from">Forecast from %1$s</string>
+    <!-- %1$s is a date to come, written out: "Sunday, December 27". It stands under a clock. The words come from the phone in their basic form: if yours would have to change after "for", write "Forecast: %1$s". -->
+    <string name="label_forecast_for">Forecast for %1$s</string>
+    <!-- A button under the globe: the Sun, the Moon, the light and the weather of the next 24 hours pass by in 20 seconds, like a film. Short: half the width of the screen. -->
+    <string name="btn_play_day">Play the day</string>
+    <!-- The same button while it plays. -->
+    <string name="btn_pause">Pause</string>
+    <!-- What a screen reader calls the bar above that button, with which one chooses a moment. -->
+    <string name="cd_day_bar">The next 24 hours</string>
     <string name="title_current_moon_phase">Current Moon Phase</string>
     <string name="btn_close">Close</string>
 
@@ -1019,4 +1027,35 @@
     <!-- A button that shows the values of the chart as rows of text, and the one that goes back to the chart. -->
     <string name="chart_show_list">Show as a list</string>
     <string name="chart_show_chart">Show the chart</string>
+
+    <!-- The globe for people who do not see it: a screen reader reads these as sentences one after the other. %1$s is the name of a place. Golden and blue hour as in phase_golden_hour and phase_blue_hour; the twilight here is the time between the blue hour and the night, in the evening and in the morning. -->
+    <string name="globe_now_day">It is day in %1$s.</string>
+    <string name="globe_now_golden_hour">It is golden hour in %1$s.</string>
+    <string name="globe_now_blue_hour">It is blue hour in %1$s.</string>
+    <string name="globe_now_twilight">It is twilight in %1$s.</string>
+    <string name="globe_now_night">It is night in %1$s.</string>
+    <!-- %1$s is one of compass_in_words, such as "in the southwest"; %2$d a number of degrees. -->
+    <string name="globe_sun_above">The Sun is %1$s, %2$d° above the horizon.</string>
+    <string name="globe_sun_at_horizon">The Sun is %1$s, at the horizon.</string>
+    <string name="globe_sun_below">The Sun is %1$s, %2$d° below the horizon.</string>
+    <string name="globe_moon_above">The Moon is %1$s, %2$d° above the horizon.</string>
+    <string name="globe_moon_at_horizon">The Moon is %1$s, at the horizon.</string>
+    <string name="globe_moon_below">The Moon is %1$s, %2$d° below the horizon.</string>
+    <!-- What comes next at that place; %1$s is a time, "17:25" or "5:25 PM". -->
+    <string name="globe_next_day">Day begins at %1$s.</string>
+    <string name="globe_next_golden_hour">Golden hour begins at %1$s.</string>
+    <string name="globe_next_blue_hour">Blue hour begins at %1$s.</string>
+    <string name="globe_next_twilight">Twilight begins at %1$s.</string>
+    <string name="globe_next_night">Night begins at %1$s.</string>
+    <!-- Where the Sun or the Moon stands, with the word for "in" that belongs to it, every 45 degrees clockwise from north. Always eight. -->
+    <string-array name="compass_in_words">
+        <item>in the north</item>
+        <item>in the northeast</item>
+        <item>in the east</item>
+        <item>in the southeast</item>
+        <item>in the south</item>
+        <item>in the southwest</item>
+        <item>in the west</item>
+        <item>in the northwest</item>
+    </string-array>
 </resources>

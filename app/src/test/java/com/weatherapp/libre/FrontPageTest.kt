@@ -60,6 +60,8 @@ class FrontPageTest {
             clock.show(place.name, zone, sunday)
             return shown()
         } finally {
+            // One that is left open is built again whenever a later test changes between day and night, and changes it back
+            screen.controller.pause().stop().destroy()
             endOfLook(before)
         }
     }
@@ -81,6 +83,7 @@ class FrontPageTest {
         assertEquals(listOf("14:28", "Dimanche 6 juin"), shownIn("fr", edmonton, edmontonZone))
         assertEquals(listOf("06:28", "Montag, 7. Juni", "Ortszeit in Sydney"), shownIn("de", sydney, sydneyZone))
         assertEquals(listOf("14:28", "Воскресенье, 6 июня"), shownIn("ru", edmonton, edmontonZone))
+        screen.open()
     }
 
     /** What counts is the time that the two clocks show, not the name of the zone. */

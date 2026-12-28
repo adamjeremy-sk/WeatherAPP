@@ -153,6 +153,10 @@
     <string name="note_waiting_for_forecast">Waktu ini muncul setelah prakiraan dimuat.</string>
     <string name="hourly_data_ends">Data per jam model ini berakhir di sini</string>
     <string name="header_forecast_from">Prakiraan dari %1$s</string>
+    <string name="label_forecast_for">Prakiraan untuk %1$s</string>
+    <string name="btn_play_day">Putar sehari</string>
+    <string name="btn_pause">Jeda</string>
+    <string name="cd_day_bar">24 jam ke depan</string>
     <string name="title_current_moon_phase">Fase Bulan saat ini</string>
     <string name="btn_close">Tutup</string>
 
@@ -732,4 +736,31 @@
     <string name="chart_try_again">Coba lagi</string>
     <string name="chart_show_list">Tampilkan sebagai daftar</string>
     <string name="chart_show_chart">Tampilkan grafik</string>
+
+    <string name="globe_now_day">Di %1$s sedang siang.</string>
+    <string name="globe_now_golden_hour">Di %1$s sedang golden hour.</string>
+    <string name="globe_now_blue_hour">Di %1$s sedang blue hour.</string>
+    <string name="globe_now_twilight">Di %1$s sedang senja atau fajar.</string>
+    <string name="globe_now_night">Di %1$s sedang malam.</string>
+    <string name="globe_sun_above">Matahari berada %1$s, %2$d° di atas cakrawala.</string>
+    <string name="globe_sun_at_horizon">Matahari berada %1$s, di cakrawala.</string>
+    <string name="globe_sun_below">Matahari berada %1$s, %2$d° di bawah cakrawala.</string>
+    <string name="globe_moon_above">Bulan berada %1$s, %2$d° di atas cakrawala.</string>
+    <string name="globe_moon_at_horizon">Bulan berada %1$s, di cakrawala.</string>
+    <string name="globe_moon_below">Bulan berada %1$s, %2$d° di bawah cakrawala.</string>
+    <string name="globe_next_day">Siang mulai pukul %1$s.</string>
+    <string name="globe_next_golden_hour">Golden hour mulai pukul %1$s.</string>
+    <string name="globe_next_blue_hour">Blue hour mulai pukul %1$s.</string>
+    <string name="globe_next_twilight">Senja atau fajar mulai pukul %1$s.</string>
+    <string name="globe_next_night">Malam mulai pukul %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>di utara</item>
+        <item>di timur laut</item>
+        <item>di timur</item>
+        <item>di tenggara</item>
+        <item>di selatan</item>
+        <item>di barat daya</item>
+        <item>di barat</item>
+        <item>di barat laut</item>
+    </string-array>
 </resources>

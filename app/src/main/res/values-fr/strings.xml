@@ -131,6 +131,10 @@
     <string name="note_waiting_for_forecast">Ces heures s\'affichent dès que les prévisions sont chargées.</string>
     <string name="hourly_data_ends">Fin des données horaires de ce modèle</string>
     <string name="header_forecast_from">Prévisions de %1$s</string>
+    <string name="label_forecast_for">Prévisions pour %1$s</string>
+    <string name="btn_play_day">Dérouler la journée</string>
+    <string name="btn_pause">Pause</string>
+    <string name="cd_day_bar">Les 24 prochaines heures</string>
     <string name="title_current_moon_phase">Phase lunaire actuelle</string>
     <string name="btn_close">Fermer</string>
     <string name="accreditation_open_meteo">Données météo fournies par Open-Meteo.com</string>
@@ -718,4 +722,31 @@
     <string name="chart_try_again">Réessayer</string>
     <string name="chart_show_list">Afficher en liste</string>
     <string name="chart_show_chart">Afficher le graphique</string>
+
+    <string name="globe_now_day">Il fait jour à %1$s.</string>
+    <string name="globe_now_golden_hour">C\'est l\'heure dorée à %1$s.</string>
+    <string name="globe_now_blue_hour">C\'est l\'heure bleue à %1$s.</string>
+    <string name="globe_now_twilight">C\'est le crépuscule à %1$s.</string>
+    <string name="globe_now_night">Il fait nuit à %1$s.</string>
+    <string name="globe_sun_above">Le Soleil est %1$s, à %2$d° au-dessus de l\'horizon.</string>
+    <string name="globe_sun_at_horizon">Le Soleil est %1$s, à l\'horizon.</string>
+    <string name="globe_sun_below">Le Soleil est %1$s, à %2$d° sous l\'horizon.</string>
+    <string name="globe_moon_above">La Lune est %1$s, à %2$d° au-dessus de l\'horizon.</string>
+    <string name="globe_moon_at_horizon">La Lune est %1$s, à l\'horizon.</string>
+    <string name="globe_moon_below">La Lune est %1$s, à %2$d° sous l\'horizon.</string>
+    <string name="globe_next_day">Le jour commence à %1$s.</string>
+    <string name="globe_next_golden_hour">L\'heure dorée commence à %1$s.</string>
+    <string name="globe_next_blue_hour">L\'heure bleue commence à %1$s.</string>
+    <string name="globe_next_twilight">Le crépuscule commence à %1$s.</string>
+    <string name="globe_next_night">La nuit commence à %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>au nord</item>
+        <item>au nord-est</item>
+        <item>à l\'est</item>
+        <item>au sud-est</item>
+        <item>au sud</item>
+        <item>au sud-ouest</item>
+        <item>à l\'ouest</item>
+        <item>au nord-ouest</item>
+    </string-array>
 </resources>

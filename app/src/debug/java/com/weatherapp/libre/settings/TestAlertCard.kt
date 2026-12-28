@@ -8,6 +8,7 @@ import androidx.lifecycle.lifecycleScope
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainActivity
 import com.weatherapp.libre.R
+import com.weatherapp.libre.breakableAtHyphens
 import com.weatherapp.libre.databinding.DialogAlertsSettingsBinding
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -22,7 +23,7 @@ internal fun setUpTestAlertCard(
     dialogBinding.cardTestAlert.alpha = 1.0f
     dialogBinding.cardTestAlert.isEnabled = true
     dialogBinding.btnSendTestAlert.isEnabled = true
-    dialogBinding.btnSendTestAlert.text = activity.getString(R.string.btn_send_test_alert)
+    dialogBinding.btnSendTestAlert.text = breakableAtHyphens(activity.getString(R.string.btn_send_test_alert))
     dialogBinding.btnSendTestAlert.setOnClickListener { v ->
         val popup = PopupMenu(activity, v)
         val ecccFixtures = com.weatherapp.libre.alerts.GlobalAlertTestHarness.EcccTestFixture.entries

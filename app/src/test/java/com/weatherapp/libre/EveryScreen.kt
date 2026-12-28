@@ -86,6 +86,31 @@ class EveryScreen(private val screen: MainScreenHarness) {
                 look("main-longest", root)
             }
         }
+        if (only("main-played-day")) {
+            val bar = main.binding.sectionPlayDay.barDay
+            for (hours in listOf(5, 23)) {
+                bar.performAccessibilityAction(
+                    android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.id,
+                    androidx.core.os.bundleOf(android.view.accessibility.AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE to hours * 60f)
+                )
+                screen.idle()
+                look("main-played-day", root)
+            }
+            main.binding.sectionPlayDay.btnPlayDay.performClick() // "Pause"
+            screen.idle()
+            look("main-played-day", root)
+            main.binding.sectionPlayDay.btnDayNow.performClick()
+            screen.idle()
+        }
+        if (only("main-long-places")) {
+            for (name in LONG_PLACES) {
+                main.weatherDisplayManager.showPlace(name)
+                screen.idle()
+                look("main-long-places", root)
+            }
+            main.weatherDisplayManager.showPlace(edmonton)
+            screen.idle()
+        }
         if (only("main-four-tabs")) {
             screen.preferences.saveTabCount(4)
             screen.preferences.saveTabLocation(3, edmonton.copy(id = 9L, name = "Saint-Jean-sur-Richelieu"))
@@ -213,6 +238,13 @@ class EveryScreen(private val screen: MainScreenHarness) {
     }
 
     private companion object {
+        /** Their titles have words that need the whole line with large letters. */
+        val LONG_PLACES = listOf(
+            edmonton.copy(id = 71L, name = "Regina", admin1 = "Saskatchewan"),
+            edmonton.copy(id = 72L, name = "Garmisch-Partenkirchen", admin1 = "Mecklenburg-Vorpommern"),
+            edmonton.copy(id = 73L, name = "Pietermaritzburg", admin1 = "KwaZulu-Natal")
+        )
+
         /** 2026-01-03 at 12:00 UTC. */
         const val LOGGED = 1_767_441_600_000L
 

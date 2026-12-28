@@ -155,6 +155,10 @@
     <string name="note_waiting_for_forecast">Estes horários aparecem quando a previsão é carregada.</string>
     <string name="hourly_data_ends">Os dados por hora deste modelo terminam aqui</string>
     <string name="header_forecast_from">Previsão de %1$s</string>
+    <string name="label_forecast_for">Previsão para %1$s</string>
+    <string name="btn_play_day">Reproduzir o dia</string>
+    <string name="btn_pause">Pausar</string>
+    <string name="cd_day_bar">As próximas 24 horas</string>
     <string name="title_current_moon_phase">Fase atual da lua</string>
     <string name="btn_close">Fechar</string>
 
@@ -748,4 +752,31 @@
     <string name="chart_try_again">Tentar novamente</string>
     <string name="chart_show_list">Ver como lista</string>
     <string name="chart_show_chart">Ver o gráfico</string>
+
+    <string name="globe_now_day">É dia em %1$s.</string>
+    <string name="globe_now_golden_hour">É a hora dourada em %1$s.</string>
+    <string name="globe_now_blue_hour">É a hora azul em %1$s.</string>
+    <string name="globe_now_twilight">É crepúsculo em %1$s.</string>
+    <string name="globe_now_night">É noite em %1$s.</string>
+    <string name="globe_sun_above">O Sol está %1$s, %2$d° acima do horizonte.</string>
+    <string name="globe_sun_at_horizon">O Sol está %1$s, no horizonte.</string>
+    <string name="globe_sun_below">O Sol está %1$s, %2$d° abaixo do horizonte.</string>
+    <string name="globe_moon_above">A Lua está %1$s, %2$d° acima do horizonte.</string>
+    <string name="globe_moon_at_horizon">A Lua está %1$s, no horizonte.</string>
+    <string name="globe_moon_below">A Lua está %1$s, %2$d° abaixo do horizonte.</string>
+    <string name="globe_next_day">Início do dia: %1$s.</string>
+    <string name="globe_next_golden_hour">Início da hora dourada: %1$s.</string>
+    <string name="globe_next_blue_hour">Início da hora azul: %1$s.</string>
+    <string name="globe_next_twilight">Início do crepúsculo: %1$s.</string>
+    <string name="globe_next_night">Início da noite: %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>ao norte</item>
+        <item>a nordeste</item>
+        <item>a leste</item>
+        <item>a sudeste</item>
+        <item>ao sul</item>
+        <item>a sudoeste</item>
+        <item>a oeste</item>
+        <item>a noroeste</item>
+    </string-array>
 </resources>

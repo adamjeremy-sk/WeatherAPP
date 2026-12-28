@@ -74,6 +74,7 @@ class TodayCard(
             binding.tvFeelsLike.visibility = View.GONE
         }
 
+        letAirQualityStepBack(false)
         view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
         view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(activity, day.tempMin, unitSystem)
         showDetails(day, current, unitSystem)
@@ -84,6 +85,44 @@ class TodayCard(
         val now = Instant.now()
         val isDateToday = day.date == now.atZone(zoneId).toLocalDate()
         showMoon(if (isDateToday) now else day.date.atTime(12, 0).atZone(zoneId).toInstant(), location, zoneId)
+    }
+
+    /**
+     * Shows [hour] of the forecast, at [moment] of [day], as if it were now; [PlaceClock] says that it is a forecast. Null, where the forecast
+     * has no such hour: dashes. The air quality is known for now alone, so it steps back.
+     */
+    fun showHour(hour: HourlyForecast?, day: DayForecast?, location: LocationItem, zoneId: ZoneId?, moment: Instant) {
+        val unitSystem = locationPreferences.getUnitSystem()
+        fun degrees(celsius: Double?) = celsius?.let { UnitUtils.formatTempPrecise(activity, it, unitSystem) }
+        // The clock says for when this is. The line of an old forecast keeps its room, so that nothing moves when it goes and comes
+        if (binding.tvForecastAge.visibility == View.VISIBLE) binding.tvForecastAge.visibility = View.INVISIBLE
+        binding.tvCurrentTemp.text = degrees(hour?.temperature) ?: NO_VALUE
+        binding.tvMainCondition.text = hour?.weatherCode?.let { WeatherCodeUtils.getWeatherDescription(activity, it) } ?: NO_VALUE
+        iconOf = hour?.weatherCode?.let { it to location }
+        if (iconOf == null) binding.ivMainConditionIcon.setImageDrawable(null) else drawIcon(moment)
+        binding.tvFeelsLike.text = degrees(hour?.apparentTemperature)?.let { activity.getString(R.string.feels_like_format, it) }
+        binding.tvFeelsLike.visibility = if (hour?.apparentTemperature != null) View.VISIBLE else View.GONE
+
+        view(R.id.tvWindSpeed)?.text = UnitUtils.formatWindSpeed(activity, hour?.windSpeed, unitSystem, hour?.windDirection)
+        view(R.id.tvWindGusts)?.text =
+            UnitUtils.formatWindGusts(activity, hour?.windSpeed, hour?.windGusts, unitSystem)?.let { activity.getString(R.string.gusts_secondary_format, it) }
+        view(R.id.tvHumidity)?.text =
+            hour?.humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(activity, null)
+        view(R.id.tvUvIndex)?.text = UnitUtils.formatUvIndex(activity, hour?.uvIndex)
+        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(activity, hour?.visibility, unitSystem)
+        view(R.id.tvAqi)?.text = NO_VALUE
+        letAirQualityStepBack(true)
+
+        if (day == null || zoneId == null) return
+        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
+        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(activity, day.tempMin, unitSystem)
+        showSun(day.solarSummary, zoneId)
+        showMoon(moment, location, zoneId)
+    }
+
+    /** The humidity in the same place stays: the forecast has it. */
+    private fun letAirQualityStepBack(isBack: Boolean) {
+        for (id in listOf(R.id.ivAqiIcon, R.id.tvAqiName, R.id.tvAqi)) binding.root.findViewById<View>(id).alpha = if (isBack) STEPPED_BACK else 1f
     }
 
     /** The clock and the globe show the present, so an old forecast says above its temperature when it is from. */
@@ -104,6 +143,7 @@ class TodayCard(
     /** No value of any place: there is no forecast to show. */
     fun clear() {
         showAge(null)
+        letAirQualityStepBack(false)
         binding.tvCurrentTemp.text = NO_VALUE
         binding.tvMainCondition.text = NO_VALUE
         binding.tvFeelsLike.visibility = View.GONE
@@ -157,6 +197,8 @@ class TodayCard(
     }
 
     private companion object {
+        const val STEPPED_BACK = 0.4f
+
         val VALUE_VIEWS = listOf(
             R.id.tvDailyHigh, R.id.tvDailyLow, R.id.tvWindSpeed, R.id.tvAqi, R.id.tvHumidity, R.id.tvUvIndex, R.id.tvVisibility,
             R.id.tvSunrise, R.id.tvSunset, R.id.tvTotalDaylight, R.id.tvMoonPhase

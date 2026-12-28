@@ -155,6 +155,10 @@
     <string name="note_waiting_for_forecast">Estas horas aparecerán cuando se haya cargado el pronóstico.</string>
     <string name="hourly_data_ends">Aquí terminan los datos por horas de este modelo</string>
     <string name="header_forecast_from">Pronóstico del %1$s</string>
+    <string name="label_forecast_for">Pronóstico para el %1$s</string>
+    <string name="btn_play_day">Reproducir el día</string>
+    <string name="btn_pause">Pausa</string>
+    <string name="cd_day_bar">Las próximas 24 horas</string>
     <string name="title_current_moon_phase">Fase lunar actual</string>
     <string name="btn_close">Cerrar</string>
 
@@ -748,4 +752,31 @@
     <string name="chart_try_again">Reintentar</string>
     <string name="chart_show_list">Ver como lista</string>
     <string name="chart_show_chart">Ver el gráfico</string>
+
+    <string name="globe_now_day">Es de día en %1$s.</string>
+    <string name="globe_now_golden_hour">Es la hora dorada en %1$s.</string>
+    <string name="globe_now_blue_hour">Es la hora azul en %1$s.</string>
+    <string name="globe_now_twilight">Hay crepúsculo en %1$s.</string>
+    <string name="globe_now_night">Es de noche en %1$s.</string>
+    <string name="globe_sun_above">El Sol está %1$s, %2$d° sobre el horizonte.</string>
+    <string name="globe_sun_at_horizon">El Sol está %1$s, en el horizonte.</string>
+    <string name="globe_sun_below">El Sol está %1$s, %2$d° bajo el horizonte.</string>
+    <string name="globe_moon_above">La Luna está %1$s, %2$d° sobre el horizonte.</string>
+    <string name="globe_moon_at_horizon">La Luna está %1$s, en el horizonte.</string>
+    <string name="globe_moon_below">La Luna está %1$s, %2$d° bajo el horizonte.</string>
+    <string name="globe_next_day">Inicio del día: %1$s.</string>
+    <string name="globe_next_golden_hour">Inicio de la hora dorada: %1$s.</string>
+    <string name="globe_next_blue_hour">Inicio de la hora azul: %1$s.</string>
+    <string name="globe_next_twilight">Inicio del crepúsculo: %1$s.</string>
+    <string name="globe_next_night">Inicio de la noche: %1$s.</string>
+    <string-array name="compass_in_words">
+        <item>al norte</item>
+        <item>al noreste</item>
+        <item>al este</item>
+        <item>al sureste</item>
+        <item>al sur</item>
+        <item>al suroeste</item>
+        <item>al oeste</item>
+        <item>al noroeste</item>
+    </string-array>
 </resources>

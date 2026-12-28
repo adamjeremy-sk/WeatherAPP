@@ -46,8 +46,14 @@ class WholeWordsTextView @JvmOverloads constructor(context: Context, attrs: Attr
     fun widestWord(): Int = widestWord(usualSize)
 }
 
-/** Where Android may end a line: at a space, but not between a quotation mark and a bracket: "«Crepúsculo astronómico» (00:58)". */
-private val BREAKS = Regex("""\n| (?!\()|(?<![»”"’]) """)
+/** Where Android may end a line: at a space, but not between a quotation mark and a bracket: "«Crepúsculo astronómico» (00:58)"; and at [MAY_END]. */
+private val BREAKS = Regex("""\n|\u200b| (?!\()|(?<![»”"’]) """)
+
+/** Has no width, and a line may end there. */
+private const val MAY_END = "\u200b"
+
+/** [text] in which a line may end after a hyphen between two words; without it Android breaks "Garmisch-Partenkirchen" anywhere. */
+fun breakableAtHyphens(text: CharSequence): String = text.replace(Regex("""(?<=\p{L})-(?=\p{L})"""), "-$MAY_END")
 
 fun TextView.widestWord(size: Float = textSize): Int {
     val paint = TextPaint(paint).apply { textSize = size }
