@@ -1,0 +1,62 @@
+# Google Play listing, French (France)
+
+## Title
+WeatherAPP Libre : heure dorée
+
+## Short description
+Votre météo sur un globe vivant : heure dorée, ciel noir et aucun pistage.
+
+## Full description
+Ouvrez WeatherAPP Libre : voici la Terre, avec votre lieu au centre. Du côté éclairé, il fait jour en ce moment même. Du côté de la nuit, les villes brillent. Le Soleil et la Lune sont là où ils se trouvent à l’instant.
+
+Touchez « Dérouler la journée » et les 24 prochaines heures défilent en 20 secondes. La lumière glisse sur le globe, et la température et le ciel changent avec elle, heure par heure.
+
+QUE VALAIT LA PRÉVISION ?
+La plupart des applis météo ne vous le disent jamais. Celle-ci, si.
+• Voyez ce qui a été mesuré près de chez vous à côté de ce qui était prévu la veille.
+• Comparez la semaine aux valeurs normales, ainsi qu’aux jours les plus chauds et les plus froids depuis 1996.
+• Parcourez le mois entier comme un calendrier : les jours chauds en orange, les jours froids en bleu.
+• Découvrez quelle prévision a été la plus proche de la réalité chez vous, et adoptez-la.
+
+CINQ PRÉVISIONS AU CHOIX
+Environnement Canada (GEM), le Centre européen (ECMWF), la NOAA (GFS et GEFS) et l’Administration météorologique de Chine (CMA-GFS). Vous savez toujours laquelle vous regardez. 36 heures en détail, sept jours en un coup d’œil, avec le vent, les rafales, l’humidité, la qualité de l’air, l’indice UV et la visibilité.
+
+POUR LES PHOTOGRAPHES
+• L’heure dorée, l’heure bleue et toutes les autres phases de la lumière, à la minute près, pour n’importe quel lieu et n’importe quelle date.
+• Appuyez longuement sur une phase pour régler une alarme avant qu’elle ne commence.
+• La direction dans laquelle le Soleil se lève et se couche.
+
+POUR LES AMATEURS D’ÉTOILES
+• Les heures de ciel noir véritable, quand ni le Soleil ni la Lune ne gênent la vue.
+• La clarté de la nuit à venir, en tenant compte des nuages prévus.
+• Un calendrier lunaire avec les éclipses, les super lunes, les micro lunes et les lunes bleues des trois prochaines années.
+
+POUR LA PÊCHE ET LA CHASSE
+• Les périodes solunaires traditionnelles de chaque jour, majeures et mineures.
+
+ALERTES OFFICIELLES
+Si vous les activez, vous recevez les alertes officielles pour les pays européens de MeteoAlarm, le Canada (Environnement Canada) et les États-Unis (National Weather Service), dans les mots mêmes de ceux qui les ont émises. L’appli n’invente jamais d’alerte. En cas de temps dangereux, suivez aussi les consignes des autorités locales.
+
+RIEN QU’À VOUS
+• Pas de publicité, pas de compte, pas d’outils d’analyse.
+• Pas d’autorisation de localisation. Vous choisissez vos lieux par leur nom.
+• Vous payez une seule fois. Il n’y a pas d’abonnement.
+• Le code source est public : chacun peut vérifier ce qui est écrit ici.
+
+ET AUSSI
+• Jusqu’à quatre lieux, accessibles d’un simple geste.
+• Des widgets en trois tailles.
+• Douze thèmes, clairs et sombres.
+• Conçue aussi pour les grands caractères et les lecteurs d’écran.
+• En français, anglais, allemand, espagnol, portugais, russe et indonésien. Le manuel et les pages d’information sont uniquement en anglais.
+
+La position du Soleil et de la Lune est calculée sur votre téléphone et vérifiée à l’aide des tables de l’Observatoire naval des États-Unis.
+
+WeatherAPP Libre est l’œuvre d’une seule personne, au Canada. Questions et idées sont les bienvenues : adamhainstock@tutamail.com
+
+## What's new
+Nouveau : un globe avec votre lieu au centre, qui montre le jour et la nuit, le Soleil et la Lune tels qu’ils sont maintenant. Déroulez la journée pour voir passer les 24 prochaines heures.
+
+Nouveaux graphiques : le mesuré à côté du prévu, les valeurs normales, les records et la prévision la plus juste chez vous.
+
+Alertes officielles pour les États-Unis. Allemand, espagnol, indonésien, portugais et russe. Tout sur une seule page, et une icône redessinée.
