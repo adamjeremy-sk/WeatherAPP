@@ -4,14 +4,14 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-28 01:05. **Milestone R7: more goes into 0.11.0.** |
-| App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33). 0.11.0 was NOT uploaded; Adam waits for R7 and keeps the number 0.11.0 (VC34). |
+| Updated | 2026-12-28 02:08. **0.11.0 (VC34) is released on `main`; milestone R7 is closed.** |
+| App version | **0.11.0 (VC34)** on `main`, website and privacy policy live. On Google Play: 0.10.1 (VC33) until Adam's upload of 0.11.0; listing, pictures and video are saved there as a draft (Adam, 01:52). |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
-| Tests | 2,377 on `main` (9915629, 2026-12-28), 0 failures, 60 skipped (pictures and measurements). In this workspace the whole suite no longer fits into memory at once: run it in two parts. |
-| In work | R7: on `main` are the globe as front page (R7.8 step 1), "Play the day", the charts with four views, R7.10 and the icon. Adam's second phone test (01:01): "all pain points are gone and everything looks good". In work: R7.7 (final reader), R7.12 (pictures and video, `copies/shots2`). The approved texts are applied by script in `copies/pages`, not on `main` before the release. Prompts: `docs/milestones/R7.*-prompt.md`. R8 (0.12.0) is research only. |
-| Next action | (1) Finish R7. (2) Texts, website and new screenshots to Adam; publish only after his yes. (3) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload, Data safety note. |
+| Tests | 2,403 on `main`, 0 failures, 62 skipped (pictures and measurements). The whole suite no longer fits into memory at once: `docs/tools/cloud-workspace/fullrun.sh` runs it in two parts. |
+| In work | Nothing. Next: 0.11.1 with the layout for tablets and foldables (R7.13; rules in `R7.8-prompt.md`), then R8 (0.12.0, research so far). |
+| Next action | (1) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload together with the listing. (2) After it is out: 0.11.1. |
 | Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
-| Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
+| Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
 
@@ -68,6 +68,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 22:00: the last public texts are approved as sent (`docs/milestones/release-0.11.0-draft3.md`); with a video for Google Play on his YouTube channel.
 - 22:40 to 22:46: his phone test (`R7.9-prompt.md`, end); the new store listing is approved (`docs/store/`), in nine versions; no hurry with the release. 23:27: "less is more" (AGENTS rule 25).
 
+**2026-12-28 (Adam)**
+- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship".
+
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
 **Workspace facts.** The setup is a script since 2026-12-24 (`docs/tools/cloud-workspace/setup.sh`); why it does what it does stands in its comments. On 2026-12-15 the second readers again found what the Coder and the Orchestrator missed: R3.2 two untested paths and a timeout that the next sync did not move; R3.14 an alert id built from coordinates and a test that failed without an API key. Coders that keep their context make the fix continuations cheap. Gemini's profile: archive, `HANDOFF_2026-12-14.md` §2b.
@@ -76,6 +79,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, each with an ID. There is no separate list here. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-27/28 — R7 closed, 0.11.0 complete
+- Globe, charts, five languages, icon, store listing, pictures, video, website in two days; everything learned: `docs/milestones/R7-review.md`. Adam's own phone test found what no test had: the stutter and the black screen after the charts.
+- Recordings for the pictures: `/home/claude/reader-data/shots2` (also on Adam's computer, `evidence/shots2-*.tgz`).
 ### 2026-12-26/27 — R6 closed, 0.11.0 published
 - Two coders and two second readers on one build slot. The server process restarted twice and the workspace once; the agents went on by themselves, but a measurement that ran in the background was lost.
 - The second reader of R6.6 found a double sound that 0.10.1 has too, for Canada and Europe: after a cleared cache, when another sync runs before the one that the clear asked for. An old test had that sound as its expected value. Lesson: a test written from the code can hold a fault in place; ask what the user hears.
@@ -86,8 +92,3 @@ All findings and backlog items are in **ACTION_PLAN.md**, ordered by priority, e
 - Six fixes, warnings for the United States and a new main page, up to seven gates at once on one build slot: the slot was the limit, not the coders. The server process restarted once; the coders went on from their copies.
 - Mistakes of the Orchestrator, found by coders, readers or recordings: a contrast rule that made the full moon look like an eclipse; a VTEC code read as "over" that means "about to end"; a tornado emergency that would have been silent. Lesson: look at a picture before a rule about looks goes out, and follow one recorded event from its first message to its last.
 - `emergency_without_code.json` held names of missing persons; they were replaced before the commit. Read recordings of alerts for private data before they go into git.
-### 2026-12-21 to 23 — R3, R2, R4 and the final audit
-- 21st evening to 23rd: about forty gates, several at a time. Usage limits stopped nobody; the server process restarted a few times and every agent went on by itself.
-- European alerts (R3.16) took eight fixes and six readings; a random simulation found what readers did not, and it is a permanent test. Lesson: for code with many states, write the simulation first.
-- The final audit by a fresh reader (R4.13) found 2 serious and 12 medium faults, most of them older than the programme: the hourly forecast was read as UTC, a tab could show another place's warning. Lesson: test data for an outside service comes from a recorded answer, never from what the author believes; and before a release a fresh reader follows the main paths from start to end.
-- Coders that keep their context made fix rounds cheap; second readers with their own simulation found the most.
