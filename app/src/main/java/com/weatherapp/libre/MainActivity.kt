@@ -3,6 +3,7 @@ package com.weatherapp.libre
 import com.weatherapp.theme.BoutiqueThemeEngine
 import android.app.DatePickerDialog
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Bundle
 import android.text.format.DateFormat
 import android.view.ContextThemeWrapper
@@ -47,6 +48,9 @@ class MainActivity : AppCompatActivity() {
     lateinit var easterEggManager: EasterEggManager
     lateinit var alertBannerManager: AlertBannerManager
     private lateinit var bannerInSight: BannerInSight
+
+    /** Has another layout for a phone on its side, which it takes only when it is opened. */
+    private var datePicker: DatePickerDialog? = null
 
     /** The phone's clock setting with which this screen was written. */
     private var writtenWith24Hours = false
@@ -251,6 +255,14 @@ class MainActivity : AppCompatActivity() {
         scrollableContainer.visibility = if (isSticky) View.GONE else View.VISIBLE
     }
 
+    /** A turn of the phone, or another size of the window: the page lays itself out anew. Android does not build it again for that (manifest). */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        mainSections.onTurnOfThePhone()
+        binding.tabLayoutLocations.giveNamesRoom()
+        datePicker?.dismiss()
+    }
+
     override fun onDestroy() {
         weatherDisplayManager.cleanup()
         astronomyManager.cleanup()
@@ -313,6 +325,7 @@ class MainActivity : AppCompatActivity() {
                 currDate.monthValue - 1,
                 currDate.dayOfMonth
             )
+            datePicker = datePickerDialog
             datePickerDialog.show()
         }
 

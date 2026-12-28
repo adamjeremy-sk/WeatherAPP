@@ -42,7 +42,7 @@ class SectionScroller(private val scroll: NestedScrollView) {
         hasArrived = false
     }
 
-    /** For a page that opens again after a turn of the phone. */
+    /** For a page that is open already, when the phone is turned. */
     fun keepAtTop(row: View) {
         letGo()
         held = row

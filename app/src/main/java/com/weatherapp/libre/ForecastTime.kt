@@ -51,9 +51,13 @@ fun zoneNamed(name: String?): ZoneId? = try {
     null
 }
 
+private const val LOCAL_TIME_LENGTH = 16
+
 /** The moment of [text], a local time in [zone] unless it has a `Z` or an offset of its own; null when it is no time. */
 fun parseForecastTime(text: String, zone: ZoneId): Instant? = try {
-    when (val time = DateTimeFormatter.ISO_DATE_TIME.parseBest(text, OffsetDateTime::from, LocalDateTime::from)) {
+    // "2026-12-28T00:00", as the service writes them, has no room for an offset; to look for one takes many times as long
+    val time = if (text.length == LOCAL_TIME_LENGTH) LocalDateTime.parse(text) else DateTimeFormatter.ISO_DATE_TIME.parseBest(text, OffsetDateTime::from, LocalDateTime::from)
+    when (time) {
         is OffsetDateTime -> time.toInstant()
         is LocalDateTime -> time.atZone(zone).toInstant()
         else -> null

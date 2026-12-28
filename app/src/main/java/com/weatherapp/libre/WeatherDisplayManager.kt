@@ -161,7 +161,7 @@ class WeatherDisplayManager(
     fun updateLocationHeader() {
         val density = binding.root.resources.displayMetrics.density
         val palette = BoutiqueThemeEngine.getThemePalette(locationPreferences.getSavedThemeMode())
-        binding.tvLocationName.text = breakableAtHyphens(currentLocation.displayName)
+        binding.tvLocationName.write(breakableAtHyphens(currentLocation.displayName))
         binding.tvLocationName.setCompoundDrawablesWithIntrinsicBounds(0, 0, R.drawable.ic_chevron_down, 0)
         androidx.core.widget.TextViewCompat.setCompoundDrawableTintList(binding.tvLocationName, android.content.res.ColorStateList.valueOf(palette.textPrimary))
         binding.tvLocationName.compoundDrawablePadding = (4 * density).toInt()
@@ -182,7 +182,7 @@ class WeatherDisplayManager(
         updateAlertBanner()
         val last = repository.getLastForecast(place, model, locationPreferences)
         if (!isShownRight(last, now)) showForecast(last, now)
-        binding.tvAttribution.text = (last?.sourceModel ?: model).getSourceAttribution(activity)
+        binding.tvAttribution.write((last?.sourceModel ?: model).getSourceAttribution(activity))
         binding.layoutError.visibility = View.GONE
 
         if (!forceRefresh && locationPreferences.isCacheTtlEnabled() && isFresh(last, model, now)) {
@@ -205,7 +205,7 @@ class WeatherDisplayManager(
             result.fold(
                 onSuccess = { response ->
                     showForecast(response, Instant.now())
-                    binding.tvAttribution.text = model.getSourceAttribution(activity)
+                    binding.tvAttribution.write(model.getSourceAttribution(activity))
                     redrawWidgetsOf(activity.applicationContext, place)
                 },
                 onFailure = {

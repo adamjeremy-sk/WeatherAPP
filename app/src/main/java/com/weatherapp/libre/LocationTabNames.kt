@@ -23,8 +23,14 @@ fun TabLayout.giveNamesRoom() {
         onOneLine <= room || (!context.hasLargeLetters && name.narrowestWidth() <= room && onOneLine <= LINES_THAT_FIT * room)
     }
     tabMode = if (fit) TabLayout.MODE_FIXED else TabLayout.MODE_SCROLLABLE
-    if (fit) return
     for ((_, name) in names) {
+        if (fit) {
+            if (name.isSingleLine) { // there was no room for it before the phone was turned
+                name.isSingleLine = false
+                name.maxLines = LINES
+            }
+            continue
+        }
         name.isSingleLine = true
         name.ellipsize = TextUtils.TruncateAt.END
     }
@@ -33,6 +39,9 @@ fun TabLayout.giveNamesRoom() {
 private fun View.nameView(): TextView = (this as ViewGroup).let { tab -> (0 until tab.childCount).map(tab::getChildAt).filterIsInstance<TextView>().first() }
 
 private const val MARGIN_DP = 16
+
+/** As the library has it. */
+private const val LINES = 2
 
 /** Less than two, because a line ends where a word does. */
 private const val LINES_THAT_FIT = 1.7f

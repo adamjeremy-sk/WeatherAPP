@@ -52,10 +52,10 @@ class TodayCard(
         // The code of a day is its worst weather: it belongs to the maximum of the day, not to the temperature of now
         val weatherCode: Int?
         if (currentTemp != null && day.isToday) {
-            binding.tvCurrentTemp.text = UnitUtils.formatTempPrecise(activity, currentTemp, unitSystem)
+            binding.tvCurrentTemp.write(UnitUtils.formatTempPrecise(activity, currentTemp, unitSystem))
             weatherCode = current.weatherCode ?: day.weatherCode
         } else {
-            binding.tvCurrentTemp.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
+            binding.tvCurrentTemp.write(UnitUtils.formatTemp(activity, day.tempMax, unitSystem))
             weatherCode = day.weatherCode
         }
         iconOf = weatherCode to location
@@ -63,20 +63,20 @@ class TodayCard(
         binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.apply {
             setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).iconOnCard)
         }
-        binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, weatherCode)
+        binding.tvMainCondition.write(WeatherCodeUtils.getWeatherDescription(activity, weatherCode))
         showAge(if (isPresent) null else ageOf(day, timezone, moment))
 
         val apparentTemp = current?.apparentTemperature
         if (apparentTemp != null && WeatherDisplayManager.shouldShowFeelsLike(day.isToday, apparentTemp)) {
-            binding.tvFeelsLike.text = activity.getString(R.string.feels_like_format, UnitUtils.formatTempPrecise(activity, apparentTemp, unitSystem))
+            binding.tvFeelsLike.write(activity.getString(R.string.feels_like_format, UnitUtils.formatTempPrecise(activity, apparentTemp, unitSystem)))
             binding.tvFeelsLike.visibility = View.VISIBLE
         } else {
             binding.tvFeelsLike.visibility = View.GONE
         }
 
         letAirQualityStepBack(false)
-        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
-        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(activity, day.tempMin, unitSystem)
+        view(R.id.tvDailyHigh)?.write(UnitUtils.formatTemp(activity, day.tempMax, unitSystem))
+        view(R.id.tvDailyLow)?.write(UnitUtils.formatTemp(activity, day.tempMin, unitSystem))
         showDetails(day, current, unitSystem)
 
         val zoneId = astronomyManager.resolveZoneId(timezone)
@@ -96,26 +96,28 @@ class TodayCard(
         fun degrees(celsius: Double?) = celsius?.let { UnitUtils.formatTempPrecise(activity, it, unitSystem) }
         // The clock says for when this is. The line of an old forecast keeps its room, so that nothing moves when it goes and comes
         if (binding.tvForecastAge.visibility == View.VISIBLE) binding.tvForecastAge.visibility = View.INVISIBLE
-        binding.tvCurrentTemp.text = degrees(hour?.temperature) ?: NO_VALUE
-        binding.tvMainCondition.text = hour?.weatherCode?.let { WeatherCodeUtils.getWeatherDescription(activity, it) } ?: NO_VALUE
+        binding.tvCurrentTemp.write(degrees(hour?.temperature) ?: NO_VALUE)
+        binding.tvMainCondition.write(hour?.weatherCode?.let { WeatherCodeUtils.getWeatherDescription(activity, it) } ?: NO_VALUE)
         iconOf = hour?.weatherCode?.let { it to location }
         if (iconOf == null) binding.ivMainConditionIcon.setImageDrawable(null) else drawIcon(moment)
-        binding.tvFeelsLike.text = degrees(hour?.apparentTemperature)?.let { activity.getString(R.string.feels_like_format, it) }
+        binding.tvFeelsLike.write(degrees(hour?.apparentTemperature)?.let { activity.getString(R.string.feels_like_format, it) })
         binding.tvFeelsLike.visibility = if (hour?.apparentTemperature != null) View.VISIBLE else View.GONE
 
-        view(R.id.tvWindSpeed)?.text = UnitUtils.formatWindSpeed(activity, hour?.windSpeed, unitSystem, hour?.windDirection)
-        view(R.id.tvWindGusts)?.text =
+        view(R.id.tvWindSpeed)?.write(UnitUtils.formatWindSpeed(activity, hour?.windSpeed, unitSystem, hour?.windDirection))
+        view(R.id.tvWindGusts)?.write(
             UnitUtils.formatWindGusts(activity, hour?.windSpeed, hour?.windGusts, unitSystem)?.let { activity.getString(R.string.gusts_secondary_format, it) }
-        view(R.id.tvHumidity)?.text =
+        )
+        view(R.id.tvHumidity)?.write(
             hour?.humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(activity, null)
-        view(R.id.tvUvIndex)?.text = UnitUtils.formatUvIndex(activity, hour?.uvIndex)
-        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(activity, hour?.visibility, unitSystem)
-        view(R.id.tvAqi)?.text = NO_VALUE
+        )
+        view(R.id.tvUvIndex)?.write(UnitUtils.formatUvIndex(activity, hour?.uvIndex))
+        view(R.id.tvVisibility)?.write(UnitUtils.formatVisibility(activity, hour?.visibility, unitSystem))
+        view(R.id.tvAqi)?.write(NO_VALUE)
         letAirQualityStepBack(true)
 
         if (day == null || zoneId == null) return
-        view(R.id.tvDailyHigh)?.text = UnitUtils.formatTemp(activity, day.tempMax, unitSystem)
-        view(R.id.tvDailyLow)?.text = UnitUtils.formatTemp(activity, day.tempMin, unitSystem)
+        view(R.id.tvDailyHigh)?.write(UnitUtils.formatTemp(activity, day.tempMax, unitSystem))
+        view(R.id.tvDailyLow)?.write(UnitUtils.formatTemp(activity, day.tempMin, unitSystem))
         showSun(day.solarSummary, zoneId)
         showMoon(moment, location, zoneId)
     }
@@ -127,7 +129,7 @@ class TodayCard(
 
     /** The clock and the globe show the present, so an old forecast says above its temperature when it is from. */
     private fun showAge(text: String?) {
-        binding.tvForecastAge.text = text
+        binding.tvForecastAge.write(text)
         binding.tvForecastAge.visibility = if (text != null) View.VISIBLE else View.GONE
     }
 
@@ -144,13 +146,13 @@ class TodayCard(
     fun clear() {
         showAge(null)
         letAirQualityStepBack(false)
-        binding.tvCurrentTemp.text = NO_VALUE
-        binding.tvMainCondition.text = NO_VALUE
+        binding.tvCurrentTemp.write(NO_VALUE)
+        binding.tvMainCondition.write(NO_VALUE)
         binding.tvFeelsLike.visibility = View.GONE
         iconOf = null
         binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon)?.setImageDrawable(null)
-        for (id in VALUE_VIEWS) view(id)?.text = NO_VALUE
-        for (id in NOTE_VIEWS) view(id)?.text = null
+        for (id in VALUE_VIEWS) view(id)?.write(NO_VALUE)
+        for (id in NOTE_VIEWS) view(id)?.write(null)
         binding.root.findViewById<View>(R.id.layoutMetricMoon)?.apply {
             setOnClickListener(null)
             isClickable = false
@@ -163,13 +165,14 @@ class TodayCard(
         val gustVal = UnitUtils.formatWindGusts(activity, windSpeed, windGust, unitSystem)
         val humidity = current?.relativeHumidity?.toInt() ?: day.humidityPct
 
-        view(R.id.tvWindSpeed)?.text = UnitUtils.formatWindSpeed(activity, windSpeed, unitSystem, current?.windDirection)
-        view(R.id.tvWindGusts)?.text = gustVal?.let { activity.getString(R.string.gusts_secondary_format, it) }
-        view(R.id.tvAqi)?.text = UnitUtils.formatAqi(activity, current?.airQualityIndex ?: day.airQualityIndex)
-        view(R.id.tvHumidity)?.text =
+        view(R.id.tvWindSpeed)?.write(UnitUtils.formatWindSpeed(activity, windSpeed, unitSystem, current?.windDirection))
+        view(R.id.tvWindGusts)?.write(gustVal?.let { activity.getString(R.string.gusts_secondary_format, it) })
+        view(R.id.tvAqi)?.write(UnitUtils.formatAqi(activity, current?.airQualityIndex ?: day.airQualityIndex))
+        view(R.id.tvHumidity)?.write(
             humidity?.let { activity.getString(R.string.humidity_label_format, it) } ?: UnitUtils.formatHumidity(activity, null)
-        view(R.id.tvUvIndex)?.text = UnitUtils.formatUvIndex(activity, current?.uvIndex ?: day.uvIndexMax)
-        view(R.id.tvVisibility)?.text = UnitUtils.formatVisibility(activity, current?.visibilityMeters ?: day.visibilityMeters, unitSystem)
+        )
+        view(R.id.tvUvIndex)?.write(UnitUtils.formatUvIndex(activity, current?.uvIndex ?: day.uvIndexMax))
+        view(R.id.tvVisibility)?.write(UnitUtils.formatVisibility(activity, current?.visibilityMeters ?: day.visibilityMeters, unitSystem))
     }
 
     private fun showSun(solar: SolarDaySummary?, zoneId: ZoneId) {
@@ -178,17 +181,17 @@ class TodayCard(
 
         fun azimuth(degrees: Int?): String = degrees?.let { "$it° (${UnitUtils.getDegreesToCompass(activity, it.toDouble())})" } ?: "—"
 
-        view(R.id.tvSunrise)?.text = time(solar?.sunrise, R.string.label_no_sunrise)
-        view(R.id.tvSunset)?.text = time(solar?.sunset, R.string.label_no_sunset)
-        view(R.id.tvSunriseAzimuth)?.text = activity.getString(R.string.label_rising_at, azimuth(solar?.sunriseAzimuthDegrees))
-        view(R.id.tvSunsetAzimuth)?.text = activity.getString(R.string.label_setting_at, azimuth(solar?.sunsetAzimuthDegrees))
-        view(R.id.tvTotalDaylight)?.text = solar?.daylightDurationMinutes?.let { daylightDuration(activity, it) } ?: NO_VALUE
+        view(R.id.tvSunrise)?.write(time(solar?.sunrise, R.string.label_no_sunrise))
+        view(R.id.tvSunset)?.write(time(solar?.sunset, R.string.label_no_sunset))
+        view(R.id.tvSunriseAzimuth)?.write(activity.getString(R.string.label_rising_at, azimuth(solar?.sunriseAzimuthDegrees)))
+        view(R.id.tvSunsetAzimuth)?.write(activity.getString(R.string.label_setting_at, azimuth(solar?.sunsetAzimuthDegrees)))
+        view(R.id.tvTotalDaylight)?.write(solar?.daylightDurationMinutes?.let { daylightDuration(activity, it) } ?: NO_VALUE)
     }
 
     private fun showMoon(moment: Instant, location: LocationItem, zoneId: ZoneId) {
         val formattedPhase = LunarCalculator.formatPhaseDisplay(LunarCalculator.phaseAt(moment), activity)
-        view(R.id.tvMoonPhase)?.text = formattedPhase.phaseNameWithEmoji
-        view(R.id.tvMoonCyclePercentage)?.text = formattedPhase.illuminationText
+        view(R.id.tvMoonPhase)?.write(formattedPhase.phaseNameWithEmoji)
+        view(R.id.tvMoonCyclePercentage)?.write(formattedPhase.illuminationText)
 
         val observer = Observer(location.latitude, location.longitude)
         binding.root.findViewById<View>(R.id.layoutMetricMoon)?.setOnClickListener {

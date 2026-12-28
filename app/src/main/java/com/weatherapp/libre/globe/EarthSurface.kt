@@ -73,8 +73,14 @@ internal class EarthSurface(map: GlobeMap, private val radius: Int, private val 
         }
     }
 
-    /** Turns the ground; [light] must follow. */
+    private val turned = GlobeOrientation()
+    private var isTurned = false
+
+    /** Turns the ground, if it is not turned so already; [light] must follow. */
     fun turnTo(view: GlobeOrientation) {
+        if (isTurned && turned.isSameAs(view)) return
+        turned.copyFrom(view)
+        isTurned = true
         mask.turnTo(view)
         cities.turnTo(view)
     }

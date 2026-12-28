@@ -122,6 +122,11 @@ class MainSections(
         show(section)
     }
 
+    /** Call before the page is laid out for the new size: a row at the top stays there. */
+    fun onTurnOfThePhone() {
+        if (isOpenPageAtTop()) scroller.keepAtTop(sections.getValue(open).row.root)
+    }
+
     private fun isOpenPageAtTop(): Boolean = sections[open]?.let { scroller.isAtTop(it.row.root) } == true
 
     fun setPalette(newPalette: ColorPalette) {
@@ -140,7 +145,7 @@ class MainSections(
         val isOpen = section == open
         val (row, fact) = sections.getValue(section).let { it.row to it.fact }
         row.ivSectionArrow.rotation = if (isOpen) 180f else 0f
-        row.tvSectionFact.text = fact?.text
+        row.tvSectionFact.write(fact?.text)
         row.tvSectionFact.visibility = if (fact != null) View.VISIBLE else View.INVISIBLE
         val spoken = listOfNotNull(activity.getString(section.nameRes()), fact?.spoken?.ifEmpty { null }).joinToString(", ")
         ExpandCollapseHelper.setupExpandableAccessibility(row.layoutSectionButton, spoken, isOpen)

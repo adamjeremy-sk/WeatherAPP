@@ -97,8 +97,17 @@ class CurrentWeatherPictureTest {
             shadowOf(screen.app.mainLooper).idleFor(Duration.ofMillis(100)) // laid out with the new texts
         }
         val picture = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(picture))
+        drawWithTheGlobe(picture)
         File(folder, "$time-$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    /** The globe is drawn on another thread, so again until it shows this moment. */
+    private fun drawWithTheGlobe(picture: Bitmap) {
+        screen.await("the globe") {
+            picture.eraseColor(0)
+            screen.main.binding.root.draw(Canvas(picture))
+            screen.main.binding.globe.isUpToDate
+        }
     }
 
     @Test
@@ -190,7 +199,7 @@ class CurrentWeatherPictureTest {
         for (frame in 0 until 22 * 15) {
             if (frame == 10) screen.main.binding.sectionPlayDay.btnPlayDay.performClick()
             shadowOf(screen.app.mainLooper).idleFor(Duration.ofNanos(1_000_000_000L / 15))
-            view.draw(Canvas(picture))
+            drawWithTheGlobe(picture)
             File(frames, "%04d.png".format(frame)).outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }

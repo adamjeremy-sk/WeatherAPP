@@ -1,22 +1,30 @@
 // Draws the whole picture: the globe in its light, the Sun and the Moon with their ways, and the pinned place in the middle.
 package com.weatherapp.libre.globe
 
+import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
 import androidx.core.graphics.ColorUtils
 import com.weatherapp.theme.GlobeColors
+import kotlin.math.ceil
 import kotlin.math.hypot
 
-/** One for each size of a view and theme; it holds some megabytes of pixels until [recycle]. [draw] is for one thread at a time. */
+/** One for each size of a view and theme; it holds some megabytes of pixels until [recycle]. For one thread at a time. */
 class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, height: Int) {
+
+    /** Of the square that has all in it. */
+    val side = minOf(width, height)
 
     private val frame = GlobeFrame().apply { place(width, height) }
     private val radius = frame.radius
 
     // On a large screen the ground is drawn with fewer pixels and enlarged: the time for one picture has a limit.
     internal val surface = EarthSurface(map, radius.toInt().coerceAtMost(MOST_SURFACE_RADIUS), colours)
+
+    /** For a globe that turns, with a quarter of the pixels. */
+    internal val quickSurface = EarthSurface(map, (radius.toInt().coerceAtMost(MOST_SURFACE_RADIUS) / 2).coerceAtLeast(1), colours)
     private val graticule = Graticule()
     private var net = graticule.turnTo(frame.view)
     private val sunPath = SkyPathPainter(
@@ -35,26 +43,32 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
     private val moon = Body(GlobeFrame.MOON)
     private var litShare = 0f
     private var isEclipse = false
-    private var isTurned = false
-
     private val picture = Paint(Paint.FILTER_BITMAP_FLAG)
     private val netLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = NET_WIDTH
         color = ColorUtils.setAlphaComponent(colours.air, NET_ALPHA)
     }
-    private val edgeLine = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.STROKE
-        strokeWidth = EDGE_WIDTH * radius
-        color = colours.edge
-    }
-    private val shade = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+
+    /** The shadow towards the edge and the edge itself. Drawn once, because a gradient takes long. */
+    private val roundness = Bitmap.createBitmap(2 * ceil(radius * ROUNDNESS_REACH).toInt(), 2 * ceil(radius * ROUNDNESS_REACH).toInt(), Bitmap.Config.ARGB_8888).also {
+        val canvas = Canvas(it)
+        val middle = it.width / 2f
         val clear = ColorUtils.setAlphaComponent(colours.shadow, 0)
-        shader = RadialGradient(
-            frame.centerX, frame.centerY, radius,
-            intArrayOf(clear, clear, ColorUtils.setAlphaComponent(colours.shadow, SHADE_ALPHA / 4), ColorUtils.setAlphaComponent(colours.shadow, SHADE_ALPHA)),
-            floatArrayOf(0f, 0.5f, 0.8f, 1f), Shader.TileMode.CLAMP
-        )
+        val shade = Paint(Paint.ANTI_ALIAS_FLAG or Paint.DITHER_FLAG).apply {
+            shader = RadialGradient(
+                middle, middle, radius,
+                intArrayOf(clear, clear, ColorUtils.setAlphaComponent(colours.shadow, SHADE_ALPHA / 4), ColorUtils.setAlphaComponent(colours.shadow, SHADE_ALPHA)),
+                floatArrayOf(0f, 0.5f, 0.8f, 1f), Shader.TileMode.CLAMP
+            )
+        }
+        canvas.drawCircle(middle, middle, radius, shade)
+        val edge = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            strokeWidth = EDGE_WIDTH * radius
+            color = colours.edge
+        }
+        canvas.drawCircle(middle, middle, radius, edge)
     }
 
     /** The Sun or the Moon at the moment that is drawn: its direction in the view, and its picture. */
@@ -83,44 +97,37 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
         mark.set(name, letterSize, radius)
     }
 
-    /** Works out all that the first picture needs of [view], so that it is drawn as fast as the others. */
-    fun prepare(view: GlobeOrientation) {
-        turnTo(view)
-        surface.light(0f, 0f, 1f)
-    }
-
-    private fun turnTo(view: GlobeOrientation) {
-        if (isTurned && frame.view.isSameAs(view)) return
-        frame.view.copyFrom(view)
-        surface.turnTo(view)
-        net = graticule.turnTo(view)
-        isTurned = true
-    }
-
-    /** Draws the globe turned as [view] says at [epochMillis], for which [tracks] must hold the 24 hours around it. */
-    fun draw(canvas: Canvas, view: GlobeOrientation, tracks: SkyTracks, epochMillis: Long) {
-        turnTo(view)
+    /**
+     * Draws the globe turned as [view] says at [epochMillis], for which [tracks] must hold the 24 hours around it. While it [isMoving]
+     * the ground is coarser; all else is as sharp as ever.
+     */
+    fun draw(canvas: Canvas, view: GlobeOrientation, tracks: SkyTracks, epochMillis: Long, isMoving: Boolean = false) {
+        if (!frame.view.isSameAs(view)) {
+            frame.view.copyFrom(view)
+            net = graticule.turnTo(view)
+        }
+        val ground = if (isMoving) quickSurface else surface
+        ground.turnTo(view)
         sun.move(tracks.sun, epochMillis)
         moon.move(tracks.moon, epochMillis)
         litShare = (1 - (sun.right * moon.right + sun.up * moon.up + sun.towardsEye * moon.towardsEye)) / 2
         isEclipse = litShare < LIT_SHARE_AT_AN_ECLIPSE && isMoonOnSun(pinned, epochMillis)
-        surface.light(sun.right, sun.up, sun.towardsEye)
+        ground.light(sun.right, sun.up, sun.towardsEye)
 
         drawSky(canvas, tracks, epochMillis, inFront = false)
-        drawGlobe(canvas)
+        drawGlobe(canvas, ground)
         drawSky(canvas, tracks, epochMillis, inFront = true)
         drawMark(canvas)
     }
 
-    private fun drawGlobe(canvas: Canvas) {
-        surface.draw(canvas, frame.centerX, frame.centerY, radius, picture)
+    private fun drawGlobe(canvas: Canvas, ground: EarthSurface) {
+        ground.draw(canvas, frame.centerX, frame.centerY, radius, picture)
         canvas.save()
         canvas.translate(frame.centerX, frame.centerY)
         canvas.scale(radius, radius)
         canvas.drawPath(net, netLine)
         canvas.restore()
-        canvas.drawCircle(frame.centerX, frame.centerY, radius, shade)
-        canvas.drawCircle(frame.centerX, frame.centerY, radius, edgeLine)
+        canvas.drawBitmap(roundness, frame.centerX - roundness.width / 2, frame.centerY - roundness.height / 2, null)
     }
 
     /**
@@ -168,7 +175,11 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
         )
     }
 
-    fun recycle() = surface.recycle()
+    fun recycle() {
+        surface.recycle()
+        quickSurface.recycle()
+        roundness.recycle()
+    }
 
     private companion object {
         const val MOST_SURFACE_RADIUS = 480
@@ -178,6 +189,7 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
         const val NET_WIDTH = 0.004f
         const val NET_ALPHA = 32
         const val EDGE_WIDTH = 0.008f
+        const val ROUNDNESS_REACH = 1.01f
         const val SHADE_ALPHA = 120
         const val SEE_THROUGH = 0.6f
 

@@ -11,6 +11,11 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
+/** Writes [new] if it is another text: one that is written anew has the page laid out again. */
+internal fun TextView.write(new: CharSequence?) {
+    if (text.toString() != new?.toString().orEmpty()) text = new
+}
+
 class PlaceClock(private val context: Context, private val binding: ActivityMainBinding) {
 
     /**
@@ -35,12 +40,13 @@ class PlaceClock(private val context: Context, private val binding: ActivityMain
     fun inWords(zone: ZoneId, moment: Instant): String =
         moment.atZone(zone).run { "${format(timeFormatter(context))}, ${format(wholeDateFormatter())}" }
 
-    /** While a day plays this is asked some fifteen times a second, and a text that is written anew has the page laid out again. */
-    private fun TextView.write(new: String) {
-        if (text.toString() != new) text = new
+    /** The names of the day and the month written out, in the order of the language: "Sunday, December 27". */
+    private fun wholeDateFormatter(): DateTimeFormatter {
+        val language = Locale.getDefault()
+        wholeDate?.let { (of, formatter) -> if (of == language) return formatter }
+        return DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(language, "EEEEMMMMd"), language).also { wholeDate = language to it }
     }
 
-    /** The names of the day and the month written out, in the order of the language: "Sunday, December 27". */
-    private fun wholeDateFormatter(): DateTimeFormatter =
-        Locale.getDefault().let { DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(it, "EEEEMMMMd"), it) }
+    /** To find the order of a language takes long, and a day that plays asks for it some fifteen times a second. */
+    private var wholeDate: Pair<Locale, DateTimeFormatter>? = null
 }

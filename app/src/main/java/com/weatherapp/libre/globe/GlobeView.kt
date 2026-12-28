@@ -3,7 +3,11 @@ package com.weatherapp.libre.globe
 
 import android.animation.ValueAnimator
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.util.TypedValue
 import android.view.View
@@ -19,9 +23,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * The owner gives it [setColours], [setPlace] and [setMoment], the last once a minute or for each picture of a played day. Until the
- * map and the ways of the Sun and the Moon are there it stays empty. While it cannot be seen it works out nothing; it keeps its last
- * picture, some 5 MB, so that it is there at once when it is seen again.
+ * The owner gives it [setColours], [setPlace] and [setMoment], the last once a minute or for each picture of a played day. The pictures
+ * are made on another thread ([GlobeDrawer]); until a new one is there the last one stays, also at another size, and before the first
+ * one it is empty. While it cannot be seen it works out nothing.
  */
 class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
@@ -36,15 +40,21 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
 
     private var map: GlobeMap? = null
     private var tracks: SkyTracks? = null
-    private var painter: GlobePainter? = null
 
     /** What a painter is made for. */
-    private data class PainterLook(val colours: GlobeColors, val width: Int, val height: Int)
+    private data class PainterLook(val colours: GlobeColors, val side: Int)
 
-    private var painterLook: PainterLook? = null
+    /** The one in use at the end, before it the one of the size before: a phone that was turned is often turned back. */
+    private val painters = ArrayDeque<Pair<PainterLook, GlobePainter>>()
 
     private var scope: CoroutineScope? = null
     private var reading: Job? = null
+    private var drawer: GlobeDrawer? = null
+
+    /** What is to be seen now. */
+    private val scene = GlobeScene()
+    private val box = Rect()
+    private val smooth = Paint(Paint.FILTER_BITMAP_FLAG)
 
     private val view = GlobeOrientation()
     private val start = GlobeOrientation()
@@ -55,16 +65,32 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         duration = TURN_MILLIS
         interpolator = PathInterpolator(0.45f, 0f, 0.15f, 1f)
         addUpdateListener {
-            turn.at((it.animatedValue as Float).toDouble(), view)
-            invalidate()
+            isMoving = it.animatedFraction < 1f
+            if (isMoving) turn.at((it.animatedValue as Float).toDouble(), view) else view.copyFrom(goal)
+            askForPicture()
         }
     }
+    private var isMoving = false
 
-    /** Whether it holds the pixels of a picture. */
-    internal val hasPicture: Boolean get() = painter != null
+    /** A new place has the page laid out in the next frame, which takes long; the turn begins in the frame after it. */
+    private var framesUntilTurn = 0
+    private val beginTurn: Runnable = Runnable {
+        if (--framesUntilTurn > 0) waitAFrame() else turning.start()
+    }
 
-    /** Whether the globe is on its way to another place. */
-    val isTurning: Boolean get() = turning.isStarted
+    private fun waitAFrame() = postOnAnimation(beginTurn)
+
+    /** Whether it has a picture to show. */
+    internal val hasPicture: Boolean get() = drawer?.shown != null
+
+    /** Whether the globe is on its way to another place, or about to be. */
+    val isTurning: Boolean get() = framesUntilTurn > 0 || turning.isStarted
+
+    /** Whether the picture that was drawn last shows the place, the moment and the colours that were set last, turned as it is now. */
+    internal val isUpToDate: Boolean get() = framesUntilTurn == 0 && fillScene() && drawer?.hasDrawn(scene) == true
+
+    /** The bitmap that the view shows. */
+    internal val shownBitmap: Bitmap? get() = drawer?.shown?.bitmap
 
     fun setColours(colours: GlobeColors) {
         if (colours == this.colours) return
@@ -78,28 +104,43 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         if (place == before && name == this.name) return
         this.place = place
         this.name = name
-        nameThePlace()
         if (place != before) {
-            turning.cancel()
+            stopTurn()
             goal.centerOn(place)
-            if (before == null || painter == null || !isShown || ExpandCollapseHelper.isReducedMotionEnabled(context)) {
+            if (before == null || !hasPicture || !isShown || ExpandCollapseHelper.isReducedMotionEnabled(context)) {
                 view.copyFrom(goal)
             } else {
                 start.copyFrom(view)
                 turn.set(start, goal)
-                turning.start()
+                framesUntilTurn = 2
+                waitAFrame()
             }
         }
+        if (before == null) drawer?.run { if (shown?.place != place) shown = null } // kept from another screen
         invalidate()
+        askForPicture()
+    }
+
+    private fun stopTurn() {
+        removeCallbacks(beginTurn)
+        framesUntilTurn = 0
+        turning.cancel()
+        isMoving = false
+    }
+
+    private fun endTurn() {
+        stopTurn()
+        view.copyFrom(goal)
     }
 
     /** Shows the light, the Sun and the Moon of the moment [epochMillis]. */
     fun setMoment(epochMillis: Long) {
         if (hasMoment && epochMillis == this.epochMillis) return
+        if (!hasMoment) invalidate()
         hasMoment = true
         this.epochMillis = epochMillis
         prepare()
-        invalidate()
+        askForPicture()
     }
 
     /** Reads what is missing. New ways of the Sun and the Moon are worked out while the old ones still serve, also in the middle of a played day. */
@@ -109,28 +150,58 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val needsMap = map == null
         val moment = epochMillis
         val needsTracks = hasMoment && tracks?.coversDayAround(moment) != true
-        val look = wantedLook()?.takeIf { it != painterLook }
+        val look = wantedLook()?.takeIf { painter() == null }
         if (!needsMap && !needsTracks && look == null) return
         reading = scope.launch {
             val map = map ?: GlobeMapStore.OF_THE_APP.map(context.applicationContext.assets).also { map = it }
             if (needsTracks) tracks = withContext(Dispatchers.Default) { SkyTracks.around(moment) }
-            if (look != null) makePainter(map, look)
+            if (look != null) addPainter(look, withContext(GlobeThread.dispatcher) { GlobePainter(map, look.colours, look.side, look.side) })
             reading = null
-            invalidate()
+            askForPicture()
             prepare() // the moment or the size may have changed meanwhile
         }
     }
 
-    private fun wantedLook(): PainterLook? = colours?.takeIf { width > 0 && height > 0 }?.let { PainterLook(it, width, height) }
+    private fun wantedLook(): PainterLook? = colours?.takeIf { width > 0 && height > 0 }?.let { PainterLook(it, minOf(width, height)) }
 
-    private suspend fun makePainter(map: GlobeMap, look: PainterLook) {
-        val turned = GlobeOrientation().apply { copyFrom(view) }
-        val made = withContext(Dispatchers.Default) { GlobePainter(map, look.colours, look.width, look.height).apply { prepare(turned) } }
-        if (look != wantedLook()) return made.recycle()
-        dropPainter()
-        painter = made
-        painterLook = look
-        nameThePlace()
+    /** The painter for the size and the colours that the view has now; null while there is none. */
+    private fun painter(): GlobePainter? {
+        val (look, painter) = painters.lastOrNull() ?: return null
+        if (look.colours === colours && look.side == minOf(width, height)) return painter
+        val other = painters.first()
+        if (other.first != wantedLook()) return null
+        painters.remove(other)
+        painters.addLast(other)
+        return other.second
+    }
+
+    private fun addPainter(look: PainterLook, painter: GlobePainter) {
+        val old = painters.filter { it.first.colours != look.colours } + painters.filter { it.first.colours == look.colours }.dropLast(1)
+        painters.removeAll(old)
+        recycle(old)
+        painters.addLast(look to painter)
+    }
+
+    /** After the pictures that they still work on. */
+    private fun recycle(painters: List<Pair<PainterLook, GlobePainter>>) {
+        for ((_, painter) in painters) GlobeThread.execute(painter::recycle)
+    }
+
+    private fun askForPicture() {
+        if (framesUntilTurn > 0 || !isShown || !fillScene()) return
+        val tracks = tracks?.takeIf { it.covers(epochMillis) } ?: return
+        drawer?.ask(scene, tracks)
+    }
+
+    private fun fillScene(): Boolean {
+        scene.painter = painter() ?: return false
+        scene.place = place ?: return false
+        scene.name = name
+        scene.letterSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, NAME_SP, resources.displayMetrics)
+        scene.epochMillis = epochMillis
+        scene.isMoving = isMoving
+        scene.view.copyFrom(view)
+        return hasMoment
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
@@ -140,31 +211,34 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         setMeasuredDimension(width, resolveSize(minOf(width, most), heightMeasureSpec))
     }
 
+    /** One bitmap and nothing else, so that a page that scrolls has no work with it. */
     override fun onDraw(canvas: Canvas) {
-        val tracks = tracks?.takeIf { it.covers(epochMillis) } ?: return
+        val drawer = drawer ?: return
+        val picture = drawer.shown ?: return
         if (place == null || !hasMoment) return
-        painter?.draw(canvas, view, tracks, epochMillis)
-    }
-
-    private fun nameThePlace() {
-        val letters = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, NAME_SP, resources.displayMetrics)
-        place?.let { painter?.setPlace(it, name, letters) }
-    }
-
-    private fun dropPainter() {
-        painter?.recycle()
-        painter = null
-        painterLook = null
+        val side = minOf(width, height)
+        box.set(0, 0, side, side)
+        box.offset(width / 2 - side / 2, height / 2 - side / 2) // whole pixels, so that a picture of this size stays sharp
+        canvas.drawBitmap(picture.bitmap, null, box, smooth)
+        drawer.drawn()
+        askForPicture()
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
-        dropPainter()
         prepare()
+        askForPicture()
+    }
+
+    /** The height depends on that of the window, also where the width stays the same. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        requestLayout()
     }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+        drawer = LastGlobe.follow(place, ::invalidate)
         prepare()
     }
 
@@ -172,17 +246,22 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         scope?.cancel()
         scope = null
         reading = null
-        turning.cancel()
-        dropPainter()
+        endTurn()
+        drawer?.let(LastGlobe::leave)
+        drawer = null
+        recycle(painters)
+        painters.clear()
         super.onDetachedFromWindow()
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
         super.onVisibilityAggregated(isVisible)
         if (isVisible) {
+            if (drawer?.isClosed == true) drawer = LastGlobe.follow(place, ::invalidate) // a second screen had come over this one
             prepare()
-        } else if (turning.isStarted) { // one that does not run would start, and turn the globe to where it was before
-            turning.end()
+            askForPicture()
+        } else {
+            endTurn()
         }
     }
 

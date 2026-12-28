@@ -12,13 +12,15 @@ class MiddleAndEnd @JvmOverloads constructor(context: Context, attrs: AttributeS
     private val middle: View get() = getChildAt(0)
     private val end: View get() = getChildAt(1)
     private var isUnder = false
+    private var widthBefore = 0
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val anyHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
         for (view in listOf(middle, end)) view.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.AT_MOST), anyHeight)
-        // Once under it, it stays there, else the page would jump with the length of the first one's words
-        isUnder = isUnder || middle.measuredWidth / 2 + end.measuredWidth > width / 2
+        // Once under it, it stays there until the phone is turned, else the page would jump with the length of the first one's words
+        isUnder = (isUnder && width == widthBefore) || middle.measuredWidth / 2 + end.measuredWidth > width / 2
+        widthBefore = width
         val height = if (isUnder) middle.measuredHeight + end.measuredHeight else maxOf(middle.measuredHeight, end.measuredHeight)
         setMeasuredDimension(width, resolveSize(height, heightMeasureSpec))
     }

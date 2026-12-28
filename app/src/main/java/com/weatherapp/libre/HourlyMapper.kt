@@ -7,7 +7,17 @@ import java.time.temporal.ChronoUnit
 object HourlyMapper {
 
     /** The hours of the forecast; its times are local ones, written in [WeatherResponse.zoneOfTimes]. */
-    fun mapHourly(response: WeatherResponse): List<HourlyForecast> = mapRawHourly(response.hourly, response.zoneOfTimes())
+    fun mapHourly(response: WeatherResponse): List<HourlyForecast> {
+        val zone = response.zoneOfTimes()
+        last?.let { if (it.hourly === response.hourly && it.zone == zone) return it.hours }
+        return mapRawHourly(response.hourly, zone).also { last = Mapped(response.hourly, zone, it) }
+    }
+
+    /** The page asks some times in a row for the hours of one forecast. */
+    private class Mapped(val hourly: HourlyData?, val zone: ZoneId, val hours: List<HourlyForecast>)
+
+    @Volatile
+    private var last: Mapped? = null
 
     /** The hour that contains [moment]; null when the forecast does not reach it, also when it lists the hour without values. */
     fun hourAt(response: WeatherResponse, moment: Instant): HourlyForecast? = mapHourly(response).hourAt(moment)

@@ -103,7 +103,7 @@ class GlobePictureTest {
         val turning = GlobePainter(map, BoutiqueThemeEngine.DARK_PALETTE.globe, SMALL, SMALL).apply { setPlace(sydney.place, "Sydney", SMALL / 360f * 14) }
         sheet("turning-regina-sydney", 12) { canvas, i ->
             canvas.drawColor(BoutiqueThemeEngine.DARK_PALETTE.background)
-            turning.draw(canvas, GlobeOrientation().apply { turn.at(i / 11.0, this) }, SkyTracks.around(now), now)
+            turning.draw(canvas, GlobeOrientation().apply { turn.at(i / 11.0, this) }, SkyTracks.around(now), now, isMoving = i in 1..10)
         }
         sheet("playing-regina", 12) { canvas, i ->
             draw(canvas, Scene("", regina, "Regina", Instant.ofEpochMilli(now + i * 7_200_000L).toString()), BoutiqueThemeEngine.CREMA_PALETTE, SMALL)
