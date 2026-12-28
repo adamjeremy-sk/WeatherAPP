@@ -154,7 +154,7 @@ class SolarPhaseTextTest {
     @Config(qualifiers = "fr")
     fun testListRow_polarNightShowsTheFrenchLabel() {
         val polarNight = alert("2026-12-21").single()
-        assertEquals("Nuit polaire (le soleil ne se lève pas)" to "24h 00m", shownInTheList(polarNight))
+        assertEquals("Nuit polaire (le soleil ne se lève pas)" to "24\u202fh 00\u202fmin", shownInTheList(polarNight))
     }
 
     private fun newManager(activity: AppCompatActivity): AstronomyDisplayManager {
@@ -239,7 +239,7 @@ class SolarPhaseTextTest {
     fun testTimedPhases_showTheEngineTimes() {
         for (item in ottawa().filter { it.kind != SolarPhaseKind.SUNRISE && it.kind != SolarPhaseKind.SUNSET }) {
             assertEquals(item.timeRangeText, SolarPhaseText.timeRange(french, item))
-            assertEquals(item.durationText, SolarPhaseText.duration(french, item))
+            assertEquals(item.durationText.replace("h ", "\u202fh ").replace("m", "\u202fmin"), SolarPhaseText.duration(french, item))
         }
     }
 

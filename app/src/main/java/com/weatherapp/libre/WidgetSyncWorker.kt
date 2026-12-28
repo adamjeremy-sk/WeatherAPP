@@ -169,7 +169,7 @@ class WidgetSyncWorker(
                 val moonInfo = LunarCalculator.phaseAt(now)
                 val moonEmoji = moonInfo.phaseCategory.getEmoji()
                 val moonPct = (moonInfo.illuminationFraction * 100).roundToInt().coerceIn(0, 100)
-                remoteViews.setTextViewText(R.id.tv_widget_moon_phase, "$moonEmoji $moonPct%")
+                remoteViews.setTextViewText(R.id.tv_widget_moon_phase, "$moonEmoji ${context.getString(R.string.value_percent, moonPct)}")
 
                 if (layoutId == R.layout.widget_layout_2x1) {
                     val phaseName = context.getString(moonInfo.phaseCategory.getNameRes())

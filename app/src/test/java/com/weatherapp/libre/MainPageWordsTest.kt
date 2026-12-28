@@ -36,9 +36,9 @@ class MainPageWordsTest {
     @Test
     fun windFromTheWestAndTheUvLevelAreInFrench() {
         screen.open()
-        assertEquals("10 km/h O", screen.text(R.id.tvWindSpeed))
+        assertEquals("10\u202fkm/h O", screen.text(R.id.tvWindSpeed))
         assertEquals("4,0 • Modéré", screen.text(R.id.tvUvIndex))
-        assertTrue("${hourlyRow()}", "10 km/h O" in hourlyRow() && "4,0 • Modéré" in hourlyRow())
+        assertTrue("${hourlyRow()}", "10\u202fkm/h O" in hourlyRow() && "4,0 • Modéré" in hourlyRow())
         // The sun sets between south-west and north-west there; the letters of west are never English.
         val sunset = screen.text(R.id.tvSunsetAzimuth)
         assertTrue(sunset, Regex("""Coucher à \d+° \((SO|O|NO)\)""").matches(sunset))

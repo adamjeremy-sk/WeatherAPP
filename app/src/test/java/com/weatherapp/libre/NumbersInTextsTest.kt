@@ -39,7 +39,12 @@ class NumbersInTextsTest {
 
     @Test
     @Config(qualifiers = "fr")
-    fun durationsAreAsBeforeInFrench() = assertEquals(durationsAsBefore, durations)
+    fun durationsInFrench() = assertEquals(
+        listOf(
+            "0\u202fh 00\u202fmin", "0\u202fh 05\u202fmin", "8\u202fh 05\u202fmin", "24\u202fh 00\u202fmin", "5\u202fmin", "1\u202fh 0\u202fmin",
+            "6\u202fh 27\u202fmin", "4\u202fh 51\u202fmin", "58\u202fmin", "24\u202fh 00\u202fmin", "——", "——"
+        ), durations
+    )
 
     private val units: List<String> get() = listOf(UnitSystem.METRIC, UnitSystem.US_CUSTOMARY).flatMap { system ->
         listOf(
@@ -62,8 +67,8 @@ class NumbersInTextsTest {
     @Config(qualifiers = "fr")
     fun unitsAreAsBeforeInFrench() = assertEquals(
         listOf(
-            "-3°C", "21,5°C", "14 km/h O", "14 km/h", "40 km/h", "9,9 km", "3,3 mm", "Trace",
-            "26°F", "70,8°F", "9 mph O", "9 mph", "25 mph", "6,1 mi", "0,13 in", "Trace", "40%"
+            "-3\u202f°C", "21,5\u202f°C", "14\u202fkm/h O", "14\u202fkm/h", "40\u202fkm/h", "9,9\u202fkm", "3,3\u202fmm", "Trace",
+            "26\u202f°F", "70,8\u202f°F", "9\u202fmph O", "9\u202fmph", "25\u202fmph", "6,1\u202fmi", "0,13\u202fin", "Trace", "40\u00a0%"
         ), units
     )
 
@@ -108,7 +113,7 @@ class NumbersInTextsTest {
     fun theMoonDialogHasFrenchNumbersInFrench() {
         val lines = moonDialog()
         assertTrue(lines[2], Regex("Âge de la lune\u00a0: \\d+,\\d jours").matches(lines[2]))
-        assertTrue(lines[3], Regex("Distance\u00a0: 3\\d\\d[\\u00a0\\u202f]\\d{3} km").matches(lines[3]))
+        assertTrue(lines[3], Regex("Distance\u00a0: 3\\d\\d[\\u00a0\\u202f]\\d{3}\u202fkm").matches(lines[3]))
     }
 
     // A place without a region

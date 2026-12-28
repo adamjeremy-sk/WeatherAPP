@@ -198,7 +198,7 @@ class DayForecastAdapter(
             }
             val category = moon.phase.phaseCategory
             val percent = (moon.phase.illuminationFraction * 100).roundToInt()
-            binding.tvExpandedMoonPhase.text = "${context.getString(category.getNameRes())} ${category.getEmoji()} ($percent%)"
+            binding.tvExpandedMoonPhase.text = "${context.getString(category.getNameRes())} ${category.getEmoji()} (${context.getString(R.string.value_percent, percent)})"
 
             val riseLine = moon.rise?.let { context.getString(R.string.position_rise_format, timeAndDirection(context, it)) }
                 ?: context.getString(R.string.position_no_rise)

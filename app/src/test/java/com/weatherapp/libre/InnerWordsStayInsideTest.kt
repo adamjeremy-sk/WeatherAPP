@@ -46,8 +46,8 @@ class InnerWordsStayInsideTest {
         val window = DarkSkyWindow(now, now, 0, "Good", 0, "Moon above horizon (45% ill.)")
         val period = VisibilityPeriod(now, now, "Low Light", 0.0, 0.0, "Civil Twilight", "45% Cloud Cover")
         assertEquals("Bonne", window.getLocalizedQualityLabel(context))
-        assertEquals("Lune au-dessus de l'horizon (45% illuminé)", window.getLocalizedMoonStatus(context))
-        assertEquals("45% Couverture nuageuse", period.getLocalizedCloudCoverStatus(context))
+        assertEquals("Lune au-dessus de l'horizon (45\u00a0% illuminé)", window.getLocalizedMoonStatus(context))
+        assertEquals("45\u00a0% Couverture nuageuse", period.getLocalizedCloudCoverStatus(context))
         assertEquals(null, period.copy(cloudCoverStatus = null).getLocalizedCloudCoverStatus(context))
     }
 

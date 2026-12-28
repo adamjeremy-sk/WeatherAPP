@@ -313,7 +313,7 @@
     <string name="moon_phase_label">Phase&#160;: %1$s</string>
     <string name="moon_illumination_label">Illumination&#160;: %1$s</string>
     <string name="moon_age_label">Âge de la lune&#160;: %1$s jours</string>
-    <string name="moon_distance_label">Distance&#160;: %1$s km</string>
+    <string name="moon_distance_label">Distance&#160;: %1$s&#8239;km</string>
     <string name="moonrise_label">Lever de la lune&#160;: %1$s</string>
     <string name="moonset_label">Coucher de la lune&#160;: %1$s</string>
     <string name="upcoming_moon_phases_label">Prochaines phases lunaires&#160;:</string>
@@ -338,7 +338,7 @@
     <string name="score_poor_desc">Visibilité faible due aux nuages ou à la luminosité</string>
     <string name="label_eclipse_event">Événement d\'éclipse lunaire</string>
     <string name="title_eclipse_contacts">Heures de contact d\'éclipse</string>
-    <string name="label_moon_distance_km">Distance&#160;: %1$,d km</string>
+    <string name="label_moon_distance_km">Distance&#160;: %1$,d&#8239;km</string>
     <string name="label_moon_timings">Lever et coucher de Lune</string>
     <string name="label_lunar_geometry">Géométrie lunaire</string>
     <string name="cd_prev_month">Mois précédent</string>
@@ -362,13 +362,13 @@
     <string name="cd_jump_to_today">Sauter à aujourd\'hui</string>
     <string name="cd_filter_special_events">Filtrer les événements lunaires spéciaux</string>
     <string name="title_special_lunar_events">ÉVÉNEMENTS LUNAIRES SPÉCIAUX</string>
-    <string name="volume_speed_1">Vitesse 1&#160;: Très lente / Délibérée (250 ms)</string>
-    <string name="volume_speed_2">Vitesse 2&#160;: Lente (200 ms)</string>
-    <string name="volume_speed_3">Vitesse 3&#160;: Modérée (160 ms)</string>
-    <string name="volume_speed_4">Vitesse 4&#160;: Normale (120 ms)</string>
-    <string name="volume_speed_5">Vitesse 5&#160;: Rapide (80 ms)</string>
-    <string name="volume_speed_6">Vitesse 6&#160;: Plus rapide (50 ms)</string>
-    <string name="volume_speed_7">Vitesse 7&#160;: Instantanée / Ultra-rapide (30 ms)</string>
+    <string name="volume_speed_1">Vitesse 1&#160;: Très lente / Délibérée (250&#8239;ms)</string>
+    <string name="volume_speed_2">Vitesse 2&#160;: Lente (200&#8239;ms)</string>
+    <string name="volume_speed_3">Vitesse 3&#160;: Modérée (160&#8239;ms)</string>
+    <string name="volume_speed_4">Vitesse 4&#160;: Normale (120&#8239;ms)</string>
+    <string name="volume_speed_5">Vitesse 5&#160;: Rapide (80&#8239;ms)</string>
+    <string name="volume_speed_6">Vitesse 6&#160;: Plus rapide (50&#8239;ms)</string>
+    <string name="volume_speed_7">Vitesse 7&#160;: Instantanée / Ultra-rapide (30&#8239;ms)</string>
     <string name="cd_generate_lunar_map">Générer la carte lunaire sur 3 ans</string>
     <string name="title_generate_lunar_map">Générer la carte lunaire sur 3 ans</string>
     <string name="msg_generate_lunar_map_warning">La génération d\'une carte des événements lunaires sur 3 ans nécessite des calculs intensifs et peut prendre un court instant. Continuer&#160;?</string>
@@ -414,7 +414,7 @@
     <string name="msg_source_gem_model">Source&#160;: Modèle GEM d\'Environnement Canada</string>
     <string name="label_rising_at">Lever à %1$s</string>
     <string name="label_setting_at">Coucher à %1$s</string>
-    <string name="label_percent_illuminated">%1$d%% illuminé</string>
+    <string name="label_percent_illuminated">%1$d&#160;%% illuminé</string>
 
     <!-- Moon Phases & Lunar Metrics (Step 2) -->
     <string name="phase_new_moon">Nouvelle lune</string>
@@ -454,8 +454,8 @@
     <string name="vis_minimal_light">Luminosité minimale</string>
     <string name="vis_no_natural_light">Aucune lumière naturelle</string>
     <string name="label_moon_below_horizon">Lune sous l\'horizon</string>
-    <string name="label_moon_above_horizon">Lune au-dessus de l\'horizon (%1$d%% illuminé)</string>
-    <string name="cloud_cover_percent">%1$d%% Couverture nuageuse</string>
+    <string name="label_moon_above_horizon">Lune au-dessus de l\'horizon (%1$d&#160;%% illuminé)</string>
+    <string name="cloud_cover_percent">%1$d&#160;%% Couverture nuageuse</string>
     <string name="rating_excellent">Excellente</string>
     <string name="rating_good">Bonne</string>
     <string name="rating_moderate">Modérée</string>
@@ -473,7 +473,7 @@
     <string name="model_gfs_title">Système de prévision global de la NOAA</string>
     <string name="model_gfs_short">GFS (NOAA, États-Unis)</string>
     <string name="model_ecmwf_title">ECMWF (Centre européen)</string>
-    <string name="model_ecmwf_desc">Centre européen pour les prévisions météorologiques à moyen terme (25 km)</string>
+    <string name="model_ecmwf_desc">Centre européen pour les prévisions météorologiques à moyen terme (25&#8239;km)</string>
     <string name="model_gefs_title">Ensemble GEFS (NOAA)</string>
     <string name="model_gefs_desc">Système de prévision d\'ensemble global de la NOAA (ensemble de 30 membres)</string>
     <string name="model_cma_title">CMA-GFS (Chine)</string>
@@ -634,19 +634,19 @@
     </string-array>
 
     <!-- Numbers with their units, durations, and a value with its level -->
-    <string name="temperature_celsius">%1$s°C</string>
-    <string name="temperature_fahrenheit">%1$s°F</string>
-    <string name="speed_kmh">%1$s km/h</string>
-    <string name="speed_mph">%1$s mph</string>
+    <string name="temperature_celsius">%1$s&#8239;°C</string>
+    <string name="temperature_fahrenheit">%1$s&#8239;°F</string>
+    <string name="speed_kmh">%1$s&#8239;km/h</string>
+    <string name="speed_mph">%1$s&#8239;mph</string>
     <string name="wind_with_direction">%1$s %2$s</string>
-    <string name="distance_km">%1$s km</string>
-    <string name="distance_mi">%1$s mi</string>
-    <string name="precipitation_mm">%1$s mm</string>
-    <string name="precipitation_in">%1$s in</string>
-    <string name="value_percent">%1$d%%</string>
+    <string name="distance_km">%1$s&#8239;km</string>
+    <string name="distance_mi">%1$s&#8239;mi</string>
+    <string name="precipitation_mm">%1$s&#8239;mm</string>
+    <string name="precipitation_in">%1$s&#8239;in</string>
+    <string name="value_percent">%1$d&#160;%%</string>
     <string name="value_and_level">%1$s • %2$s</string>
-    <string name="duration_hours_minutes">%1$sh %2$sm</string>
-    <string name="duration_minutes">%1$sm</string>
+    <string name="duration_hours_minutes">%1$s&#8239;h %2$s&#8239;min</string>
+    <string name="duration_minutes">%1$s&#8239;min</string>
 
     <!-- The key facts on the rows of the main page; cd_ is what a screen reader says instead -->
     <string name="fact_next_hour">%1$s • %2$s</string>

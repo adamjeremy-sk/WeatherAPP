@@ -219,7 +219,7 @@ class ShownAstronomyTimesTest {
         val adapter = DarkSkyWindowAdapter()
         val window = DarkSkyWindow(local("2026-06-20T23:00"), local("2026-06-21T02:00"), 180, "Good", 10, "")
         adapter.submitList(listOf(window), isMultiNight = false, zoneId = toronto)
-        assertEquals("3h 0m • Indice 10/100", adapter.row().textOf(R.id.tvWindowDuration))
+        assertEquals("3\u202fh 0\u202fmin • Indice 10/100", adapter.row().textOf(R.id.tvWindowDuration))
     }
 
     @Test

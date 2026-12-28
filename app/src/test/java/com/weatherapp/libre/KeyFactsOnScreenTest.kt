@@ -76,7 +76,7 @@ class KeyFactsOnScreenTest {
         return screen.rowsOf(list)
     }
 
-    private fun checkFactsAreThoseOfThePages(place: LocationItem, zoneId: ZoneId, until: String, tomorrow: String, precipitation: String, noDarkSky: String, day: String) {
+    private fun checkFactsAreThoseOfThePages(place: LocationItem, zoneId: ZoneId, until: String, tomorrow: String, precipitation: String, noDarkSky: String, day: String, beforeDegrees: String = "", beforePercent: String = "") {
         awaitFacts()
         keepClearOfTheEndOf(ChronoUnit.MINUTES, seconds = 20) // the facts and the pages are to be of one minute
         screen.main.weatherDisplayManager.followTheClock(Instant.now())
@@ -87,11 +87,11 @@ class KeyFactsOnScreenTest {
         val (time, temperature, chance) = facts.getValue(InlineSubTab.HOURLY)!!.split(" • ")
         assertTrue("$nextHour, $time, $temperature", time in nextHour && temperature in nextHour)
         assertEquals(precipitation, chance)
-        assertTrue("$nextHour", "30%" in nextHour)
+        assertTrue("$nextHour", "30$beforePercent%" in nextHour)
 
         val nextDay = rows(InlineSubTab.SEVEN_DAY, R.id.rvForecast)[1]
-        assertEquals("$tomorrow 21°C / 1°C", facts[InlineSubTab.SEVEN_DAY])
-        assertTrue("$nextDay", "21°C" in nextDay && "1°C" in nextDay)
+        assertEquals("$tomorrow 21$beforeDegrees°C / 1$beforeDegrees°C", facts[InlineSubTab.SEVEN_DAY])
+        assertTrue("$nextDay", "21$beforeDegrees°C" in nextDay && "1$beforeDegrees°C" in nextDay)
 
         // The night goes on with the list of the next day
         val light = facts.getValue(InlineSubTab.NATURAL_LIGHT)!!
@@ -148,7 +148,8 @@ class KeyFactsOnScreenTest {
     fun theFactsAreThoseOfThePagesInFrench() {
         screen.open()
         checkFactsAreThoseOfThePages(
-            edmonton, edmontonZone, "jusqu'à", "Demain\u00a0:", "précip. 30\u00a0%", "Aucun ciel vraiment noir ce soir", screen.main.getString(R.string.date_pattern_day)
+            edmonton, edmontonZone, "jusqu'à", "Demain\u00a0:", "précip. 30\u00a0%", "Aucun ciel vraiment noir ce soir", screen.main.getString(R.string.date_pattern_day),
+            beforeDegrees = "\u202f", beforePercent = "\u00a0"
         )
     }
 
@@ -256,9 +257,9 @@ class KeyFactsOnScreenTest {
     fun aScreenReaderSaysTheFactsInFrench() {
         screen.open()
         awaitFacts()
-        assertEquals("Prévisions sur 7 jours, demain, maximum 21°C, minimum 1°C, réduit", screen.button(InlineSubTab.SEVEN_DAY).contentDescription)
+        assertEquals("Prévisions sur 7 jours, demain, maximum 21\u202f°C, minimum 1\u202f°C, réduit", screen.button(InlineSubTab.SEVEN_DAY).contentDescription)
         val hourly = screen.button(InlineSubTab.HOURLY).contentDescription
-        assertTrue("$hourly", Regex("""Prévisions horaires, à \d\d:\d\d, \d+°C, probabilité de précipitations 30\u00a0%, réduit""").matches(hourly))
+        assertTrue("$hourly", Regex("""Prévisions horaires, à \d\d:\d\d, \d+\u202f°C, probabilité de précipitations 30\u00a0%, réduit""").matches(hourly))
     }
 
     // Seen
