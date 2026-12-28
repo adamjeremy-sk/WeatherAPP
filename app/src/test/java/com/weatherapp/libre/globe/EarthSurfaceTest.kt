@@ -13,6 +13,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
+import kotlin.math.abs
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
@@ -117,6 +118,30 @@ class EarthSurfaceTest {
         assertTrue("$onCoast of $points on a coast", onCoast < points / 20)
     }
 
+    /**
+     * Seen from the exact opposite of a point of the map, that point has no direction. Within some metres of it land and sea were
+     * exchanged. The first is at the mouth of the Amazon, opposite Halmahera; the others are points of the longest coasts, because a
+     * small island on the far side is left out as a whole.
+     */
+    @Test
+    fun landAndSeaAreRightOppositeAPointOfTheMap() {
+        val random = Random(81)
+        val others = raw.land.sortedByDescending { it.size }.take(3).flatMap { ring -> List(20) { i -> (ring.size / 2 * i / 20 * 2).let { EarthPoint(ring[it + 1], ring[it]) } } }
+            .filter { abs(it.latitudeDegrees) < 89 }
+        val wrongViews = ArrayList<String>()
+        for ((point, count) in listOf(EarthPoint(-1.366667, -51.983333) to 100) + others.map { it to 12 }) repeat(count) {
+            val metres = random.nextDouble(8.0)
+            val angle = random.nextDouble(2 * Math.PI)
+            val east = metres / METRES_PER_DEGREE * cos(angle) / cos(Math.toRadians(point.latitudeDegrees))
+            val view = EarthPoint(-point.latitudeDegrees + metres / METRES_PER_DEGREE * sin(angle), Math.IEEEremainder(point.longitudeDegrees + 180 + east, 360.0))
+            paintByDay(view)
+            val pixels = generateSequence { pixelMiddle(random.nextDouble(-1.0, 1.0), random.nextDouble(-1.0, 1.0)) ?: doubleArrayOf() }.filter { it.isNotEmpty() }.take(60)
+            val wrong = pixels.count { colourAt(it[0], it[1]) != if (raw.isLand(groundAt(view, it))) colours.land else colours.sea }
+            if (wrong > 15) wrongViews += "%.1f m from the opposite of $point: $wrong of 60".format(metres) // a few are on a coast
+        }
+        assertEquals("", wrongViews.joinToString("\n"))
+    }
+
     /** Along the cut of the map no pixel has another colour than its neighbours of the same ground: Chukotka, Wrangel Island, Antarctica. */
     @Test
     fun noSeamAlongThe180thMeridian() {
@@ -211,6 +236,7 @@ class EarthSurfaceTest {
         const val COAST_PIXELS = 1.5
         const val HORIZON = -0.8333
         const val NIGHT = -18.0
+        const val METRES_PER_DEGREE = 111_195.0
 
         /** A pixel is 0.16° wide in the middle; the first steps of the darkness are less than one step of a colour. */
         const val EDGE_DEGREES = 0.15

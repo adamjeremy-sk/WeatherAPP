@@ -17,11 +17,7 @@
 2 app/src/main/res/drawable/ic_map_pin.xml
 4 app/src/main/res/drawable/ic_refresh_cw.xml
 1 app/src/main/res/drawable/ic_search.xml
-1 app/src/main/res/drawable/ic_sunrise.xml
-1 app/src/main/res/drawable/ic_sunset.xml
 2 app/src/main/res/drawable/ic_temp_high.xml
 2 app/src/main/res/drawable/ic_temp_low.xml
 1 app/src/main/res/drawable/ic_uv.xml
 1 app/src/main/res/drawable/ic_visibility.xml
-1 app/src/main/res/drawable/ic_weather.xml
-1 app/src/main/res/drawable/ic_wind.xml

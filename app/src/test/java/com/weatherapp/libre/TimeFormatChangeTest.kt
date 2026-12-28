@@ -32,7 +32,7 @@ class TimeFormatChangeTest {
     @After
     fun tearDown() = screen.close()
 
-    private fun header() = screen.line(InlineSubTab.CURRENT)
+    private fun header() = screen.text(R.id.tvPlaceTime)
 
     private fun hours() = screen.rowsOf(R.id.rvInlineHourly).flatten().filter { ':' in it }
 
@@ -41,14 +41,14 @@ class TimeFormatChangeTest {
     @Test
     fun theReturnToTheAppWritesTheTimesTheNewWay() {
         val first = screen.main
-        assertTrue(header(), " AM " !in header() && " PM " !in header())
+        assertTrue(header(), !marked(header()))
         assertTrue("${hours()}", hours().none(::marked))
 
         ShadowSettings.set24HourTimeFormat(false)
         screen.toTheBackAndToTheFront()
 
         assertTrue("the screen is built again", screen.main !== first)
-        assertTrue(header(), " AM " in header() || " PM " in header())
+        assertTrue(header(), marked(header()))
         assertTrue("${hours()}", hours().isNotEmpty() && hours().all(::marked))
         assertEquals("the open section stays open", listOf(InlineSubTab.HOURLY), screen.openPages())
         assertEquals(View.VISIBLE, screen.page(InlineSubTab.HOURLY).visibility)

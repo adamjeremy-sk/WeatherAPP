@@ -38,9 +38,6 @@ class ForecastAgeOnScreenTest {
     private fun oldHeader(moment: Instant): String =
         "Forecast from " + moment.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.US))
 
-    /** The header of the present weather: a date, the time it is, "Local Time". */
-    private fun showsThePresent(): Boolean = screen.line(InlineSubTab.CURRENT).endsWith(" • Local Time")
-
     /** The app was opened with a fresh forecast, went to the back, and [minutes] went by. */
     private fun openThenAge(minutes: Long, isYesterdays: Boolean = false): Instant {
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(if (isYesterdays) minutes else 0), 5.5)
@@ -96,7 +93,7 @@ class ForecastAgeOnScreenTest {
 
         assertEquals("The old one stays", "5.5°C", screen.text(R.id.tvCurrentTemp))
         assertEquals("20°C", screen.text(R.id.tvDailyHigh))
-        assertEquals(oldHeader(fetched), screen.line(InlineSubTab.CURRENT))
+        assertEquals(oldHeader(fetched), screen.age())
         // Its second day is the day it is now.
         val days = screen.rowsOf(R.id.rvForecast)
         assertEquals(7, days.size)
@@ -116,7 +113,7 @@ class ForecastAgeOnScreenTest {
     @Test
     fun anOldForecastSaysWhenItIsFrom() {
         ShadowSettings.set24HourTimeFormat(false)
-        assertEquals(oldHeader(openOffline(3 * 60)), screen.line(InlineSubTab.CURRENT))
+        assertEquals(oldHeader(openOffline(3 * 60)), screen.age())
     }
 
     @Test
@@ -124,7 +121,7 @@ class ForecastAgeOnScreenTest {
     fun anOldForecastSaysWhenItIsFromInFrench() {
         val fetched = openOffline(3 * 60)
         val time = fetched.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE d MMM • HH:mm", Locale.FRENCH))
-        assertEquals("Prévisions de $time", screen.line(InlineSubTab.CURRENT))
+        assertEquals("Prévisions de $time", screen.age())
     }
 
     /** The user keeps forecasts for six hours and pulls down after three: that there is nothing newer has just been seen. */
@@ -138,9 +135,9 @@ class ForecastAgeOnScreenTest {
         screen.awaitFailedLoad()
 
         val fetched = screen.main.weatherDisplayManager.currentResponse!!.fetchedAt
-        assertEquals(oldHeader(fetched), screen.line(InlineSubTab.CURRENT))
+        assertEquals(oldHeader(fetched), screen.age())
         screen.toTheBackAndToTheFront()
-        assertEquals("and goes on saying so", oldHeader(fetched), screen.line(InlineSubTab.CURRENT))
+        assertEquals("and goes on saying so", oldHeader(fetched), screen.age())
     }
 
     /** The user keeps forecasts for half an hour only: too old to be the present one, but not an hour old. */
@@ -148,8 +145,8 @@ class ForecastAgeOnScreenTest {
     fun aForecastOfTheLastHourPastTheCacheTimeKeepsItsDateAndTime() {
         screen.preferences.saveCacheTtlMinutes(30)
         val fetched = openOffline(45)
-        val time = fetched.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • HH:mm", Locale.US)).uppercase(Locale.US)
-        assertEquals("$time • Local Time", screen.line(InlineSubTab.CURRENT))
+        val time = fetched.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • HH:mm", Locale.US))
+        assertEquals("Forecast from $time", screen.age())
     }
 
     @Test
@@ -157,7 +154,7 @@ class ForecastAgeOnScreenTest {
         openThenAge(0)
         screen.main.weatherDisplayManager.loadWeather(forceRefresh = true)
         screen.awaitFailedLoad()
-        assertTrue(screen.line(InlineSubTab.CURRENT), showsThePresent())
+        assertEquals(null, screen.age())
     }
 
     /** At midnight there the date changes, although by the cache time the forecast would do for longer. */
@@ -228,8 +225,8 @@ class ForecastAgeOnScreenTest {
         screen.open()
         screen.awaitFailedLoad()
 
-        val date = fetched.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US)).uppercase(Locale.US)
-        assertEquals(date, screen.line(InlineSubTab.CURRENT))
+        val date = fetched.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d", Locale.US))
+        assertEquals("Forecast from $date", screen.age())
     }
 
     @Test

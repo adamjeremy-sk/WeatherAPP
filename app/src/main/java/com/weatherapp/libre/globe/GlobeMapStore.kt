@@ -7,11 +7,16 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-internal object GlobeMapStore {
+internal class GlobeMapStore {
     private val lock = Mutex()
     private var map: GlobeMap? = null
 
-    suspend fun map(assets: AssetManager): GlobeMap = lock.withLock {
-        map ?: withContext(Dispatchers.IO) { GlobeMap.read(assets) }.also { map = it }
+    /** The lock is taken and given back off the caller's thread: a screen that ends meanwhile would else never give it back. */
+    suspend fun map(assets: AssetManager): GlobeMap = withContext(Dispatchers.IO) {
+        lock.withLock { map ?: GlobeMap.read(assets).also { map = it } }
+    }
+
+    companion object {
+        val OF_THE_APP = GlobeMapStore()
     }
 }

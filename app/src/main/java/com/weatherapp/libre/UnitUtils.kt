@@ -1,8 +1,6 @@
 package com.weatherapp.libre
 
 import android.content.Context
-import java.time.ZonedDateTime
-import java.time.ZoneId
 import java.util.Locale
 
 object UnitUtils {
@@ -115,14 +113,4 @@ object UnitUtils {
         context.resources.getStringArray(R.array.compass_letters)[compassIndex(degrees)]
 
     private fun compassIndex(degrees: Double): Int = (kotlin.math.round((degrees % 360) / 45.0)).toInt() % 8
-
-    fun formatLocationTime(timezoneStr: String?, is24Hour: Boolean = false, nowInstant: java.time.Instant = java.time.Instant.now()): String {
-        val zoneId = try {
-            if (!timezoneStr.isNullOrEmpty()) java.time.ZoneId.of(timezoneStr) else java.time.ZoneId.systemDefault()
-        } catch (e: Exception) {
-            java.time.ZoneId.systemDefault()
-        }
-        val now = java.time.ZonedDateTime.ofInstant(nowInstant, zoneId)
-        return now.format(timeFormatter(is24Hour))
-    }
 }

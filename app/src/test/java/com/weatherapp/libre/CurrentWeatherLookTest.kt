@@ -1,9 +1,9 @@
-// Tests that the current weather stands directly on the page: its parts have the look, the width and the gaps of the page's rows, on every theme.
+// Tests that the current weather is one part on the page itself: the clock, the globe, the temperature and the facts in the middle, without boxes, readable on every theme.
 package com.weatherapp.libre
 
 import android.graphics.Rect
-import android.graphics.drawable.GradientDrawable
 import android.view.View
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.card.MaterialCardView
@@ -18,6 +18,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.util.ReflectionHelpers
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "en-w360dp-h740dp-xhdpi")
@@ -42,109 +43,121 @@ class CurrentWeatherLookTest {
     /** In the page, whatever is scrolled. */
     private fun place(view: View) = Rect(0, 0, view.width, view.height).also { screen.main.binding.scrollMain.offsetDescendantRectToMyCoords(view, it) }
 
-    private fun hero(): View = screen.main.findViewById(R.id.layoutHeroSection)
+    private fun place(id: Int) = place(screen.main.findViewById<View>(id))
 
-    private fun tiles(): List<View> = TILES.map { screen.main.findViewById(it) }
+    private fun page() = screen.page(InlineSubTab.CURRENT)
 
     @Test
-    fun noBigCellHoldsThePartsTogether() {
+    fun allOfItStandsOnThePageWithoutBoxes() {
         screen.open()
-        var holder = hero().parent as View
+        val parts = page().withDescendants()
+        for (id in PARTS) assertTrue(screen.main.resources.getResourceEntryName(id), parts.any { it.id == id })
+        for (part in parts) assertTrue("$part", part !is MaterialCardView && part.elevation == 0f)
+        var holder = page().parent as View
         while (holder.id != R.id.scrollMain) {
             assertTrue("$holder is a cell", holder !is MaterialCardView && holder.background == null && holder.elevation == 0f)
             holder = holder.parent as View
         }
-        assertEquals("They open and close as one", screen.page(InlineSubTab.CURRENT), hero().parent)
-        for (tile in tiles()) assertTrue(generateSequence(tile.parent) { it.parent }.any { it === screen.page(InlineSubTab.CURRENT) })
     }
 
     private fun checkPlaces() {
         screen.open()
-        val row = place(screen.row(InlineSubTab.CURRENT))
-        val next = place(screen.row(InlineSubTab.HOURLY))
-        assertEquals("The rows", dp(16), row.left)
-        val hero = place(hero())
-        assertEquals("The hero part is as wide as a row", listOf(row.left, row.right), listOf(hero.left, hero.right))
-        assertEquals("Under the row", dp(8), hero.top - row.bottom)
-
-        val pairs = tiles().map(::place).chunked(2)
-        assertEquals("Under the hero part", dp(8), pairs.first()[0].top - hero.bottom)
-        for ((left, right) in pairs) {
-            assertEquals("Edges", listOf(row.left, row.right), listOf(left.left, right.right))
-            assertEquals("Between the columns", dp(8), right.left - left.right)
-            assertEquals("As wide", left.width(), right.width())
-            assertEquals("As high", listOf(left.top, left.bottom), listOf(right.top, right.bottom))
-            assertTrue("${left.height()}", left.height() >= dp(82))
-        }
-        for ((above, below) in pairs.zipWithNext()) assertEquals("Between the lines", dp(8), below[0].top - above[0].bottom)
-        assertEquals("As between two groups", dp(24), next.top - pairs.last()[0].bottom)
+        val row = place(screen.row(InlineSubTab.HOURLY))
+        val middle = row.exactCenterX()
+        for ((above, below) in PARTS.map(::place).zipWithNext()) assertTrue("$above, $below", above.bottom <= below.top)
+        for (id in PARTS + TEXTS_IN_THE_MIDDLE) assertEquals(screen.main.resources.getResourceEntryName(id), middle, place(id).exactCenterX(), 1f)
+        for (id in PARTS) assertEquals("As wide as a row", listOf(row.left, row.right), place(id).run { listOf(left, right) })
+        assertEquals("As between two groups", dp(24), place(screen.row(InlineSubTab.HOURLY)).top - place(R.id.layoutMetricMoon).bottom)
     }
 
     @Test
-    fun thePartsStandInTheMeasureOfTheRows() = checkPlaces()
+    fun itsPartsStandInTheMiddleOneUnderTheOther() = checkPlaces()
 
     @Test
-    @Config(qualifiers = "en-w600dp-h1000dp-xhdpi")
-    fun theyDoOnAWideScreenToo() = checkPlaces()
+    @Config(qualifiers = "de-w411dp-h891dp-xhdpi")
+    fun theyDoOnAWiderPhoneToo() = checkPlaces()
 
-    /** With the letters so large that a word has no room in half the width, each tile has a line of its own. */
+    /** "Переменная облачность" takes two lines then, and the icon stands above them. */
+    @Test
+    @Config(qualifiers = "ru-w360dp-h740dp-xhdpi", fontScale = 2f)
+    fun longWordsForTheWeatherStandInTheMiddleToo() {
+        val json = forecastJson(edmontonZone, minutesAgo(0), 5.5).replace(""""weather_code":3,""", """"weather_code":2,""")
+        screen.preferences.storeForecastFile(edmonton, json, System.currentTimeMillis())
+        screen.open()
+        val middle = place(R.id.globe).exactCenterX()
+        val (icon, words) = place(R.id.ivMainConditionIcon) to place(R.id.tvMainCondition)
+        assertTrue("$icon, $words", icon.bottom <= words.top)
+        assertEquals(listOf(middle, middle), listOf(icon.exactCenterX(), words.exactCenterX()))
+        assertEquals(android.view.Gravity.CENTER_HORIZONTAL, screen.main.binding.tvMainCondition.gravity and android.view.Gravity.HORIZONTAL_GRAVITY_MASK)
+    }
+
+    @Test
+    fun theFactsStandSideBySide() {
+        screen.open()
+        val sun = SUN.map(::place)
+        assertTrue("West is on the left: $sun", sun[0].right <= sun[1].left && sun[1].right <= sun[2].left)
+        assertEquals(1, sun.map { it.top to it.bottom }.distinct().size)
+        val (wind, air, uv, visibility) = AIR.map(::place)
+        assertTrue(wind.right <= air.left && wind.top == air.top && wind.bottom == uv.top && uv.right <= visibility.left && uv.top == visibility.top)
+    }
+
+    /** In French "Ensoleillement total" takes two lines beside "Coucher du soleil". */
+    @Test
+    @Config(qualifiers = "fr-w360dp-h740dp-xhdpi")
+    fun theValuesBesideEachOtherStandOnOneLevel() {
+        screen.open()
+        assertEquals(1, listOf(R.id.tvSunset, R.id.tvTotalDaylight, R.id.tvSunrise).map { place(it).top }.distinct().size)
+        assertEquals(1, listOf(R.id.tvSunsetAzimuth, R.id.tvSunriseAzimuth).map { place(it).top }.distinct().size)
+    }
+
+    /** With the letters so large that a word has no room beside the others, each fact has a line of its own. */
     @Test
     @Config(qualifiers = "fr-w360dp-h740dp-xhdpi", fontScale = 2f)
-    fun withTheLargestLettersTheTilesStandUnderEachOther() {
+    fun withTheLargestLettersTheFactsStandUnderEachOther() {
         screen.open()
-        val row = place(screen.row(InlineSubTab.CURRENT))
-        val places = tiles().map(::place)
-        for (place in places) assertEquals(listOf(row.left, row.right), listOf(place.left, place.right))
-        for ((above, below) in places.zipWithNext()) assertEquals(dp(8), below.top - above.bottom)
+        val row = place(screen.row(InlineSubTab.HOURLY))
+        val sun = SUN.map(::place)
+        for (place in sun) assertEquals(listOf(row.left, row.right), listOf(place.left, place.right))
+        for ((above, below) in sun.zipWithNext()) assertEquals(above.bottom, below.top)
     }
 
-    /** The button that stops an easter egg leaves no gap when it is hidden. */
+    /** On a phone that lies on its side the globe leaves room for the temperature. */
     @Test
-    fun theLabelsOfHighAndLowStandInTheMiddle() {
+    @Config(qualifiers = "en-w740dp-h360dp-land-xhdpi")
+    fun onItsSideThePhoneShowsTheWholeGlobe() {
         screen.open()
-        for (tile in tiles().take(2)) {
-            val label = tile.withDescendants().filterIsInstance<TextView>().first()
-            assertEquals(place(tile).exactCenterX(), place(label).exactCenterX(), 1f)
-        }
+        assertEquals(dp(216), screen.main.binding.globe.height)
     }
 
     // Colours
 
-    private fun fillOf(view: View): Int = (view.background as GradientDrawable).color!!.defaultColor
-
-    private fun checkText(what: String, text: TextView, fill: Int) {
-        val contrast = ColorUtils.calculateContrast(text.currentTextColor, fill)
-        assertTrue("$what: '${text.text}' has a contrast of $contrast", contrast >= 4.5)
-    }
-
     @Test
-    fun onEveryThemeThePartsLookLikeTheRowsAndCanBeRead() {
+    fun onEveryThemeItCanBeRead() {
         screen.open()
         for (mode in THEMES) {
             screen.preferences.saveThemeMode(mode)
             screen.main.themeManager.applyTheme(mode)
             val palette: ColorPalette = BoutiqueThemeEngine.getThemePalette(mode)
-            for (part in listOf(hero()) + tiles()) {
-                val fill = when (part.id) {
-                    R.id.cardHighTemp -> palette.tempHighBg
-                    R.id.cardLowTemp -> palette.tempLowBg
-                    else -> palette.surfaceCard
-                }
-                val name = "Theme $mode, ${part.resources.getResourceEntryName(part.id)}"
-                assertEquals(name, fill, fillOf(part))
-                assertEquals("$name: the corners of the rows", dp(16).toFloat(), (part.background as GradientDrawable).cornerRadius, 0f)
-                val texts = part.withDescendants().filterIsInstance<TextView>().filter { it.text.isNotEmpty() }
-                assertTrue(name, texts.isNotEmpty())
-                for (text in texts) checkText(name, text, fill)
+            val texts = page().withDescendants().filterIsInstance<TextView>().filter { it.text.isNotEmpty() }
+            assertTrue("Only ${texts.size} texts", texts.size > 20)
+            for (text in texts) {
+                val contrast = ColorUtils.calculateContrast(text.currentTextColor, palette.background)
+                assertTrue("Theme $mode: '${text.text}' has a contrast of $contrast", contrast >= 4.5)
             }
+            for (icon in page().withDescendants().filterIsInstance<ImageView>().filter { it.visibility == View.VISIBLE }) {
+                val contrast = ColorUtils.calculateContrast(ReflectionHelpers.getField(checkNotNull(icon.colorFilter), "mColor"), palette.background)
+                assertTrue("Theme $mode: ${screen.main.resources.getResourceEntryName(icon.id)} has a contrast of $contrast", contrast >= 3)
+            }
+            for (cells in page().withDescendants().filterIsInstance<LinedCells>()) assertEquals(palette.dividerColor, cells.lineColour)
         }
     }
 
     companion object {
-        val TILES = listOf(
-            R.id.cardHighTemp, R.id.cardLowTemp, R.id.layoutMetricWind, R.id.layoutMetricAqi, R.id.layoutMetricUv, R.id.layoutMetricVisibility,
-            R.id.layoutMetricSunrise, R.id.layoutMetricSunset, R.id.layoutMetricDaylight, R.id.layoutMetricMoon
-        )
+        /** From top to bottom. */
+        private val PARTS = listOf(R.id.layoutPlaceClock, R.id.globe, R.id.layoutHeroSection, R.id.layoutSunFacts, R.id.layoutAirFacts, R.id.layoutMetricMoon)
+        private val TEXTS_IN_THE_MIDDLE = listOf(R.id.tvPlaceTime, R.id.tvPlaceDate, R.id.tvCurrentTemp, R.id.tvFeelsLike, R.id.tvTotalDaylight)
+        private val SUN = listOf(R.id.layoutMetricSunset, R.id.layoutMetricDaylight, R.id.layoutMetricSunrise)
+        private val AIR = listOf(R.id.layoutMetricWind, R.id.layoutMetricAqi, R.id.layoutMetricUv, R.id.layoutMetricVisibility)
 
         val THEMES = listOf(
             LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_DARK, LocationPreferences.THEME_CREMA, LocationPreferences.THEME_CHARCOAL,

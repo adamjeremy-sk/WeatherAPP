@@ -36,14 +36,13 @@ internal class PlaceMark(private val colours: GlobeColors) {
     /** The name is never cut: a long one takes more lines, and where a word is wider than the globe allows, smaller letters. */
     private fun wholeName(name: String, letterSize: Float, mostWidth: Int): StaticLayout {
         text.textSize = letterSize
-        val widestWord = name.split(' ').maxOf { text.measureText(it) }
-        if (widestWord > mostWidth) text.textSize = letterSize * mostWidth / widestWord * 0.98f
         while (true) {
-            val lines = StaticLayout.Builder.obtain(name, 0, name.length, text, mostWidth)
-                .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false)
-                .setBreakStrategy(Layout.BREAK_STRATEGY_BALANCED).build()
-            if (lines.height <= MOST_HEIGHT * radius || text.textSize < 1f) return lines
-            text.textSize *= 0.92f
+            val inLines = nameInLines(name, mostWidth.toFloat(), text::measureText)
+            val lines = StaticLayout.Builder.obtain(inLines, 0, inLines.length, text, mostWidth)
+                .setAlignment(Layout.Alignment.ALIGN_CENTER).setIncludePad(false).build()
+            val isWhole = inLines.split('\n').all { text.measureText(it) <= mostWidth } && lines.height <= MOST_HEIGHT * radius
+            if (isWhole || text.textSize < 1f) return lines
+            text.textSize *= 0.94f
         }
     }
 

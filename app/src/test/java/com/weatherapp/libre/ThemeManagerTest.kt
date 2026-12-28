@@ -53,11 +53,11 @@ class ThemeManagerTest {
         assertEquals("$label: background", palette.background, (binding.main.background as ColorDrawable).color)
         assertEquals("$label: drawer", palette.surfaceCard, (binding.drawerScrollView.background as ColorDrawable).color)
         assertEquals("$label: main text", palette.textPrimary, binding.tvCurrentTemp.currentTextColor)
-        // Of a palette whose second colour is too pale for the card, the text has a stronger one
-        if (ColorUtils.calculateContrast(palette.textSecondary, palette.surfaceCard) >= 4.5) {
+        // It stands on the page, not on a card. Of a palette whose second colour is too pale for the page, the text has a stronger one
+        if (ColorUtils.calculateContrast(palette.textSecondary, palette.background) >= 4.5) {
             assertEquals("$label: second text", palette.textSecondary, binding.tvFeelsLike.currentTextColor)
         }
-        assertTrue("$label: second text", ColorUtils.calculateContrast(binding.tvFeelsLike.currentTextColor, palette.surfaceCard) >= 4.5)
+        assertTrue("$label: second text", ColorUtils.calculateContrast(binding.tvFeelsLike.currentTextColor, palette.background) >= 4.5)
     }
 
     private fun Screen.assertDarkBarIcons(expected: Boolean, label: String) {

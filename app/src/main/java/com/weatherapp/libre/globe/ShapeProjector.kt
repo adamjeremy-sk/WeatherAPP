@@ -40,10 +40,13 @@ internal class ShapeProjector(private val shapes: SphereShapes) {
 
     private fun projectRing(view: GlobeOrientation, first: Int, end: Int) {
         val points = shapes.points
-        var x0 = view.right(points, 3 * (end - 1))
-        var y0 = view.up(points, 3 * (end - 1))
-        var z0 = view.towardsEye(points, 3 * (end - 1))
+        var last = end - 1
+        while (last > first && isOpposite(view, last)) last--
+        var x0 = view.right(points, 3 * last)
+        var y0 = view.up(points, 3 * last)
+        var z0 = view.towardsEye(points, 3 * last)
         for (i in first until end) {
+            if (isOpposite(view, i)) continue
             val x1 = view.right(points, 3 * i)
             val y1 = view.up(points, 3 * i)
             val z1 = view.towardsEye(points, 3 * i)
@@ -70,6 +73,16 @@ internal class ShapeProjector(private val shapes: SphereShapes) {
             y0 = y1
             z0 = z1
         }
+    }
+
+    /**
+     * Whether point [i] is so near to the antipode of the middle that it has no direction from there, only rounding errors. Such a
+     * point is left out, which moves a line on the far side by some metres: the way goes on in the direction of the point before.
+     */
+    private fun isOpposite(view: GlobeOrientation, i: Int): Boolean {
+        val x = view.right(shapes.points, 3 * i)
+        val y = view.up(shapes.points, 3 * i)
+        return x * x + y * y < NO_DIRECTION * NO_DIRECTION && view.towardsEye(shapes.points, 3 * i) < 0
     }
 
     /**
@@ -158,6 +171,9 @@ internal class ShapeProjector(private val shapes: SphereShapes) {
         const val OUTSIDE = 1.25f
 
         private const val TINY = 1e-6f
+
+        /** 64 m on the ground, a hundred times the rounding error. */
+        private const val NO_DIRECTION = 1e-5f
 
         /** Points of the open sea more than 4° from any land of the map; from everywhere, one of them is less than 65° away and so well on the near side. */
         val OPEN_SEA_POINTS = listOf(

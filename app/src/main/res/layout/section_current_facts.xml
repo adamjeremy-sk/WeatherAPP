@@ -1,0 +1,282 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What stands under the temperature of the current weather, all in the middle, with thin lines and no boxes; the pages of the sections are in section_pages.xml -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/layoutWeatherDetailsContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginHorizontal="16dp"
+    android:layout_marginBottom="4dp"
+    android:orientation="vertical">
+
+    <View style="@style/WeatherLine" />
+
+    <!-- As on the globe: west, where the Sun sets, is on the left -->
+    <com.weatherapp.libre.LinedCells
+        android:id="@+id/layoutSunFacts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layoutDirection="ltr"
+        app:columns="3">
+
+        <LinearLayout
+            android:id="@+id/layoutMetricSunset"
+            style="@style/WeatherFact">
+
+            <ImageView
+                android:id="@+id/ivSunsetIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginBottom="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sunset"
+                app:tint="@color/brand_primary" />
+
+            <TextView
+                style="@style/WeatherFactLabel"
+                android:text="@string/label_sunset" />
+
+            <TextView
+                android:id="@+id/tvSunset"
+                style="@style/WeatherFactValue"
+                tools:text="18:46" />
+
+            <TextView
+                android:id="@+id/tvSunsetAzimuth"
+                style="@style/WeatherFactNote"
+                tools:text="Setting at 266° (W)" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutMetricDaylight"
+            style="@style/WeatherFact">
+
+            <ImageView
+                android:id="@+id/ivDaylightIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginBottom="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_golden_hour"
+                app:tint="@color/brand_primary" />
+
+            <TextView
+                style="@style/WeatherFactLabel"
+                android:text="@string/label_total_daylight" />
+
+            <TextView
+                android:id="@+id/tvTotalDaylight"
+                style="@style/WeatherFactValue"
+                tools:text="11h 49m" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutMetricSunrise"
+            style="@style/WeatherFact">
+
+            <ImageView
+                android:id="@+id/ivSunriseIcon"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginBottom="2dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_sunrise"
+                app:tint="@color/brand_primary" />
+
+            <TextView
+                style="@style/WeatherFactLabel"
+                android:text="@string/label_sunrise" />
+
+            <TextView
+                android:id="@+id/tvSunrise"
+                style="@style/WeatherFactValue"
+                tools:text="06:57" />
+
+            <TextView
+                android:id="@+id/tvSunriseAzimuth"
+                style="@style/WeatherFactNote"
+                tools:text="Rising at 92° (E)" />
+
+        </LinearLayout>
+
+    </com.weatherapp.libre.LinedCells>
+
+    <View style="@style/WeatherLine" />
+
+    <com.weatherapp.libre.LinedCells
+        android:id="@+id/layoutAirFacts"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        app:columns="2">
+
+        <LinearLayout
+            android:id="@+id/layoutMetricWind"
+            style="@style/WeatherFact">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivWindIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_wind"
+                    app:tint="@color/brand_primary" />
+
+                <TextView
+                    style="@style/WeatherFactLabel"
+                    android:text="@string/label_wind_speed" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvWindSpeed"
+                style="@style/WeatherFactValue"
+                tools:text="30 km/h W" />
+
+            <TextView
+                android:id="@+id/tvWindGusts"
+                style="@style/WeatherFactNote"
+                tools:text="Gusts: 45 km/h" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutMetricAqi"
+            style="@style/WeatherFact">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivAqiIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_aqi"
+                    app:tint="@color/brand_primary" />
+
+                <TextView
+                    style="@style/WeatherFactLabel"
+                    android:text="@string/label_air_quality" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvAqi"
+                style="@style/WeatherFactValue"
+                tools:text="23 • Good" />
+
+            <TextView
+                android:id="@+id/tvHumidity"
+                style="@style/WeatherFactNote"
+                tools:text="Humidity: 45%" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutMetricUv"
+            style="@style/WeatherFact">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivUvIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_uv"
+                    app:tint="@color/brand_primary" />
+
+                <TextView
+                    style="@style/WeatherFactLabel"
+                    android:text="@string/label_uv_index" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvUvIndex"
+                style="@style/WeatherFactValue"
+                tools:text="2.4 • Low" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutMetricVisibility"
+            style="@style/WeatherFact">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/ivVisIcon"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_marginEnd="6dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_visibility"
+                    app:tint="@color/brand_primary" />
+
+                <TextView
+                    style="@style/WeatherFactLabel"
+                    android:text="@string/label_visibility" />
+
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvVisibility"
+                style="@style/WeatherFactValue"
+                tools:text="10.0 km" />
+
+        </LinearLayout>
+
+    </com.weatherapp.libre.LinedCells>
+
+    <View style="@style/WeatherLine" />
+
+    <!-- Opens the times of the Moon -->
+    <com.weatherapp.libre.CentredFlow
+        android:id="@+id/layoutMetricMoon"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:minHeight="48dp"
+        android:paddingVertical="12dp">
+
+        <TextView
+            android:id="@+id/tvMoonPhase"
+            style="@style/WeatherFactValue"
+            android:layout_marginHorizontal="6dp"
+            tools:text="Waning Gibbous 🌖" />
+
+        <TextView
+            android:id="@+id/tvMoonCyclePercentage"
+            style="@style/WeatherFactNote"
+            android:layout_marginHorizontal="6dp"
+            tools:text="77% illuminated" />
+
+    </com.weatherapp.libre.CentredFlow>
+
+</LinearLayout>

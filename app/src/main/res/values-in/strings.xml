@@ -147,7 +147,7 @@
     <string name="solunar_minor_periods">Periode minor: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <string name="label_local_time">Waktu setempat</string>
+    <string name="label_local_time_in">Waktu setempat di %1$s</string>
     <string name="toast_failed_load_weather">Gagal memuat data cuaca</string>
     <string name="error_forecast_not_loaded">Prakiraan tidak dapat dimuat. Periksa koneksi, lalu coba lagi.</string>
     <string name="note_waiting_for_forecast">Waktu ini muncul setelah prakiraan dimuat.</string>

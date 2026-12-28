@@ -1,4 +1,4 @@
-// The rows of the main page: one for the current weather and one for each section under it, what a tap opens and closes, and which one is open.
+// The rows of the main page, one for each section under the current weather: what a tap opens and closes, and which one is open.
 package com.weatherapp.libre
 
 import android.content.res.ColorStateList
@@ -17,49 +17,40 @@ import com.weatherapp.theme.ColorPalette
 
 /**
  * [switchTo] is asked for a page, or for [InlineSubTab.CURRENT] when all are to be closed; it calls [show]. The current
- * weather is no section: it opens and closes on its own. [onCurrentClosed] is told when it closes.
+ * weather is no section: it is the front page, always there above them.
  */
 class MainSections(
     private val activity: AppCompatActivity,
     binding: ActivityMainBinding,
     private val menu: MenuPreferences,
-    private val onCurrentClosed: () -> Unit,
     private val switchTo: (InlineSubTab) -> Unit
 ) {
 
-    /** [factWhenOpen]: what the row says instead of [fact] while its page is open. */
-    private class Section(val row: ItemSectionRowBinding, val page: View, var fact: SectionFact? = null, var factWhenOpen: SectionFact? = null)
+    private class Section(val row: ItemSectionRowBinding, val page: View, var fact: SectionFact? = null)
 
     private val list: LinearLayout = binding.root.findViewById(R.id.layoutSections)
     private val sections: Map<InlineSubTab, Section> =
         PAGES.mapValues { (section, pageId) -> Section(newRow(section), list.findViewById(pageId)) }
-    private val current = Section(binding.rowCurrentWeather, binding.layoutCurrentWeather)
     val scroller = SectionScroller(binding.scrollMain)
 
-    private var isCurrentOpen = true
     private var open = InlineSubTab.CURRENT
     private var groups: List<List<InlineSubTab>>? = null
     private var palette: ColorPalette? = null
 
     init {
         arrange()
-        setUpRow(current.row, InlineSubTab.CURRENT) { if (isCurrentOpen) closeCurrent() else openCurrent() }
         activity.savedStateRegistry.registerSavedStateProvider(STATE) {
-            bundleOf(IS_AT_TOP to isOpenPageAtTop(), IS_CURRENT_CLOSED to !isCurrentOpen)
+            bundleOf(IS_AT_TOP to isOpenPageAtTop())
         }
     }
 
     private fun newRow(section: InlineSubTab): ItemSectionRowBinding {
         val row = ItemSectionRowBinding.inflate(activity.layoutInflater, list, false)
-        setUpRow(row, section) { if (section == open) close() else openAndScroll(section) }
-        return row
-    }
-
-    private fun setUpRow(row: ItemSectionRowBinding, section: InlineSubTab, onTap: () -> Unit) {
         row.ivSectionIcon.setImageResource(section.iconRes())
         row.tvSectionName.setText(section.nameRes())
-        row.layoutSectionButton.setOnClickListener { onTap() }
+        row.layoutSectionButton.setOnClickListener { if (section == open) close() else openAndScroll(section) }
         ViewCompat.setAccessibilityDelegate(row.layoutSectionButton, ButtonRole)
+        return row
     }
 
     /** Puts the rows and pages in the order of Organize Menu, and hides what is hidden there. An open page that is hidden closes. */
@@ -106,25 +97,6 @@ class MainSections(
 
     fun goToTop() = scroller.goToTop()
 
-    fun openCurrent() = setCurrentOpen(true)
-
-    private fun closeCurrent() {
-        setCurrentOpen(false)
-        onCurrentClosed()
-    }
-
-    /** The page stays where it is, so the row stays under the finger: a section that is held at the top is let go. */
-    private fun setCurrentOpen(isOpen: Boolean) {
-        scroller.letGo()
-        isCurrentOpen = isOpen
-        showCurrent()
-    }
-
-    private fun showCurrent() {
-        current.page.visibility = if (isCurrentOpen) View.VISIBLE else View.GONE
-        drawRow(InlineSubTab.CURRENT)
-    }
-
     /** Shows the page of [section] and hides the others. The page is filled by the one who calls. */
     fun show(section: InlineSubTab) {
         open = section
@@ -135,13 +107,11 @@ class MainSections(
     }
 
     /**
-     * [show] for the first page of a new screen. After a turn of the phone the row is at the top again if it was there, and
-     * the current weather is closed if it was; at a fresh start it is open.
+     * [show] for the first page of a new screen. After a turn of the phone the row is at the top again if it was there; a
+     * fresh start is at the top of the page, with the current weather, also when a section opens under it.
      */
     fun showAtStart(section: InlineSubTab) {
         val saved = activity.savedStateRegistry.consumeRestoredStateForKey(STATE)
-        isCurrentOpen = saved?.getBoolean(IS_CURRENT_CLOSED) != true
-        showCurrent()
         if (saved?.getBoolean(IS_AT_TOP) == true) sections[section]?.let { scroller.keepAtTop(it.row.root) }
         show(section)
     }
@@ -150,7 +120,7 @@ class MainSections(
 
     fun setPalette(newPalette: ColorPalette) {
         palette = newPalette
-        InlineSubTab.entries.forEach(::drawRow)
+        sections.keys.forEach(::drawRow)
     }
 
     /** Null takes the fact away; its line stays free, so that nothing moves. */
@@ -159,17 +129,9 @@ class MainSections(
         drawRow(section)
     }
 
-    /** What the row of the current weather says while it is closed, and while it is open. */
-    fun setCurrentFacts(whenClosed: SectionFact, whenOpen: SectionFact) {
-        current.fact = whenClosed
-        current.factWhenOpen = whenOpen
-        drawRow(InlineSubTab.CURRENT)
-    }
-
     private fun drawRow(section: InlineSubTab) {
-        val isCurrent = section == InlineSubTab.CURRENT
-        val isOpen = if (isCurrent) isCurrentOpen else section == open
-        val (row, fact) = (if (isCurrent) current else sections.getValue(section)).let { it.row to (it.factWhenOpen?.takeIf { isOpen } ?: it.fact) }
+        val isOpen = section == open
+        val (row, fact) = sections.getValue(section).let { it.row to it.fact }
         row.ivSectionArrow.rotation = if (isOpen) 180f else 0f
         row.tvSectionFact.text = fact?.text
         row.tvSectionFact.visibility = if (fact != null) View.VISIBLE else View.INVISIBLE
@@ -196,7 +158,6 @@ class MainSections(
     private companion object {
         const val STATE = "main_sections"
         const val IS_AT_TOP = "is_at_top"
-        const val IS_CURRENT_CLOSED = "is_current_closed"
 
         val PAGES: Map<InlineSubTab, Int> = mapOf(
             InlineSubTab.HOURLY to R.id.layoutInlineHourlyContainer,

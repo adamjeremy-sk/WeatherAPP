@@ -29,10 +29,12 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
     private val moonPicture = MoonPicture(colours)
     internal val mark = PlaceMark(colours)
     private val place = FloatArray(3)
+    private var pinned = EarthPoint(0.0, 0.0)
 
     private val sun = Body(GlobeFrame.SUN)
     private val moon = Body(GlobeFrame.MOON)
     private var litShare = 0f
+    private var isEclipse = false
     private var isTurned = false
 
     private val picture = Paint(Paint.FILTER_BITMAP_FLAG)
@@ -76,21 +78,32 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
 
     /** The place that has the pin, its short [name], and the size of its letters in pixels. */
     fun setPlace(point: EarthPoint, name: String, letterSize: Float) {
+        pinned = point
         writeDirection(point.latitudeDegrees, point.longitudeDegrees, place, 0)
         mark.set(name, letterSize, radius)
     }
 
+    /** Works out all that the first picture needs of [view], so that it is drawn as fast as the others. */
+    fun prepare(view: GlobeOrientation) {
+        turnTo(view)
+        surface.light(0f, 0f, 1f)
+    }
+
+    private fun turnTo(view: GlobeOrientation) {
+        if (isTurned && frame.view.isSameAs(view)) return
+        frame.view.copyFrom(view)
+        surface.turnTo(view)
+        net = graticule.turnTo(view)
+        isTurned = true
+    }
+
     /** Draws the globe turned as [view] says at [epochMillis], for which [tracks] must hold the 24 hours around it. */
     fun draw(canvas: Canvas, view: GlobeOrientation, tracks: SkyTracks, epochMillis: Long) {
-        if (!isTurned || !frame.view.isSameAs(view)) {
-            frame.view.copyFrom(view)
-            surface.turnTo(view)
-            net = graticule.turnTo(view)
-            isTurned = true
-        }
+        turnTo(view)
         sun.move(tracks.sun, epochMillis)
         moon.move(tracks.moon, epochMillis)
         litShare = (1 - (sun.right * moon.right + sun.up * moon.up + sun.towardsEye * moon.towardsEye)) / 2
+        isEclipse = litShare < LIT_SHARE_AT_AN_ECLIPSE && isMoonOnSun(pinned, epochMillis)
         surface.light(sun.right, sun.up, sun.towardsEye)
 
         drawSky(canvas, tracks, epochMillis, inFront = false)
@@ -112,21 +125,27 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
 
     /**
      * The two ways and bodies, as far as they are before the globe or behind it. A body behind it that the globe does not touch is drawn
-     * with those in front, over their lines. The Moon comes last: it is the nearer one.
+     * with those in front, over their lines. The Sun lies over the Moon: both stand at one height here, and at a new moon the Moon
+     * would hide it, as if there were an eclipse. Only at a real one, as the pinned place sees it, the Moon lies on the Sun.
      */
     private fun drawSky(canvas: Canvas, tracks: SkyTracks, epochMillis: Long, inFront: Boolean) {
         moonPath.draw(canvas, frame, tracks.moon, epochMillis, inFront)
         sunPath.draw(canvas, frame, tracks.sun, epochMillis, inFront)
-        if (sun.isBeforeGlobe == inFront) {
-            val layer = beginSeeThrough(canvas, sun, SunPicture.GLOW)
-            sunPicture.draw(canvas, sun.x, sun.y, sun.radius, sun.towardsEye)
-            if (layer) canvas.restore()
-        }
-        if (moon.isBeforeGlobe == inFront) {
-            val layer = beginSeeThrough(canvas, moon, 1f)
-            moonPicture.draw(canvas, moon.x, moon.y, moon.radius, litShare, sun.x, sun.y)
-            if (layer) canvas.restore()
-        }
+        if (moon.isBeforeGlobe == inFront && !isEclipse) drawMoon(canvas)
+        if (sun.isBeforeGlobe == inFront) drawSun(canvas)
+        if (moon.isBeforeGlobe == inFront && isEclipse) drawMoon(canvas)
+    }
+
+    private fun drawSun(canvas: Canvas) {
+        val layer = beginSeeThrough(canvas, sun, SunPicture.GLOW)
+        sunPicture.draw(canvas, sun.x, sun.y, sun.radius, sun.towardsEye)
+        if (layer) canvas.restore()
+    }
+
+    private fun drawMoon(canvas: Canvas) {
+        val layer = beginSeeThrough(canvas, moon, 1f)
+        moonPicture.draw(canvas, moon.x, moon.y, moon.radius, litShare, sun.x, sun.y)
+        if (layer) canvas.restore()
     }
 
     /** Before the pin a body is half transparent, and fully there again when it has gone on by a little more than its own size. */
@@ -161,6 +180,9 @@ class GlobePainter(map: GlobeMap, private val colours: GlobeColors, width: Int, 
         const val EDGE_WIDTH = 0.008f
         const val SHADE_ALPHA = 120
         const val SEE_THROUGH = 0.6f
+
+        /** With 1.7° between them, seen from the middle of the Earth. Farther apart, no place on it sees one before the other. */
+        const val LIT_SHARE_AT_AN_ECLIPSE = 0.00022f
         const val PLACE_COMES_UP = 0.35f
     }
 }

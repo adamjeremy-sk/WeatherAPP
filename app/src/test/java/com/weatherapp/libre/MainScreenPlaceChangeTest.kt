@@ -62,7 +62,8 @@ class MainScreenPlaceChangeTest {
     }
 
     private fun assertNothingButDashes() {
-        assertEquals("——", screen.line(InlineSubTab.CURRENT))
+        assertEquals(null, screen.age())
+        assertEquals("The zone is not known", "——", screen.text(R.id.tvPlaceTime))
         for (id in valueViews) assertEquals(screen.main.resources.getResourceEntryName(id), "——", screen.text(id))
         assertEquals(View.GONE, screen.main.binding.tvFeelsLike.visibility)
         for (list in listOf(R.id.rvForecast, R.id.rvInlineHourly)) assertEquals(0, screen.rowsOf(list).size)
@@ -122,7 +123,7 @@ class MainScreenPlaceChangeTest {
 
         assertEquals("-7.5°C", screen.text(R.id.tvCurrentTemp))
         val time = fetched.atZone(montrealZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.US))
-        assertEquals("Forecast from $time", screen.line(InlineSubTab.CURRENT))
+        assertEquals("Forecast from $time", screen.age())
     }
 
     @Test

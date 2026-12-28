@@ -125,7 +125,7 @@
     <string name="solunar_transit_nadir">Transit : %1$s • Nadir : %2$s</string>
     <string name="solunar_major_periods">Majeure : %1$s</string>
     <string name="solunar_minor_periods">Mineure : %1$s</string>
-    <string name="label_local_time">Heure locale</string>
+    <string name="label_local_time_in">Heure locale à %1$s</string>
     <string name="toast_failed_load_weather">Échec du chargement des données météo</string>
     <string name="error_forecast_not_loaded">Impossible de charger les prévisions. Vérifiez la connexion et réessayez.</string>
     <string name="note_waiting_for_forecast">Ces heures s\'affichent dès que les prévisions sont chargées.</string>

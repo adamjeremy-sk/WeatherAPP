@@ -85,7 +85,10 @@ class GlobeViewTest {
         await { picture() != null }
     }
 
-    private fun passMillis(millis: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis))
+    /** In steps of some frames, as time passes on a phone. */
+    private fun passMillis(millis: Long) {
+        for (step in 0 until millis step 100) shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(minOf(100, millis - step)))
+    }
 
     @Test
     fun itIsAsWideAsThePageAndNotTooHigh() {
@@ -186,11 +189,68 @@ class GlobeViewTest {
         assertTrue(there.sameAs(picture()))
     }
 
+    private fun hideAndShow() {
+        page.visibility = View.GONE
+        passMillis(100)
+        page.visibility = View.VISIBLE
+        passMillis(100)
+    }
+
+    /** An animator that is ended without having started runs to its end first: that turned the globe to the North Pole. */
+    @Test
+    fun hiddenAndShownAgainItIsAsBefore() {
+        showRegina()
+        val before = picture()!!
+        repeat(2) {
+            hideAndShow()
+            await { picture() != null }
+            assertTrue(before.sameAs(picture()))
+        }
+    }
+
+    /** The turn to Sydney is over; it must not come back when the globe is hidden for the second time. */
+    @Test
+    fun anOldTurnDoesNotComeBack() {
+        showRegina()
+        val before = picture()!!
+        view.setPlace(sydney, "Sydney")
+        passMillis(2000)
+        assertFalse("Sanity", view.isTurning || before.sameAs(picture()))
+        page.visibility = View.GONE
+        view.setPlace(regina, "Regina")
+        page.visibility = View.VISIBLE
+        passMillis(100)
+        hideAndShow()
+        await { picture() != null }
+        assertTrue(before.sameAs(picture()))
+    }
+
+    /** The first picture and every return: what is heavy is not worked out while the screen is drawn. */
+    @Test
+    fun drawingNeverMakesThePainter() {
+        view.setColours(BoutiqueThemeEngine.DARK_PALETTE.globe)
+        view.setPlace(regina, "Regina")
+        view.setMoment(moment)
+        await {
+            val hadPicture = view.hasPicture
+            val isDrawn = picture() != null
+            assertTrue("Made while it was drawn", hadPicture == view.hasPicture && (hadPicture || !isDrawn))
+            isDrawn
+        }
+        page.visibility = View.GONE
+        passMillis(100)
+        page.visibility = View.VISIBLE
+        val hadPicture = view.hasPicture
+        assertEquals("At a return", hadPicture, picture() != null)
+        assertTrue("A return shows the globe at once", hadPicture)
+    }
+
     @Test
     fun aNewThemeChangesTheColours() {
         showRegina()
         val dark = picture()!!
         view.setColours(BoutiqueThemeEngine.JADE_PALETTE.globe)
-        assertFalse(dark.sameAs(picture()))
+        assertTrue("Never empty on the way", picture() != null)
+        await { !dark.sameAs(picture()) }
     }
 }

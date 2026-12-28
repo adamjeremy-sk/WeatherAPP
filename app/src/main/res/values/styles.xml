@@ -1,5 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The date above the globe, and whose time it is -->
+    <style name="PlaceClockLine">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <!-- The facts of the current weather: one of them, its name, its value and what is said under it; LinedCells gives it its width -->
+    <style name="WeatherFact">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_horizontal</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingHorizontal">3dp</item>
+        <item name="android:paddingVertical">12dp</item>
+    </style>
+
+    <style name="WeatherFactText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:breakStrategy">balanced</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/text_secondary</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- Where one of the names beside each other takes two lines, the others stand at the bottom, over their values -->
+    <style name="WeatherFactLabel" parent="WeatherFactText">
+        <item name="android:gravity">center_horizontal|bottom</item>
+    </style>
+
+    <style name="WeatherFactValue" parent="WeatherFactText">
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="WeatherFactNote" parent="WeatherFactText">
+        <item name="android:layout_marginTop">1dp</item>
+        <item name="android:textSize">11sp</item>
+        <item name="android:gravity">center_horizontal|top</item>
+    </style>
+
+    <!-- A thin line over the whole width between two parts of the current weather -->
+    <style name="WeatherLine">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">@dimen/cell_stroke</item>
+        <item name="android:background">@color/divider_color</item>
+    </style>
+
     <!-- A tile of the current weather; TileGrid gives it its width -->
     <style name="WeatherTile">
         <item name="android:layout_width">match_parent</item>

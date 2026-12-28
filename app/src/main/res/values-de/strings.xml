@@ -148,7 +148,7 @@
     <string name="solunar_minor_periods">Nebenzeiten: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <string name="label_local_time">Ortszeit</string>
+    <string name="label_local_time_in">Ortszeit in %1$s</string>
     <string name="toast_failed_load_weather">Wetterdaten konnten nicht geladen werden</string>
     <string name="error_forecast_not_loaded">Die Vorhersage konnte nicht geladen werden. Prüfe die Verbindung und versuche es noch einmal.</string>
     <string name="note_waiting_for_forecast">Diese Zeiten erscheinen, sobald die Vorhersage geladen ist.</string>

@@ -62,7 +62,7 @@ class MainSectionsTest {
         assertEquals(expected, screen.openPages())
         assertEquals(section, active())
         assertEquals("After a turn", section.ordinal, screen.preferences.getSavedInlineSubTab())
-        for (id in listOf(R.id.layoutHeroSection, R.id.layoutWeatherDetailsContainer)) {
+        for (id in listOf(R.id.layoutPlaceClock, R.id.globe, R.id.layoutHeroSection, R.id.layoutWeatherDetailsContainer)) {
             assertEquals("The current weather", View.VISIBLE, screen.main.findViewById<View>(id).visibility)
         }
         for (other in allSections) {

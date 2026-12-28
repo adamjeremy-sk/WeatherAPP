@@ -45,6 +45,8 @@ class GlobePictureTest {
         Scene("suva", EarthPoint(-18.14, 178.44), "Suva", "2026-12-27T05:30:00Z"),
         Scene("delhi-evening", EarthPoint(28.61, 77.21), "Delhi", "2026-12-27T13:30:00Z"),
         Scene("quito-equinox-noon", EarthPoint(-0.18, -78.47), "Quito", "2026-03-20T17:25:00Z"),
+        Scene("eclipse-a-coruna", EarthPoint(43.37, -8.40), "A Coruña", "2026-08-12T18:28:00Z"),
+        Scene("new-moon-without-eclipse", EarthPoint(43.37, -8.40), "A Coruña", "2026-08-12T17:00:00Z"),
         Scene("south-pole", EarthPoint(-90.0, 0.0), "Amundsen–Scott South Pole", "2026-12-27T12:00:00Z")
     )
 

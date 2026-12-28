@@ -20,19 +20,28 @@ import kotlinx.coroutines.withContext
 
 /**
  * The owner gives it [setColours], [setPlace] and [setMoment], the last once a minute or for each picture of a played day. Until the
- * map and the ways of the Sun and the Moon are there it stays empty. While it cannot be seen it draws nothing and keeps no pixels.
+ * map and the ways of the Sun and the Moon are there it stays empty. While it cannot be seen it works out nothing; it keeps its last
+ * picture, some 5 MB, so that it is there at once when it is seen again.
  */
 class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet? = null) : View(context, attrs) {
 
     private var colours: GlobeColors? = null
-    private var place: EarthPoint? = null
-    private var name = ""
-    private var epochMillis = 0L
+    internal var place: EarthPoint? = null
+        private set
+    internal var name = ""
+        private set
+    internal var epochMillis = 0L
+        private set
     private var hasMoment = false
 
     private var map: GlobeMap? = null
     private var tracks: SkyTracks? = null
     private var painter: GlobePainter? = null
+
+    /** What a painter is made for. */
+    private data class PainterLook(val colours: GlobeColors, val width: Int, val height: Int)
+
+    private var painterLook: PainterLook? = null
 
     private var scope: CoroutineScope? = null
     private var reading: Job? = null
@@ -51,14 +60,16 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         }
     }
 
+    /** Whether it holds the pixels of a picture. */
+    internal val hasPicture: Boolean get() = painter != null
+
     /** Whether the globe is on its way to another place. */
     val isTurning: Boolean get() = turning.isStarted
 
     fun setColours(colours: GlobeColors) {
         if (colours == this.colours) return
         this.colours = colours
-        dropPainter()
-        invalidate()
+        prepare() // until then the old colours
     }
 
     /** Pins [place], with its short [name]. From an earlier place the globe turns there; the first one is simply in the middle. */
@@ -98,18 +109,33 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         val needsMap = map == null
         val moment = epochMillis
         val needsTracks = hasMoment && tracks?.coversDayAround(moment) != true
-        if (!needsMap && !needsTracks) return
+        val look = wantedLook()?.takeIf { it != painterLook }
+        if (!needsMap && !needsTracks && look == null) return
         reading = scope.launch {
-            if (needsMap) map = GlobeMapStore.map(context.applicationContext.assets)
+            val map = map ?: GlobeMapStore.OF_THE_APP.map(context.applicationContext.assets).also { map = it }
             if (needsTracks) tracks = withContext(Dispatchers.Default) { SkyTracks.around(moment) }
+            if (look != null) makePainter(map, look)
             reading = null
             invalidate()
-            prepare() // the moment may have changed meanwhile
+            prepare() // the moment or the size may have changed meanwhile
         }
     }
 
+    private fun wantedLook(): PainterLook? = colours?.takeIf { width > 0 && height > 0 }?.let { PainterLook(it, width, height) }
+
+    private suspend fun makePainter(map: GlobeMap, look: PainterLook) {
+        val turned = GlobeOrientation().apply { copyFrom(view) }
+        val made = withContext(Dispatchers.Default) { GlobePainter(map, look.colours, look.width, look.height).apply { prepare(turned) } }
+        if (look != wantedLook()) return made.recycle()
+        dropPainter()
+        painter = made
+        painterLook = look
+        nameThePlace()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val most = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, MOST_HEIGHT_DP, resources.displayMetrics).toInt()
+        val mostDp = minOf(MOST_HEIGHT_DP, resources.configuration.screenHeightDp * MOST_OF_THE_SCREEN)
+        val most = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, mostDp, resources.displayMetrics).toInt()
         val width = getDefaultSize(most, widthMeasureSpec)
         setMeasuredDimension(width, resolveSize(minOf(width, most), heightMeasureSpec))
     }
@@ -117,18 +143,7 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     override fun onDraw(canvas: Canvas) {
         val tracks = tracks?.takeIf { it.covers(epochMillis) } ?: return
         if (place == null || !hasMoment) return
-        val painter = painter ?: newPainter() ?: return
-        painter.draw(canvas, view, tracks, epochMillis)
-    }
-
-    private fun newPainter(): GlobePainter? {
-        val map = map ?: return null
-        val colours = colours ?: return null
-        if (width == 0 || height == 0) return null
-        return GlobePainter(map, colours, width, height).also {
-            painter = it
-            nameThePlace()
-        }
+        painter?.draw(canvas, view, tracks, epochMillis)
     }
 
     private fun nameThePlace() {
@@ -139,9 +154,13 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
     private fun dropPainter() {
         painter?.recycle()
         painter = null
+        painterLook = null
     }
 
-    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = dropPainter()
+    override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
+        dropPainter()
+        prepare()
+    }
 
     override fun onAttachedToWindow() {
         super.onAttachedToWindow()
@@ -162,15 +181,17 @@ class GlobeView @JvmOverloads constructor(context: Context, attrs: AttributeSet?
         super.onVisibilityAggregated(isVisible)
         if (isVisible) {
             prepare()
-        } else {
-            turning.end() // there at once
-            dropPainter()
+        } else if (turning.isStarted) { // one that does not run would start, and turn the globe to where it was before
+            turning.end()
         }
     }
 
     private companion object {
         const val TURN_MILLIS = 1100L
         const val MOST_HEIGHT_DP = 360f
+
+        /** On a phone that lies on its side the temperature is to be seen with the globe. */
+        const val MOST_OF_THE_SCREEN = 0.6f
         const val NAME_SP = 14f
     }
 }

@@ -66,11 +66,6 @@ class EveryScreen(private val screen: MainScreenHarness) {
     private fun visitTheMainPage(only: (String) -> Boolean, look: (String, View) -> Unit) {
         val root = main.binding.root
         if (only("main")) look("main", root)
-        if (only("main-closed")) {
-            screen.tap(InlineSubTab.CURRENT)
-            look("main-closed", root)
-            screen.tap(InlineSubTab.CURRENT)
-        }
         for ((section, list) in LISTS) {
             val name = "main-${section.name.lowercase()}"
             if (!only(name)) continue

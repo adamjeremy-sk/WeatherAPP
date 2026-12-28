@@ -6,4 +6,8 @@
         <!-- Between the two when they stand beside each other -->
         <attr name="gapBeside" format="dimension" />
     </declare-styleable>
+    <declare-styleable name="LinedCells">
+        <!-- How many cells stand beside each other where all their words have room -->
+        <attr name="columns" format="integer" />
+    </declare-styleable>
 </resources>

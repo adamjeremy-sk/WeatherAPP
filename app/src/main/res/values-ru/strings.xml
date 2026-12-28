@@ -150,7 +150,7 @@
     <string name="solunar_minor_periods">Малые периоды: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <string name="label_local_time">Местное время</string>
+    <string name="label_local_time_in">Местное время: %1$s</string>
     <string name="toast_failed_load_weather">Не удалось загрузить данные о погоде</string>
     <string name="error_forecast_not_loaded">Не удалось загрузить прогноз. Проверьте подключение и повторите попытку.</string>
     <string name="note_waiting_for_forecast">Время появится, когда загрузится прогноз.</string>

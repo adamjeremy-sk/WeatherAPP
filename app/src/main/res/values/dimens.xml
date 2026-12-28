@@ -5,4 +5,6 @@
     <dimen name="section_gap">4dp</dimen>
     <dimen name="section_group_gap">20dp</dimen>
     <dimen name="cell_stroke">1dp</dimen>
+    <!-- How far the thin lines between the facts of the current weather stay away from the ends of a cell -->
+    <dimen name="fact_line_inset">10dp</dimen>
 </resources>

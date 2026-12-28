@@ -44,12 +44,6 @@ class EasterEggManager(
         }
     }
 
-    /** For when the card with the buttons that stop them closes. */
-    fun stopEffects() {
-        stopSnowEffect()
-        stopShimmerEffect()
-    }
-
     fun startSnowEffect() {
         stopShimmerEffect()
         binding.snowflakeOverlay.startSnowing()

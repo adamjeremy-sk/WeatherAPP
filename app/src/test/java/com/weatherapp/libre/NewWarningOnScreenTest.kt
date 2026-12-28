@@ -187,21 +187,6 @@ class NewWarningOnScreenTest {
         assertInSight(what)
     }
 
-    /** The page is shorter then, and the banner nearer. */
-    @Test
-    fun aNewWarningIsShownWithTheCurrentWeatherClosedToo() {
-        openScreen()
-        screen.tap(InlineSubTab.CURRENT)
-        screen.tap(InlineSubTab.HOURLY)
-        awaitPage(InlineSubTab.HOURLY)
-        scroll.scrollBy(0, 500)
-        assertTrue("Out of sight: ${scroll.scrollY}", scroll.scrollY > 400)
-        sync(edmonton, warning("a"))
-        aMinutePasses()
-        assertInSight("Closed")
-        assertEquals("It stays closed", View.GONE, screen.page(InlineSubTab.CURRENT).visibility)
-    }
-
     /** It has no notification, so the banner is the only sign of it. */
     @Test
     fun anAdvisoryOfTheUnitedStatesIsShown() = onEachPage { what, _ ->

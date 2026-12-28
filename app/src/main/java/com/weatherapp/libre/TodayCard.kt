@@ -1,7 +1,6 @@
-// Fills the card at the top of the main screen, and its row, with the values of one day, or with dashes when there is no forecast.
+// Fills the current weather of the main page with the values of one day, or with dashes when there is no forecast.
 package com.weatherapp.libre
 
-import android.text.format.DateFormat
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -12,7 +11,9 @@ import com.weatherapp.libre.lunar.Observer
 import com.weatherapp.theme.ColorPalette
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
+
+/** Stands where there is no value. */
+internal const val NO_VALUE = "——"
 
 class TodayCard(
     private val activity: AppCompatActivity,
@@ -20,8 +21,6 @@ class TodayCard(
     private val locationPreferences: LocationPreferences,
     private val astronomyManager: AstronomyDisplayManager
 ) {
-
-    private val is24Hour: Boolean get() = DateFormat.is24HourFormat(activity)
 
     private fun view(id: Int): TextView? = binding.root.findViewById(id)
 
@@ -37,7 +36,7 @@ class TodayCard(
 
     /**
      * Shows [day] of [location]. [current] are the values measured at [moment]: now, or when an old forecast was fetched.
-     * [isPresent]: they count as the present weather. [saysItsAge]: the header names only when the forecast is from.
+     * [isPresent]: they count as the present weather; if not, it says when the forecast is from.
      */
     fun show(
         day: DayForecast,
@@ -45,8 +44,7 @@ class TodayCard(
         location: LocationItem,
         timezone: String?,
         moment: Instant,
-        isPresent: Boolean,
-        saysItsAge: Boolean
+        isPresent: Boolean
     ) {
         val unitSystem = locationPreferences.getUnitSystem()
 
@@ -66,7 +64,7 @@ class TodayCard(
             setColorFilter(ColorPalette.forMode(locationPreferences.getThemeMode(), activity).iconOnCard)
         }
         binding.tvMainCondition.text = WeatherCodeUtils.getWeatherDescription(activity, weatherCode)
-        showRow(if (saysItsAge) ageHeader(timezone, moment) else header(day, timezone, moment), isOfNow = isPresent && day.isToday)
+        showAge(if (isPresent) null else ageOf(day, timezone, moment))
 
         val apparentTemp = current?.apparentTemperature
         if (apparentTemp != null && WeatherDisplayManager.shouldShowFeelsLike(day.isToday, apparentTemp)) {
@@ -88,43 +86,24 @@ class TodayCard(
         showMoon(if (isDateToday) now else day.date.atTime(12, 0).atZone(zoneId).toInstant(), location, zoneId)
     }
 
-    /**
-     * The row above the card: open it says [header], closed the temperature and the words of the card. When they are not
-     * those of now, the header stands before them, so that an old forecast never looks like the present weather.
-     */
-    private fun showRow(header: String, isOfNow: Boolean) {
-        val weather = listOf(binding.tvCurrentTemp.text, binding.tvMainCondition.text).filter { it.toString() != NO_VALUE }.joinToString(SEPARATOR).ifEmpty { NO_VALUE }
-        val whenClosed = if (isOfNow) weather else header + SEPARATOR + weather
-        astronomyManager.sections?.setCurrentFacts(factOf(whenClosed), factOf(header))
+    /** The clock and the globe show the present, so an old forecast says above its temperature when it is from. */
+    private fun showAge(text: String?) {
+        binding.tvForecastAge.text = text
+        binding.tvForecastAge.visibility = if (text != null) View.VISIBLE else View.GONE
     }
 
-    /** A screen reader does not hear the dashes. */
-    private fun factOf(text: String) = SectionFact(text, spoken = text.split(SEPARATOR).filter { it != NO_VALUE }.joinToString(", "))
-
-    private fun ageHeader(timezone: String?, moment: Instant): String {
+    /** Without a time where the forecast does not tell when it was fetched: then [day] is its first day. */
+    private fun ageOf(day: DayForecast, timezone: String?, moment: Instant): String {
         val time = moment.atZone(astronomyManager.resolveZoneId(timezone)).format(dateAndTimeFormatter(activity))
-        return activity.getString(R.string.header_forecast_from, time)
+        return activity.getString(R.string.header_forecast_from, if (day.isToday) time else day.formattedDate)
     }
 
-    /** Another minute of the present weather, or another date. */
-    fun showTime(day: DayForecast, timezone: String?, moment: Instant) {
-        drawIcon(moment)
-        showRow(header(day, timezone, moment), isOfNow = day.isToday)
-    }
-
-    /** The date of [day] and, for the day it was at [moment], that time. */
-    private fun header(day: DayForecast, timezone: String?, moment: Instant): String {
-        val date = day.formattedDate.uppercase(Locale.getDefault())
-        return if (day.isToday) {
-            "$date • ${UnitUtils.formatLocationTime(timezone, is24Hour, moment)} • ${activity.getString(R.string.label_local_time)}"
-        } else {
-            date
-        }
-    }
+    /** Another minute of the present weather: the Sun may have set. */
+    fun showMinute(moment: Instant) = drawIcon(moment)
 
     /** No value of any place: there is no forecast to show. */
     fun clear() {
-        factOf(NO_VALUE).let { astronomyManager.sections?.setCurrentFacts(it, it) }
+        showAge(null)
         binding.tvCurrentTemp.text = NO_VALUE
         binding.tvMainCondition.text = NO_VALUE
         binding.tvFeelsLike.visibility = View.GONE
@@ -178,9 +157,6 @@ class TodayCard(
     }
 
     private companion object {
-        const val NO_VALUE = "——"
-        const val SEPARATOR = " • "
-
         val VALUE_VIEWS = listOf(
             R.id.tvDailyHigh, R.id.tvDailyLow, R.id.tvWindSpeed, R.id.tvAqi, R.id.tvHumidity, R.id.tvUvIndex, R.id.tvVisibility,
             R.id.tvSunrise, R.id.tvSunset, R.id.tvTotalDaylight, R.id.tvMoonPhase

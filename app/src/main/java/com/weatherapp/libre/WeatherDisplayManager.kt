@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.weatherapp.libre.alerts.AlertBannerManager
 import com.weatherapp.libre.databinding.ActivityMainBinding
+import com.weatherapp.libre.globe.EarthPoint
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.ensureActive
@@ -44,6 +45,7 @@ class WeatherDisplayManager(
     var hourlyDisplayManager: HourlyDisplayManager? = null
     var facts: SectionFacts? = null
 
+    private val clock = PlaceClock(activity, binding)
     private val card = TodayCard(activity, binding, locationPreferences, astronomyManager)
 
     /** What was drawn last: for which place, on which date there, of which day, and as the present weather or as an old forecast. */
@@ -87,6 +89,7 @@ class WeatherDisplayManager(
 
     /** Once a minute: the time in the header, the hour that is "now", and the day, which may have changed at the place. A test gives another day as [now]. */
     internal fun followTheClock(now: Instant) {
+        showMoment(now)
         updateAlertBanner()
         if (astronomyManager.activeInlineSubTab == InlineSubTab.NATURAL_LIGHT) astronomyManager.updateInlineGoldenHourDisplay(currentLocation, now)
         val response = currentResponse ?: return
@@ -97,8 +100,14 @@ class WeatherDisplayManager(
             return
         }
         hourlyDisplayManager?.rebuildHourlyList()
-        if (isShownAsPresent) shownDay?.let { card.showTime(it, locationTimezone, now) }
+        if (isShownAsPresent) card.showMinute(now)
         if (astronomyManager.activeInlineSubTab in updateFacts(now)) astronomyManager.updateActivePage(now)
+    }
+
+    /** The clock and the globe: always the present, also over an old forecast. */
+    private fun showMoment(now: Instant) {
+        clock.show(currentLocation.name, zoneNamed(locationTimezone), now)
+        binding.globe.setMoment(now.toEpochMilli())
     }
 
     /** The sections whose fact is over by the time alone. */
@@ -225,6 +234,8 @@ class WeatherDisplayManager(
         shownOn = response?.dateAtPlace(now)
         isShownAsPresent = response != null && isPresent(response, now)
         locationTimezone = response?.placeZone()?.id
+        binding.globe.setPlace(EarthPoint(currentLocation.latitude, currentLocation.longitude), currentLocation.name)
+        showMoment(now)
 
         astronomyManager.setLocation(currentLocation, locationTimezone)
         astronomyManager.currentHourlyCloudCoverMap = response?.let(HourlyMapper::hourlyCloudCover)
@@ -278,8 +289,7 @@ class WeatherDisplayManager(
     fun updateDetailCard(day: DayForecast) {
         shownDay = day
         val now = Instant.now()
-        val saysItsAge = !isShownAsPresent && currentResponse?.isPastTheHour(now) == true
-        card.show(day, currentResponse?.current, currentLocation, locationTimezone, momentOfTheCard(currentResponse, now), isShownAsPresent, saysItsAge)
+        card.show(day, currentResponse?.current, currentLocation, locationTimezone, momentOfTheCard(currentResponse, now), isShownAsPresent)
     }
 
     fun setupHeroCardClickListener() {

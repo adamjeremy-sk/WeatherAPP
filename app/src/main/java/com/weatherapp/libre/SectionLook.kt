@@ -1,4 +1,4 @@
-// The name and the picture of each section of the main page, for its row and for Organize Menu.
+// The name of each section of the main page, for its row and for Organize Menu, and the picture of its row.
 package com.weatherapp.libre
 
 import androidx.annotation.DrawableRes
@@ -18,7 +18,7 @@ fun InlineSubTab.nameRes(): Int = when (this) {
 
 @DrawableRes
 fun InlineSubTab.iconRes(): Int = when (this) {
-    InlineSubTab.CURRENT -> R.drawable.ic_weather
+    InlineSubTab.CURRENT -> error("It has no row")
     InlineSubTab.HOURLY -> R.drawable.ic_clock
     InlineSubTab.SEVEN_DAY -> R.drawable.ic_calendar
     InlineSubTab.NATURAL_LIGHT -> R.drawable.ic_golden_hour

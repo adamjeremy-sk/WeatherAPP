@@ -1,4 +1,4 @@
-// Draws the real main page (closed, Natural Light open, Hourly open, the current weather open and closed) and Organize Menu to look at, light and dark. Runs only when MAIN_PAGE_PICTURES names a folder.
+// Draws the real main page (all sections closed, Natural Light open, Hourly open) and Organize Menu to look at, light and dark. Runs only when MAIN_PAGE_PICTURES names a folder.
 package com.weatherapp.libre
 
 import android.graphics.Bitmap
@@ -84,34 +84,6 @@ class MainPagePictureTest {
     fun largestLettersInFrench() {
         RuntimeEnvironment.setFontScale(2f)
         draw("main-closed-french-letters-x2") { mainPage(null) }
-    }
-
-    /** The row of the current weather, 720 px wide: open, closed, and closed with an old forecast. */
-    private fun drawCurrentWeather(name: String) {
-        draw("$name-open") { mainPage(null) }
-        screen.controller.pause().stop().destroy()
-        draw("$name-closed") { mainPage(InlineSubTab.CURRENT) }
-        screen.controller.pause().stop().destroy()
-        screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(180), 5.5)
-        draw("$name-old-closed") { mainPage(InlineSubTab.CURRENT) }
-    }
-
-    @Test
-    @Config(qualifiers = "en-w360dp-h1300dp-xhdpi")
-    fun currentWeather() = drawCurrentWeather("current")
-
-    @Test
-    @Config(qualifiers = "en-w360dp-h2300dp-xhdpi")
-    fun currentWeatherWithTheLargestLetters() {
-        RuntimeEnvironment.setFontScale(2f)
-        drawCurrentWeather("current-letters-x2")
-    }
-
-    @Test
-    @Config(qualifiers = "fr-w360dp-h2300dp-xhdpi")
-    fun currentWeatherWithTheLargestLettersInFrench() {
-        RuntimeEnvironment.setFontScale(2f)
-        drawCurrentWeather("current-french-letters-x2")
     }
 
     /** The 7 days are the start section, and Solunar is hidden. */

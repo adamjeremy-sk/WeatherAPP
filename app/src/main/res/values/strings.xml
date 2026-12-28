@@ -208,8 +208,8 @@
     <string name="solunar_minor_periods">Minor: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <!-- Behind the date and the time: "SEP 29 • 13:43 • Local Time", the time at the place, not on the phone. -->
-    <string name="label_local_time">Local Time</string>
+    <!-- Under the clock of the main page when the phone's clock shows another time: %1$s is the name of a place, as "Sydney". Where the name would have to change its form, write it apart: "Local time: %1$s". -->
+    <string name="label_local_time_in">Local time in %1$s</string>
     <string name="toast_failed_load_weather">Failed to load weather data</string>
     <string name="error_forecast_not_loaded">The forecast could not be loaded. Check the connection and try again.</string>
     <!-- In the place of a list of times of the Sun or the Moon. -->

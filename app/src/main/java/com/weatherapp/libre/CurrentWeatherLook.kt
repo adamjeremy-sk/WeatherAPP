@@ -1,23 +1,20 @@
-// Gives the hero part and the tiles of the current weather the look of the rows of the main page, in the colours of the theme.
+// Gives the current weather, which stands on the page itself, the colours of the theme: the globe, the texts, the icons and the thin lines.
 package com.weatherapp.libre
 
 import android.graphics.drawable.GradientDrawable
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import com.weatherapp.libre.databinding.ActivityMainBinding
 import com.weatherapp.theme.ColorPalette
 
 fun colourCurrentWeather(binding: ActivityMainBinding, palette: ColorPalette) {
-    colourPart(binding.layoutHeroSection, palette.surfaceCard, palette.iconOnCard, palette)
-    val tiles = binding.root.findViewById<ViewGroup>(R.id.layoutWeatherDetailsContainer)
-    for (tile in (0 until tiles.childCount).map(tiles::getChildAt)) when (tile.id) {
-        R.id.cardHighTemp -> colourPart(tile, palette.tempHighBg, palette.tempHigh, palette, textColour = palette.tempHigh)
-        R.id.cardLowTemp -> colourPart(tile, palette.tempLowBg, palette.tempLow, palette, textColour = palette.tempLow)
-        else -> colourPart(tile, palette.surfaceCard, palette.iconOnCard, palette)
-    }
+    binding.globe.setColours(palette.globe)
+    colourContent(binding.layoutCurrentWeather, palette)
+    binding.tvPlaceTime.setTextColor(palette.textPrimary)
+    colourOne(binding.cardHighTemp, palette.tempHigh, palette)
+    colourOne(binding.cardLowTemp, palette.tempLow, palette)
 }
 
 /** For a view whose ground is a shape with a frame. */
@@ -28,20 +25,21 @@ fun View.colourGround(fill: Int, palette: ColorPalette) {
     }
 }
 
-/** The value of a part is bold and has the first colour of the text, what is around it the second; or all has [textColour]. */
-private fun colourPart(part: View, fill: Int, iconColour: Int, palette: ColorPalette, textColour: Int? = null) {
-    part.colourGround(fill, palette)
-    colourContent(part, fill, iconColour, palette, textColour)
+/** A value is bold and has the first colour of the text, what is around it the second. */
+private fun colourContent(view: View, palette: ColorPalette) {
+    if (view is LinedCells) view.lineColour = palette.dividerColor
+    when {
+        view is TextView -> view.setTextColor(readableOn(palette.background, if (view.typeface.isBold) palette.textPrimary else palette.textSecondary, palette.textPrimary))
+        view is ImageView -> view.setColorFilter(palette.iconOnCard)
+        view is ViewGroup -> (0 until view.childCount).forEach { colourContent(view.getChildAt(it), palette) }
+        view.javaClass == View::class.java -> view.setBackgroundColor(palette.dividerColor)
+    }
 }
 
-private fun colourContent(view: View, fill: Int, iconColour: Int, palette: ColorPalette, textColour: Int?) {
-    when (view) {
-        is TextView -> {
-            val colour = textColour ?: if (view.typeface.isBold) palette.textPrimary else palette.textSecondary
-            view.setTextColor(readableOn(fill, colour, palette.textPrimary))
-        }
-        is ImageButton -> view.setColorFilter(readableOn(fill, iconColour, palette.textPrimary, CONTROL_CONTRAST))
-        is ImageView -> view.setColorFilter(iconColour)
-        is ViewGroup -> (0 until view.childCount).forEach { colourContent(view.getChildAt(it), fill, iconColour, palette, textColour) }
+/** All of [part] in [colour]: the high and the low of the day. */
+private fun colourOne(part: ViewGroup, colour: Int, palette: ColorPalette) {
+    for (view in (0 until part.childCount).map(part::getChildAt)) when (view) {
+        is TextView -> view.setTextColor(readableOn(palette.background, colour, palette.textPrimary))
+        is ImageView -> view.setColorFilter(readableOn(palette.background, colour, palette.textPrimary, CONTROL_CONTRAST))
     }
 }

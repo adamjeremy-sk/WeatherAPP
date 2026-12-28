@@ -149,7 +149,7 @@
     <string name="solunar_minor_periods">Períodos menores: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <string name="label_local_time">Hora local</string>
+    <string name="label_local_time_in">Hora local em %1$s</string>
     <string name="toast_failed_load_weather">Não foi possível carregar os dados do tempo</string>
     <string name="error_forecast_not_loaded">Não foi possível carregar a previsão. Verifique a conexão e tente novamente.</string>
     <string name="note_waiting_for_forecast">Estes horários aparecem quando a previsão é carregada.</string>

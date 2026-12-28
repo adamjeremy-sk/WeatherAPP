@@ -228,7 +228,7 @@ abstract class TimeFormatCases(private val is24Hour: Boolean) {
             screen.phoneIn("America/Edmonton")
             screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
             screen.open()
-            expectForm("today card, now", screen.line(InlineSubTab.CURRENT))
+            expectForm("clock", screen.text(R.id.tvPlaceTime))
             screen.tap(InlineSubTab.HOURLY)
             val hours = screen.rowsOf(R.id.rvInlineHourly).flatten().filter { ':' in it }
             expectForm("hourly list", hours.joinToString(" "))
@@ -238,7 +238,7 @@ abstract class TimeFormatCases(private val is24Hour: Boolean) {
             screen.preferences.saveCacheTtlEnabled(true)
             screen.open()
             screen.awaitFailedLoad()
-            expectForm("forecast from", screen.line(InlineSubTab.CURRENT))
+            expectForm("forecast from", screen.age()!!)
             screen.main.findViewById<View>(R.id.layoutHeroSection).performClick()
             expectForm("dialog about the data", dialogText())
             screen.main.findViewById<View>(R.id.layoutMetricMoon).performClick()

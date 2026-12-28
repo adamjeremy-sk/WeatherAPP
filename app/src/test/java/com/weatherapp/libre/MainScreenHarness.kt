@@ -207,7 +207,7 @@ class MainScreenHarness {
 
     fun text(id: Int): String = main.findViewById<TextView>(id).text.toString()
 
-    /** The page of a section, by its view id; for [InlineSubTab.CURRENT] what its row opens and closes. */
+    /** The page of a section, by its view id; for [InlineSubTab.CURRENT], which has no row, the front page above them. */
     fun page(section: InlineSubTab): View = main.findViewById(PAGE_IDS[section] ?: R.id.layoutCurrentWeather)
 
     /** The row of a section: the view just above its page. */
@@ -216,7 +216,10 @@ class MainScreenHarness {
     /** What the user taps of the row, and what a screen reader reads. */
     fun button(section: InlineSubTab): View = row(section).findViewById(R.id.layoutSectionButton)
 
-    /** The second line of the row: its key fact, or the date and time of the open current weather. */
+    /** When the forecast on the front page is from; null while it counts as the present weather. */
+    fun age(): String? = main.binding.tvForecastAge.takeIf { it.visibility == View.VISIBLE }?.text?.toString()
+
+    /** The second line of the row: its key fact. */
     fun line(section: InlineSubTab): String = row(section).findViewById<TextView>(R.id.tvSectionFact).text.toString()
 
     fun tap(section: InlineSubTab) {

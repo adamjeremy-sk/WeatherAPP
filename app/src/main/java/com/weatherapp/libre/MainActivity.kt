@@ -193,7 +193,6 @@ class MainActivity : AppCompatActivity() {
         val subTabName = intent.getStringExtra(WeatherWidgetProvider.EXTRA_WIDGET_SUBTAB)
         InlineSubTab.entries.firstOrNull { it.name == subTabName }?.let { subTab ->
             if (subTab == InlineSubTab.CURRENT) {
-                mainSections.openCurrent()
                 mainSections.goToTop()
             } else {
                 mainSections.openAndScroll(subTab)
@@ -343,7 +342,7 @@ class MainActivity : AppCompatActivity() {
         hourlyDisplayManager.setupRecyclerView()
         weatherDisplayManager.hourlyDisplayManager = hourlyDisplayManager
         astronomyManager.hourlyDisplayManager = hourlyDisplayManager
-        mainSections = MainSections(this, binding, locationPreferences.menu, onCurrentClosed = easterEggManager::stopEffects) { section ->
+        mainSections = MainSections(this, binding, locationPreferences.menu) { section ->
             astronomyManager.switchInlineSubTab(section, weatherDisplayManager.currentLocation, weatherDisplayManager.locationTimezone)
         }
         astronomyManager.sections = mainSections

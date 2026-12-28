@@ -76,7 +76,7 @@ class NightAtPlaceTest {
         assertEquals(listOf(R.drawable.ic_condition_clear_sky, R.drawable.ic_condition_clear_night), icons)
     }
 
-    /** While the screen is open only the header is drawn again each minute; the icon goes with it. */
+    /** While the screen is open only the clock is drawn again each minute; the icon goes with it. */
     @Test
     fun theCardChangesToTheMoonWhenTheSunSetsWhileItIsShown() {
         val activity = activities.open(AppCompatActivity::class.java)
@@ -92,10 +92,10 @@ class NightAtPlaceTest {
             response, edmonton.latitude, edmonton.longitude, "EEE, MMM d", Clock.fixed(byDay, ZoneOffset.UTC)
         )!!
         fun icon() = shadowOf(binding.root.findViewById<ImageView>(R.id.ivMainConditionIcon).drawable).createdFromResId
-        card.show(day, response.current!!.copy(weatherCode = 0), edmonton, edmontonZone.id, byDay, isPresent = true, saysItsAge = false)
+        card.show(day, response.current!!.copy(weatherCode = 0), edmonton, edmontonZone.id, byDay, isPresent = true)
         assertEquals(R.drawable.ic_condition_clear_sky, icon())
 
-        card.showTime(day, edmontonZone.id, utc("2026-01-16T02:00"))
+        card.showMinute(utc("2026-01-16T02:00"))
 
         assertEquals(R.drawable.ic_condition_clear_night, icon())
     }

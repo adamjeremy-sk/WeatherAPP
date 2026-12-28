@@ -85,6 +85,40 @@ class GlobePainterTest {
         assertTrue(!closeTo(picture.colourAt(x, y), colours.moonLit) && !closeTo(picture.colourAt(x, y), colours.moonDark, 12))
     }
 
+    /**
+     * Both stand at one height in the drawing, though the Moon is far nearer; there it would hide the Sun on every day around a new
+     * moon. On 2026-11-09, 7:02 UTC (golden/usno_moon_phases_2026.json), the new moon passes north or south of the Sun: no eclipse.
+     */
+    @Test
+    fun atANewMoonTheSunIsOverTheMoon() {
+        val moment = Instant.parse("2026-11-09T07:02:00Z")
+        val under = pointUnderSun(moment)
+        val picture = Picture(EarthPoint(30.0, under.longitudeDegrees + 40), "", moment)
+        val (x, y, z) = picture.sky(under)
+        val (moonX, moonY, _) = picture.sky(pointUnderMoon(moment))
+        assertTrue("Sanity: they touch in the drawing", z > 0 && hypot(x - moonX, y - moonY) < GlobeFrame.SUN)
+        assertTrue(closeTo(picture.colourAt(x, y), colours.sunCore, 60))
+        assertTrue("The Sun is whole", closeTo(picture.colourAt(moonX, moonY), colours.sunCore, 200))
+    }
+
+    /**
+     * The total eclipse of 2026-08-12 (NASA, Espenak: greatest at 17:46 UT; the shadow leaves Spain at about 18:32). In A Coruña it is
+     * total at about 18:28 and the Moon touches the Sun first at about 17:31. In Rio de Janeiro there is none.
+     */
+    @Test
+    fun atAnEclipseTheMoonLiesOnTheSun() {
+        val coruna = EarthPoint(43.37, -8.40)
+        fun colourOfTheMoonsPlace(place: EarthPoint, time: String): Int = Instant.parse("2026-08-12T$time:00Z").let { moment ->
+            val (x, y, _) = Picture(place, "", moment).run { sky(pointUnderMoon(moment)).also { shown = this } }
+            shown!!.colourAt(x, y)
+        }
+        for (time in listOf("17:40", "18:28", "19:10")) assertTrue(time, closeTo(colourOfTheMoonsPlace(coruna, time), colours.moonDark, 20))
+        assertTrue("Before it", !closeTo(colourOfTheMoonsPlace(coruna, "17:15"), colours.moonDark, 60))
+        assertTrue("Rio", !closeTo(colourOfTheMoonsPlace(EarthPoint(-22.9, -43.2), "17:46"), colours.moonDark, 60))
+    }
+
+    private var shown: Picture? = null
+
     /** Lit pixels of the drawn Moon against the app's phase, for a month of days; and the light comes from the side of the Sun. */
     @Test
     fun theMoonHasItsPhaseAndIsLitFromTheSun() {
@@ -151,11 +185,11 @@ class GlobePainterTest {
         for (name in names) for (letters in listOf(42f, 84f)) {
             val picture = Picture(EarthPoint(0.0, 0.0), name, Instant.parse("2026-12-27T00:00:00Z"), letters)
             val layout = picture.painter.mark.layout!!
-            assertEquals(name, layout.text.toString())
+            assertEquals(name, layout.text.toString().replace(Regex("(?<=[-–])\n"), "").replace("\n", " "))
             for (line in 0 until layout.lineCount) {
                 assertEquals(0, layout.getEllipsisCount(line))
                 val end = layout.getLineEnd(line)
-                assertTrue("$name is broken in a word", end == name.length || name[end - 1] == ' ' || !name[end - 1].isLetter())
+                assertTrue("$name is broken in a word", end == layout.text.length || layout.text[end - 1] == '\n')
             }
             val box = picture.painter.mark.nameBox
             assertTrue("$name: $box", box.width() <= 1.5f * picture.radius && box.top > SIDE / 2 - picture.radius && box.bottom < SIDE / 2 + picture.radius)
