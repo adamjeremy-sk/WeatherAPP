@@ -38,11 +38,14 @@ class ForecastAgeOnScreenTest {
     private fun oldHeader(moment: Instant): String =
         "Forecast from " + moment.atZone(edmontonZone).format(DateTimeFormatter.ofPattern("EEE, MMM d • h:mm a", Locale.US))
 
-    /** The app was opened with a fresh forecast, went to the back, and [minutes] went by. */
-    private fun openThenAge(minutes: Long, isYesterdays: Boolean = false): Instant {
-        screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(if (isYesterdays) minutes else 0), 5.5)
-        // Opened yesterday: the forecast on the screen is a file of yesterday, taken as valid.
-        if (isYesterdays) screen.preferences.saveCacheTtlMinutes(Int.MAX_VALUE)
+    /**
+     * The app was opened with a fresh forecast, went to the back, and [minutes] went by.
+     * [isFromThen]: the forecast is one of that time, so that its first day is right also when midnight has passed since.
+     */
+    private fun openThenAge(minutes: Long, isFromThen: Boolean = false): Instant {
+        screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(if (isFromThen) minutes else 0), 5.5)
+        // The forecast on the screen is an old file, taken as valid.
+        if (isFromThen) screen.preferences.saveCacheTtlMinutes(Int.MAX_VALUE)
         screen.open()
         screen.await("the end of a load") { screen.main.binding.pbLoading.visibility == View.GONE }
         screen.preferences.saveCacheTtlMinutes(60)
@@ -85,7 +88,7 @@ class ForecastAgeOnScreenTest {
     @Test
     fun withoutANetworkYesterdaysForecastKeepsItsOwnDate() {
         ShadowSettings.set24HourTimeFormat(false)
-        val fetched = openThenAge(24 * 60, isYesterdays = true)
+        val fetched = openThenAge(24 * 60, isFromThen = true)
         screen.preferences.saveCacheTtlMinutes(360)
 
         screen.toTheBackAndToTheFront()
@@ -128,7 +131,7 @@ class ForecastAgeOnScreenTest {
     @Test
     fun afterAPullWithoutANetworkAForecastWithinTheCacheTimeSaysSoToo() {
         ShadowSettings.set24HourTimeFormat(false)
-        openThenAge(3 * 60)
+        openThenAge(3 * 60, isFromThen = true)
         screen.preferences.saveCacheTtlMinutes(100_000)
 
         screen.main.weatherDisplayManager.loadWeather(forceRefresh = true)
@@ -160,7 +163,7 @@ class ForecastAgeOnScreenTest {
     /** At midnight there the date changes, although by the cache time the forecast would do for longer. */
     @Test
     fun aForecastOfYesterdayIsLoadedAgainEvenWithinTheCacheTime() {
-        openThenAge(24 * 60, isYesterdays = true)
+        openThenAge(24 * 60, isFromThen = true)
         screen.preferences.saveCacheTtlMinutes(100_000)
 
         screen.toTheBackAndToTheFront()
