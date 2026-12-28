@@ -1,0 +1,68 @@
+// The pictures of the short film for Google Play: one moment in five models and in seven languages. Not a test.
+package com.weatherapp.libre.shots
+
+import com.weatherapp.libre.ForecastModel
+import com.weatherapp.libre.InlineSubTab
+import com.weatherapp.libre.LocationPreferences
+import com.weatherapp.libre.R
+import com.weatherapp.libre.WeatherRepository
+import com.weatherapp.libre.forecastJson
+import com.weatherapp.libre.net.forPictures
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class VideoWanted {
+    @Test
+    fun all() = runBlocking {
+        forPictures = Recorded(Places.folder) { request ->
+            if ("air-quality" in request.url.toString()) 200 to """{"current":{"us_aqi":20}}""" else 200 to forecastJson(ZoneId.of("UTC"), Instant.now(), 5.0)
+        }
+        for (model in ForecastModel.values()) {
+            val answer = WeatherRepository().getWeatherForecast(Places.regina.location.latitude, Places.regina.location.longitude, model, forceRefresh = true)
+            println("WANT $model ${answer.isSuccess} ${answer.getOrNull()?.current?.temperature}")
+        }
+    }
+}
+
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w412dp-h892dp-420dpi")
+class VideoScreens : Screens("video", 1080 to 2340) {
+    private val here = listOf(Places.regina)
+    private val themes = listOf(
+        LocationPreferences.THEME_DARK, LocationPreferences.THEME_JADE, LocationPreferences.THEME_COBALT, LocationPreferences.THEME_AURORA, LocationPreferences.THEME_CHARCOAL
+    )
+
+    private fun model(i: Int) {
+        val model = ForecastModel.values()[i]
+        stage.prefs.saveForecastModel(model)
+        shoot("model-${model.idKey}", here, 0, themes[i])
+        stage.prefs.saveForecastModel(model)
+    }
+
+    @Test fun model0() = model(0)
+    @Test fun model1() = model(1)
+    @Test fun model2() = model(2)
+    @Test fun model3() = model(3)
+    @Test fun model4() = model(4)
+
+    @Test fun golden() = shoot("golden", here, 0, LocationPreferences.THEME_CREMA, InlineSubTab.NATURAL_LIGHT)
+
+    private fun words(name: String, theme: Int) = shoot("lang-$name", here, 0, theme) { scrollTo(main.findViewById(R.id.layoutMetricMoon)) }
+
+    @Test @Config(qualifiers = "ru-rRU-w412dp-h892dp-420dpi") fun ru() = words("ru", LocationPreferences.THEME_COBALT)
+    @Test @Config(qualifiers = "in-rID-w412dp-h892dp-420dpi") fun id() = words("id", LocationPreferences.THEME_JADE)
+    @Test @Config(qualifiers = "es-rMX-w412dp-h892dp-420dpi") fun es() = words("es", LocationPreferences.THEME_TERRACOTTA)
+    @Test @Config(qualifiers = "pt-rBR-w412dp-h892dp-420dpi") fun pt() = words("pt", LocationPreferences.THEME_ORANGE_GROVE)
+    @Test @Config(qualifiers = "de-rDE-w412dp-h892dp-420dpi") fun de() = words("de", LocationPreferences.THEME_FROST)
+    @Test @Config(qualifiers = "fr-rCA-w412dp-h892dp-420dpi") fun fr() = words("fr", LocationPreferences.THEME_AURORA)
+    @Test @Config(qualifiers = "en-rCA-w412dp-h892dp-420dpi") fun en() = words("en", LocationPreferences.THEME_DARK)
+}

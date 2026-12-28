@@ -1,0 +1,29 @@
+import sys
+S='/home/claude/adamjeremy-sk/'; j=open(S+'sky.js').read()
+def r(a,b):
+    global j; assert j.count(a)==1,(a[:60],j.count(a)); j=j.replace(a,b)
+r('const horizon = () => H * (lifted ? 0.355 : W < 700 ? 0.66 : 0.6);','const horizon = () => 800;')
+r('W = innerWidth; H = innerHeight; scale = Math.min(devicePixelRatio || 1, 2);','W = 1920; H = 1080; scale = 1;')
+r('back.width = Math.min(360, W);','back.width = 960;')
+r('const u = Math.min(H * 0.05, W * 0.075), x = W * (W < 700 ? 0.62 : 0.78)','const u = 46, x = 1560')
+r('l.fillText("GPL", x + 1.1 * u, f - 3.35 * u);','')
+r('x = W * 0.42 - (W * 0.42 + 60) * f','x = 640 - (640 + 60) * f')
+r('for (let i = 0; i < W / 7; i++) {','for (const [base, big] of [[950, 1.1], [1085, 2]]) for (let i = 0; i < W / (7 * big); i++) {')
+r('const x = i * 7 + rnd() * 7, h = 26 + rnd() * 44, lean = (rnd() - 0.4) * 14, top = H - h;','const x = i * 7 * big + rnd() * 7, h = (26 + rnd() * 44) * big, lean = (rnd() - 0.4) * 14 * big, top = base - h;')
+r('l.lineWidth = 1.6; l.beginPath(); l.moveTo(x, H);','l.lineWidth = 1.6 * big; l.beginPath(); l.moveTo(x, base + 140);')
+r('l.ellipse(x + lean * (1 - e * 0.13) + (e % 2 ? 2.4 : -2.4), top + e * 4, 2, 4,','l.ellipse(x + lean * (1 - e * 0.13) + (e % 2 ? 2.4 : -2.4) * big, top + e * 4 * big, 2 * big, 4 * big,')
+r('live: true, set,','live: true, raw: (m, t) => { minute = m; now = at(m); tick = t; drawSky(t); drawLand(); }, set,')
+r('requestAnimationFrame(loop);\n    if (calm','return;\n    if (calm')
+open('bg.html','w').write('<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden}canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}</style><canvas id=sky></canvas><canvas id=land></canvas><script>'+j+'</script><script>Sky.start()</script>')
+SETS={'night':(lambda i:(81,i*.0035),118),'play':(lambda i:(81+i*1440/352,i*.0016),353),'dusk':(lambda i:(1031+i*.05,i*.0009),160),'blue':(lambda i:(1052+i*.06,i*.0009),148),'gold':(lambda i:(986+i*.16,.05+i*.0009),104),
+ 'day':(lambda i:(900,.02),1),'eve':(lambda i:(1086,.1),1),'dawn':(lambda i:(515+i*.12,.08+i*.0009),86),'lake':(lambda i:(1066+i*.05,.15+i*.0009),68)}
+from playwright.sync_api import sync_playwright
+import time
+with sync_playwright() as p:
+    b=p.chromium.launch(); g=b.new_page(viewport={'width':1920,'height':1080}); g.goto('file:///home/claude/out/film2/bg.html'); g.wait_for_timeout(500); t0=time.time()
+    for n in (sys.argv[1:] or SETS):
+        f,c=SETS[n]
+        for i in range(c if not n.startswith('-') else 1):
+            m,t=f(i); g.evaluate(f'Sky.raw({m},{t})'); g.screenshot(path=f'bg/{n}-{i:03d}.jpg',type='jpeg',quality=93)
+        print(n,c,round(time.time()-t0,1),flush=True)
+    b.close()

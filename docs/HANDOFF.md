@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-28 02:08. **0.11.0 (VC34) is released on `main`; milestone R7 is closed.** |
-| App version | **0.11.0 (VC34)** on `main`, website and privacy policy live. On Google Play: 0.10.1 (VC33) until Adam's upload of 0.11.0; listing, pictures and video are saved there as a draft (Adam, 01:52). |
+| Updated | 2026-12-28 17:25. **0.11.0 (VC34) is out on Google Play; milestone R7 is closed.** |
+| App version | **0.11.0 (VC34)** on Google Play since 2026-12-28, on `main`, website and privacy policy live. |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 2,403 on `main`, 0 failures, 62 skipped (pictures and measurements). The whole suite no longer fits into memory at once: `docs/tools/cloud-workspace/fullrun.sh` runs it in two parts. |
 | In work | Nothing. Next: 0.11.1 with the layout for tablets and foldables (R7.13; rules in `R7.8-prompt.md`), then R8 (0.12.0, research so far). |
-| Next action | (1) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload together with the listing. (2) After it is out: 0.11.1. |
-| Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
+| Next action | (1) Adam: the new film to YouTube and its link into the listing. (2) 0.11.1. |
+| Awaiting Adam | Phone checks (last table of `docs/milestones/for-adam.md`); his yes to new lines of the README (globe, charts, languages). Open, none blocks: Open-Meteo's terms for a paid app, F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
@@ -69,7 +69,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 22:40 to 22:46: his phone test (`R7.9-prompt.md`, end); the new store listing is approved (`docs/store/`), in nine versions; no hurry with the release. 23:27: "less is more" (AGENTS rule 25).
 
 **2026-12-28 (Adam)**
-- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship".
+- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship". 16:53 to 17:09: a short, funny film for the store in the style of his Vermilion films, with his own music (`docs/tools/film-0.11.0/`); his own site adamjeremy-sk.ca (repo `adamjeremy-sk`) gets the new icon and an update.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
