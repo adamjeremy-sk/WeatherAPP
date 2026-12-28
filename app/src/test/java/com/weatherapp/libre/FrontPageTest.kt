@@ -86,11 +86,12 @@ class FrontPageTest {
     /** What counts is the time that the two clocks show, not the name of the zone. */
     @Test
     fun whoseTimeItIsStandsThereOnlyWhenThePhoneShowsAnother() {
+        screen.phoneIn("America/Denver") // not Edmonton: newer zone data have Alberta at UTC-6 all year
         screen.open()
-        val denver = ZoneId.of("America/Denver") // another name, the same time
-        clock.show("Denver", denver, sunday)
+        val boise = ZoneId.of("America/Boise") // another name, the same time
+        clock.show("Boise", boise, sunday)
         assertEquals(2, shown().size)
-        // Regina has no summer time: as Edmonton in summer, an hour ahead in winter
+        // Regina has no summer time: as Denver in summer, an hour ahead in winter
         val regina = ZoneId.of("America/Regina")
         clock.show("Regina", regina, sunday)
         assertEquals(2, shown().size)
