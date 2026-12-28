@@ -78,7 +78,7 @@ class ChartsActivityTest {
         screen.touch(screen.xOf(15))
         assertEquals(listOf("Yesterday, 3:00 PM", "Actual: -7.4°C", "Forecast (Historical): -2.4°C", "5.0° colder than forecast"), screen.words())
         screen.tap(R.id.btnWind)
-        assertEquals(listOf("Yesterday, 3:00 PM", "Actual: 5 km/h", "Forecast (Historical): 11 km/h", "6 km/h less wind than forecast"), screen.words().map { it.replace(Regex(" (N|S|E|W|NE|NW|SE|SW)$"), "") })
+        assertEquals(listOf("Yesterday, 3:00 PM", "Actual: 5 km/h", "Forecast (Historical): 11 km/h", "6 km/h less wind than forecast"), screen.words().map { it.replace(Regex(" (N|S|E|W|NE|NW|SE|SW)$"), "") })
         screen.tap(R.id.btnTemperature)
         screen.touch(screen.xOf(63))
         assertEquals(listOf("Tomorrow, 3:00 PM", "Forecast: -5.0°C"), screen.words())
@@ -172,7 +172,7 @@ class ChartsActivityTest {
         assertEquals(18 * 24, list.adapter!!.itemCount)
 
         @Suppress("UNCHECKED_CAST")
-        val adapter = list.adapter as RecyclerView.Adapter<HourListAdapter.Row>
+        val adapter = list.adapter as RecyclerView.Adapter<ChartListAdapter.Row>
         val row = adapter.createViewHolder(list, 0).also { adapter.bindViewHolder(it, 24 + 15) }
         assertEquals("Yesterday, 3:00 PM", row.binding.tvChartHour.text.toString())
         assertEquals("Actual: -7.4°C • Forecast (Historical): -2.4°C • 5.0° colder than forecast", row.binding.tvChartHourWords.text.toString())
@@ -227,15 +227,41 @@ class ChartsActivityTest {
         assertEquals(ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED, open().activity.requestedOrientation)
     }
 
+    /** Every text of all views; of a list each row, whole, as wide as the list is. */
     private fun checkTexts() {
         val screen = open().awaitAll()
+        fun check(what: String, view: View = screen.activity.window.decorView) = assertEquals(what, "", view.cutTexts().joinToString("\n"))
         for (measure in listOf(R.id.btnTemperature, R.id.btnRain, R.id.btnWind)) {
             screen.tap(measure)
-            assertEquals("", screen.activity.window.decorView.cutTexts().joinToString("\n"))
+            check("hours")
         }
         screen.touch(screen.xOf(15, Measure.WIND))
+        check("an hour")
+        for (view in listOf(R.id.btnViewDays, R.id.btnViewMonth, R.id.btnViewForecasts)) {
+            screen.show(view)
+            check(screen.activity.resources.getResourceEntryName(view))
+        }
         screen.tap(R.id.btnChartList)
-        assertEquals("", screen.activity.window.decorView.cutTexts().joinToString("\n"))
+        val list = screen.activity.findViewById<RecyclerView>(R.id.rvChartHours)
+        assertTrue("${list.height}", list.height >= 100 * screen.activity.resources.displayMetrics.density)
+        check("the way back", screen.activity.findViewById(R.id.btnChartDrawn))
+        for (view in listOf(R.id.btnViewForecasts, R.id.btnViewMonth, R.id.btnViewDays, R.id.btnViewHours)) {
+            screen.show(view)
+            checkRows(list)
+        }
+    }
+
+    private fun checkRows(list: RecyclerView) {
+        @Suppress("UNCHECKED_CAST")
+        val adapter = list.adapter as RecyclerView.Adapter<ChartListAdapter.Row>
+        val row = adapter.onCreateViewHolder(list, 0)
+        assertTrue("${adapter.itemCount}", adapter.itemCount >= 4)
+        for (position in 0 until adapter.itemCount) {
+            adapter.onBindViewHolder(row, position)
+            row.itemView.measure(View.MeasureSpec.makeMeasureSpec(list.width - list.paddingLeft - list.paddingRight, View.MeasureSpec.EXACTLY), View.MeasureSpec.UNSPECIFIED)
+            row.itemView.layout(0, 0, row.itemView.measuredWidth, row.itemView.measuredHeight)
+            assertEquals("row $position", "", row.itemView.cutTexts().joinToString("\n"))
+        }
     }
 
     @Test

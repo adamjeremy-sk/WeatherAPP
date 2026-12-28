@@ -1,6 +1,7 @@
 // Test helper: opens the charts screen for a place at the moment of the recordings, with the recorded answers behind it.
 package com.weatherapp.libre.charts.screen
 
+import android.content.Intent
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -26,14 +27,14 @@ class ChartsScreen(private val services: FakeServices, model: ForecastModel = Fo
     val activity: ChartsActivity get() = controller.get()
 
     /** The app holds a forecast for the place, as it does when the user comes from the main page. */
-    fun open(place: ChartPlace, name: String, state: android.os.Bundle? = null): ChartsScreen {
+    fun open(place: ChartPlace, name: String, state: android.os.Bundle? = null, intent: Intent? = null): ChartsScreen {
         val location = LocationItem(id = 1L, name = name, countryCode = place.countryCode, latitude = place.latitude, longitude = place.longitude)
         preferences.saveTabCount(1)
         preferences.saveTabLocation(0, location)
         val model = preferences.getActiveModelForLocation(location)
         val json = forecastJson(place.zone, services.now, 0.0, model = model).replace("\"elevation\":10.0", "\"elevation\":${place.elevation}")
         preferences.storeForecastFile(location, json, services.now.toEpochMilli(), model)
-        controller = Robolectric.buildActivity(ChartsActivity::class.java)
+        controller = Robolectric.buildActivity(ChartsActivity::class.java, intent)
         activity.clock = { services.now }
         activity.charts = services.repository(app)
         if (state == null) controller.setup() else controller.setup(state)
@@ -55,6 +56,22 @@ class ChartsScreen(private val services: FakeServices, model: ForecastModel = Fo
     fun awaitAll(): ChartsScreen = apply {
         val loading = activity.getString(R.string.chart_loading, "")
         await("the parts") { chart().contentDescription != null && loading !in text(R.id.tvChartTroubles) }
+        repeat(5) {
+            idle()
+            Thread.sleep(20)
+        }
+        idle()
+    }
+
+    /** Goes to a view by its button and waits for all that it shows; the normal values come last. */
+    fun show(button: Int): ChartsScreen = apply {
+        tap(button)
+        val waiting = listOf(activity.getString(R.string.chart_loading, ""), activity.getString(R.string.chart_range_loading))
+        repeat(5) {
+            idle()
+            Thread.sleep(20)
+        }
+        await("the view") { waiting.none { it in text(R.id.tvChartTroubles) } }
         repeat(5) {
             idle()
             Thread.sleep(20)

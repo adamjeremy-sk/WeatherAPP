@@ -206,6 +206,8 @@
     <string name="solunar_major_periods">Major: %1$s</string>
     <!-- Short for "minor periods", the shorter ones. -->
     <string name="solunar_minor_periods">Minor: %1$s</string>
+    <!-- Weather Display Strings -->
+    <!-- Behind the date and the time: "SEP 29 • 13:43 • Local Time", the time at the place, not on the phone. -->
 
     <!-- Weather Display Strings -->
     <!-- Under the clock of the main page when the phone's clock shows another time: %1$s is the name of a place, as "Sydney". Where the name would have to change its form, write it apart: "Local time: %1$s". -->
@@ -1008,6 +1010,11 @@
     <string name="station_word_airport" translatable="false">Airport</string>
     <string name="station_word_municipal" translatable="false">Municipal</string>
     <string name="station_word_regional" translatable="false">Regional</string>
+    <string name="station_word_county" translatable="false">County</string>
+    <string name="station_word_field" translatable="false">Field</string>
+    <string name="station_word_memorial" translatable="false">Memorial</string>
+    <string name="station_word_island" translatable="false">Island</string>
+    <string name="station_word_executive" translatable="false">Executive</string>
     <string name="source_name_eccc">Environment and Climate Change Canada</string>
     <!-- %1$s is one or more of chart_key_happened, chart_part_past, chart_key_before and chart_part_forecast. -->
     <string name="chart_loading">Loading: %1$s</string>
@@ -1018,6 +1025,115 @@
     <!-- A button that shows the values of the chart as rows of text, and the one that goes back to the chart. -->
     <string name="chart_show_list">Show as a list</string>
     <string name="chart_show_chart">Show the chart</string>
+    <!-- The charts screen: the days, the month, and how far off the forecasts were. -->
+    <!-- The four views: buttons side by side, one word each, as short as it can be. The last one shows how good each forecast model was. -->
+    <string name="chart_view_hours">Hours</string>
+    <string name="chart_view_days">Days</string>
+    <string name="chart_view_month">Month</string>
+    <string name="chart_view_forecasts">Forecasts</string>
+    <!-- LLLL is the name of the month standing alone, yyyy the year. As the date_pattern_ texts above: keep the letters, change the order. -->
+    <string name="date_pattern_month_year">LLLL yyyy</string>
+    <!-- What a screen reader says of the small chart: %1$s is the lowest, %2$s the highest temperature. -->
+    <string name="cd_chart_preview_days">Chart of the coming days, from %1$s to %2$s</string>
+    <string name="chart_no_rain_days">No rain or snow in these days</string>
+    <string name="chart_rain_not_known_days">Rain and snow of these days are not known</string>
+    <string name="chart_tap_hint_days">Tap a day for more.</string>
+    <string name="chart_no_value_day">No value for this day</string>
+    <!-- The key of the days: the lines of the highest and of the lowest temperature of each day. -->
+    <string name="chart_key_high">High</string>
+    <string name="chart_key_low">Low</string>
+    <!-- Values of past days that no station measured: they are by the forecast model %1$s, "GEM". -->
+    <string name="chart_key_of_model_days">Past days by the model (%1$s)</string>
+    <!-- The small lines over and under each day: the highest and lowest temperature this day of the year had in those years. -->
+    <string name="chart_key_extremes">Warmest and coldest, 1996 to 2025</string>
+    <!-- Names of what is loaded, also after chart_loading, chart_failed and chart_stored. The first is also the name of a grey band in the chart. -->
+    <string name="chart_part_normal">Normal values</string>
+    <string name="chart_part_records">Records</string>
+    <string name="chart_part_past_days">Past days</string>
+    <string name="chart_part_scores">How far off the forecasts were</string>
+    <!-- One day in words. %1$s is the highest, %2$s the lowest temperature of the day, each after a no-break space; it stands in the texts below and after "Actual:" or "Forecast:". -->
+    <string name="chart_high_and_low">high %1$s, low %2$s</string>
+    <!-- %1$s is chart_high_and_low: "Normal: high -9.1°C, low -18.9°C". -->
+    <string name="chart_normal">Normal: %1$s</string>
+    <string name="chart_normal_estimate">Normal (estimate): %1$s</string>
+    <!-- The normal values are of a computed archive that could not be matched to a weather station near the place. -->
+    <string name="chart_normal_not_adjusted">Normal (not adjusted to a station): %1$s</string>
+    <!-- %1$s is a number of degrees, "2.3°". -->
+    <string name="chart_warmer_than_normal">%1$s warmer than normal</string>
+    <string name="chart_colder_than_normal">%1$s colder than normal</string>
+    <string name="chart_as_normal">as normal</string>
+    <!-- %1$s is a temperature, %2$s the year in which it was. The first two are official records of this day of the year, the other two the extremes of 30 years. -->
+    <string name="chart_record_high">Record high %1$s (%2$s)</string>
+    <string name="chart_record_low">Record low %1$s (%2$s)</string>
+    <string name="chart_warmest">Warmest since 1996: %1$s (%2$s)</string>
+    <string name="chart_coldest">Coldest since 1996: %1$s (%2$s)</string>
+    <!-- Before a temperature that is not exact: "about 4°C". -->
+    <string name="chart_about">about %1$s</string>
+    <!-- After "Actual:" and the like: the strongest wind of a day. -->
+    <string name="chart_up_to">up to %1$s</string>
+    <!-- The snow that fell in a day, lying, not melted. %1$s is an amount with its unit. The next one: centimetres; a no-break space keeps number and unit on one line. -->
+    <string name="chart_snow">Snow: %1$s</string>
+    <string name="snow_cm">%1$s cm</string>
+    <!-- The high and low of the day were taken from readings once an hour, so the true ones can lie a little beyond. -->
+    <string name="chart_from_hours">from hourly readings</string>
+    <!-- Where the values are from, sentences in small letters under the chart. -->
+    <string name="chart_from_hours_note">High and low from hourly readings.</string>
+    <!-- %1$s is a forecast model. -->
+    <string name="chart_no_station_days">No weather station near: past days are by the model %1$s.</string>
+    <string name="chart_days_not_measured">What the station doesn\'t report is by the model %1$s: the paler bars of past days.</string>
+    <!-- %1$s is a weather station. -->
+    <string name="chart_basis_adjusted">Normal values: 1996 to 2025, adjusted to the station %1$s.</string>
+    <string name="chart_basis_official">Normal values: the official ones of %1$s.</string>
+    <string name="chart_basis_not_adjusted">Normal values: 1996 to 2025, not adjusted to a station.</string>
+    <string name="chart_basis_estimate">Normal values: an estimate from 1996 to 2025.</string>
+    <!-- %1$s is a weather station or an area with official records. -->
+    <string name="chart_records_of">Records: %1$s.</string>
+    <!-- While the normal values are on their way: they are asked for slowly, so as not to burden a free service, and only once for a place. -->
+    <string name="chart_range_loading">The normal values are on their way. The first time this takes a few minutes; then they stay on this phone.</string>
+    <string name="chart_range_tomorrow">The normal values can\'t be loaded today. The app tries again tomorrow.</string>
+    <!-- The month. The arrows beside its name. -->
+    <string name="cd_month_before">Month before</string>
+    <string name="cd_month_after">Month after</string>
+    <!-- %1$s is chart_warmer_than_normal, chart_colder_than_normal or chart_as_normal. -->
+    <string name="chart_month_so_far">So far this month: %1$s</string>
+    <string name="chart_month_was">This month was: %1$s</string>
+    <!-- The averages of the month; %1$s is chart_high_and_low. -->
+    <string name="chart_average">On average: %1$s</string>
+    <!-- %1$d of the %2$d days that have passed have values. -->
+    <string name="chart_month_days">From %1$d of %2$d days.</string>
+    <string name="chart_month_no_days">No finished day of this month has values yet.</string>
+    <string name="chart_month_not_kept">Without the daily records of a weather station, past days go back only three months.</string>
+    <!-- Why no day is called warmer or colder than normal. -->
+    <string name="chart_month_not_compared">The normal values here don\'t match a station, so the days are not compared with them.</string>
+    <!-- %1$s is a forecast model. There may be a weather station near, but none with a high and low for each day. -->
+    <string name="chart_month_of_model">No station near here has daily records: the days are by the model %1$s.</string>
+    <!-- Why the month as a whole is not called warmer or colder than normal. -->
+    <string name="chart_month_too_few">Too few days are known to compare the month with normal.</string>
+    <!-- The two ends of a strip of colours from blue to orange. -->
+    <string name="chart_colder_side">Blue: colder than normal</string>
+    <string name="chart_warmer_side">Orange: warmer</string>
+    <string name="chart_month_key_colours">High and low of each day, coloured by how far they were from normal.</string>
+    <string name="chart_month_key_frames">Full frame: today. Dashed: forecast.</string>
+    <!-- How far off each forecast model was. "Off" is the mean distance between the temperature forecast one day before and the measured one. -->
+    <string name="chart_scores_question">How far off was the next day\'s temperature here, on average?</string>
+    <!-- Over a group of bars. %1$d is 7 or 30. -->
+    <string name="chart_last_days">Last %1$d days</string>
+    <!-- A name and a value in the list: "Last 7 days: 2.0°". -->
+    <string name="chart_name_and_value">%1$s: %2$s</string>
+    <!-- %1$s is the name of a forecast model, %2$d is 7 or 30. -->
+    <string name="chart_scores_closest">%1$s was the closest in the last %2$d days.</string>
+    <!-- %1$s are several models: "GEM, ECMWF, and GFS". -->
+    <string name="chart_scores_equal">%1$s were about equally close in the last %2$d days.</string>
+    <!-- Beside a blue sample: the bars in this colour are of the model that the user has chosen. -->
+    <string name="chart_scores_yours">The forecast you use</string>
+    <!-- %1$s is the model that the user has chosen; it is not among those compared. -->
+    <string name="chart_scores_not_yours">The forecast you use, %1$s, is not compared here.</string>
+    <!-- %1$s is a weather station, %2$s how far away it is. -->
+    <string name="chart_scores_against">Held against the thermometer at %1$s, %2$s away.</string>
+    <string name="chart_scores_no_station">There is no weather station near, so nothing to hold the forecasts against.</string>
+    <string name="chart_scores_too_few">The weather station here has too few readings of the last days to tell.</string>
+    <string name="chart_scores_month_later">For the last 30 days there are too few readings yet.</string>
+    <string name="source_name_acis" translatable="false">NOAA Regional Climate Centers</string>
 
     <!-- The globe for people who do not see it: a screen reader reads these as sentences one after the other. %1$s is the name of a place. Golden and blue hour as in phase_golden_hour and phase_blue_hour; the twilight here is the time between the blue hour and the night, in the evening and in the morning. -->
     <string name="globe_now_day">It is day in %1$s.</string>

@@ -13,6 +13,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.round
@@ -55,20 +56,22 @@ class ChartWords(private val context: Context, private val units: UnitSystem, pr
     }
 
     /** The unit above the scale; degrees have their sign at each number. */
-    fun unit(measure: Measure): String {
-        val isAmerican = units == UnitSystem.US_CUSTOMARY
-        return when (measure) {
-            Measure.TEMPERATURE -> ""
-            Measure.PRECIPITATION -> text(if (isAmerican) R.string.precipitation_in else R.string.precipitation_mm, "").trim()
-            Measure.WIND -> text(if (isAmerican) R.string.speed_mph else R.string.speed_kmh, "").trim()
-        }
-    }
+    fun unit(measure: Measure): String = if (measure == Measure.TEMPERATURE) "" else text(unitText(measure), "").trim()
 
     /** On the chart, beside its point: without a unit. A thermometer that reads whole degrees is not given a decimal. */
     fun onChart(measure: Measure, value: Double, isWhole: Boolean): String = when (measure) {
         Measure.TEMPERATURE -> number(inUnits(measure, value), if (isWhole) 0 else 1) + "°"
         Measure.PRECIPITATION -> number(inUnits(measure, value), if (units == UnitSystem.US_CUSTOMARY) 2 else 1)
         Measure.WIND -> number(inUnits(measure, value), 0)
+    }
+
+    /** The text of the app that has the number in it knows whether a space belongs between; it does not part them at the end of a line. */
+    private fun withUnit(measure: Measure, number: String): String = text(unitText(measure), number).unbroken()
+
+    private fun unitText(measure: Measure): Int {
+        val isAmerican = units == UnitSystem.US_CUSTOMARY
+        return if (measure == Measure.WIND) (if (isAmerican) R.string.speed_mph else R.string.speed_kmh)
+        else (if (isAmerican) R.string.precipitation_in else R.string.precipitation_mm)
     }
 
     private fun withUnit(measure: Measure, values: HourValues): String? {
@@ -99,6 +102,15 @@ class ChartWords(private val context: Context, private val units: UnitSystem, pr
 
     /** "Yesterday", or where there is no such name "Tue, Dec 29". */
     fun shortDay(date: LocalDate): String = nameOf(date) ?: date.format(dates)
+
+    private val months = DateTimeFormatter.ofPattern(context.getString(R.string.date_pattern_month_year), Locale.getDefault())
+
+    /** "December 2026", standing alone. */
+    fun month(date: LocalDate): String = date.format(months).replaceFirstChar { it.titlecase(Locale.getDefault()) }
+
+    /** "December". */
+    fun monthAlone(date: LocalDate): String =
+        date.month.getDisplayName(TextStyle.FULL_STANDALONE, Locale.getDefault()).replaceFirstChar { it.titlecase(Locale.getDefault()) }
 
     fun hourOnAxis(hour: ChartHour): String = hour.time.atZone(zone).format(hours)
 
@@ -153,8 +165,8 @@ class ChartWords(private val context: Context, private val units: UnitSystem, pr
         val amount = number(abs(between), decimals)
         return when (measure) {
             Measure.TEMPERATURE -> text(if (between > 0) R.string.chart_warmer else R.string.chart_colder, "$amount°")
-            Measure.PRECIPITATION -> text(if (between > 0) R.string.chart_more_rain else R.string.chart_less_rain, "$amount ${unit(measure)}")
-            Measure.WIND -> text(if (between > 0) R.string.chart_more_wind else R.string.chart_less_wind, "$amount ${unit(measure)}")
+            Measure.PRECIPITATION -> text(if (between > 0) R.string.chart_more_rain else R.string.chart_less_rain, withUnit(measure, amount))
+            Measure.WIND -> text(if (between > 0) R.string.chart_more_wind else R.string.chart_less_wind, withUnit(measure, amount))
         }
     }
 
@@ -176,6 +188,11 @@ class ChartWords(private val context: Context, private val units: UnitSystem, pr
     }
 
     companion object {
+        private const val NO_BREAK_SPACE = '\u00A0'
+
+        /** A number and its unit stay on one line. */
+        fun String.unbroken(): String = replace(' ', NO_BREAK_SPACE)
+
         /** "CMA-GFS": the short names of the models are the same in every language. */
         fun shortName(model: ForecastModel): String = model.idKey.replace('_', '-')
     }

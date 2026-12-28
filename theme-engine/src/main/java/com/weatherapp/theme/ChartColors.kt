@@ -14,5 +14,14 @@ data class ChartColors(
     val rain: Int,
     /** Words and numbers beside the chart and on it. */
     val label: Int,
-    val value: Int
+    val value: Int,
+    /** The highest and the lowest temperature of the days. */
+    val high: Int,
+    val low: Int,
+    /** The band of the normal values behind them. */
+    val normal: Int,
+    /** A day of the calendar: as normal, and as far warmer or colder than normal as the colours go. */
+    val even: Int,
+    val warm: Int,
+    val cold: Int
 )

@@ -7,14 +7,12 @@ import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Typeface
-import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextPaint
 import android.util.TypedValue
 import com.weatherapp.libre.R
 import com.weatherapp.theme.ChartColors
 
-/** No object is made while it draws; the one exception is a new width of the sentence about no rain. */
+/** No object is made while it draws. */
 class HoursPainter(private val resources: Resources) {
 
     private fun dp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics)
@@ -25,7 +23,7 @@ class HoursPainter(private val resources: Resources) {
         textSize = sp(13f)
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
-    private val sentence = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { textSize = sp(16f) }
+    private val sentence = ChartSentence(resources)
 
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val thin = Paint().apply { strokeWidth = dp(0.75f) }
@@ -41,8 +39,6 @@ class HoursPainter(private val resources: Resources) {
     }
 
     private var colours: ChartColors? = null
-    private var noRain: StaticLayout? = null
-    private var isAboutKnown = true
     private val nowText = resources.getString(R.string.chart_now)
     private val nowWidth = strong.measureText(nowText)
 
@@ -64,7 +60,7 @@ class HoursPainter(private val resources: Resources) {
         this.colours = colours
         small.color = colours.label
         strong.color = colours.value
-        sentence.color = colours.value
+        sentence.setColours(colours)
         happened.color = colours.happened
         forecast.color = colours.happened
         before.color = colours.before
@@ -109,7 +105,7 @@ class HoursPainter(private val resources: Resources) {
         around.color = colours.groundOf(plot.lightOfNow)
         drawNow(canvas, plot, nowPosition * area.hourWidth)
         if (touchedHour >= 0) drawTouched(canvas, plot, colours, touchedHour)
-        if (hasRain != true && plot.table.isComplete) drawSentence(canvas, plot, colours, scrolled, isKnown = hasRain == false)
+        if (hasRain != true && plot.table.isComplete) sentence.draw(canvas, area, scrolled, if (hasRain == false) R.string.chart_no_rain else R.string.chart_rain_not_known)
         drawValues(canvas, plot, colours, scrolled, right, nowPosition * area.hourWidth, if (touchedHour >= 0) middleOf(plot, touchedHour) else Float.NaN)
         canvas.restore()
     }
@@ -211,26 +207,6 @@ class HoursPainter(private val resources: Resources) {
         canvas.drawRect(bar, fill)
         edge.color = colour
         canvas.drawRect(bar, edge)
-    }
-
-    /** On a ground of its own, because the line of now goes through the same place. */
-    private fun drawSentence(canvas: Canvas, plot: HoursPlot, colours: ChartColors, left: Float, isKnown: Boolean) {
-        val width = (plot.area.width - dp(32f)).toInt().coerceAtLeast(1)
-        val layout = noRain?.takeIf { it.width == width && isAboutKnown == isKnown } ?: run {
-            val text = resources.getString(if (isKnown) R.string.chart_no_rain else R.string.chart_rain_not_known)
-            StaticLayout.Builder.obtain(text, 0, text.length, sentence, width).setAlignment(Layout.Alignment.ALIGN_CENTER).build()
-        }.also {
-            noRain = it
-            isAboutKnown = isKnown
-        }
-        canvas.save()
-        canvas.translate(left + dp(16f), (plot.area.top + plot.area.bottom - layout.height) / 2)
-        fill.color = colours.day
-        bar.set(layout.getLineLeft(0) - dp6 * 2, -dp6, layout.getLineRight(0) + dp6 * 2, layout.height + dp6)
-        for (i in 1 until layout.lineCount) bar.union(layout.getLineLeft(i) - dp6 * 2, 0f, layout.getLineRight(i) + dp6 * 2, 1f)
-        canvas.drawRoundRect(bar, dp6, dp6, fill)
-        layout.draw(canvas)
-        canvas.restore()
     }
 
     private fun drawNow(canvas: Canvas, plot: HoursPlot, x: Float) {

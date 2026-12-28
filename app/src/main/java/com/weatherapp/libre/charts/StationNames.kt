@@ -55,7 +55,9 @@ class StationNames(private val wholeWords: Map<String, String> = emptyMap()) {
             mapOf(
                 "INTL" to R.string.station_word_international, "INT'L" to R.string.station_word_international,
                 "ARPT" to R.string.station_word_airport, "APRT" to R.string.station_word_airport,
-                "MUNI" to R.string.station_word_municipal, "RGNL" to R.string.station_word_regional
+                "MUNI" to R.string.station_word_municipal, "RGNL" to R.string.station_word_regional,
+                "CNTY" to R.string.station_word_county, "FLD" to R.string.station_word_field, "MEM" to R.string.station_word_memorial,
+                "ISL" to R.string.station_word_island, "EXEC" to R.string.station_word_executive
             ).mapValues { (_, word) -> context.getString(word) }
         )
     }

@@ -131,9 +131,11 @@ class StringFilesTest {
         fun shown(year: Int, month: Int, day: Int) = formatter.format(LocalDate.of(year, month, day))
         val letters = pattern.replace(QUOTED, "").filter { it in 'a'..'z' || it in 'A'..'Z' }.toSet()
         val hasYear = "2026" in shown(2026, 3, 9)
+        val isMonthAlone = text.name == "date_pattern_month_year"
         return when {
-            (letters - "EMdy".toSet()).isNotEmpty() -> "only E, M (beside a day not L), d and y; words between \\' and \\'"
-            shown(2026, 3, 9) == shown(2026, 3, 16) -> "it lacks the day"
+            isMonthAlone && letters != setOf('L', 'y') -> "a month alone is LLLL, with yyyy; words between \\' and \\'"
+            !isMonthAlone && (letters - "EMdy".toSet()).isNotEmpty() -> "only E, M (beside a day not L), d and y; words between \\' and \\'"
+            !isMonthAlone && shown(2026, 3, 9) == shown(2026, 3, 16) -> "it lacks the day"
             shown(2026, 3, 9) == shown(2026, 11, 9) -> "it lacks the month"
             hasYear != text.name.endsWith("_year") -> if (hasYear) "it has a year" else "it lacks the year"
             else -> null
@@ -205,6 +207,8 @@ class StringFilesTest {
         assertEquals(null, fault("d MMM yyyy", "date_pattern_day_year"))
         for (bad in listOf("d de MMM", "MMM", "d", "d MMM yyyy", "d LLL", "j MMM")) assertTrue(bad, fault(bad) != null)
         assertEquals("it lacks the year", fault("d MMM", "date_pattern_day_year"))
+        assertEquals(null, fault("LLLL \\'de\\' yyyy", "date_pattern_month_year"))
+        for (bad in listOf("MMMM yyyy", "LLLL", "d LLLL yyyy")) assertTrue(bad, fault(bad, "date_pattern_month_year") != null)
     }
 
     private companion object {

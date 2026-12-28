@@ -1,6 +1,7 @@
 // The hours of the chart as one table: what happened, what was forecast the day before and what is forecast, joined by time.
 package com.weatherapp.libre.charts.screen
 
+import com.weatherapp.libre.R
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.Happened
 import com.weatherapp.libre.charts.HourValues
@@ -12,7 +13,11 @@ import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 
 /** What a chart is of. */
-enum class Measure { TEMPERATURE, PRECIPITATION, WIND }
+enum class Measure(val title: Int) {
+    TEMPERATURE(R.string.chart_temperature),
+    PRECIPITATION(R.string.chart_rain_and_snow),
+    WIND(R.string.chart_wind)
+}
 
 /**
  * An hour of the chart. A null is not known, never 0. [happened] was measured, or is the model's own value where no

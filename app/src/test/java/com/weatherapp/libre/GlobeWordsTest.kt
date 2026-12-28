@@ -94,7 +94,7 @@ class GlobeWordsTest {
     fun inFrench() {
         ShadowSettings.set24HourTimeFormat(true)
         val sentences = words("2026-12-27T22:25:00Z")
-        assertTrue(sentences, sentences.startsWith("C'est l'heure dorée à Regina. Le Soleil est au sud-ouest, à ") && sentences.endsWith("L'heure bleue commence à 17:25."))
+        assertTrue(sentences, sentences.startsWith("Regina\u00a0: c'est l'heure dorée. Le Soleil est au sud-ouest, à ") && sentences.endsWith("L'heure bleue commence à 17:25."))
     }
 
     // On the page

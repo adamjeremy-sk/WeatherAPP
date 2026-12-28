@@ -7,16 +7,10 @@ import com.weatherapp.libre.R
 import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.PastSource
 import com.weatherapp.libre.charts.screen.ChartWords.Companion.shortName
-import java.time.Instant
-
-/** How something looks in the chart. */
-enum class Sample { HAPPENED, BEFORE, FORECAST, GUSTS, RAIN, RAIN_OF_MODEL }
-
-class KeyEntry(val sample: Sample, val text: String)
 
 class HoursNotes(
     private val context: Context,
-    private val parts: HoursParts,
+    private val parts: ChartsParts,
     private val table: HoursTable,
     private val words: ChartWords,
     /** The model that was asked; an ensemble is shown as the model that stands for it. */
@@ -26,24 +20,25 @@ class HoursNotes(
     private val source = parts.happened.valueOrNull()?.source
 
     private fun text(id: Int, vararg values: Any) = context.getString(id, *values)
+    private fun entry(sample: Sample, text: String) = FootWord(text, sample = sample)
 
     private fun hasPastRainOf(value: (ChartHour) -> Double?) = table.hours.any { it.forecast == null && value(it) != null }
 
     /** Only what is there. */
-    fun key(measure: Measure): List<KeyEntry> {
+    fun key(measure: Measure): List<FootWord> {
         val isRain = measure == Measure.PRECIPITATION
-        val entries = mutableListOf<KeyEntry>()
+        val entries = mutableListOf<FootWord>()
         when {
-            !isRain && source is PastSource.ModelAnalysis -> entries += KeyEntry(Sample.HAPPENED, text(R.string.chart_key_of_model, shortName(source.model)))
-            !isRain && source != null -> entries += KeyEntry(Sample.HAPPENED, text(R.string.chart_key_happened))
-            isRain && hasPastRainOf { it.measuredPrecipitation } -> entries += KeyEntry(Sample.RAIN, text(R.string.chart_key_happened))
+            !isRain && source is PastSource.ModelAnalysis -> entries += entry(Sample.HAPPENED, text(R.string.chart_key_of_model, shortName(source.model)))
+            !isRain && source != null -> entries += entry(Sample.HAPPENED, text(R.string.chart_key_happened))
+            isRain && hasPastRainOf { it.measuredPrecipitation } -> entries += entry(Sample.RAIN, text(R.string.chart_key_happened))
         }
-        if (isRain && hasPastRainOf { it.modelPrecipitation }) entries += KeyEntry(Sample.RAIN_OF_MODEL, text(R.string.chart_key_of_model, shortName(model)))
-        if (parts.before.valueOrNull() != null) entries += KeyEntry(Sample.BEFORE, text(R.string.chart_key_before))
+        if (isRain && hasPastRainOf { it.modelPrecipitation }) entries += entry(Sample.RAIN_OF_MODEL, text(R.string.chart_key_of_model, shortName(model)))
+        if (parts.before.valueOrNull() != null) entries += entry(Sample.BEFORE, text(R.string.chart_key_before))
         if (parts.series.valueOrNull() != null) {
-            entries += KeyEntry(if (isRain) Sample.RAIN_OF_MODEL else Sample.FORECAST, text(R.string.chart_part_forecast))
+            entries += entry(if (isRain) Sample.RAIN_OF_MODEL else Sample.FORECAST, text(R.string.chart_part_forecast))
         }
-        if (measure == Measure.WIND && table.hours.any { (it.happened ?: it.forecast)?.gustKmh != null }) entries += KeyEntry(Sample.GUSTS, text(R.string.chart_key_gusts))
+        if (measure == Measure.WIND && table.hours.any { (it.happened ?: it.forecast)?.gustKmh != null }) entries += entry(Sample.GUSTS, text(R.string.chart_key_gusts))
         return entries
     }
 
@@ -75,16 +70,7 @@ class HoursNotes(
     private fun pastName() = if (source is PastSource.Thermometer) R.string.chart_key_happened else R.string.chart_part_past
 
     /** What is not there or not new, in one line for each state: on its way, failed, or stored at the same time. */
-    fun troubles(): List<String> = listOf(
-        parts.happened to pastName(), parts.before to R.string.chart_key_before, parts.series to R.string.chart_part_forecast
-    ).filterNot { (part, _) -> part is ChartPart.Loaded || part == ChartPart.NotAvailable }
-        .groupBy({ (part, _) -> if (part is ChartPart.Stored) part.asOf else part }, { (_, name) -> text(name) })
-        .map { (state, names) ->
-            val named = names.joinToString(", ")
-            when (state) {
-                null -> text(R.string.chart_loading, named)
-                is Instant -> text(R.string.chart_stored, named, words.dayAndTime(state))
-                else -> text(R.string.chart_failed, named)
-            }
-        }
+    fun troubles(): List<String> = troublesOf(
+        context, words, listOf(parts.happened to pastName(), parts.before to R.string.chart_key_before, parts.series to R.string.chart_part_forecast)
+    )
 }

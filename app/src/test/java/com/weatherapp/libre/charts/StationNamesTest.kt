@@ -20,7 +20,7 @@ class StationNamesTest {
     private val asset = File(RepoRoot.find(), "app/src/main/assets/${Stations.ASSET}").readText()
 
     /** How many letters longer each whole word is than its short form in the list. */
-    private val growth = mapOf("INTL" to 9, "INT'L" to 8, "ARPT" to 3, "APRT" to 3, "MUNI" to 5, "RGNL" to 4)
+    private val growth = mapOf("INTL" to 9, "INT'L" to 8, "ARPT" to 3, "APRT" to 3, "MUNI" to 5, "RGNL" to 4, "CNTY" to 2, "FLD" to 2, "MEM" to 5, "ISL" to 3, "EXEC" to 5)
 
     @Test
     fun shortFormsBecomeWords() {
@@ -30,6 +30,9 @@ class StationNamesTest {
             "Fort Campbell Arpt(AAF)" to "Fort Campbell Airport(AAF)",
             "Aberdeen Rgnl Arpt" to "Aberdeen Regional Airport",
             "Ames Muni Arpt" to "Ames Municipal Airport",
+            "Houghton Cnty Mem" to "Houghton County Memorial",
+            "La Pointe/Madeline Isl Arpt" to "La Pointe/Madeline Island Airport",
+            "Lackland AFB/Kelly Fld" to "Lackland AFB/Kelly Field",
             "Andrews AFB" to "Andrews AFB",
             "Munising Lakeshore" to "Munising Lakeshore",
             "Tampa/MacDill AFB" to "Tampa/MacDill AFB"
@@ -71,7 +74,7 @@ class StationNamesTest {
             val written = names.written(name)
             val more = Regex("[\\p{L}']+").findAll(name).sumOf { growth[it.value.uppercase()] ?: 0 }
             assertEquals("$name: $written", name.length + more, written.length)
-            assertTrue(written, Regex("\\b(Intl|Arpt|Muni|Rgnl|INTL|MUNI|APRT)\\b").find(written) == null)
+            assertTrue(written, Regex("\\b(Intl|Arpt|Muni|Rgnl|Cnty|Fld|Mem|Isl|Exec|INTL|MUNI|APRT)\\b").find(written) == null)
         }
     }
 

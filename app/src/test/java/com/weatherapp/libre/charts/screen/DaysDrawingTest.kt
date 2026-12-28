@@ -1,0 +1,168 @@
+// Tests what the days chart and the calendar are drawn from: the places of numbers and names, the weeks of a month, and the colours.
+package com.weatherapp.libre.charts.screen
+
+import androidx.core.graphics.ColorUtils
+import com.weatherapp.libre.CurrentWeatherLookTest.Companion.THEMES
+import com.weatherapp.libre.UnitSystem
+import com.weatherapp.libre.charts.DayValues
+import com.weatherapp.libre.charts.HourValues
+import com.weatherapp.libre.charts.NormalDay
+import com.weatherapp.libre.charts.RecordDay
+import com.weatherapp.libre.charts.berlin
+import com.weatherapp.theme.BoutiqueThemeEngine
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.DayOfWeek
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+import kotlin.math.sin
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34], qualifiers = PHONE)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class DaysDrawingTest {
+
+    private val app = RuntimeEnvironment.getApplication()
+    private val today = LocalDate.of(2026, 12, 27)
+
+    @After
+    fun tearDown() = RuntimeEnvironment.setFontScale(1f)
+
+    /** 23 days that go up and down, with records so near that a number often meets their lines. */
+    private fun days(origin: (LocalDate) -> Origin = { if (it < today) Origin.MEASURED else Origin.FORECAST }) = (0L until 23L).map { i ->
+        val date = today.minusDays(7).plusDays(i)
+        val high = -3 + 6 * sin(i * 0.9)
+        val normal = NormalDay(meanMax = -9.0, meanMin = -19.0, meanPrecipitationMm = null, warmest = 5.0, warmestYear = 1999, coldest = -35.0, coldestYear = 1996)
+        ChartDay(date, DayValues(date, high, high - 9), origin(date), null, normal, RecordDay(high + 3, 1999, high - 14, 1996), isRangeOfStations = true)
+    }
+
+    private fun plot(width: Int, height: Int): Pair<DaysPlot, Float> {
+        val painter = DaysPainter(app.resources)
+        val words = ChartWords(app, UnitSystem.METRIC, berlin.zone, today)
+        val area = painter.area(width, height, words, Measure.TEMPERATURE, 23)
+        return DaysPlot(DaysTable(today, days()), Measure.TEMPERATURE, words, area, painter.small, painter.strong) to painter.strong.textSize
+    }
+
+    @Test
+    fun noTwoNumbersOrNamesTouchAndAllAreInside() {
+        for ((letters, width) in listOf(1f to 1782, 1.3f to 1782, 2f to 1782, 2f to 1280, 1f to 1280)) {
+            RuntimeEnvironment.setFontScale(letters)
+            val (plot, size) = plot(width, maxOf(600, DaysPainter(app.resources).leastHeight))
+            val numbers = plot.values.map { it.text }
+            assertTrue("${numbers.size}", numbers.size >= 14)
+            for ((i, a) in numbers.withIndex()) {
+                assertTrue("${a.text} at ${a.y} of ${plot.area.top} to ${plot.area.bottom}", a.y - size * 0.75f >= plot.area.top - size * 0.5f && a.y <= plot.area.bottom + size * 0.1f)
+                for (b in numbers.drop(i + 1)) assertTrue("${a.text} and ${b.text}, $letters", abs(a.x - b.x) >= (a.width + b.width) / 2 || abs(a.y - b.y) >= size * 0.75f)
+            }
+            for (names in listOf(plot.dayNames, plot.dayNumbers)) for ((i, a) in names.withIndex()) for (b in names.drop(i + 1)) {
+                assertTrue("${a.text} and ${b.text}, $letters", abs(a.x - b.x) >= (a.width + b.width) / 2)
+            }
+            assertEquals("Today", plot.dayNames.first().text)
+        }
+    }
+
+    /** The records are 3 degrees over each high and 5 under each low; figures are about three quarters of the letters' size high. */
+    @Test
+    fun noNumberTouchesTheMarkOfARecord() {
+        val (plot, size) = plot(1782, 600)
+        assertEquals(46, plot.values.size)
+        for (number in plot.values.map { it.text }) {
+            val day = (number.x / plot.dayWidth).toInt()
+            for (mark in listOf(plot.warmest[day], plot.coldest[day])) {
+                assertTrue("${number.text} at ${number.y}, the mark at $mark", mark < number.y - size * 0.95f || mark > number.y + size * 0.2f)
+            }
+        }
+    }
+
+    @Test
+    fun theScaleEndsWhereTheValuesDo() {
+        val scale = ValueScale.exactly(-41.5, 8.2, mostLines = 7)
+        assertEquals(listOf(-40.0, -30.0, -20.0, -10.0, 0.0), scale.lines)
+        assertEquals(0f, scale.heightOf(-41.5), 0f)
+        assertEquals(1f, scale.heightOf(8.2), 0f)
+    }
+
+    /** December 2026 begins on a Tuesday; February 2027 on a Monday and has 28 days. */
+    @Test
+    fun theWeeksBeginAsOnThePhone() {
+        fun table(month: YearMonth, first: DayOfWeek) = MonthTable(month, DaysTable.ofForecast(today, (1..month.lengthOfMonth()).map { DayValues(month.atDay(it)) }), first)
+        val sunday = table(YearMonth.of(2026, 12), DayOfWeek.SUNDAY)
+        assertEquals(DayOfWeek.SUNDAY, sunday.weekdays.first())
+        assertEquals(2 to 5, sunday.columnOf(0) to sunday.weeks)
+        assertEquals(null, sunday.indexAt(0, 1))
+        assertEquals(0, sunday.indexAt(0, 2))
+        // The 27th is a Sunday
+        assertEquals(26, sunday.indexAt(4, 0))
+        val monday = table(YearMonth.of(2026, 12), DayOfWeek.MONDAY)
+        assertEquals(1, monday.columnOf(0))
+        assertEquals(6, monday.columnOf(26))
+        assertEquals(4, table(YearMonth.of(2027, 2), DayOfWeek.MONDAY).weeks)
+        // January 2028 begins on a Saturday: 31 days in six weeks
+        assertEquals(6, table(YearMonth.of(2028, 1), DayOfWeek.SUNDAY).weeks)
+    }
+
+    /** High -7 and low -17 are 2 degrees over the normal -9 and -19. */
+    @Test
+    fun onlyAStationsDayAndAForecastAreHeldAgainstTheRangeOfAStation() {
+        val normal = NormalDay(-9.0, -19.0, null, 5.0, 1999, -35.0, 1996)
+        fun day(origin: Origin, isRangeOfStations: Boolean = true) = ChartDay(today, DayValues(today, -7.0, -17.0), origin, null, normal, null, isRangeOfStations).fromNormal
+        assertEquals(2.0, day(Origin.MEASURED)!!, 1e-9)
+        assertEquals(2.0, day(Origin.FORECAST)!!, 1e-9)
+        assertEquals(null, day(Origin.FROM_HOURS))
+        assertEquals(null, day(Origin.OF_MODEL))
+        for (origin in Origin.entries) assertEquals(null, day(origin, isRangeOfStations = false))
+    }
+
+    /** 5 mm more than forecast: with the unit in the text of the app, and no space at which the line could break. */
+    @Test
+    fun aDifferenceKeepsNumberAndUnitTogether() {
+        val time = Instant.parse("2026-12-26T12:00:00Z")
+        fun hour(measured: HourValues, before: HourValues) = ChartHour(time, measured, isMeasured = true, ofModel = null, before = before, forecast = null)
+        fun words(units: UnitSystem) = ChartWords(app, units, berlin.zone, today)
+        val rain = hour(HourValues(time, precipitationMm = 6.27), HourValues(time, precipitationMm = 1.27))
+        assertEquals("5.0\u00A0mm more than forecast", words(UnitSystem.METRIC).about(rain, Measure.PRECIPITATION).last().text)
+        // 0.25 and 0.05 inches
+        val inches = hour(HourValues(time, precipitationMm = 6.35), HourValues(time, precipitationMm = 1.27))
+        assertEquals("0.20\u00A0in more than forecast", words(UnitSystem.US_CUSTOMARY).about(inches, Measure.PRECIPITATION).last().text)
+        val wind = hour(HourValues(time, windKmh = 10.0), HourValues(time, windKmh = 22.0))
+        assertEquals("12\u00A0km/h less wind than forecast", words(UnitSystem.METRIC).about(wind, Measure.WIND).last().text)
+    }
+
+    /** WCAG 2.2: the lines 3 to 1 on the page, on the band and on today's column; the numbers 4.5 to 1, also on every tile of the calendar. */
+    @Test
+    fun everyThemeCanBeRead() {
+        for (theme in THEMES) {
+            val palette = BoutiqueThemeEngine.getThemePalette(theme)
+            val chart = palette.chart
+            for (ground in listOf(palette.background, palette.surfaceCard, chart.normal, chart.day)) {
+                for (line in listOf(chart.high, chart.low)) assertTrue("theme $theme", ColorUtils.calculateContrast(line, ground) >= 3.0)
+                assertTrue("theme $theme: number", ColorUtils.calculateContrast(chart.value, ground) >= 4.5)
+            }
+            for (fromNormal in listOf(null, -20.0, -9.0, -6.0, -3.0, -1.0, 0.0, 1.0, 3.0, 6.0, 9.0, 20.0)) {
+                assertTrue("theme $theme: $fromNormal", ColorUtils.calculateContrast(chart.value, MonthPlot.tileColour(chart, fromNormal)) >= 4.5)
+            }
+        }
+    }
+
+    @Test
+    fun costOfAPicture() {
+        val painter = DaysPainter(app.resources)
+        val palette = BoutiqueThemeEngine.getThemePalette(THEMES.first())
+        painter.setColours(palette.chart, palette.background)
+        val (plot, _) = plot(1782, 600)
+        val canvas = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(1782, 600, android.graphics.Bitmap.Config.ARGB_8888))
+        val start = System.nanoTime()
+        repeat(100) { painter.draw(canvas, plot, picked = 3) }
+        println("A picture of the days: ${ChronoUnit.MICROS.between(Instant.EPOCH, Instant.EPOCH.plusNanos((System.nanoTime() - start) / 100))} microseconds")
+    }
+}

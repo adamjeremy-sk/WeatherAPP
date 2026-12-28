@@ -40,6 +40,26 @@ class HourlyChartsEntryTest {
     }
 
     @Test
+    fun theSevenDaysHaveTheirOwnSmallChart() {
+        screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.0)
+        // This section is open when the app starts
+        screen.open()
+        val days = screen.main.findViewById<View>(R.id.cardDaysChart)
+        assertEquals(View.VISIBLE, days.visibility)
+        assertTrue("${days.height}", days.height > 0 && days.isShown)
+        // Seven days of the made-up forecast: highs of 20 to 26 degrees, lows of 0 to 6
+        assertEquals("Chart of the coming days, from 0°C to 26°C", screen.main.findViewById<View>(R.id.chartDaysSmall).contentDescription)
+        val asked = screen.network.hosts.size
+        for (id in listOf(R.id.chartDaysSmall, R.id.btnDaysCharts)) {
+            screen.main.findViewById<View>(id).performClick()
+            val started = shadowOf(screen.main).nextStartedActivity
+            assertEquals(ChartsActivity::class.java.name, started.component!!.className)
+            assertTrue("It opens the days", started.extras!!.getBoolean("shows_days"))
+        }
+        assertEquals("No request for the small chart", asked, screen.network.hosts.size)
+    }
+
+    @Test
     fun withoutAForecastThereIsNoWayIn() {
         screen.open()
         screen.tap(InlineSubTab.HOURLY)

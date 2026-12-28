@@ -7,9 +7,9 @@ import kotlin.math.log10
 import kotlin.math.pow
 
 /** Values are in the unit that the user has chosen. */
-class ValueScale(val low: Double, val high: Double, val step: Double) {
+class ValueScale(val low: Double, val high: Double, val step: Double, private val firstLine: Double = low) {
 
-    val lines: List<Double> = generateSequence(0) { it + 1 }.map { low + it * step }.takeWhile { it <= high + step / 100 }.toList()
+    val lines: List<Double> = generateSequence(0) { it + 1 }.map { firstLine + it * step }.takeWhile { it <= high + step / 100 }.toList()
 
     /** 0 at the foot of the chart to 1 at its top. */
     fun heightOf(value: Double): Float = ((value - low) / (high - low)).toFloat()
@@ -28,6 +28,12 @@ class ValueScale(val low: Double, val high: Double, val step: Double) {
             val step = roundStep((highest - lowest) / MOST_LINES)
             val low = floor(lowest / step) * step
             return ValueScale(low, ceil(highest / step) * step, step)
+        }
+
+        /** From [low] to [high] exactly, with lines at the round values between them, [mostLines] or a few more. */
+        fun exactly(low: Double, high: Double, mostLines: Int): ValueScale {
+            val step = roundStep((high - low) / mostLines)
+            return ValueScale(low, high, step, firstLine = ceil(low / step) * step)
         }
 
         private fun roundStep(least: Double): Double {

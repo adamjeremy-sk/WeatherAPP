@@ -1,26 +1,20 @@
-// Draws the charts screen to look at, from recorded answers. Runs only when SCREEN_PICTURES names a folder and CHART_RECORDINGS that of the recordings.
+// Draws the hours of the charts screen and the ways into it, to look at. Runs only where ChartsPictures has its folders.
 package com.weatherapp.libre.charts.screen
 
-import android.graphics.Bitmap
-import android.graphics.Canvas
-import android.view.View
 import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainScreenHarness
 import com.weatherapp.libre.R
 import com.weatherapp.libre.charts.ChartPlace
-import com.weatherapp.libre.charts.FakeServices
 import com.weatherapp.libre.charts.berlin
 import com.weatherapp.libre.charts.bismarck
 import com.weatherapp.libre.charts.lhasa
 import com.weatherapp.libre.charts.regina
 import com.weatherapp.libre.edmonton
 import com.weatherapp.libre.edmontonZone
-import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
 import com.weatherapp.libre.minutesAgo
 import com.weatherapp.libre.storeForecast
 import org.junit.After
-import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -29,62 +23,30 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowSettings
-import java.io.File
 import java.time.Duration
-import java.time.ZoneId
 import java.time.ZonedDateTime
-
-private val sydneyPlace = ChartPlace(-33.8688, 151.2093, "AU", 6.0, ZoneId.of("Australia/Sydney"))
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = PHONE)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChartsPictureTest {
 
-    private val folder = System.getenv("SCREEN_PICTURES")?.let(::File)
-    private val recordings = System.getenv("CHART_RECORDINGS")?.let(::File)
-    private val app = RuntimeEnvironment.getApplication()
-    private val services = FakeServices()
-    private var screen: ChartsScreen? = null
+    private lateinit var pictures: ChartsPictures
+    private val services get() = pictures.services
+    private val screen get() = pictures.screen
 
     @Before
     fun setUp() {
-        assumeTrue("SCREEN_PICTURES or CHART_RECORDINGS is not set", folder != null && recordings != null)
-        initializeWorkManagerWithoutWidgetSync(app)
-        ShadowSettings.set24HourTimeFormat(false)
-        services.instead = ::recorded
-        services.broken["api.open-meteo.com/v1/forecast?latitude=-33"] = 0
-        services.broken["previous-runs-api.open-meteo.com/v1/forecast?latitude=-33"] = 0
+        pictures = ChartsPictures()
     }
 
     @After
     fun tearDown() {
-        screen?.close()
-        RuntimeEnvironment.setFontScale(1f)
+        if (::pictures.isInitialized) pictures.close()
     }
 
-    /** Bismarck's and Berlin's own answers. Lhasa, for which none is recorded, has the numbers of Regina. */
-    private fun recorded(url: String): String? {
-        val city = if ("latitude=46.81" in url) "bismarck" else if ("latitude=52.52" in url) "berlin" else return null
-        return when {
-            "previous-runs" in url -> File(recordings, "prev_${city}_${url.substringAfter("models=").substringBefore('&')}.json").readText()
-            "api.open-meteo.com/v1/forecast" in url && "archive" !in url -> File(recordings, "past_$city.json").readText()
-            else -> null
-        }
-    }
-
-    private fun open(place: ChartPlace, name: String, theme: Int = LocationPreferences.THEME_DARK): ChartsScreen {
-        screen?.close()
-        val new = ChartsScreen(services).also { screen = it }
-        new.preferences.saveThemeMode(theme)
-        return new.open(place, name)
-    }
-
-    private fun save(name: String, root: View = screen!!.activity.window.decorView) {
-        val picture = Bitmap.createBitmap(root.width, root.height, Bitmap.Config.ARGB_8888)
-        root.draw(Canvas(picture))
-        File(folder, "$name.png").outputStream().use { picture.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    }
+    private fun open(place: ChartPlace, name: String, theme: Int = LocationPreferences.THEME_DARK) = pictures.open(place, name, theme)
+    private fun save(name: String) = pictures.save(name)
 
     private fun saveMeasures(name: String) {
         for ((measure, button) in listOf("temperature" to R.id.btnTemperature, "rain" to R.id.btnRain, "wind" to R.id.btnWind)) {
@@ -221,7 +183,14 @@ class ChartsPictureTest {
                 main.idle()
                 Thread.sleep(20)
             }
-            save("way-in-$name", main.main.binding.root)
+            pictures.save("way-in-$name", main.main.binding.root)
+            main.tap(InlineSubTab.HOURLY)
+            main.tap(InlineSubTab.SEVEN_DAY)
+            repeat(10) {
+                main.idle()
+                Thread.sleep(20)
+            }
+            pictures.save("way-in-days-$name", main.main.binding.root)
             main.close()
         }
     }
@@ -233,5 +202,3 @@ class ChartsPictureTest {
         save("hours-640x360")
     }
 }
-
-const val PHONE = "en-w891dp-h411dp-land-xhdpi"
