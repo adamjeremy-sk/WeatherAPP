@@ -4,11 +4,11 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-27 17:10. **Milestone R7: more goes into 0.11.0.** |
+| Updated | 2026-12-27 20:22. **Milestone R7: more goes into 0.11.0.** |
 | App version | **0.11.0 (VC34)** is on `main` since 2026-12-27, website and privacy policy live. On Google Play: 0.10.1 (VC33). 0.11.0 was NOT uploaded; Adam waits for R7 and keeps the number 0.11.0 (VC34). |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
-| Tests | 2,106 on `main` (e2d6c44, 2026-12-27), 0 failures, 31 skipped (pictures and measurements). |
-| In work | R7: R7.8 the globe in `copies/r7.8`, R7.9 the charts' data in `copies/r7.9`; then their screens, R7.10, R7.7. Prompts: `docs/milestones/R7.*-prompt.md`. R8 (0.12.0) is research only. |
+| Tests | 2,228 on `main` (3b1e779, 2026-12-27), 0 failures, 34 skipped (pictures and measurements). |
+| In work | R7: on `main` are the globe as front page (R7.8 step 1), the charts' data, R7.10 and the icon. In `copies/r7.8c`: "Play the day", then tablets (R7.13); in `copies/r7.9c`: the charts' screens. Then R7.12, R7.7. Prompts: `docs/milestones/R7.*-prompt.md`. R8 (0.12.0) is research only. |
 | Next action | (1) Finish R7. (2) Texts, website and new screenshots to Adam; publish only after his yes. (3) Adam: signed build, phone checks (last table of `docs/milestones/for-adam.md`), upload, Data safety note. |
 | Awaiting Adam | The upload and the phone checks. Open, none blocks: the last section of `docs/milestones/for-adam.md` (Open-Meteo's terms for a paid app, F-Droid, Data safety form). |
 | Never on `main` before the release | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
