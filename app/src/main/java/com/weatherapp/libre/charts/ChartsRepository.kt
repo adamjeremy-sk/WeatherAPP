@@ -1,4 +1,17 @@
 // What the charts screen asks for, part by part. Nothing here runs in the background or for a widget.
+//
+// Each request is given up after 90 s; a call that makes several can take that long for each. Requests to Open-Meteo go
+// one at a time, so one can also wait for another call's. What is stored comes without a request, as follows.
+//
+//   model           one request. From the store for an hour.
+//   happened        seconds: airport readings, 3 days a request, and in Canada or the U.S. the station's days; where one
+//                   station has nothing the next, 3 at most. Settled days from the store, the others for an hour.
+//   forecastBefore  one request. Days that have passed are asked once, today again after an hour.
+//   scores          the longest of the everyday calls: 30 days of readings, then four requests one after another.
+//   normalRange     MINUTES the first time (three requests 70 s apart; a U.S. station: one). Then from the store for good.
+//   records         one request, or one a station tried. From the store for 30 days.
+//   month           seconds. A finished month is from the store once its last days have settled (48 h); the running one
+//                   is asked again after an hour.
 package com.weatherapp.libre.charts
 
 import android.content.Context
@@ -15,6 +28,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.MonthDay
+import java.time.YearMonth
 import java.util.concurrent.TimeUnit
 
 private const val PAST_DAYS = 7L
@@ -40,6 +54,7 @@ class ChartsRepository(
     private val readings = Readings(cache, store, source, { stations }, now)
     private val normalRanges = NormalRangeLoader(store, source, { stations }, now, pause)
     private val recordBooks = RecordBooks(store, source, { stations }, now)
+    private val months = MonthBooks(cache, store, source, { stations }, now)
 
     /** The coming days of [model] and its own values for the days that have passed. Asked again after an hour. */
     suspend fun model(place: ChartPlace, model: ForecastModel): ChartPart<ModelSeries> = part {
@@ -127,6 +142,14 @@ class ChartsRepository(
         normalRanges.load(place)?.let { ChartPart.Loaded(it) } ?: ChartPart.NotAvailable
     }
 
+    /**
+     * The finished days of [month], the running month or one of the 12 before. In Canada the climate station's, in the
+     * United States the climate centers', else those of [model], which go back 92 days.
+     */
+    suspend fun month(place: ChartPlace, month: YearMonth, model: ForecastModel): ChartPart<MonthValues> = part {
+        months.load(place, month, model)?.let { ChartPart.Loaded(it) } ?: ChartPart.NotAvailable
+    }
+
     /** The records of [dates]: official ones where they fit, else the extremes of the stored normal range. */
     suspend fun records(place: ChartPlace, dates: List<LocalDate>): ChartPart<Records> = part {
         val wanted = dates.map { MonthDay.from(it) }.toSet()
@@ -134,7 +157,7 @@ class ChartsRepository(
         val range = normalRanges.stored(place) ?: return@part ChartPart.NotAvailable
         val days = range.days.filterKeys { it in wanted }
             .mapValues { (_, n) -> RecordDay(n.warmest, n.warmestYear, n.coldest, n.coldestYear) }
-        ChartPart.Loaded(Records(RecordSource.ThirtyYears, days))
+        ChartPart.Loaded(Records(RecordSource.ThirtyYears(range.areExtremesMoved), days))
     }
 
     private suspend fun series(place: ChartPlace, chosen: ForecastModel): ModelSeries {

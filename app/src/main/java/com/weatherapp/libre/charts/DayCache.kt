@@ -22,13 +22,14 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
      * The readings of [dates], those that are there. [fetch] gets the dates that have to be asked for: those never
      * received, and, an hour after the last time, those received before they were [settledAfter] past their end; null
      * means that they never settle. A date that [fetch] leaves out keeps what it had, or is kept as having nothing. What [fetch] throws
-     * is thrown here, and nothing changes.
+     * is thrown here, and nothing changes. Days older than [daysKept] are dropped from the file; with null none are.
      */
     suspend fun days(
         name: String,
         zone: ZoneId,
         dates: List<LocalDate>,
         settledAfter: Duration?,
+        daysKept: Long? = DAYS_KEPT,
         fetch: suspend (List<LocalDate>) -> Map<LocalDate, DayReadings>
     ): Map<LocalDate, DayReadings> = locks.getOrPut(name) { Mutex() }.withLock {
         val pieces = decode(store.read(name)).toMutableMap()
@@ -45,8 +46,8 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
                 // What the service no longer keeps does not take away what was received before.
                 pieces[date] = DayPiece(moment, received[date] ?: pieces[date]?.readings ?: DayReadings())
             }
-            val oldest = moment.atZone(zone).toLocalDate().minusDays(DAYS_KEPT)
-            store.write(name, encode(pieces.filterKeys { it >= oldest }))
+            val oldest = daysKept?.let { moment.atZone(zone).toLocalDate().minusDays(it) }
+            store.write(name, encode(pieces.filterKeys { oldest == null || it >= oldest }))
         }
         dates.mapNotNull { date -> pieces[date]?.let { date to it.readings } }.toMap()
     }

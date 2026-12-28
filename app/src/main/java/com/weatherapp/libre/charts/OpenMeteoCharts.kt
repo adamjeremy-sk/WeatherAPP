@@ -13,11 +13,19 @@ internal object OpenMeteoCharts {
 
     private fun place(latitude: Double, longitude: Double) = "latitude=$latitude&longitude=$longitude&timezone=auto"
 
+    private const val DAILY =
+        "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max"
+
+    /** The model's own days of the past alone, for a month. */
+    fun pastDaysUrl(latitude: Double, longitude: Double, model: ForecastModel, pastDays: Long): String =
+        "https://api.open-meteo.com/v1/forecast?${place(latitude, longitude)}$DAILY" +
+            "&past_days=$pastDays&forecast_days=1&models=${model.openMeteoKey}"
+
     fun modelUrl(latitude: Double, longitude: Double, model: ForecastModel): String =
         "https://api.open-meteo.com/v1/forecast?${place(latitude, longitude)}" +
             "&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,rain,snowfall," +
             "wind_speed_10m,wind_gusts_10m,wind_direction_10m,weather_code,is_day" +
-            "&daily=temperature_2m_max,temperature_2m_min,precipitation_sum,snowfall_sum,wind_speed_10m_max,wind_gusts_10m_max" +
+            DAILY +
             "&past_days=7&forecast_days=16&models=${model.openMeteoKey}"
 
     fun previousUrl(latitude: Double, longitude: Double, model: ForecastModel, pastDays: Long): String =
@@ -47,8 +55,13 @@ internal object OpenMeteoCharts {
                 windDirection = values.number("wind_direction_10m", i)
             )
         }.groupBy { it.time.atZone(zone).toLocalDate() }
+        val days = days(answer)
+        return (hours.keys + days.keys).associateWith { DayReadings(hours[it].orEmpty(), days[it]) }
+    }
+
+    fun days(answer: JsonObject): Map<LocalDate, DayValues> {
         val daily = answer.getAsJsonObject("daily")
-        val days = daily.getAsJsonArray("time").mapIndexed { i, time ->
+        return daily.getAsJsonArray("time").mapIndexed { i, time ->
             val date = LocalDate.parse(time.asString)
             fun number(name: String) = daily.getAsJsonArray(name).numberAt(i)
             date to DayValues(
@@ -61,7 +74,6 @@ internal object OpenMeteoCharts {
                 gustMaxKmh = number("wind_gusts_10m_max")
             )
         }.toMap()
-        return (hours.keys + days.keys).associateWith { DayReadings(hours[it].orEmpty(), days[it]) }
     }
 
     /** What was forecast the day before, by the date at [zone]; hours without a value are left out. */

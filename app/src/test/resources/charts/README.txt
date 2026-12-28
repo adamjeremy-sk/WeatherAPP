@@ -13,6 +13,8 @@ model_regina.json
 seamless_regina.json.gz, seamless_berlin.json.gz  (the Regina recording has no precipitation)
     https://archive-api.open-meteo.com/v1/archive?latitude=50.45&longitude=-104.62&timezone=auto&start_date=1996-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min&models=era5_seamless
     https://archive-api.open-meteo.com/v1/archive?latitude=52.52&longitude=13.41&timezone=auto&start_date=1996-01-01&end_date=2025-12-31&daily=temperature_2m_max,temperature_2m_min,precipitation_sum&models=era5_seamless
+archive_monthly_regina_1981_2010.json  (for a check only: the monthly means that cut.py makes of this answer)
+    https://archive-api.open-meteo.com/v1/archive?latitude=50.45&longitude=-104.62&timezone=auto&start_date=1981-01-01&end_date=2010-12-31&daily=temperature_2m_max,temperature_2m_min&models=era5_seamless
 eccc_history_regina.json.gz
     https://api.weather.gc.ca/collections/climate-daily/items?f=json&limit=10000&CLIMATE_IDENTIFIER=4016566&datetime=<from>/<to>&properties=LOCAL_DATE,MAX_TEMPERATURE,MIN_TEMPERATURE&skipGeometry=true
 eccc_normals_4016560.json  (official normals of 1981 to 2010, mean daily maximum and minimum, for a check only)

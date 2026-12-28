@@ -42,7 +42,12 @@ internal object EcccCharts {
             )
         }.filter { (_, h) -> h.temperature != null || h.precipitationMm != null || h.windKmh != null }
             .groupBy({ it.first }, { it.second })
-        val days = properties(daily).map { p ->
+        val days = days(daily)
+        return (hours.keys + days.keys).associateWith { DayReadings(hours[it].orEmpty().sortedBy { h -> h.time }, days[it]) }
+    }
+
+    fun days(daily: JsonObject): Map<LocalDate, DayValues> =
+        properties(daily).map { p ->
             DayValues(
                 date = localDate(p),
                 temperatureMax = p.number("MAX_TEMPERATURE"),
@@ -53,8 +58,6 @@ internal object EcccCharts {
                 gustMaxKmh = p.number("SPEED_MAX_GUST")
             )
         }.filter { it != DayValues(it.date) }.associateBy { it.date }
-        return (hours.keys + days.keys).associateWith { DayReadings(hours[it].orEmpty().sortedBy { h -> h.time }, days[it]) }
-    }
 
     fun records(answer: JsonObject): Map<MonthDay, RecordDay> = properties(answer).associate { p ->
         MonthDay.of(p.get("LOCAL_MONTH").asInt, p.get("LOCAL_DAY").asInt) to RecordDay(

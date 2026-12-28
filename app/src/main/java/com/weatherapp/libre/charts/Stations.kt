@@ -61,13 +61,23 @@ class Stations(private val all: List<Station>) {
     companion object {
         const val ASSET = "charts/stations.tsv"
 
+        private val LATITUDES = -90.0..90.0
+        private val LONGITUDES = -180.0..180.0
+
+        /** Lower than the lowest and higher than the highest airport; 9999 is a source's mark for "not known". */
+        private val ELEVATIONS = -500..9000
+
+        /** A row with a position or height outside the ranges is left out: it would answer for a place it is not at. */
         fun parse(text: String): Stations = Stations(
-            text.lineSequence().filter { it.isNotEmpty() }.map { line ->
+            text.lineSequence().filter { it.isNotEmpty() }.mapNotNull { line ->
                 val cells = line.split('\t')
-                Station(
+                val station = Station(
                     StationKind.valueOf(cells[0]), cells[1], cells[2].toDouble(), cells[3].toDouble(),
                     cells[4].toIntOrNull(), cells[5], cells.getOrElse(6) { "" }
                 )
+                station.takeIf {
+                    it.latitude in LATITUDES && it.longitude in LONGITUDES && (it.elevation == null || it.elevation in ELEVATIONS)
+                }
             }.toList()
         )
 

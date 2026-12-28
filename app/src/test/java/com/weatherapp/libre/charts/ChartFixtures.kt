@@ -43,7 +43,7 @@ class FakeServices {
     val pauses: MutableList<Duration> = Collections.synchronizedList(mutableListOf<Duration>())
     val asked: MutableList<String> = Collections.synchronizedList(mutableListOf<String>())
 
-    /** The airports that report, and the recording each sends. Every other one sends nothing. */
+    /** The airports that report, and the recording each sends. To every other one the answer is 204 without a body. */
     val airports: MutableMap<String, String> = listOf("CYQR", "EDDB", "KBIS", "YSSY").associateWith { it }.toMutableMap()
 
     /** How often each recorded reading is sent: an airport that reports very often fills an answer. */
@@ -67,7 +67,7 @@ class FakeServices {
             val status = broken.entries.firstOrNull { it.key in url }?.value
             if (status == 0) throw IOException("no network")
             Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).message("")
-                .code(status ?: 200)
+                .code(status ?: if (isUnknownAirport(url)) 204 else 200)
                 .body((if (status == null) answer(url) else "").toResponseBody("application/json".toMediaType()))
                 .build()
         }
@@ -94,6 +94,9 @@ class FakeServices {
             archive(url, url.substringAfter("start_date=").take(4), url.substringAfter("end_date=").take(4))
         else -> fixture("model_regina.json")
     }
+
+    private fun isUnknownAirport(url: String) =
+        "aviationweather.gov" in url && url.substringAfter("ids=").substringBefore('&') !in airports
 
     /** As the service does it: the readings of the hours before the end, newest first, so many at most. */
     private fun airport(url: String): String {

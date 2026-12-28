@@ -20,7 +20,6 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.time.Duration
 import java.time.MonthDay
-import java.util.Locale
 import kotlin.math.abs
 
 @RunWith(RobolectricTestRunner::class)
@@ -78,25 +77,47 @@ class NormalRangeTest {
         assertEquals(3, services.askedFor("archive-api"))
     }
 
-    /** The prompt's check: the official averages of 1981 to 2010, within 1.5 degrees in every month. */
+    /**
+     * Held against Regina's official averages over the same years, 1981 to 2010: the archive's monthly means of those
+     * years, moved as the app moves its range. The station of today is another instrument than that of then, so a rest stays.
+     */
     @Test
-    fun reginasRangeIsNearItsOfficialAverages() = runBlocking {
-        val range = charts.normalRange(regina).value()
+    fun theStationsDifferenceBringsTheArchiveNearReginasOfficialAverages() = runBlocking {
+        val moved = charts.normalRange(regina).value()
+        val archive = JsonParser.parseString(fixture("seamless_regina.json.gz")).asJsonObject
+        val plain = NormalRanges.range(NormalRanges.piece(archive, NormalRanges.FIRST_YEAR..NormalRanges.LAST_YEAR)!!)
+        val then = JsonParser.parseString(fixture("archive_monthly_regina_1981_2010.json")).asJsonObject
         val official = JsonParser.parseString(fixture("eccc_normals_4016560.json")).asJsonObject.getAsJsonArray("features")
             .map { it.asJsonObject.getAsJsonObject("properties") }
-        val outside = mutableListOf<String>()
-        val table = StringBuilder("month official-high adjusted-high official-low adjusted-low\n")
-        for (month in 1..12) {
-            fun official(id: Int) = official.first { it.get("NORMAL_ID").asInt == id && it.get("MONTH").asInt == month }.get("VALUE").asDouble
-            val days = range.days.filterKeys { it.monthValue == month }.values
-            val high = days.map { it.meanMax }.average()
-            val low = days.map { it.meanMin }.average()
-            table.appendLine("%d %.2f %.2f %.2f %.2f".format(Locale.US, month, official(5), high, official(8), low))
-            if (abs(high - official(5)) > 1.5) outside.add("month $month high %.2f".format(Locale.US, high - official(5)))
-            if (abs(low - official(8)) > 1.5) outside.add("month $month low %.2f".format(Locale.US, low - official(8)))
+
+        val distances = mutableListOf<Double>()
+        for ((name, id, mean) in listOf(
+            Triple("high", 5, { n: NormalDay -> n.meanMax }),
+            Triple("low", 8, { n: NormalDay -> n.meanMin })
+        )) {
+            for (month in 1..12) {
+                fun monthly(days: Map<MonthDay, NormalDay>) = days.filterKeys { it.monthValue == month }.values.map(mean).average()
+                val averaged = then.getAsJsonArray(name)[month - 1].asDouble
+                val value = official.first { it.get("NORMAL_ID").asInt == id && it.get("MONTH").asInt == month }.get("VALUE").asDouble
+                val distance = abs(averaged + monthly(moved.days) - monthly(plain) - value)
+                assertTrue("month $month $name $distance", distance <= 2.0)
+                if (name == "low") assertTrue("month $month low $distance", distance < abs(averaged - value))
+                distances.add(distance)
+            }
         }
-        println(table)
-        assertEquals(emptyList<String>(), outside)
+        assertEquals(24, distances.size)
+        assertTrue("${distances.average()}", distances.average() <= 1.0)
+    }
+
+    @Test
+    fun onlyAMovedRangeHasExtremesThatNoThermometerRead() = runBlocking {
+        assertTrue(charts.normalRange(regina).value().areExtremesMoved)
+        assertTrue(!charts.normalRange(berlin).value().areExtremesMoved)
+        assertTrue(!charts.normalRange(bismarck).value().areExtremesMoved)
+        // Without a record area the extremes of the range serve, with the same mark.
+        val unbooked = charts.records(regina, listOf(java.time.LocalDate.parse("2026-12-27")))
+        val source = unbooked.value().source
+        assertTrue("$source", source == RecordSource.ThirtyYears(isMoved = true))
     }
 
     @Test

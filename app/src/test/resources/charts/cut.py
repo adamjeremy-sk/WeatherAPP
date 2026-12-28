@@ -58,6 +58,19 @@ save_small("eccc_history_regina.json", json.dumps({"features": history}, separat
 normals = features("eccc_normals_4016560.json", ["NORMAL_ID", "MONTH", "VALUE"], lambda p: p["NORMAL_ID"] in (5, 8))
 save("eccc_normals_4016560.json", normals)
 
+# For the check of the normal range: the archive over the years of the official normals, as monthly means only.
+daily = load("seamless_regina_1981_2010.json")["daily"]
+
+
+def monthly(name):
+    of_month = [[v for d, v in zip(daily["time"], daily[name]) if int(d[5:7]) == month and v is not None]
+                for month in range(1, 13)]
+    return [round(sum(values) / len(values), 6) for values in of_month]
+
+
+save("archive_monthly_regina_1981_2010.json",
+     {"high": monthly("temperature_2m_max"), "low": monthly("temperature_2m_min")})
+
 for airport in ["CYQR", "EDDB", "KBIS", "YSSY"]:
     readings = json.loads(whole(f"air/metar_{airport}.json"))
     fields = ["obsTime", "metarType", "temp", "wdir", "wspd", "wgst", "visib", "precip", "rawOb"]

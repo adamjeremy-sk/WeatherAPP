@@ -54,6 +54,16 @@ class StationsTest {
     }
 
     @Test
+    fun aRowWithAPositionOrHeightOutsideTheRangesIsLeftOut() {
+        val list = Stations.parse(
+            "A\tsouth\t-99.99\t0\t10\tsouth\tCN\nA\teast\t0\t180.5\t10\teast\tCN\n" +
+                "A\thigh\t0\t0\t9999\thigh\tCN\nA\tgood\t0\t0\t10\tgood\tCN"
+        )
+        assertEquals(listOf("good"), list.fitting(StationKind.A, 0.0, 0.0, null).map { it.station.name })
+        assertEquals(emptyList<String>(), list.fitting(StationKind.A, -99.99, 0.0, null).map { it.station.name })
+    }
+
+    @Test
     fun theLimitsAre50KilometresAnd300Metres() {
         // One degree of latitude is 111.19 km on the sphere used here.
         val list = Stations.parse("C\ta\t50.449\t0\t400\tnear\t\nC\tb\t50.450\t0\t400\tfar\t\nC\tc\t50\t0\t401\thigh\t\nC\td\t50\t0\t\tunknown\t")

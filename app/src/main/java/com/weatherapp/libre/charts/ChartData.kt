@@ -8,6 +8,7 @@ import com.weatherapp.libre.placeZone
 import java.time.Instant
 import java.time.LocalDate
 import java.time.MonthDay
+import java.time.YearMonth
 import java.time.ZoneId
 
 /** A place as the charts see it. [elevation] and [zone] come from the forecast that the app holds for it. */
@@ -82,6 +83,9 @@ data class Happened(
     val climateDates: Set<LocalDate> = emptySet()
 )
 
+/** The finished days of a month, those that are there, oldest first. [source] is null when there are none. */
+data class MonthValues(val month: YearMonth, val days: List<DayValues>, val source: PastSource?)
+
 /** A model's days: 7 that have passed, today and 15 ahead. [model] is the one that was asked, GFS in place of GEFS. */
 data class ModelSeries(val model: ForecastModel, val hours: List<HourValues>, val days: List<DayValues>)
 
@@ -114,7 +118,10 @@ data class NormalDay(
     val coldestYear: Int
 )
 
-data class NormalRange(val days: Map<MonthDay, NormalDay>, val basis: RangeBasis)
+data class NormalRange(val days: Map<MonthDay, NormalDay>, val basis: RangeBasis) {
+    /** The extremes were moved with the range: no thermometer read them, so the screen writes "about". */
+    val areExtremesMoved: Boolean get() = basis is RangeBasis.Adjusted
+}
 
 /** How far the normal range can be held against what happened. The screen has to say it. */
 sealed interface RangeBasis {
@@ -140,8 +147,8 @@ sealed interface RecordSource {
     /** All the years of a U.S. station. */
     data class Station(val name: String, val distanceKm: Double) : RecordSource
 
-    /** No official records: the extremes of the normal range's years, 1996 to 2025. */
-    data object ThirtyYears : RecordSource
+    /** No official records: the extremes of the normal range's years, 1996 to 2025; [isMoved] as in the range. */
+    data class ThirtyYears(val isMoved: Boolean) : RecordSource
 }
 
 data class Records(val source: RecordSource, val days: Map<MonthDay, RecordDay>)

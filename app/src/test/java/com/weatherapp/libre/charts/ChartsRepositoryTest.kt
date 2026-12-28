@@ -108,6 +108,26 @@ class ChartsRepositoryTest {
         assertEquals(3, services.askedFor("climate-hourly"))
     }
 
+    /** As tried live: status 204 and an empty body. */
+    @Test
+    fun anAirportTheServiceDoesNotKnowIsPassedOver() = runBlocking {
+        services.airports.remove("EDDB")
+        val happened = charts.happened(berlin, ForecastModel.GEM).value()
+        assertEquals(PastSource.ModelAnalysis(ForecastModel.GEM), happened.source)
+        assertTrue(services.askedFor("ids=EDDB") > 0)
+    }
+
+    /** As tried live: status 200 and `{"error":"no data available"}`. */
+    @Test
+    fun aStationTheClimateCentersDoNotKnowIsPassedOver() = runBlocking {
+        val denver = ChartPlace(39.7392, -104.9847, "US", 1609.0, bismarck.zone)
+        services.airports["KBKF"] = "KBIS"
+        val happened = charts.happened(denver, ForecastModel.GEM).value()
+        assertEquals(3, services.askedFor("rcc-acis"))
+        assertEquals(PastSource.ModelAnalysis(ForecastModel.GEM), happened.daysSource)
+        assertEquals(ChartPart.NotAvailable, charts.records(denver, listOf(date("2026-12-26"))))
+    }
+
     @Test
     fun aCutAnswerIsAskedForDayByDay() = runBlocking {
         services.reportsEach = 5
@@ -226,7 +246,7 @@ class ChartsRepositoryTest {
         assertEquals(ChartPart.NotAvailable, charts.records(berlin, listOf(day)))
         charts.normalRange(berlin).value()
         val own = charts.records(berlin, listOf(day)).value()
-        assertEquals(RecordSource.ThirtyYears, own.source)
+        assertEquals(RecordSource.ThirtyYears(isMoved = false), own.source)
         val normal = charts.normalRange(berlin).value().days.getValue(MonthDay.from(day))
         assertEquals(RecordDay(normal.warmest, normal.warmestYear, normal.coldest, normal.coldestYear), own.days.getValue(MonthDay.from(day)))
         assertEquals(RangeBasis.Estimate, charts.normalRange(berlin).value().basis)
