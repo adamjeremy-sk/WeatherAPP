@@ -167,6 +167,26 @@ class ChartsPictureTest {
         save("hours-fr-picked")
     }
 
+    /** The longest languages, with usual and the largest letters. */
+    private fun inLanguage(language: String) {
+        ShadowSettings.set24HourTimeFormat(true)
+        for ((size, letters) in listOf("100" to 1f, "200" to 2f)) {
+            RuntimeEnvironment.setFontScale(letters)
+            open(regina, "Regina", LocationPreferences.THEME_LIGHT).awaitAll()
+            saveMeasures("hours-$language-$size")
+            pick(15, 26)
+            save("hours-$language-$size-picked")
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "de-w891dp-h411dp-land-xhdpi")
+    fun inGerman() = inLanguage("de")
+
+    @Test
+    @Config(qualifiers = "ru-w891dp-h411dp-land-xhdpi")
+    fun inRussian() = inLanguage("ru")
+
     @Test
     @Config(qualifiers = "en-w673dp-h841dp-xhdpi")
     fun unfolded() {

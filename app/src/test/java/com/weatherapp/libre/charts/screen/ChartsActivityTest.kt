@@ -252,4 +252,24 @@ class ChartsActivityTest {
     @Test
     @Config(qualifiers = "fr-w673dp-h841dp-xhdpi")
     fun noFrenchTextIsCutOnAnUnfoldedPhone() = checkTexts()
+
+    @Test
+    @Config(qualifiers = "de-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun noGermanTextIsCutOnASmallPhoneWithTheLargestLetters() = checkTexts()
+
+    @Test
+    @Config(qualifiers = "es-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun noSpanishTextIsCutOnASmallPhoneWithTheLargestLetters() = checkTexts()
+
+    @Test
+    @Config(qualifiers = "in-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun noIndonesianTextIsCutOnASmallPhoneWithTheLargestLetters() = checkTexts()
+
+    @Test
+    @Config(qualifiers = "pt-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun noPortugueseTextIsCutOnASmallPhoneWithTheLargestLetters() = checkTexts()
+
+    @Test
+    @Config(qualifiers = "ru-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun noRussianTextIsCutOnASmallPhoneWithTheLargestLetters() = checkTexts()
 }

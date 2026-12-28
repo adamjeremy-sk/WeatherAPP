@@ -566,8 +566,8 @@
     <string name="alert_in_effect_until_further_notice">Berlaku hingga pemberitahuan lebih lanjut</string>
     <string name="alert_label_issued_expires">Diterbitkan: %1$s • Berlaku hingga: %2$s</string>
     <string name="alert_label_issued_no_end">Diterbitkan: %1$s • Berlaku hingga pemberitahuan lebih lanjut</string>
-    <string name="alert_label_issued">Issued: %1$s</string>
-    <string name="alert_label_issued_by">Issued by: %1$s</string>
+    <string name="alert_label_issued">Diterbitkan: %1$s</string>
+    <string name="alert_label_issued_by">Diterbitkan oleh: %1$s</string>
     <string name="alert_in_effect_for">%1$s berlaku untuk %2$s</string>
     <string name="alert_in_effect">%1$s berlaku</string>
     <string name="alert_event_unnamed">Peringatan cuaca</string>
@@ -579,7 +579,7 @@
     <string name="alert_banner_multiple_sources">Beberapa sumber peringatan</string>
     <string name="alert_details_title">Peringatan cuaca aktif</string>
     <string name="cd_dismiss_alert">Tutup: %1$s</string>
-    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
+    <string name="meteoalarm_note_title">Catatan dari MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Merah</string>
@@ -683,4 +683,53 @@
     <string name="cd_fact_moon">fase berikutnya: %1$s, %2$s</string>
     <string name="fact_moon_today">%1$s hari ini, %2$s</string>
     <string name="cd_fact_moon_today">fase berikutnya: %1$s hari ini pukul %2$s</string>
+
+    <!-- The charts screen: a chart of the hours of one place, on its side. -->
+    <string name="charts_open">Grafik</string>
+    <string name="cd_chart_preview">Grafik 48 jam ke depan, dari %1$s hingga %2$s</string>
+    <string name="chart_temperature">Suhu</string>
+    <string name="chart_rain_and_snow">Presipitasi</string>
+    <string name="chart_wind">Angin</string>
+    <string name="chart_now">Sekarang</string>
+    <string name="chart_yesterday">Kemarin</string>
+    <string name="chart_name_and_date">%1$s, %2$s</string>
+    <string name="chart_no_rain">Tidak ada hujan atau salju pada jam-jam ini</string>
+    <string name="chart_rain_not_known">Hujan dan salju pada jam-jam ini tidak diketahui</string>
+    <string name="chart_key_happened">Terukur</string>
+    <string name="chart_key_before">Prakiraan (sebelumnya)</string>
+    <string name="chart_part_forecast">Prakiraan</string>
+    <string name="chart_key_of_model">Jam yang telah lewat menurut model (%1$s)</string>
+    <string name="chart_part_past">Jam yang telah lewat</string>
+    <string name="chart_key_gusts">Embusan</string>
+    <string name="chart_tap_hint">Ketuk grafik untuk melihat jam mana pun.</string>
+    <string name="chart_it_was">Terukur: %1$s</string>
+    <string name="chart_forecast">Prakiraan: %1$s</string>
+    <string name="chart_forecast_before">Prakiraan (sebelumnya): %1$s</string>
+    <string name="chart_model_says">Menurut model: %1$s</string>
+    <string name="chart_chance">Peluang %1$d%%</string>
+    <string name="chart_no_value">Tidak ada nilai untuk jam ini</string>
+    <string name="chart_warmer">%1$s lebih hangat daripada prakiraan</string>
+    <string name="chart_colder">%1$s lebih dingin daripada prakiraan</string>
+    <string name="chart_more_wind">Angin %1$s lebih kencang daripada prakiraan</string>
+    <string name="chart_less_wind">Angin %1$s lebih lemah daripada prakiraan</string>
+    <string name="chart_more_rain">%1$s lebih banyak daripada prakiraan</string>
+    <string name="chart_less_rain">%1$s lebih sedikit daripada prakiraan</string>
+    <string name="chart_as_forecast">Sesuai prakiraan</string>
+    <string name="chart_day_range">%1$s: dari %2$s hingga %3$s</string>
+    <string name="chart_day_up_to">%1$s: hingga %2$s</string>
+    <string name="chart_day_total">%1$s: total %2$s</string>
+    <string name="chart_day_dry">%1$s: tanpa hujan atau salju</string>
+    <string name="chart_station">Diukur di stasiun %1$s, berjarak %2$s.</string>
+    <string name="chart_no_station">Tidak ada stasiun cuaca di dekat sini: jam yang telah lewat berasal dari model %1$s.</string>
+    <string name="chart_rain_not_measured">Stasiun tidak melaporkan semua hujan dan salju: batang yang lebih pucat pada jam yang telah lewat berasal dari model %1$s.</string>
+    <string name="chart_no_record">Tidak ada catatan prakiraan sebelumnya dari %1$s.</string>
+    <string name="chart_data_of">Data: %1$s.</string>
+    <string name="chart_forecast_of">Prakiraan: %1$s, dari %2$s.</string>
+    <string name="source_name_eccc">Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada</string>
+    <string name="chart_loading">Memuat: %1$s</string>
+    <string name="chart_failed">Gagal memuat: %1$s</string>
+    <string name="chart_stored">Belum diperbarui: %1$s; terakhir dimuat: %2$s</string>
+    <string name="chart_try_again">Coba lagi</string>
+    <string name="chart_show_list">Tampilkan sebagai daftar</string>
+    <string name="chart_show_chart">Tampilkan grafik</string>
 </resources>

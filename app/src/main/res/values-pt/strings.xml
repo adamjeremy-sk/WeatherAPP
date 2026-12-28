@@ -149,7 +149,7 @@
     <string name="solunar_minor_periods">Períodos menores: %1$s</string>
 
     <!-- Weather Display Strings -->
-    <string name="label_local_time_in">Hora local em %1$s</string>
+    <string name="label_local_time_in">Hora local: %1$s</string>
     <string name="toast_failed_load_weather">Não foi possível carregar os dados do tempo</string>
     <string name="error_forecast_not_loaded">Não foi possível carregar a previsão. Verifique a conexão e tente novamente.</string>
     <string name="note_waiting_for_forecast">Estes horários aparecem quando a previsão é carregada.</string>
@@ -574,8 +574,8 @@
     <string name="alert_in_effect_until_further_notice">Em vigor até segunda ordem</string>
     <string name="alert_label_issued_expires">Emissão: %1$s • Em vigor até: %2$s</string>
     <string name="alert_label_issued_no_end">Emissão: %1$s • Em vigor até segunda ordem</string>
-    <string name="alert_label_issued">Issued: %1$s</string>
-    <string name="alert_label_issued_by">Issued by: %1$s</string>
+    <string name="alert_label_issued">Emissão: %1$s</string>
+    <string name="alert_label_issued_by">Emitido por: %1$s</string>
     <string name="alert_in_effect_for">%1$s em vigor para %2$s</string>
     <string name="alert_in_effect">%1$s em vigor</string>
     <string name="alert_event_unnamed">Alerta meteorológico</string>
@@ -589,7 +589,7 @@
     <string name="alert_banner_multiple_sources">Várias fontes de alertas</string>
     <string name="alert_details_title">Alertas meteorológicos ativos</string>
     <string name="cd_dismiss_alert">Dispensar: %1$s</string>
-    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
+    <string name="meteoalarm_note_title">Nota do MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Vermelho</string>
@@ -699,4 +699,53 @@
     <string name="cd_fact_moon">próxima fase: %1$s, %2$s</string>
     <string name="fact_moon_today">%1$s hoje, %2$s</string>
     <string name="cd_fact_moon_today">próxima fase: %1$s, hoje, %2$s</string>
+
+    <!-- The charts screen: a chart of the hours of one place, on its side. -->
+    <string name="charts_open">Gráficos</string>
+    <string name="cd_chart_preview">Gráfico das próximas 48 horas, de %1$s a %2$s</string>
+    <string name="chart_temperature">Temperatura</string>
+    <string name="chart_rain_and_snow">Precipitação</string>
+    <string name="chart_wind">Vento</string>
+    <string name="chart_now">Agora</string>
+    <string name="chart_yesterday">Ontem</string>
+    <string name="chart_name_and_date">%1$s, %2$s</string>
+    <string name="chart_no_rain">Sem chuva nem neve nestas horas</string>
+    <string name="chart_rain_not_known">A chuva e a neve destas horas não são conhecidas</string>
+    <string name="chart_key_happened">Medido</string>
+    <string name="chart_key_before">Previsão (anterior)</string>
+    <string name="chart_part_forecast">Previsão</string>
+    <string name="chart_key_of_model">Horas passadas segundo o modelo (%1$s)</string>
+    <string name="chart_part_past">Horas passadas</string>
+    <string name="chart_key_gusts">Rajadas</string>
+    <string name="chart_tap_hint">Toque no gráfico para ver uma hora.</string>
+    <string name="chart_it_was">Medido: %1$s</string>
+    <string name="chart_forecast">Previsão: %1$s</string>
+    <string name="chart_forecast_before">Previsão (anterior): %1$s</string>
+    <string name="chart_model_says">Segundo o modelo: %1$s</string>
+    <string name="chart_chance">Probabilidade: %1$d%%</string>
+    <string name="chart_no_value">Sem valor para esta hora</string>
+    <string name="chart_warmer">%1$s mais quente que o previsto</string>
+    <string name="chart_colder">%1$s mais frio que o previsto</string>
+    <string name="chart_more_wind">Vento %1$s mais forte que o previsto</string>
+    <string name="chart_less_wind">Vento %1$s mais fraco que o previsto</string>
+    <string name="chart_more_rain">%1$s a mais que o previsto</string>
+    <string name="chart_less_rain">%1$s a menos que o previsto</string>
+    <string name="chart_as_forecast">Como previsto</string>
+    <string name="chart_day_range">%1$s: de %2$s a %3$s</string>
+    <string name="chart_day_up_to">%1$s: até %2$s</string>
+    <string name="chart_day_total">%1$s: %2$s no total</string>
+    <string name="chart_day_dry">%1$s: sem chuva nem neve</string>
+    <string name="chart_station">Medido na estação %1$s, a %2$s.</string>
+    <string name="chart_no_station">Nenhuma estação meteorológica por perto: as horas passadas são do modelo %1$s.</string>
+    <string name="chart_rain_not_measured">A estação não informa toda a chuva e toda a neve: as barras mais claras das horas passadas são do modelo %1$s.</string>
+    <string name="chart_no_record">Não há registro das previsões anteriores de %1$s.</string>
+    <string name="chart_data_of">Dados: %1$s.</string>
+    <string name="chart_forecast_of">Previsão: %1$s, de %2$s.</string>
+    <string name="source_name_eccc">Ministério do Meio Ambiente e Mudança do Clima do Canadá</string>
+    <string name="chart_loading">Carregando: %1$s</string>
+    <string name="chart_failed">Não foi possível carregar: %1$s</string>
+    <string name="chart_stored">Desatualizado: %1$s; último carregamento: %2$s</string>
+    <string name="chart_try_again">Tentar novamente</string>
+    <string name="chart_show_list">Ver como lista</string>
+    <string name="chart_show_chart">Ver o gráfico</string>
 </resources>

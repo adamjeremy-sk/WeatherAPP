@@ -578,8 +578,8 @@
     <string name="alert_in_effect_until_further_notice">Действует до отмены</string>
     <string name="alert_label_issued_expires">Выпущено: %1$s • Действует до: %2$s</string>
     <string name="alert_label_issued_no_end">Выпущено: %1$s • Действует до отмены</string>
-    <string name="alert_label_issued">Issued: %1$s</string>
-    <string name="alert_label_issued_by">Issued by: %1$s</string>
+    <string name="alert_label_issued">Выпущено: %1$s</string>
+    <string name="alert_label_issued_by">Выпущено службой: %1$s</string>
     <string name="alert_in_effect_for">Действует: %1$s (%2$s)</string>
     <string name="alert_in_effect">Действует: %1$s</string>
     <string name="alert_event_unnamed">Оповещение о погоде</string>
@@ -594,7 +594,7 @@
     <string name="alert_banner_multiple_sources">Несколько источников оповещений</string>
     <string name="alert_details_title">Активные оповещения о погоде</string>
     <string name="cd_dismiss_alert">Скрыть: %1$s</string>
-    <string name="meteoalarm_note_title">Note from MeteoAlarm</string>
+    <string name="meteoalarm_note_title">Примечание MeteoAlarm</string>
 
     <!-- Severity of an alert in the alert log -->
     <string name="alert_severity_red">Красный</string>
@@ -707,4 +707,53 @@
     <string name="cd_fact_moon">следующая фаза: %1$s, %2$s</string>
     <string name="fact_moon_today">%1$s сегодня, %2$s</string>
     <string name="cd_fact_moon_today">следующая фаза: %1$s сегодня в %2$s</string>
+
+    <!-- The charts screen: a chart of the hours of one place, on its side. -->
+    <string name="charts_open">Графики</string>
+    <string name="cd_chart_preview">График на ближайшие 48 часов, от %1$s до %2$s</string>
+    <string name="chart_temperature">Температура</string>
+    <string name="chart_rain_and_snow">Осадки</string>
+    <string name="chart_wind">Ветер</string>
+    <string name="chart_now">Сейчас</string>
+    <string name="chart_yesterday">Вчера</string>
+    <string name="chart_name_and_date">%1$s, %2$s</string>
+    <string name="chart_no_rain">В эти часы нет ни дождя, ни снега</string>
+    <string name="chart_rain_not_known">О дожде и снеге в эти часы нет данных</string>
+    <string name="chart_key_happened">Измерено</string>
+    <string name="chart_key_before">Прогноз (прежний)</string>
+    <string name="chart_part_forecast">Прогноз</string>
+    <string name="chart_key_of_model">Прошедшие часы по модели (%1$s)</string>
+    <string name="chart_part_past">Прошедшие часы</string>
+    <string name="chart_key_gusts">Порывы</string>
+    <string name="chart_tap_hint">Нажмите на график, чтобы увидеть любой час.</string>
+    <string name="chart_it_was">Измерено: %1$s</string>
+    <string name="chart_forecast">Прогноз: %1$s</string>
+    <string name="chart_forecast_before">Прогноз (прежний): %1$s</string>
+    <string name="chart_model_says">По модели: %1$s</string>
+    <string name="chart_chance">Вероятность %1$d&#8239;%%</string>
+    <string name="chart_no_value">Нет значения для этого часа</string>
+    <string name="chart_warmer">На %1$s теплее прогноза</string>
+    <string name="chart_colder">На %1$s холоднее прогноза</string>
+    <string name="chart_more_wind">Ветер на %1$s сильнее прогноза</string>
+    <string name="chart_less_wind">Ветер на %1$s слабее прогноза</string>
+    <string name="chart_more_rain">На %1$s больше прогноза</string>
+    <string name="chart_less_rain">На %1$s меньше прогноза</string>
+    <string name="chart_as_forecast">Как в прогнозе</string>
+    <string name="chart_day_range">%1$s: от %2$s до %3$s</string>
+    <string name="chart_day_up_to">%1$s: до %2$s</string>
+    <string name="chart_day_total">%1$s: всего %2$s</string>
+    <string name="chart_day_dry">%1$s: без дождя и снега</string>
+    <string name="chart_station">Измерено на станции %1$s, расстояние: %2$s.</string>
+    <string name="chart_no_station">Рядом нет метеостанции: прошедшие часы — по модели %1$s.</string>
+    <string name="chart_rain_not_measured">Станция сообщает не обо всех осадках: более бледные столбцы прошедших часов — по модели %1$s.</string>
+    <string name="chart_no_record">Для %1$s нет записей прежних прогнозов.</string>
+    <string name="chart_data_of">Данные: %1$s.</string>
+    <string name="chart_forecast_of">Прогноз: %1$s, источник: %2$s.</string>
+    <string name="source_name_eccc">Министерство окружающей среды и изменения климата Канады</string>
+    <string name="chart_loading">Загрузка: %1$s</string>
+    <string name="chart_failed">Не удалось загрузить: %1$s</string>
+    <string name="chart_stored">Не обновлено: %1$s; последняя загрузка: %2$s</string>
+    <string name="chart_try_again">Повторить</string>
+    <string name="chart_show_list">Показать списком</string>
+    <string name="chart_show_chart">Показать график</string>
 </resources>
