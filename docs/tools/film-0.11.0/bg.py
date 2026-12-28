@@ -14,6 +14,9 @@ r('l.lineWidth = 1.6; l.beginPath(); l.moveTo(x, H);','l.lineWidth = 1.6 * big; 
 r('l.ellipse(x + lean * (1 - e * 0.13) + (e % 2 ? 2.4 : -2.4), top + e * 4, 2, 4,','l.ellipse(x + lean * (1 - e * 0.13) + (e % 2 ? 2.4 : -2.4) * big, top + e * 4 * big, 2 * big, 4 * big,')
 r('live: true, set,','live: true, raw: (m, t) => { minute = m; now = at(m); tick = t; drawSky(t); drawLand(); }, set,')
 r('requestAnimationFrame(loop);\n    if (calm','return;\n    if (calm')
+r('setInterval(() => { if (api.live && nowMinute() !== minute) api.now(); }, 5000);','') # the clock of the site would draw the sky of now between two pictures
+r('const tint = s.sun.alt > 8 ? "255 255 255" : s.sun.alt > 0 ? "255 226 196" : "240 150 140", u','const mix = (a, c, k) => a.map((v, i) => Math.round(v + (c[i] - v) * Math.max(0, Math.min(1, k)))), tint = mix(mix([240, 150, 140], [255, 226, 196], (s.sun.alt + 1.5) / 4), [255, 255, 255], (s.sun.alt - 4) / 7).join(" "), u')
+r('`rgb(255 190 110 / ${0.75 * a + 0.1})`','`rgb(255 190 110 / ${(0.75 * a + 0.1) * Math.max(0, Math.min(1, (s.sun.alt + 14) / 7))})`')
 open('bg.html','w').write('<!doctype html><meta charset=utf-8><style>body{margin:0;overflow:hidden}canvas{position:absolute;left:0;top:0;width:1920px;height:1080px}</style><canvas id=sky></canvas><canvas id=land></canvas><script>'+j+'</script><script>Sky.start()</script>')
 SETS={'night':(lambda i:(81,i*.0035),118),'play':(lambda i:(81+i*1440/352,i*.0016),353),'dusk':(lambda i:(1031+i*.05,i*.0009),160),'blue':(lambda i:(1052+i*.06,i*.0009),148),'gold':(lambda i:(986+i*.16,.05+i*.0009),104),
  'day':(lambda i:(900,.02),1),'eve':(lambda i:(1086,.1),1),'dawn':(lambda i:(515+i*.12,.08+i*.0009),86),'lake':(lambda i:(1066+i*.05,.15+i*.0009),68)}

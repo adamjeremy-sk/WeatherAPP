@@ -7,7 +7,7 @@ F=lambda w,s:ImageFont.truetype(f'/home/claude/out/video/o{w}.ttf',s)
 def FR(s):
     f=ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/ofl/opensans/OpenSans[wdth,wght].ttf',s); f.set_variation_by_axes([800,100] if f.get_variation_axes()[0]['name'] in (b'Weight','Weight') else [100,800]); return f
 cl=lambda x,a=0.,b=1.:max(a,min(b,x)); ease=lambda t:(lambda t:t*t*(3-2*t))(cl(t)); outc=lambda t:1-(1-cl(t))**3
-def pop(t): t=cl(t); return 1+2.2*(t-1)**3+1.2*(t-1)**2  # overshoots a little
+pop=outc
 def rgb(p,w=None):
     a=np.array(Image.open(p).convert('RGB')); return a if w is None else cv2.resize(a,(w,round(a.shape[0]*w/a.shape[1])),interpolation=cv2.INTER_AREA)
 def rr(w,h,r):
@@ -53,7 +53,7 @@ def cap(o,text,k=1.,y=44,size=76,fill=(255,255,255),dark=True,font=None):
 def caps(o,t,items,**kw):
     """one line after the other: (from, text)"""
     for i,(a,x) in enumerate(items):
-        e=items[i+1][0] if i+1<len(items) else 1e9; cap(o,x,min(cl((t-a)/.13),cl((e-t)/.1)),**kw)
+        e=items[i+1][0] if i+1<len(items) else 1e9; cap(o,x,min(ease((t-a)/.22),ease((e-t)/.16)),**kw)
 BG={}
 def bg(name,i):
     i=max(0,int(i)); k=(name,i)
@@ -87,11 +87,11 @@ def line(o,text,cy,size,w,k=1.,fill=INK,x=W/2,anchor='mm'):
     a=once(key,mk); c=once((key,a.shape),lambda:np.full((*a.shape,3),fill,np.uint8)); blend(o,c,a,int(x-a.shape[1]/2) if anchor=='mm' else int(x-a.shape[1]+10) if anchor=='rm' else int(x-10),int(cy-a.shape[0]/2),k)
 # --- snow and wind
 rng=np.random.default_rng(4); N=1500; SX,SY,SZ=rng.random(N)*2400,rng.random(N)*1300,rng.random(N)**1.6
-TT=np.arange(0,50,1/240); wind=np.interp(TT,[0,22.8,24.6,24.75,26.4,27.3,50],[0,40,1500,5200,3600,60,40]); fall=np.interp(TT,[0,24,26.4,27.3,50],[260,320,420,120,120]); DX=np.cumsum(wind)/240; DY=np.cumsum(fall)/240
+TT=np.arange(0,50,1/240); wind=np.interp(TT,[0,22.8,24.6,24.75,26.4,27.3,50],[0,40,900,2500,2000,60,40]); fall=np.interp(TT,[0,24,26.4,27.3,50],[260,320,420,120,120]); DX=np.cumsum(wind)/240; DY=np.cumsum(fall)/240
 def snow(o,t,amount,k=1.):
     n=int(N*amount)
     if n<=0: return
-    i=min(int(t*240),len(TT)-1); z=.35+SZ[:n]; x=(SX[:n]+DX[i]*z)%2400-240; y=(SY[:n]+DY[i]*z)%1300-110; m=np.zeros((H,W),np.uint8); vx,vy=wind[i]*z/75,fall[i]*z/75; r=1.4+SZ[:n]*4.2; fast=wind[i]>500
+    i=min(int(t*240),len(TT)-1); z=.35+SZ[:n]; x=(SX[:n]+DX[i]*z)%2400-240; y=(SY[:n]+DY[i]*z)%1300-110; m=np.zeros((H,W),np.uint8); vx,vy=wind[i]*z/60,fall[i]*z/60; r=1.4+SZ[:n]*4.2; fast=wind[i]>300
     for a,b,c,d,e,f in zip(x,y,vx,vy,r,SZ[:n]):
         g=int(150+100*f)
         if fast: cv2.line(m,(int(a*8),int(b*8)),(int((a-c)*8),int((b-d)*8)),g,max(1,int(e*.75)),cv2.LINE_AA,3)
@@ -103,22 +103,45 @@ def winter(im,s,gray=0.):
     f=im.astype(np.float32); l=f.mean(2,keepdims=True)
     if gray: f=f*(1-gray)+(l*.42+np.array([70,80,96],np.float32))*gray
     g=np.clip((yy-795)/30,0,1)[...,None]*s; l2=f.mean(2,keepdims=True); hi=l2.max(); white=np.clip(l2/max(1,np.percentile(l2[900:],80)),.5,1.08)*np.array([.97,1.,1.06],np.float32)*(120+80*(1 if gray else .25)); return np.clip(f*(1-g)+white*g,0,255).astype(np.uint8)
-def burst():
-    s=2; w,h=1240,800; im=Image.new('RGBA',(w*s,h*s),(0,0,0,0)); d=ImageDraw.Draw(im); r=np.random.default_rng(11); p=[]; n=17
-    for i in range(2*n):
-        a=math.pi*i/n+.05; q=(1+.13*r.uniform(-1,1)) if i%2==0 else .67+.05*r.uniform(-1,1); p.append((w*s/2+math.cos(a)*q*w*s*.43,h*s/2+math.sin(a)*q*h*s*.43))
-    d.polygon([(x+22*s,y+24*s) for x,y in p],fill=(18,28,52,255)); d.polygon(p,fill=(216,240,255,255)); d.line(p+p[:2],fill=(18,22,36,255),width=9*s,joint='curve')
-    c=[(w*s/2+(x-w*s/2)*.86,h*s/2+(y-h*s/2)*.86) for x,y in p]; d.polygon(c,fill=(255,255,255,255))
-    t=Image.new('RGBA',im.size,(0,0,0,0)); e=ImageDraw.Draw(t); f=F(800,178*s); e.text((w*s/2+9*s,h*s/2+10*s),'WHOOSH!',font=f,fill=(18,22,36,255),anchor='mm',stroke_width=7*s,stroke_fill=(18,22,36,255)); e.text((w*s/2,h*s/2),'WHOOSH!',font=f,fill=(*ORANGE,255),anchor='mm',stroke_width=7*s,stroke_fill=(18,22,36,255)); im.alpha_composite(t.rotate(7,Image.BICUBIC))
-    a=np.array(im.resize((w,h),Image.LANCZOS)); return a[...,:3].copy(),a[...,3].copy()
+PIECES=[(150,30,870,205),(41,266,1040,390),(345,425,735,575),(105,640,975,1450),(100,1525,970,1590),(340,1612,740,1735),(325,1765,765,1905),(375,1910,755,2060),(245,2070,845,2160),(41,2185,372,2340),(376,2185,706,2340),(710,2185,1040,2340)]
+def pieces():
+    im=app(V+'video/model-GFS.png'); out=[]; u=PHW/1080
+    for i,(a,b,c,d) in enumerate(PIECES):
+        p=cv2.resize(im[b:d,a:c],(round((c-a)*u*1.5),round((d-b)*u*1.5)),interpolation=cv2.INTER_AREA); h,w=p.shape[:2]
+        if i==3: m=Image.new('L',(w*3,h*3),0); ImageDraw.Draw(m).ellipse((0,h*3*.0,w*3-1,h*3-1),fill=255); m=np.array(m.resize((w,h),Image.LANCZOS))
+        else: m=rr(w,h,14)
+        out.append((p,m))
+    return out
+blank=lambda:np.full((2340,1080,3),app(V+'video/model-GFS.png')[600,20],np.uint8)
+def screen(gone):
+    """the app without the parts that the wind has"""
+    im=app(V+'video/model-GFS.png').copy(); c=im[600,20].copy()
+    if 0 in gone: im[:256]=c
+    for i in gone: a,b,x,y=PIECES[i]; im[b-6:y+6,max(0,a-(60 if i==3 else 6)):x+(60 if i==3 else 6)]=c
+    return im
+rw=np.random.default_rng(21); PV=[(.02+.055*k+rw.uniform(0,.03),rw.uniform(1150,2100),rw.uniform(-620,-60),rw.uniform(-240,300),rw.uniform(4,9)) for k in range(12)]; ORDER=[6,5,4,7,8,2,3,9,10,11,1,0]
+def letters(text,size=76,y=44):
+    f=F(800,size); x=(W-f.getlength(text))/2; out=[]
+    for i,ch in enumerate(text):
+        if ch!=' ':
+            x0=x+f.getlength(text[:i]); w=int(f.getlength(ch))+44; t=Image.new('L',(w,130),0); ImageDraw.Draw(t).text((22,20),ch,font=f,fill=255,anchor='la'); t=np.array(t); a=np.maximum(np.clip(cv2.GaussianBlur(t,(0,0),7)*1.1,0,170),t).astype(np.uint8); z=(t/255.)[...,None]; out.append(((255*z+np.array((6,12,34))*(1-z)).astype(np.uint8),a,x0-22+w/2,y-20+65))
+    return out
+rl=np.random.default_rng(8); LV=[(rl.uniform(0,.05),rl.uniform(900,1900),rl.uniform(-260,420),rl.uniform(-420,420)) for _ in range(60)]
+def wind_field(o,t,amp):
+    """the wheat bends before the wind"""
+    if amp<=.5: return o
+    y=np.arange(860,H).astype(np.float32); x=np.arange(W).astype(np.float32); hgt=((H+40-y)/220)[:,None]; mx=x[None]-amp*hgt**1.3*(1+.45*np.sin(x[None]/170-t*9+y[:,None]/90)); my=np.repeat(y[:,None],W,1); o[860:]=cv2.remap(o,mx.astype(np.float32),my,cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT); return o
+def snowcap(w,k):
+    """snow that lies on the upper edge of a phone of width w"""
+    h=int(w*.11); s=3; m=Image.new('L',(w*s,h*s),0); x=np.linspace(0,1,90); y=(np.sin(x*math.pi)**.35)*(.55+.18*np.sin(x*9+1)+.1*np.sin(x*23))*k; ImageDraw.Draw(m).polygon([(a*w*s,(h-6-b*(h-8))*s) for a,b in zip(x,y)]+[(w*s*.97,h*s-2),(w*s*.03,h*s-2)],fill=255); a=np.array(m.resize((w,h),Image.LANCZOS)); c=np.empty((h,w,3)); g=np.linspace(0,1,h)[:,None,None]; c[:]=np.array([250,252,255])*(1-g)+np.array([196,208,232])*g; return c.astype(np.uint8),a
 def frost():
     h,w=2340,1080; r=np.random.default_rng(3); n=sum(cv2.resize(r.random((max(2,h//s),max(2,w//s))).astype(np.float32),(w,h),interpolation=cv2.INTER_CUBIC)*k for s,k in ((160,.45),(50,.3),(14,.17),(4,.12)))
     x=np.minimum(np.arange(w),np.arange(w)[::-1])/w; y=np.minimum(np.arange(h),np.arange(h)[::-1])/w; return np.minimum(x[None],y[:,None]).astype(np.float32)*1.25+n*.55
 def frosted(im,g):
-    f=once('frost',frost); a=np.clip((g-f)*4.5,0,.9)[...,None]; return (im*(1-a)+np.array([232,244,255],np.float32)*a).astype(np.uint8)
+    f=once('frost',frost); a=(.8*np.clip((g-f)*2.1,0,1)**1.3)[...,None]; return (im*(1-a)+np.array([232,244,255],np.float32)*a).astype(np.uint8)
 # --- scenes: each gives a whole picture for a time
 def s_title(t):
-    o=card(); icon(o,W//2,372,470,-90*(1-outc(t/2.4))*3+0); line(o,'WeatherAPP Libre',735,124,800,cl((t-.15)/.25)); line(o,'Weather, and the light it comes in.',862,54,400,cl((t-.95)/.35)); return o
+    o=card(); icon(o,W//2,372,470,-200*(1-outc(t/2.8))); line(o,'WeatherAPP Libre',735,124,800,cl((t-.15)/.25)); line(o,'Weather, and the light it comes in.',862,54,400,cl((t-.95)/.35)); return o
 APP={}
 def app(p): return once(('app',p),lambda:rgb(p))
 def film():
@@ -141,11 +164,11 @@ def s_globe(t):
         if z<.98: # the globe alone in the night; the phone grows around it
             h2,w2=al.shape; q=w2/1110; vy,vx=np.mgrid[0:h2,0:w2].astype(np.float32); v=once(('v',w2),lambda:np.sqrt(((vx-w2/2)/(505*q))**2+((vy-(1030*w2/1110+30*q))/(470*q))**2)); al=(al*np.clip((1.02+4.2*ease(z*1.15)-v)/(.16+.5*z),0,1)).astype(np.uint8)
         keep=o[:190].copy(); warp(o,d[0],al,W/2,top+d[1].shape[0]*s/2-EDGE*w,s,0); a=(np.clip((172-yy[:190])/45,0,1)*(1-ease((z-.8)/.2)))[...,None]; o[:190]=(o[:190]*(1-a)+keep*a).astype(np.uint8)
-    caps(o,t,[(T['globe']+.25,'This is your place.'),(T['play'],'This is your place on fast-forward.')]); return o
+    caps(o,t,[(T['globe']+.25,'This is your place.'),(T['play'],'And these are your next 24 hours.')]); return o
 MOD=[('GEM','GEM','−7.4°','clear'),('GFS','GFS','−7.4°','overcast'),('GEFS','GEFS','−5.5°','clear'),('ECMWF','ECMWF','−6.7°','clear'),('CMA_GFS','CMA-GFS','−3.6°','clear')]
-def bubble(n,v,c):
-    s=3; w,h=300,212; im=Image.new('RGBA',(w*s,h*s),(0,0,0,0)); d=ImageDraw.Draw(im); d.rounded_rectangle((6*s,6*s,(w-6)*s,(h-36)*s),30*s,fill=(255,255,255,255)); d.polygon([(118*s,(h-40)*s),(150*s,(h-4)*s),(172*s,(h-40)*s)],fill=(255,255,255,255)); im=im.resize((w,h),Image.LANCZOS); d=ImageDraw.Draw(im)
-    d.text((w/2,30),n,font=F(600,30),fill=(84,92,112),anchor='mm'); d.text((w/2,89),v,font=F(800,78),fill=INK,anchor='mm'); d.text((w/2,148),c,font=F(600,30),fill=ORANGE if c=='overcast' else (84,92,112),anchor='mm'); a=np.array(im); return a[...,:3].copy(),a[...,3].copy()
+def number(n,v,c):
+    w,h=360,220; t=Image.new('L',(w,h),0); d=ImageDraw.Draw(t); d.text((w/2,38),n,font=F(600,34),fill=255,anchor='mm'); d.text((w/2,104),v,font=F(800,92),fill=255,anchor='mm'); d.text((w/2,172),c,font=F(400,34),fill=255,anchor='mm'); t=np.array(t)
+    a=np.maximum(np.clip(cv2.GaussianBlur(t,(0,0),9).astype(float)*1.4+cv2.GaussianBlur(t,(0,0),2.5)*.5,0,190),t).astype(np.uint8); z=(t/255.)[...,None]; return (255*z+np.array((14,16,44))*(1-z)).astype(np.uint8)*np.uint8(1),a
 def s_models(t):
     o=bg('dusk',min(159,(t-T['models']+.3)*30))
     for i,(f,n,v,c) in enumerate(MOD):
@@ -153,9 +176,8 @@ def s_models(t):
         if k<=0: continue
         d=once(('m',i),lambda:device(app(V+f'video/model-{f}.png'),296)); y=404+(1-k)*760; put(o,d,cx,y)
         a=T['models']+1.25+i*.278
-        if t>a:
-            k=pop((t-a)/.28); b=once(('b',i),lambda:bubble(n,v,c)); wob=5*math.sin((t-15.6)*17+i*1.9)*cl((t-15.6)/.1)*cl((16.7-t)/.6); warp(o,*b,cx,298+12*(1-k)+(-6*abs(wob)/5),max(.05,k),wob)
-    caps(o,t,[(T['models']+.1,'Five forecasts. One afternoon.'),(15.6,'They’ve agreed to disagree.')]); return o
+        if t>a: k=ease((t-a)/.3); b=once(('b',i),lambda:number(n,v,c)); blend(o,*b,cx-180,int(180+14*(1-k)),k)
+    caps(o,t,[(T['models']+.1,'Five forecasts for one afternoon.'),(15.6,'They don’t always agree.')]); return o
 def s_charts(t):
     o=bg('blue',min(147,(t-T['charts']+.3)*30)); w=1420
     if t<T['receipts']:
@@ -166,32 +188,43 @@ def s_charts(t):
                 if e<1: im[a:b,int(x0+e*(end-x0)*.98):x1]=back
         d=device(im,w)
     else: d=once('days',lambda:device(app(V+'charts/days.png'),w))
-    y=176+(1-outc((t-T['charts']+.05)/.45))*900 if t<T['receipts'] else 176-16*math.exp(-(t-T['receipts'])*9)*math.cos((t-T['receipts'])*30); put(o,d,W/2,y)
-    caps(o,t,[(T['charts']+.05,'So who was right?'),(T['receipts'],'We kept the receipts.')]); return o
+    y=176+(1-outc((t-T['charts']+.05)/.6))*900 if t<T['receipts'] else 176; put(o,d,W/2,y); q=ease((t-T['receipts']+.3)/.3)
+    if t<T['receipts'] and q>0: put(o,once('days',lambda:device(app(V+'charts/days.png'),w)),W/2,176,q)
+    caps(o,t,[(T['charts']+.05,'So who was right?'),(T['receipts'],'See what was forecast, and what came.')]); return o
 def s_storm(t):
-    g=cl((t-T['storm'])/(T['whoosh']-T['storm'])); after=t>=T['whoosh']; dt=t-T['whoosh']; k=ease(g*1.25)
-    o=winter(once('dayimg',lambda:bg('day',0)),ease((g-.15)*1.2),max(.35,k)) if not after else once('white',lambda:winter(bg('day',0),1.,1.)).copy()
-    if after: # driven snow over everything
-        o=cv2.addWeighted(o,1-.35*math.exp(-dt*1.2),np.full_like(o,238),.35*math.exp(-dt*1.2),0)
-    sh=(0,0) if g<.2 else tuple(int(round((3+22*g**3)*f(t*q))) for f,q in ((math.sin,71),(math.cos,57)))
-    if after: sh=tuple(int(round(26*math.exp(-dt*3)*f(t*q))) for f,q in ((math.sin,83),(math.cos,67)))
-    if not after: snow(o,t,.15+.5*g)
-    src=app(V+'video/model-GFS.png')
-    if not after:
-        d=device(frosted(src,.12+1.2*g**1.6),PHW); warp(o,*d,W/2+sh[0]*.8+26*g**3,TOP+d[1].shape[0]/2,1,g**3*7+math.sin(t*43)*2.2*g**2)
-    elif dt<1.2:
-        d=once('frozen',lambda:device(frosted(src,1.32),PHW)); warp(o,*d,W/2+26+900*dt+3600*dt*dt,TOP+d[1].shape[0]/2-700*dt+1300*dt*dt,1+dt*.25,7+dt*520)
+    g=cl((t-T['storm'])/(T['whoosh']-T['storm'])); dt=t-T['whoosh']; after=dt>=0; k=ease(g*1.2)
+    o=winter(once('dayimg',lambda:bg('day',0)),ease((g-.15)*1.2),max(.0,k)) if not after else once('white',lambda:winter(bg('day',0),1.,1.)).copy()
+    o=wind_field(o,t,70*g**2 if not after else 70+55*math.exp(-dt*1.5)*min(1,dt*6)); snow(o,t,.08+.3*g if not after else .5)
+    ang=g**3*4+math.sin(t*19)*1.1*g**2 if not after else 4*math.exp(-dt*.9)+7*math.exp(-dt*2.2)*math.sin(dt*8.5); px=W/2+(14*g**3 if not after else 14*math.exp(-dt)+46*math.exp(-dt*2.4)*math.sin(dt*8.5)); fr=.1+.56*g**1.6
+    gone=[i for n,i in enumerate(ORDER) if after and dt>=PV[n][0]]; d=device(frosted(screen(gone),fr),PHW); py=TOP+d[1].shape[0]/2; warp(o,*d,px,py,1,ang)
     if after:
-        snow(o,t,1.); out=ease((t-26.62)/.36)
-        if out<1: b=once('burst',burst); z=pop(dt/.2)*(1+.03*math.sin(dt*23)*math.exp(-dt*2)); warp(o,*b,W/2+2300*out**2,H/2+30-120*out,max(.05,z),-3+3*math.sin(dt*13)*math.exp(-dt*2.2)+40*out)
-        if dt<.09: o=cv2.addWeighted(o,dt/.09*.8+.2,np.full_like(o,255),.8-dt/.09*.8,0)
-    if any(sh): o=cv2.warpAffine(o,np.float32([[1,0,sh[0]],[0,1,sh[1]]]),(W,H),borderMode=cv2.BORDER_REFLECT)
-    if not after: caps(o,t,[(T['storm']+.05,'Then the weather changes its mind.')])
-    return o
+        cap_=once('cap',lambda:snowcap(PHW,1)); q=ease(dt/1.6)
+        for n,i in enumerate(ORDER):
+            t0,vx,vy,sp,fl=PV[n]; q=dt-t0
+            if q<0: continue
+            a,b,c,e=PIECES[i]; u=PHW/1080; rx=((a+c)/2-540)*u; ry=((b+e)/2-1170)*u; th=math.radians(ang); x=px+rx*math.cos(th)-ry*math.sin(th)+vx*q*(.35+1.3*q); y=py+rx*math.sin(th)+ry*math.cos(th)+vy*q+520*q*q+30*math.sin(q*9+n)
+            if x>W+500: continue
+            p,m=once('pieces',pieces)[i]; f=max(.12,abs(math.cos(q*fl*.6))); z=(1+.5*q)/1.5; h,w=m.shape; pw=max(4,int(w*f)); warp(o,cv2.resize(p,(pw,h),interpolation=cv2.INTER_AREA),cv2.resize(m,(pw,h),interpolation=cv2.INTER_AREA),x,y,z,ang+sp*q)
+        for n,(c,a,x,y) in enumerate(once('letters',lambda:letters('When the weather turns,'))):
+            l=LV[n]; q=dt-l[0]-.35*(x/W-.28)
+            if q<=0: blend(o,c,a,int(x-a.shape[1]/2),int(y-65)); continue
+            X=x+l[1]*q*(.3+1.6*q); Y=y+l[2]*q+430*q*q+22*math.sin(q*11+n)
+            if X<W+90 and Y<H+90: warp(o,c,a,X,Y,1+.35*q,l[3]*q)
+        # the gust: a wall of snow that runs through the picture
+        c=-500+3700*(dt+.06)/.62
+        if c<2700: a=(.8*np.exp(-((np.arange(W)-c+(yy-540)*.35)/330)**2)).astype(np.float32)[...,None]; o=(o*(1-a)+np.array([240,245,252],np.float32)*a).astype(np.uint8)
+    else: caps(o,t,[(T['storm']+.05,'When the weather turns,')])
+    snow(o,t+7,.05+.1*g,.9); return o
 def s_quiet(t):
-    o=once('snowy',lambda:winter(bg('eve',0),.95)).copy(); snow(o,t,.16,.85); k=outc((t-27.75)/.9); d=once('warn',lambda:device(app(O+'warning.png'),820)); put(o,d,W/2,190+(1-k)*930)
-    if t<27.75: pass
-    snow(o,t+11,.035,.9); caps(o,t,[(27.45,'Official warnings.'),(29.2,'Official warnings, from people who’d know.')]); return o
+    """the empty phone in the snow wakes with the warning"""
+    o=once('snowy',lambda:winter(bg('eve',0),.95)).copy(); snow(o,t,.16,.85); z=ease((t-28.05)/1.25); on=ease((t-27.75)/.55); w=int(round((PHW+(820-PHW)*z)/2))*2; e=blend_app(on)
+    dt=t-T['whoosh']; ang=(4*math.exp(-dt*.9)+7*math.exp(-dt*2.2)*math.sin(dt*8.5))*(1-z); px=W/2+(14*math.exp(-dt)+46*math.exp(-dt*2.4)*math.sin(dt*8.5))*(1-z); top=TOP+(196-TOP)*z; d=once(('warnbig',),lambda:device(app(O+'warning.png'),820)) if z>=1 and on>=1 else device(e,w); c=once(('sc',w),lambda:snowcap(int(w*.86),1)); k=ease((t-26.75)/1.4)
+    warp(o,*d,px,top+d[1].shape[0]/2,1,ang) if ang>.03 else put(o,d,px,top); blend(o,*c,int(px-c[1].shape[1]/2+math.sin(math.radians(ang))*d[1].shape[0]/2),int(top-c[1].shape[0]+7),k)
+    snow(o,t+11,.035,.9); caps(o,t,[(28.0,'the warning comes from those who issue it.')],y=30,size=66); return o
+def blend_app(k):
+    b=once('empty',lambda:frosted(screen(range(12)),.66))
+    if k<=0: return b
+    a=app(O+'warning.png'); return a if k>=1 else cv2.addWeighted(b,1-k,a,k,0)
 def s_gold(t):
     o=bg('gold',min(103,(t-T['gold']+.0)*30)); g=app(V+'video/golden.png'); p=t-T['gold']; d=once('g',lambda:device(g,PHW)); put(o,d,W/2,TOP)
     y0,y1=ROW; row=once('row',lambda:(lambda c:(c,rr(c.shape[1],c.shape[0],34)))(cv2.resize(g[y0:y1,ROWX[0]:ROWX[1]],(1240,round((y1-y0)*1240/(ROWX[1]-ROWX[0]))),interpolation=cv2.INTER_CUBIC))); k=pop((p-.45)/.4) if p>.45 else 0
@@ -205,17 +238,52 @@ def s_numbers(t):
         a=T['numbers']+.02+i*.556; k=cl((t-a)/.1)
         if k>0: y=300+i*240; dx=int(40*(1-outc((t-a)/.25))); line(o,'0',y,230,800,k,x=640-dx,anchor='rm'); line(o,x,y+22,82,600,k,x=700+dx,anchor='lm')
     return o
-LANG=[('ru','Говорит на семи языках.'),('id','Tersedia dalam tujuh bahasa.'),('es','Habla siete idiomas.'),('pt','Fala sete idiomas.'),('de','Spricht sieben Sprachen.'),('fr','Parle sept langues.'),('en','It speaks seven languages.')]
+LANG=[('de','Spricht sieben Sprachen.'),('es','Habla siete idiomas.'),('pt','Fala sete idiomas.'),('fr','Parle sept langues.'),('id','Tersedia dalam tujuh bahasa.'),('ru','Говорит на семи языках.'),('en','It speaks seven languages.')]
 def s_langs(t):
-    p=t-T['langs']; o=bg('dawn',min(85,(p+.02)*30)); STEP=.37; i=min(6,max(0,int(p/STEP))); l,x=LANG[i]; d=once(('L',l),lambda:device(app(V+f'video/lang-{l}.png'),PHW)); put(o,d,W/2,TOP-10*math.exp(-(p-i*STEP)*14)); cap(o,x,1,font=FR(72) if l=='ru' else None); return o
+    p=t-T['langs']; o=bg('dawn',min(85,(p+.02)*30)); STEP=.38; i=min(6,max(0,int(p/STEP))); dev=lambda l:once(('L',l),lambda:device(app(V+f'video/lang-{l}.png'),PHW)); word=lambda i,k:cap(o,LANG[i][1],k,font=FR(72) if LANG[i][0]=='ru' else None); q=ease((p-i*STEP)/.13) if i else 1
+    if q<1: put(o,dev(LANG[i-1][0]),W/2,TOP); im,a=dev(LANG[i][0]); blend(o,im,a,round(W/2-a.shape[1]/2),TOP,q); word(i-1,1-q); word(i,q)
+    else: put(o,dev(LANG[i][0]),W/2,TOP); word(i,1)
+    return o
+FISH='''<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="-40 0 420 225"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2c4a"/><stop offset=".48" stop-color="#4f6d8c"/><stop offset=".72" stop-color="#c9b9b4"/><stop offset="1" stop-color="#f3d9c2"/></linearGradient></defs>
+<path d="M44 112C20 92 2 66-30 48c10 28 12 44 10 62-2 20-8 36-22 62 34-14 56-34 86-52z" fill="#22344f"/><path d="M150 62c16-26 46-40 84-40-6 18-4 28 6 44z" fill="#22344f"/><path d="M196 158c-4 20-18 34-40 42 0-18 0-32 8-46z" fill="#3a5069"/><path d="M96 146c-4 14-14 24-30 28 2-14 4-24 10-34z" fill="#3a5069"/>
+<path d="M36 112C92 60 180 44 262 62c44 10 78 30 100 54-6 6-14 8-22 12-52 34-128 44-200 32-44-8-80-26-104-48z" fill="url(#g)"/><path d="M286 74c-14 20-14 48 2 72" fill="none" stroke="#1c2c4a" stroke-opacity=".5" stroke-width="4"/><g fill="#1c2c4a" fill-opacity=".34"><circle cx="120" cy="92" r="6"/><circle cx="150" cy="80" r="5"/><circle cx="182" cy="88" r="6"/><circle cx="214" cy="76" r="5"/><circle cx="244" cy="90" r="6"/><circle cx="166" cy="102" r="4"/><circle cx="228" cy="104" r="4"/></g><circle cx="318" cy="96" r="10" fill="#e9cf9a"/><circle cx="319" cy="96" r="7" fill="#0b1020"/><circle cx="321.500" cy="93" r="2" fill="#fff"/><path d="M360 116c-12 3-22 3-32 0" fill="none" stroke="#1c2c4a" stroke-width="3.500" stroke-linecap="round"/></svg>'''
+def fish():
+    if not os.path.exists('fish2.png'):
+        from playwright.sync_api import sync_playwright
+        with sync_playwright() as p: b=p.chromium.launch(); g=b.new_page(viewport={'width':560,'height':300}); g.set_content('<body style="margin:0;background:transparent">'+FISH); g.screenshot(path='fish2.png',omit_background=True); b.close()
+    a=np.array(Image.open('fish2.png').convert('RGBA')); return a[...,:3].copy(),a[...,3].copy()
+SHORE=806
+def lake(i,t):
+    """the sky lies in the water, with small waves that grow towards us"""
+    o=bg('lake',i); y=np.arange(SHORE,H).astype(np.float32)[:,None]; x=np.arange(W).astype(np.float32)[None]; d=(y-SHORE)/(H-SHORE); my=SHORE-3-(y-SHORE)*1.55+(1+13*d)*np.sin(y*(.9-.62*d)+t*3.1+2.2*np.sin(x/230+t*.8)); mx=x+(1+16*d)*np.sin(y*(.5-.3*d)-t*2.3+x/310); r=cv2.remap(o,np.broadcast_to(mx,my.shape).astype(np.float32),np.clip(my,0,SHORE-3).astype(np.float32),cv2.INTER_LINEAR); o[SHORE:]=(r*(.86-.2*d[...,None])+np.array([10,16,44])*.1).astype(np.uint8); return o
+def ring(o,cx,cy,p,k):
+    if not 0<p<1: return
+    m=np.zeros((H,W),np.uint8)
+    for j in range(3):
+        q=p-j*.16
+        if q>0: cv2.ellipse(m,(int(cx*8),int(cy*8)),(int((30+330*q)*8),int((7+62*q)*8)),0,0,360,int(200*(1-q)*(1-p)),3,cv2.LINE_AA,3)
+    blend(o,np.full((H,W,3),(255,226,214),np.uint8),m,0,0,k)
+def drops(o,cx,cy,q,n,seed):
+    if not 0<q<.9: return
+    r=np.random.default_rng(seed); m=np.zeros((H,W),np.uint8)
+    for vx,vy,s in zip(r.uniform(-230,230,n),r.uniform(-640,-200,n),r.uniform(2,6,n)):
+        x,y=cx+vx*q,cy+vy*q+900*q*q
+        if y<cy+14: cv2.circle(m,(int(x*8),int(y*8)),int(s*8*(1-q*.5)),215,-1,cv2.LINE_AA,3)
+    blend(o,np.full((H,W,3),(255,236,226),np.uint8),m,0,0)
 def s_fish(t):
-    o=bg('lake',min(67,(t-T['fish'])*30)); d=once('fish',lambda:device(app(O+'solunar.png'),820)); put(o,d,W/2,190); caps(o,t,[(T['fish']+.02,'It even rates the fishing.'),(41.25,'The fish were not consulted.')]); return o
+    p=t-T['fish']; o=lake(min(67,p*30),t); cx=640
+    d=once('fish',lambda:device(app(O+'solunar.png'),560)); put(o,d,1290,196); r=.42+.0*p; a=(p-.42)/1.28; x0,x1=230,880
+    for x,b in ((x0+30,.42),(x1-10,1.66)): ring(o,x,975,(p-b)/1.5,1)
+    if 0<a<1:
+        x=x0+(x1-x0)*a; y=1010-2000*a*(1-a)*1.06; th=math.degrees(math.atan2(-2120*(1-2*a),(x1-x0)))*.8; lay=np.zeros((H,W),np.uint8); f=once('fishpic',fish); q=o.copy(); warp(o,f[0],f[1],x,y,.92,th); o[978:]=q[978:]
+    drops(o,x0+30,978,p-.5,26,3); drops(o,x1-10,978,p-1.62,34,5)
+    cap(o,'And when, by tradition,\nthe fish bite.',ease((p-.12)/.25),y=60,size=76) if False else caps(o,t,[(T['fish']+.1,'And when, by tradition, the fish bite.')]); return o
 def s_end(t):
     p=t-T['end']; o=card(); icon(o,W//2,318,380,-150*math.exp(-p*1.6)+(0)); line(o,'WeatherAPP Libre',606,118,800,cl(p/.12)); line(o,'On Google Play.',716,52,400,cl((p-.5)/.25))
     k=cl((p-.95)/.25)
     if k>0: a=once('pill',lambda:rr(640,96,24)); blend(o,once('pc',lambda:np.full((96,640,3),INK,np.uint8)),a,W//2-320,808,k); line(o,'www.weatherapplibre.ca',857,46,600,k,fill=(246,232,212))
     return o
-SC=[('title',s_title,0),('globe',s_globe,.4),('models',s_models,.25),('charts',s_charts,.25),('storm',s_storm,.2),('quiet',s_quiet,.3),('gold',s_gold,0),('numbers',s_numbers,0),('langs',s_langs,0),('fish',s_fish,.12),('end',s_end,0)]
+SC=[('title',s_title,0),('globe',s_globe,.4),('models',s_models,.25),('charts',s_charts,.25),('storm',s_storm,.2),('quiet',s_quiet,.3),('gold',s_gold,.12),('numbers',s_numbers,.12),('langs',s_langs,.12),('fish',s_fish,.25),('end',s_end,.12)]
 ROW=(0,1); ROWX=(0,1)
 def findrow():
     global ROW,ROWX
@@ -234,5 +302,5 @@ def render(a,b,out):
     p.stdin.close(); assert p.wait()==0; os.replace('tmp-'+out,out); print(out,flush=True)
 if __name__=='__main__':
     if sys.argv[1]=='still':
-        for x in sys.argv[2:]: Image.fromarray(frame(float(x))).save(f'chk/{float(x):05.2f}.png')
+        for x in sys.argv[2:]: Image.fromarray(frame(float(x))).save(f'chk2/{float(x):05.2f}.png')
     else: render(float(sys.argv[1]),float(sys.argv[2]),sys.argv[3])
