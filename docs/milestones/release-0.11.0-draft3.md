@@ -59,7 +59,7 @@ Gone: "The current weather opens and closes too, independently of the other sect
 > - **Month:** High and low of each day. Orange days were warmer than normal, blue days colder.
 > - **Forecasts:** How far each model was off, on average, with the temperature of the next day. A shorter bar is better.
 >
-> Tap an hour or a day to read its values. **Show as a list** gives the same values as text. The line at the bottom names the station, its distance from your place and the sources. The normal values take a few minutes the first time you open the charts of a place. After that they stay on your phone.
+> Tap an hour or a day to read its values. **Show as a list** gives the same values as text. Tap ⓘ to see which station was used, how far away it is and where the data comes from. The normal values take a few minutes the first time you open the charts of a place. After that they stay on your phone.
 
 ## 3. Licences
 
