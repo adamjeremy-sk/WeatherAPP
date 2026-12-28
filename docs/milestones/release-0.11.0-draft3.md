@@ -25,9 +25,9 @@ Gone: "The current weather opens and closes too, independently of the other sect
 
 > - A new screen, turned sideways to use the full width of your phone. Open it with the row **Charts** on the main page.
 > - **Hours:** yesterday, today and tomorrow. You see what was measured beside what had been forecast the day before. Tap any hour to read it in words.
-> - **Days:** the past week and the days ahead, with the normal values for the time of year and the warmest and coldest since 1996.
-> - **Month:** a calendar that colours each day by how far it was from normal.
-> - **Forecasts:** which forecast model was closest at your place in the last 7 and 30 days.
+> - **Days:** the past week and the days ahead, with the normal values for the time of year and the records. Outside Canada and the United States, the warmest and coldest since 1996 take the place of the records.
+> - **Month:** a calendar with the high and low of each day. In Canada and the United States, it colours each day by how far it was from normal.
+> - **Forecasts:** which forecast model was closest at your place in the last 7 and 30 days. Outside Canada, the 30 days appear after some weeks of use.
 > - The measured values come from the nearest weather station, mostly an airport. Where there is none, the app says so and shows the values of the model.
 
 ### Alerts, one new point
@@ -55,8 +55,8 @@ Gone: "The current weather opens and closes too, independently of the other sect
 > Tap the row **Charts** on the main page. The charts open on a screen of their own, turned sideways.
 >
 > - **Hours:** The solid line is what a weather station measured. The thin dotted line is what had been forecast for the same hours one day earlier. The dashed line is the forecast.
-> - **Days:** High and low of the past week and of the days ahead. The grey band shows the normal values, and the short marks the warmest and the coldest since 1996.
-> - **Month:** High and low of each day. Orange days were warmer than normal, blue days colder.
+> - **Days:** High and low of the past week and of the days ahead. The grey band shows the normal values. The short marks are the records of the day in Canada and the United States, and elsewhere the warmest and the coldest since 1996.
+> - **Month:** High and low of each day. In Canada and the United States, orange days were warmer than normal and blue days colder.
 > - **Forecasts:** How far each model was off, on average, with the temperature of the next day. A shorter bar is better.
 >
 > Tap an hour or a day to read its values. **Show as a list** gives the same values as text. Tap ⓘ to see which station was used, how far away it is and where the data comes from. The normal values take a few minutes the first time you open the charts of a place. After that they stay on your phone.
@@ -83,7 +83,7 @@ Before: "Delays and discrepancies may exist; always refer to official national s
 
 ### "Privacy at a glance", one new sentence at the end
 
-> When you open the charts, the weather services that run the nearest weather station can see which station the app asks for, but not your coordinates.
+> When you open the charts, the services that provide the measurements can see which weather station the app asks for, but not your coordinates.
 
 ### 3.3 Cached Weather Data, one new sentence at the end
 
@@ -93,7 +93,7 @@ Before: "Delays and discrepancies may exist; always refer to official national s
 
 > When you open the charts of a location, WeatherAPP requests past and earlier forecasts and weather data of past years from Open-Meteo, with the coordinates of the location. Past measurements come from the nearest weather station. The app finds that station on your device and then requests its data by the station's identifier:
 >
-> - **Aviation Weather Center (NOAA, aviationweather.gov):** airports in all countries.
+> - **Aviation Weather Center (NOAA, aviationweather.gov):** airports in all countries. The request also names the app and its version, because the service asks for it.
 > - **Environment and Climate Change Canada (api.weather.gc.ca):** stations in Canada.
 > - **NOAA Regional Climate Centers (data.rcc-acis.org):** stations in the United States.
 >

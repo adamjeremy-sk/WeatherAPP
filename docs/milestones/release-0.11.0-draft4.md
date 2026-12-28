@@ -1,4 +1,6 @@
-# 0.11.0: corrections after the final read (2026-12-28), for Adam's yes
+# 0.11.0: corrections after the final read (2026-12-28)
+
+**Approved by Adam, 2026-12-28 01:19.**
 
 Six sentences that were not true everywhere. Everything else stays as approved.
 
