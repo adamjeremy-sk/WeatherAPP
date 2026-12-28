@@ -52,7 +52,7 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
         val picked = table.days.find { it.date == view.picked }
         val hint = FootWord(text(R.string.chart_tap_hint_days), isExtra = true, isHint = true)
         val shown = if (picked == null) key(measure, table) + hint else texts.footOf(picked, measure)
-        val named = mutableListOf<Pair<ChartPart<*>?, Int>>(parts.happened to R.string.chart_part_past_days, parts.series to R.string.chart_part_forecast)
+        val named = mutableListOf<Pair<ChartPart<*>?, Int>>(seenAs(parts.happened, table.lacksMeasuredDays(measure)) to R.string.chart_part_past_days, parts.series to R.string.chart_part_forecast)
         if (measure == Measure.TEMPERATURE) named += listOf(parts.records to R.string.chart_part_records, parts.range to R.string.chart_part_normal)
         val troubles = troublesOf(context, words, named).withRefused(context, parts.range.takeIf { measure == Measure.TEMPERATURE })
         return Foot(shown, listOfNotNull(picked?.let { texts.allOf(it, measure) }) + about(measure, table, texts), troubles)
@@ -93,7 +93,6 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
         val isOfModel = source is PastSource.Thermometer && table.days.any { it.origin(measure) == Origin.OF_MODEL && it.bar(measure) != null }
         val extremes = text(R.string.chart_key_extremes).takeIf { parts.records.valueOrNull()?.source is RecordSource.ThirtyYears }
         return listOfNotNull(
-            sectionOf(context, R.string.chart_info_reading, text(R.string.chart_tap_hint_days)),
             sectionOf(
                 context, R.string.chart_info_values, texts.station(source),
                 text(R.string.chart_from_hours_note).takeIf { isTemperature && parts.happened.valueOrNull()?.daysFromHours == true },

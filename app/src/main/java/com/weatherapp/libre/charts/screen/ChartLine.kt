@@ -4,6 +4,7 @@ package com.weatherapp.libre.charts.screen
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
+import kotlin.math.floor
 
 /** Positions are in pixels from the first hour. */
 class ChartLine private constructor(private val pieces: List<Piece>) {
@@ -50,10 +51,20 @@ class ChartLine private constructor(private val pieces: List<Piece>) {
         }
 
         /** How steep the line is at each hour: flat where it turns and at its ends, else between the steps before and after (Fritsch and Carlson). */
-        private fun slopes(heights: FloatArray) = FloatArray(heights.size) { i ->
+        fun slopes(heights: FloatArray) = FloatArray(heights.size) { i ->
             val before = if (i > 0) heights[i] - heights[i - 1] else Float.NaN
             val after = if (i < heights.lastIndex) heights[i + 1] - heights[i] else Float.NaN
             if (before * after > 0) 2 * before * after / (before + after) else 0f
+        }
+
+        /** Where the line is at [position], in hours or days from the first one; NaN where it has a gap. */
+        fun heightAt(heights: FloatArray, slopes: FloatArray, position: Float): Float {
+            val i = floor(position).toInt()
+            if (i < 0 || i >= heights.lastIndex || heights[i].isNaN() || heights[i + 1].isNaN()) return Float.NaN
+            val t = position - i
+            val left = 1 - t
+            return left * left * left * heights[i] + 3 * left * left * t * (heights[i] + slopes[i] / 3) +
+                3 * left * t * t * (heights[i + 1] - slopes[i + 1] / 3) + t * t * t * heights[i + 1]
         }
     }
 }

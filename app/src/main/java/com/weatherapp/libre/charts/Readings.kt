@@ -42,11 +42,11 @@ internal class Readings(
     private val now: () -> Instant
 ) {
 
-    /** What the thermometers of [place] measured on [dates]; null when none fits or none has readings. */
-    suspend fun observed(place: ChartPlace, dates: List<LocalDate>): Observed? {
-        val airport = airport(place, dates)
+    /** What the thermometers of [place] measured on [dates]; null when none fits or none has readings. Of a service that fails [answers] knows. */
+    suspend fun observed(place: ChartPlace, dates: List<LocalDate>, answers: Answers): Observed? {
+        val airport = answers.ask { airport(place, dates) }
         val today = now().atZone(place.zone).toLocalDate()
-        val climate = if (place.isCanadian) climate(place, dates.filter { it < today }) else null
+        val climate = if (place.isCanadian) answers.ask { climate(place, dates.filter { it < today }) } else null
         if (airport == null && climate == null) return null
         fun byDate(data: StationData?) = data?.hours.orEmpty().groupBy { it.time.atZone(place.zone).toLocalDate() }
         val ofAirport = byDate(airport)
@@ -111,7 +111,7 @@ internal class Readings(
         val asked = listOf(dates.first().minusDays(1)) + dates
         for ((station, distance) in fitting(StationKind.C, place)) {
             val name = store.nameFor(place.latitude, place.longitude, "station-${station.id}")
-            val readings = cache.days(name, place.zone, asked, CLIMATE_SETTLES) { due ->
+            val readings = cache.days(name, place.zone, asked, CLIMATE_SETTLES, isLate = { it.isWithoutTemperatures }) { due ->
                 val hourly = source.eccc(EcccCharts.hourlyUrl(station.id, due.first(), due.last()))
                 val daily = source.eccc(EcccCharts.dailyUrl(station.id, due.first(), due.last()))
                 EcccCharts.readings(hourly, daily)
@@ -130,7 +130,7 @@ internal class Readings(
     suspend fun usDays(place: ChartPlace, dates: List<LocalDate>): StationData? {
         for ((station, distance) in fitting(StationKind.A, place) { it.isAmerican }) {
             val name = store.nameFor(place.latitude, place.longitude, "days-${station.id}")
-            val official = cache.days(name, place.zone, dates, US_DAYS_SETTLE) { due ->
+            val official = cache.days(name, place.zone, dates, US_DAYS_SETTLE, isLate = { it.isWithoutTemperatures }) { due ->
                 val answer = source.acis(AcisCharts.daysRequest(station.id, due.first(), due.last()))
                 answer?.let(AcisCharts::days).orEmpty().mapValues { DayReadings(day = it.value) }
             }

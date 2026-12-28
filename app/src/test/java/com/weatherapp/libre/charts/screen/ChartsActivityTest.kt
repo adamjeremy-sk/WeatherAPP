@@ -1,6 +1,7 @@
 // Tests the charts screen with recorded answers: its words, what it says of its sources, what fails, and what stays when it is built again.
 package com.weatherapp.libre.charts.screen
 
+import android.content.ComponentName
 import android.content.pm.ActivityInfo
 import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
@@ -109,8 +110,6 @@ class ChartsActivityTest {
         assertEquals(
             """
             About this data
-            How to read this
-            Tap the chart for any hour.
             Where the values are from
             Measured at Regina International Airport, 4.4 km away.
             Services
@@ -243,6 +242,39 @@ class ChartsActivityTest {
         val about = screen.about()
         for (words in listOf("Yesterday, Sat, Dec 26", "Actual: high -6.7°C, low -16.8°C", "Warmest since 1996: about ", "Coldest since 1996: about ")) assertTrue(about, words in about)
         assertTrue("Coldest since 1996" in screen.activity.findViewById<View>(R.id.flowChartWords).contentDescription)
+    }
+
+    /** Letters at 200 %: the whole chart and its key are in the window together, without scrolling. */
+    @Test
+    @Config(qualifiers = PHONE, fontScale = 2f)
+    fun whatIsDrawnIsNamedInSightWithTheLargestLetters() {
+        val screen = open().awaitAll().show(R.id.btnViewDays)
+        assertEquals(listOf("High", "Low", "Actual", "Forecast", "Normal values", "Extremes"), screen.words().filterNot { it.startsWith("Tap") })
+        val window = screen.activity.findViewById<View>(R.id.scrollChart)
+        val words = screen.activity.findViewById<View>(R.id.flowChartWords)
+        val foot = words.parent as View
+        assertTrue("${foot.top} + ${words.bottom} in ${window.height}", foot.top + words.bottom <= window.height)
+    }
+
+    /** Opened in the evening, left in the back over night: the first look the next morning is at that morning. */
+    @Test
+    fun afterANightInTheBackTheDayIsRightAtOnce() {
+        val screen = open().awaitAll()
+        screen.touch(screen.xOf(15))
+        assertEquals("Yesterday, 3:00 PM", screen.words().first())
+        screen.controller.pause().stop()
+        services.now += Duration.ofHours(15)
+        screen.controller.start().resume()
+        // Not a minute later: the clock of the test's phone stands still
+        screen.await("the new day") { screen.words().first() == "Sat, Dec 26, 3:00 PM" }
+    }
+
+    /** A second quick tap on the row finds the screen that the first one opens: no other one goes on top of it. */
+    @Test
+    fun theChartsAreOpenOnlyOnce() {
+        val app = RuntimeEnvironment.getApplication()
+        val info = app.packageManager.getActivityInfo(ComponentName(app, ChartsActivity::class.java), 0)
+        assertEquals(ActivityInfo.LAUNCH_SINGLE_TOP, info.launchMode)
     }
 
     @Test

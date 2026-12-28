@@ -255,7 +255,8 @@ class ChartsRepositoryTest {
     fun aPartThatFailsLeavesTheOthersStanding() = runBlocking {
         services.broken["climate-"] = 500
         services.broken["previous-runs"] = 0
-        assertEquals(ChartPart.Failed, charts.happened(regina, ForecastModel.GEM))
+        // The airport answers without the climate station: FailingServicesTest
+        assertTrue((charts.happened(regina, ForecastModel.GEM) as ChartPart.Loaded).isIncomplete)
         assertEquals(ChartPart.Failed, charts.forecastBefore(regina, ForecastModel.GEM))
         assertEquals(23, charts.model(regina, ForecastModel.GEM).value().days.size)
         services.broken.clear()

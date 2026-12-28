@@ -167,18 +167,6 @@
     <string name="title_donate">Donasi</string>
     <string name="title_rate_review">Beri rating dan ulasan</string>
     <string name="title_user_manual">Panduan pengguna</string>
-    <string name="title_about_weatherapp">Tentang WeatherAPP</string>
-    <string name="subtitle_about_weatherapp">Cuaca dari beberapa model dan cahaya Matahari, dengan mengutamakan privasi</string>
-    <string name="about_section1_title">Cakupan aplikasi dan dasar meteorologi</string>
-    <string name="about_section1_desc">WeatherAPP adalah platform cuaca dan astronomi berpresisi tinggi yang mengutamakan privasi, dirancang untuk peminat meteorologi, perencana kegiatan luar ruang, dan pengamat langit malam. Dengan memadukan model cuaca numerik global (GEM dari Environment Canada, GFS dari NOAA, ECMWF, dan CMA-GFS), WeatherAPP menyajikan perbandingan prakiraan dari beberapa model serta pemantauan peringatan cuaca ekstrem secara real time.</string>
-    <string name="about_section2_title">Privasi tanpa GPS dan cache yang tersimpan</string>
-    <string name="about_section2_desc">Berbeda dengan aplikasi cuaca biasa yang melacak pergerakan perangkat Anda di latar belakang, WeatherAPP tidak memerlukan izin GPS sama sekali. Semua perhitungan lokasi dan permintaan data cuaca didasarkan pada kota yang Anda pilih sendiri. Data prakiraan disimpan di cache perangkat Anda dengan durasi yang dapat diatur (Time-To-Live, TTL) untuk mengurangi penggunaan jaringan dan agar tetap tersedia saat offline.</string>
-    <string name="about_section3_title">Cahaya Matahari dan analisis AI generatif</string>
-    <string name="about_section3_desc">Selain data umum tentang suhu dan presipitasi, WeatherAPP menyajikan fase cahaya Matahari secara terperinci (golden hour, blue hour, serta fajar dan senja sipil, nautika, dan astronomis), perhitungan rentang langit gelap total, perkiraan visibilitas malam, dan periode aktivitas solunar. Ringkasan cuaca dan tren atmosfer dapat dilengkapi, jika diinginkan, dengan model AI generatif di perangkat atau di cloud.</string>
-    <string name="about_section4_title">100% bebas iklan, didukung pengguna, dengan jaminan privasi</string>
-    <string name="about_section4_desc">Kami bangga bahwa WeatherAPP 100% bebas iklan. Kami yakin sepenuhnya bahwa prakiraan cuaca dan peringatan keselamatan tidak boleh dijadikan sumber uang melalui iklan banner yang mengganggu, pelacakan pengguna, atau jual beli data. WeatherAPP bertahan berkat kontribusi sukarela pengguna dan dukungan komunitas open source.</string>
-    <string name="about_section5_title">Transparansi AI dan catatan pengembangan</string>
-    <string name="about_section5_desc">Demi transparansi penuh kepada pengguna: alat AI generatif digunakan dalam pengembangan, perancangan arsitektur, dan pengoptimalan kode WeatherAPP. Semua algoritme meteorologi inti, perhitungan astronomi, dan proses pengolahan peringatan telah divalidasi secara menyeluruh keakuratannya.</string>
     <string name="title_notifications">Notifikasi</string>
     <string name="desc_notifications">Kelola peringatan cuaca ekstrem dan selang waktu alarm Matahari sebelum golden hour.</string>
     <string name="title_solar_alarm_lead">Selang waktu alarm Matahari</string>
@@ -213,18 +201,6 @@
     <string name="desc_lunar_almanac">Pelajari fase Bulan, peristiwa astronomi, dan data terbitnya Bulan.</string>
     <string name="title_changelog">Log perubahan</string>
     <string name="desc_user_manual">Baca panduan pengguna lengkap dan dokumentasi aplikasi.</string>
-    <string name="title_licenses_data_sources">Lisensi dan sumber data</string>
-    <string name="desc_licenses_data_sources">Penyedia data, library open source, dan API yang digunakan aplikasi ini:</string>
-    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
-    <string name="source_eccc_desc">Menyediakan model prakiraan cuaca numerik GEM (Global Environmental Multiscale), peringatan dini cuaca ekstrem CAP-CP dari MSC, dan citra radar Kanada di bawah lisensi Open Government Licence - Canada.</string>
-    <string name="source_open_meteo_title">API cuaca dan geocoding Open-Meteo</string>
-    <string name="source_open_meteo_desc">API cuaca open source dengan model beresolusi tinggi, indeks kualitas udara (AQI), dan layanan geocoding di bawah lisensi Creative Commons Attribution 4.0 International (CC BY 4.0).</string>
-    <string name="source_noaa_title">NOAA / Layanan Cuaca Nasional AS</string>
-    <string name="source_noaa_desc">Menyediakan model prakiraan global GFS dan GEFS, serta algoritme astronomi NOAA untuk ketinggian Matahari yang berada di domain publik.</string>
-    <string name="source_ai_title">Model AI generatif (Qwen, Gemini, dan Mistral)</string>
-    <string name="source_ai_desc">Analisis AI generatif oleh Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash, dan Mistral NeMo untuk merangkum prakiraan dalam bahasa alami.</string>
-    <string name="source_android_libraries_title">Library open source Android</string>
-    <string name="source_android_libraries_desc">Dibuat dengan Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp, dan library AndroidX di bawah Lisensi Apache 2.0.</string>
     <string name="title_models">Model</string>
     <string name="desc_models">Pilih model prakiraan default.</string>
     <string name="header_western_models">Model Barat</string>
@@ -293,11 +269,8 @@
     <string name="cd_drag_handle">Gagang untuk menarik</string>
     <string name="cd_dark_sky_icon">Ikon langit gelap total</string>
     <string name="cd_visibility_icon">Ikon visibilitas malam</string>
-    <string name="cd_active_check">Tanda centang lokasi yang dipilih</string>
-    <string name="cd_settings_header">Header setelan</string>
     <string name="cd_dismiss_shimmer">Hilangkan efek udara panas</string>
     <string name="cd_dismiss_snow">Hilangkan efek salju</string>
-    <string name="cd_location_icon">Ikon lokasi</string>
 
     <!-- Extracted Strings for Localization -->
     <string name="title_cached_data_inspector">Pemeriksa data cache</string>
@@ -361,7 +334,6 @@
     <string name="score_good_desc">Kondisi baik untuk mengamati</string>
     <string name="score_poor_desc">Visibilitas rendah karena awan atau langit yang terang</string>
     <string name="label_eclipse_event">Gerhana Bulan</string>
-    <string name="title_eclipse_contacts">Waktu kontak gerhana</string>
     <string name="label_moon_distance_km">Jarak: %1$,d&#8239;km</string>
     <string name="label_moon_timings">Bulan terbit &amp; terbenam</string>
     <string name="label_lunar_geometry">Jarak dan umur Bulan</string>
@@ -725,6 +697,7 @@
     <string name="source_name_eccc">Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada</string>
     <string name="chart_loading">Memuat: %1$s</string>
     <string name="chart_failed">Gagal memuat: %1$s</string>
+    <string name="chart_incomplete">Belum lengkap: %1$s</string>
     <string name="chart_stored">Belum diperbarui: %1$s; terakhir dimuat: %2$s</string>
     <string name="chart_try_again">Coba lagi</string>
     <string name="chart_show_list">Tampilkan sebagai daftar</string>

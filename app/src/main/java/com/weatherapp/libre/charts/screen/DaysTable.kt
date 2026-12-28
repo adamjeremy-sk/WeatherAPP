@@ -2,6 +2,7 @@
 package com.weatherapp.libre.charts.screen
 
 import com.weatherapp.libre.charts.AirportReadings
+import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.DayValues
 import com.weatherapp.libre.charts.Happened
@@ -69,6 +70,11 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
 
     val todayIndex: Int = days.indexOfFirst { it.date == today }
 
+    /** Whether a day that has passed is without a value of the station's own book of days. */
+    fun lacksMeasuredDays(measure: Measure): Boolean = days.any { day ->
+        !day.isForecast && (day.origin != Origin.MEASURED || day.high == null || (measure == Measure.WIND && day.origin(measure) != Origin.MEASURED))
+    }
+
     companion object {
         const val DAYS_BACK = 7L
 
@@ -87,22 +93,26 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
         }
 
         /** All days of a month; the finished ones of [values], and in the running month the coming ones of the model. */
-        fun of(state: ChartsState, dates: List<LocalDate>, values: MonthValues?): DaysTable {
+        fun of(state: ChartsState, dates: List<LocalDate>, book: ChartPart<MonthValues>?): DaysTable {
+            val values = book.valueOrNull()
             val origin = if (values?.source is PastSource.Thermometer) Origin.MEASURED else Origin.OF_MODEL
             val inTheBook = values?.days.orEmpty().associate { it.date to (it to origin) }
-            val past = inTheBook + if (values == null) emptyMap() else notYetInTheBook(state, dates.filter { it < state.today && it !in inTheBook })
+            val past = inTheBook + if (book == null) emptyMap() else notInTheBook(state, dates.filter { it < state.today && it !in inTheBook })
             return DaysTable(state.today, days(dates, state.today, past, state.parts.series.valueOrNull(), state.parts), isComplete = values != null)
         }
 
-        /** The book of a day comes hours after its end: until then it is made of the station's hourly readings, or it is the model's. */
-        private fun notYetInTheBook(state: ChartsState, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
+        /**
+         * The book of a day comes hours after its end, and sometimes not at all: until then it is made of the station's hourly
+         * readings, or, where these are known not to be there, it is the model's.
+         */
+        private fun notInTheBook(state: ChartsState, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
             val happened = state.parts.happened.valueOrNull()
             val hours = happened?.takeIf { it.source is PastSource.Thermometer }?.hours.orEmpty().groupBy { it.time.atZone(state.place.zone).toLocalDate() }
-            val ofModel = state.parts.series.valueOrNull()?.days.orEmpty().associateBy { it.date }
+            val isKnown = state.parts.happened.let { it is ChartPart.Loaded && !it.isIncomplete }
+            val ofModel = state.parts.series.valueOrNull()?.takeIf { isKnown }?.days.orEmpty().associateBy { it.date }
             return dates.mapNotNull { date ->
                 AirportReadings.fromHours(date, hours[date].orEmpty())?.let { date to (it to Origin.FROM_HOURS) }
-                    // Not before it is known that there are no readings
-                    ?: ofModel[date]?.takeIf { state.parts.happened != null }?.let { date to (it to Origin.OF_MODEL) }
+                    ?: ofModel[date]?.let { date to (it to Origin.OF_MODEL) }
             }.toMap()
         }
 

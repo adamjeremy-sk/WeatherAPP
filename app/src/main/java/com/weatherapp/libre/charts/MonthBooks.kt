@@ -85,7 +85,7 @@ internal class MonthBooks(
         fetch: suspend (List<LocalDate>) -> Map<LocalDate, DayValues>
     ): List<DayValues> {
         val name = store.nameFor(place.latitude, place.longitude, "month-$what")
-        val readings = cache.days(name, place.zone, dates, SETTLES, daysKept = null) { due ->
+        val readings = cache.days(name, place.zone, dates, SETTLES, daysKept = null, isLate = { it.isWithoutTemperatures }) { due ->
             fetch(due).filterValues { it != DayValues(it.date) }.mapValues { DayReadings(day = it.value) }
         }
         return dates.mapNotNull { readings[it]?.day }

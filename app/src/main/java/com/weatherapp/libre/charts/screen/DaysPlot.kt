@@ -8,9 +8,6 @@ import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.ceil
 
-/** The number of a high or low, or of a bar, and what lies behind it. */
-class DayNumber(val text: PlacedText, val isOnBand: Boolean, val isToday: Boolean)
-
 /** The bar of a day in pixels from the top of the view; [gust] is NaN where none is known. */
 class DayBar(val top: Float, val gust: Float, val isMeasured: Boolean) {
     val highest get() = if (gust.isNaN()) top else gust
@@ -58,7 +55,7 @@ class DaysPlot(
         }
         return ValueScale.exactly(
             low, high,
-            mostLines = (area.height / (small.textSize * 1.5f)).toInt().coerceIn(2, MOST_LINES)
+            mostLines = (area.height / (small.textSize * 1.05f)).toInt().coerceIn(2, MOST_LINES)
         )
     }
 
@@ -153,38 +150,33 @@ class DaysPlot(
 
     private fun stepFor(width: Float, gap: Float): Int = maxOf(1, ceil((width + gap) / dayWidth).toInt())
 
-    private fun number(day: Int, text: String, y: Float, paint: TextPaint) = DayNumber(
-        PlacedText(text, middle(day), y, paint.measureText(text)),
-        isOnBand = normalBand != null && y - paint.textSize / 2 in bandTop[day]..bandFoot[day], isToday = day == table.todayIndex
+    private fun number(day: Int, text: PlacedText, size: Float, coversMark: Boolean = false, isHigh: Boolean = true) = DayNumber(
+        day, text, isOnBand = normalBand != null && text.y - size / 2 in bandTop[day]..bandFoot[day], isToday = day == table.todayIndex, coversMark, isHigh
     )
 
     /** The same days for highs and lows, so that a high is never without its low for want of room. */
     private fun temperatures(paint: TextPaint): List<DayNumber> {
-        val numbers = days.indices.flatMap { i ->
-            listOfNotNull(
-                days[i].high?.let { i to number(i, words.onChart(measure, it, isWhole = true), highY(i, paint.textSize), paint) },
-                days[i].low?.let { i to number(i, words.onChart(measure, it, isWhole = true), lowY(i, paint.textSize), paint) }
-            )
+        fun textOf(value: Double?) = value?.let { words.onChart(measure, it, isWhole = true) }
+        val texts = days.map { textOf(it.high) to textOf(it.low) }
+        val step = stepFor(texts.flatMap { listOfNotNull(it.first, it.second) }.maxOfOrNull(paint::measureText) ?: 0f, paint.textSize / 4)
+        val shown = days.indices.filter { (it - table.todayIndex) % step == 0 }
+            .flatMap { i -> listOfNotNull(texts[i].first?.let { Triple(i, true, it) }, texts[i].second?.let { Triple(i, false, it) }) }
+        val wanted = shown.map { (day, isHigh, text) -> DayNumbers.Wanted(day, isHigh, paint.measureText(text)) }
+        val places = DayNumbers(area, highs, lows, warmest, coldest, paint.textSize).place(wanted)
+        return shown.indices.map { k ->
+            val (day, isHigh, text) = shown[k]
+            number(day, PlacedText(text, places[k].x, places[k].y, wanted[k].width), paint.textSize, places[k].coversMark, isHigh)
         }
-        val step = stepFor(numbers.maxOfOrNull { it.second.text.width } ?: 0f, paint.textSize / 4)
-        return numbers.filter { (i, _) -> (i - table.todayIndex) % step == 0 }.map { it.second }
     }
 
-    /** Over its point, and off the mark of the warmest: a little nearer to the point, else over the mark. */
-    private fun highY(day: Int, size: Float) =
-        offTheMark(warmest[day], size, highs[day] - size * 0.75f, highs[day] - size * 0.58f, warmest[day] - size * BESIDE_A_MARK)
-
-    private fun lowY(day: Int, size: Float) =
-        offTheMark(coldest[day], size, lows[day] + size * 1.5f, lows[day] + size * 1.32f, coldest[day] + size * (FIGURES + BESIDE_A_MARK))
-
-    /** The first of the heights [near], [nearer] and [beyond] at which the figures do not touch the [mark]; [near] where there is no room, or only far from the point. */
-    private fun offTheMark(mark: Float, size: Float, near: Float, nearer: Float, beyond: Float): Float {
-        if (mark.isNaN()) return near
-        return floatArrayOf(near, nearer, beyond).firstOrNull { y ->
-            val isClear = mark < y - size * (FIGURES + AIR) || mark > y + size * AIR
-            isClear && y > area.top + size * FIGURES && y < area.bottom && abs(y - near) < size * FARTHEST
-        } ?: near
+    /** The marks of the records, but for those that a number covers. */
+    private fun marks(all: FloatArray, isHigh: Boolean) = FloatArray(all.size) { i ->
+        val covered = values.any { it.coversMark && it.day == i && it.isHigh == isHigh }
+        if (covered) Float.NaN else all[i]
     }
+
+    val warmestMarks = marks(warmest, isHigh = true)
+    val coldestMarks = marks(coldest, isHigh = false)
 
     /** Above each bar; where there is no room for all, the highest ones have theirs. */
     private fun amounts(paint: TextPaint): List<DayNumber> {
@@ -192,7 +184,8 @@ class DaysPlot(
         val shown = days.indices.filter { bars[it] != null && bars[it]!!.top < area.bottom - NOTHING }.sortedBy { bars[it]!!.highest }
         for (i in shown) {
             val value = (if (bars[i]!!.gust.isNaN()) days[i].bar(measure) else days[i].gustKmh) ?: continue
-            val new = number(i, words.onChart(measure, value, isWhole = false), bars[i]!!.highest - paint.textSize * 0.4f, paint)
+            val text = words.onChart(measure, value, isWhole = false)
+            val new = number(i, PlacedText(text, middle(i), bars[i]!!.highest - paint.textSize * 0.4f, paint.measureText(text)), paint.textSize)
             if (placed.none { abs(it.text.x - new.text.x) < (it.text.width + new.text.width) / 2 + paint.textSize / 5 }) placed += new
         }
         return placed
@@ -210,11 +203,5 @@ class DaysPlot(
         const val MOST_FOR_A_NUMBER = 0.3f
         const val EDGE = 0.03
         const val ROUNDS = 12
-
-        /** In heights of the letters: how high figures are, the air between them and a mark, and how far a number may move. */
-        const val FIGURES = 0.74f
-        const val AIR = 0.28f
-        const val BESIDE_A_MARK = 0.45f
-        const val FARTHEST = 1.4f
     }
 }

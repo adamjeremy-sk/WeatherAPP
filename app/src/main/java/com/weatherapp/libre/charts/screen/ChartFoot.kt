@@ -2,6 +2,7 @@
 package com.weatherapp.libre.charts.screen
 
 import android.graphics.Typeface
+import android.view.Gravity
 import android.view.View
 import com.weatherapp.libre.ControlColours
 import com.weatherapp.libre.WholeWordsTextView
@@ -33,10 +34,12 @@ class ChartFoot(private val binding: ActivityChartsBinding, private val palette:
 
         val words = foot.words.filter { isHintNeeded || !it.isHint }
         val (extra, needed) = words.filterNot { it.isSpoken }.partition { it.isExtra }
-        for (word in needed) add(word)
+        // In the middle of the line beside a button, which is higher than they are
+        val leastHeight = if (troubles.canTryAgain) binding.btnChartTryAgain.minHeight else 0
+        for (word in needed) add(word, leastHeight)
         val height = heightOfTheWords()
         for (word in extra) {
-            add(word)
+            add(word, leastHeight)
             if (heightOfTheWords() > height) flow.removeViewAt(flow.childCount - 2)
         }
         flow.contentDescription = words.joinToString(", ") { it.text }.takeIf { words.size > flow.childCount - 1 }
@@ -49,10 +52,12 @@ class ChartFoot(private val binding: ActivityChartsBinding, private val palette:
         measuredHeight
     }
 
-    private fun add(word: FootWord) {
+    private fun add(word: FootWord, leastHeight: Int) {
         val view = WholeWordsTextView(binding.root.context)
         view.text = word.text
         view.textSize = WORD_SP
+        view.minHeight = leastHeight
+        view.gravity = Gravity.CENTER_VERTICAL
         view.setTextColor(if (word.isStrong) palette.textPrimary else palette.textSecondary)
         if (word.isStrong) view.typeface = Typeface.DEFAULT_BOLD
         view.compoundDrawablePadding = (KEY_GAP_DP * density).toInt()

@@ -243,19 +243,6 @@
     <string name="title_rate_review">Rate &amp; Review</string>
     <string name="title_user_manual">User Manual</string>
 
-    <string name="title_about_weatherapp">About WeatherAPP</string>
-    <string name="subtitle_about_weatherapp">Privacy-First Multi-Model Weather &amp; Solar Intelligence</string>
-    <string name="about_section1_title">Application Scope &amp; Meteorological Foundation</string>
-    <string name="about_section1_desc">WeatherAPP is a high-precision, privacy-first weather and astronomical platform designed for meteorology enthusiasts, outdoor planners, and night-sky observers. By integrating global numerical weather models (Environment Canada GEM, NOAA GFS, ECMWF, and CMA-GFS), WeatherAPP delivers multi-model forecast comparisons alongside real-time severe weather alert monitoring.</string>
-    <string name="about_section2_title">Zero-GPS Privacy &amp; Persistent Caching</string>
-    <string name="about_section2_desc">Unlike conventional weather applications that track your device movements in the background, WeatherAPP requires zero GPS permissions. All location calculations and weather data requests are anchored to explicit city selections. Forecast data is cached locally on your device with configurable Time-To-Live (TTL) durations to minimize API network usage and ensure offline availability.</string>
-    <string name="about_section3_title">Solar Intelligence &amp; Generative AI Analysis</string>
-    <string name="about_section3_desc">Beyond standard temperature and precipitation metrics, WeatherAPP delivers detailed solar lighting phases (Golden Hour, Blue Hour, Civil/Nautical/Astronomical Twilight), True Dark Sky window calculations, night visibility estimates, and Solunar activity periods. Weather summaries and atmospheric trends are optionally enriched using on-device or cloud generative AI models.</string>
-    <string name="about_section4_title">100% Ad-Free, User-Supported &amp; Privacy Guarantee</string>
-    <string name="about_section4_desc">WeatherAPP is proudly 100% ad-free. We firmly believe that weather forecasts and severe safety warnings should never be monetized through invasive banner ads, user tracking, or data brokering. WeatherAPP is sustained through voluntary user contributions and open-source community support.</string>
-    <string name="about_section5_title">AI Transparency &amp; Development Notice</string>
-    <string name="about_section5_desc">In the interest of full transparency with our users, Generative AI tools were utilized during the development, architecture design, and code optimization of WeatherAPP. All core meteorological algorithms, astronomical calculations, and alert processing pipelines have been thoroughly validated for accuracy.</string>
-
     <string name="title_notifications">Notifications</string>
     <string name="desc_notifications">Manage severe weather alerts and Golden Hour solar phase alarm lead times.</string>
     <string name="title_solar_alarm_lead">Solar Phase Alarm Lead Time</string>
@@ -299,20 +286,6 @@
     <string name="desc_lunar_almanac">Explore lunar phases, astronomical events, and moonrise data.</string>
     <string name="title_changelog">Changelog</string>
     <string name="desc_user_manual">Read detailed application user manual and documentation.</string>
-
-    <string name="title_licenses_data_sources">Licenses &amp; Data Sources</string>
-    <string name="desc_licenses_data_sources">Data providers, open-source libraries, and APIs utilized by this application:</string>
-    <!-- The names of the services and models stay; "Environment Canada" may be translated. -->
-    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
-    <string name="source_eccc_desc">Provides GEM (Global Environmental Multiscale) numerical weather forecast models, MSC CAP-CP severe weather warning feeds, and Canadian radar overlays under the Open Government Licence - Canada.</string>
-    <string name="source_open_meteo_title">Open-Meteo Weather &amp; Geocoding API</string>
-    <string name="source_open_meteo_desc">Open-source weather API providing high-resolution model integration, Air Quality Index (AQI), and geocoding services under the Attribution 4.0 International (CC BY 4.0) license.</string>
-    <string name="source_noaa_title">NOAA / National Weather Service</string>
-    <string name="source_noaa_desc">Provides GFS and GEFS global forecast models, as well as NOAA astronomical solar elevation algorithms in the public domain.</string>
-    <string name="source_ai_title">Generative AI Models (Qwen, Gemini &amp; Mistral)</string>
-    <string name="source_ai_desc">Generative AI analysis provided by Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash, and Mistral NeMo for natural language forecast synthesis.</string>
-    <string name="source_android_libraries_title">Android Open Source Libraries</string>
-    <string name="source_android_libraries_desc">Built using Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp, and AndroidX libraries licensed under the Apache 2.0 License.</string>
 
     <!-- Weather models: computer models that make forecasts. -->
     <string name="title_models">Models</string>
@@ -405,13 +378,9 @@
     <string name="cd_drag_handle">Drag Handle</string>
     <string name="cd_dark_sky_icon">Dark Sky Icon</string>
     <string name="cd_visibility_icon">Visibility Icon</string>
-    <!-- The check mark at the place that is chosen. -->
-    <string name="cd_active_check">Active Location Checkmark</string>
-    <string name="cd_settings_header">Settings Header</string>
     <!-- The button that ends the hot air that shimmers over the page; the next one ends the falling snow. -->
     <string name="cd_dismiss_shimmer">Dismiss Shimmer Effect</string>
     <string name="cd_dismiss_snow">Dismiss Snow Effect</string>
-    <string name="cd_location_icon">Location Icon</string>
 
     <!-- Extracted Strings for Localization -->
     <!-- The screen that lists what the app has stored for a while ("cached"). -->
@@ -503,8 +472,6 @@
     <string name="score_good_desc">Good conditions for observing</string>
     <string name="score_poor_desc">Low visibility due to cloud cover or bright skies</string>
     <string name="label_eclipse_event">Lunar Eclipse Event</string>
-    <!-- The times at which the stages of an eclipse begin and end. -->
-    <string name="title_eclipse_contacts">Eclipse Contact Times</string>
     <!-- %1$,d is a number with thousands separated; keep the comma in it. -->
     <string name="label_moon_distance_km">Distance: %1$,d km</string>
     <!-- Title above the two times. -->
@@ -1021,6 +988,8 @@
     <!-- %1$s is one or more of chart_key_happened, chart_part_past, chart_key_before and chart_part_forecast. -->
     <string name="chart_loading">Loading: %1$s</string>
     <string name="chart_failed">Could not be loaded: %1$s</string>
+    <!-- One of several weather services did not answer, so a part of the values is missing. %1$s as in the texts above. -->
+    <string name="chart_incomplete">Incomplete: %1$s</string>
     <!-- Without a network. %2$s is a day and a time. -->
     <string name="chart_stored">Not up to date: %1$s, as of %2$s</string>
     <string name="chart_try_again">Try again</string>

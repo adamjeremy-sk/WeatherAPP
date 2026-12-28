@@ -33,6 +33,7 @@
             android:name=".charts.screen.ChartsActivity"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout"
             android:exported="false"
+            android:launchMode="singleTop"
             android:screenOrientation="userLandscape" />
 
         <receiver

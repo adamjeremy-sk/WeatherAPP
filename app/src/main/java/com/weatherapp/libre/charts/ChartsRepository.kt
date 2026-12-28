@@ -73,11 +73,23 @@ class ChartsRepository(
         ChartPart.Loaded(series(place, model))
     }
 
-    /** The last 7 full days and today so far: of a thermometer where one fits and has readings, else of the model. */
+    /**
+     * The last 7 full days and today so far: of a thermometer where one fits and has readings, else of the model. Each
+     * service answers for itself; the model does not stand in for one that failed.
+     */
     suspend fun happened(place: ChartPlace, model: ForecastModel): ChartPart<Happened> = partOfDays {
         val dates = fullDays(place, PAST_DAYS)
-        val observed = readings.observed(place, dates + today(place))
-        ChartPart.Loaded(if (observed == null) ofModel(place, model, dates) else ofThermometers(place, model, dates, observed))
+        val answers = Answers()
+        val observed = readings.observed(place, dates + today(place), answers)
+        val book = when {
+            place.isCanadian -> observed?.climate?.takeIf { it.days.isNotEmpty() }
+            place.isAmerican && (observed != null || answers.hasFailures) -> answers.ask { readings.usDays(place, dates) }
+            else -> null
+        }
+        answers.throwIfNothingCame()
+        val source = (observed?.airport ?: observed?.climate ?: book)?.source
+        val happened = if (source == null) ofModel(place, model, dates) else ofThermometers(place, model, dates, source, observed, book, answers)
+        ChartPart.Loaded(happened, isIncomplete = answers.hasFailures)
     }
 
     private suspend fun ofModel(place: ChartPlace, model: ForecastModel, dates: List<LocalDate>): Happened {
@@ -89,37 +101,32 @@ class ChartsRepository(
     }
 
     /**
-     * Days: in Canada the climate station's, in the United States the climate centers', elsewhere from the hours. A
-     * Canadian or U.S. place without such days gets the model's, which [Happened.daysSource] says.
+     * Days: in Canada the climate station's, in the United States the climate centers', elsewhere, and where the service of
+     * the [book] fails, from the hours. A Canadian or U.S. place that has no such book gets the model's days, which
+     * [Happened.daysSource] says.
      */
     private suspend fun ofThermometers(
         place: ChartPlace,
         model: ForecastModel,
         dates: List<LocalDate>,
-        observed: Observed
+        source: PastSource.Thermometer,
+        observed: Observed?,
+        book: StationData?,
+        answers: Answers
     ): Happened {
-        val source = (observed.airport ?: observed.climate)!!.source
-        val official = when {
-            place.isCanadian -> observed.climate?.takeIf { it.days.isNotEmpty() }
-            place.isAmerican -> readings.usDays(place, dates)
-            else -> null
-        }
-        var happened = Happened(
-            source, observed.hours, official?.days.orEmpty(), official?.source,
-            climate = observed.climate?.source, climateDates = observed.climateDates
+        val happened = Happened(
+            source, observed?.hours.orEmpty(), book?.days.orEmpty(), book?.source,
+            climate = observed?.climate?.source, climateDates = observed?.climateDates.orEmpty()
         )
-        if (!place.isCanadian && !place.isAmerican) {
-            val byDate = observed.hours.groupBy { it.time.atZone(place.zone).toLocalDate() }
+        if (book != null) return happened
+        val hasBook = place.isCanadian || place.isAmerican
+        if (!hasBook || answers.hasFailures) {
+            val byDate = happened.hours.groupBy { it.time.atZone(place.zone).toLocalDate() }
             val days = dates.mapNotNull { AirportReadings.fromHours(it, byDate[it].orEmpty()) }
-            happened = happened.copy(days = days, daysSource = source.takeIf { days.isNotEmpty() }, daysFromHours = true)
-        } else if (official == null) {
-            val series = series(place, model)
-            happened = happened.copy(
-                days = series.days.filter { it.date in dates },
-                daysSource = PastSource.ModelAnalysis(series.model)
-            )
+            return happened.copy(days = days, daysSource = source.takeIf { days.isNotEmpty() }, daysFromHours = true)
         }
-        return happened
+        val series = answers.ask { series(place, model) } ?: return happened
+        return happened.copy(days = series.days.filter { it.date in dates }, daysSource = PastSource.ModelAnalysis(series.model))
     }
 
     /** What [model] forecast a day ahead for the last 7 days and today. An ensemble has no such record. */
@@ -132,7 +139,10 @@ class ChartsRepository(
     /** How far off four models were here. Only against a thermometer: by its own values a model would grade itself. */
     suspend fun scores(place: ChartPlace): ChartPart<Scores> = partOfDays {
         val dates = fullDays(place, SCORE_DAYS)
-        val thermometers = readings.observed(place, dates) ?: return@partOfDays ChartPart.NotAvailable
+        val answers = Answers()
+        val thermometers = readings.observed(place, dates, answers)
+        answers.throwIfNothingCame()
+        if (thermometers == null) return@partOfDays ChartPart.NotAvailable
         val observed = thermometers.hours.temperatures()
         // Named after the station of most hours.
         val station = if (thermometers.climateDates.size * 2 > dates.size) thermometers.climate else thermometers.airport
@@ -144,8 +154,11 @@ class ChartsRepository(
             days.toInt()
         )
         val week = score(PAST_DAYS)
-        if (currentCoroutineContext()[StoredOnly] == null) ClosestForecast.keep(store, place, today(place), week)
-        ChartPart.Loaded(Scores((station ?: thermometers.airport ?: thermometers.climate)!!.source, week, score(SCORE_DAYS)))
+        val month = score(SCORE_DAYS)
+        // What a failed service has would not change much where both could be worked out all the same
+        val isIncomplete = answers.hasFailures && (week == null || month == null)
+        if (currentCoroutineContext()[StoredOnly] == null && !answers.hasFailures) ClosestForecast.keep(store, place, today(place), week)
+        ChartPart.Loaded(Scores((station ?: thermometers.airport ?: thermometers.climate)!!.source, week, month), isIncomplete)
     }
 
     /**

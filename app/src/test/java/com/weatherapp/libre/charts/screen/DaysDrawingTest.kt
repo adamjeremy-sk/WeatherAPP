@@ -76,17 +76,65 @@ class DaysDrawingTest {
         }
     }
 
-    /** The records are 3 degrees over each high and 5 under each low; figures are about three quarters of the letters' size high. */
+    /**
+     * The records are 3 degrees over each high and 5 under each low. A number is never beyond the mark of its day, where it
+     * would be read as the record's, and touches none; where there is no room at all the mark is not drawn. Figures are about
+     * three quarters of the letters' size high.
+     */
     @Test
-    fun noNumberTouchesTheMarkOfARecord() {
-        val (plot, size) = plot(1782, 600)
-        assertEquals(46, plot.values.size)
-        for (number in plot.values.map { it.text }) {
-            val day = (number.x / plot.dayWidth).toInt()
-            for (mark in listOf(plot.warmest[day], plot.coldest[day])) {
-                assertTrue("${number.text} at ${number.y}, the mark at $mark", mark < number.y - size * 0.95f || mark > number.y + size * 0.2f)
+    fun aNumberStaysOnItsSideOfTheMark() {
+        for ((letters, height) in listOf(1f to 600, 1.3f to 600, 2f to 500)) {
+            RuntimeEnvironment.setFontScale(letters)
+            val (plot, size) = plot(1782, height)
+            for (number in plot.values) {
+                val isHigh = number.isHigh
+                val top = number.text.y - size * 0.74f
+                val mark = (if (isHigh) plot.warmestMarks else plot.coldestMarks)[number.day]
+                val what = "$letters: ${number.text.text} of day ${number.day}, $top to ${number.text.y}, the mark at $mark"
+                if (!mark.isNaN()) assertTrue(what, if (isHigh) top > mark else number.text.y < mark)
+                assertEquals(what, number.coversMark, mark.isNaN())
+                // Near its own point, sideways or up and down
+                val point = (if (isHigh) plot.highs else plot.lows)[number.day]
+                assertTrue(what, abs(number.text.x - plot.middle(number.day)) < number.text.width / 2 + size && abs(number.text.y - size * 0.37f - point) < size * 1.6f)
             }
+            if (letters == 1f) assertTrue("With usual letters every mark is drawn", plot.values.none { it.coversMark })
         }
+    }
+
+    /** Bismarck's January 4 with large letters: a high of -1.6 and a low of -4.7 near to each other, and the record not far over them. */
+    @Test
+    fun theNumbersOfAHighAndALowNearToEachOtherDoNotLieOnEachOther() {
+        for (letters in listOf(1f, 1.5f, 2f)) for (gap in listOf(2.0, 3.0, 6.0)) for (record in listOf(1.0, 4.0, 9.0, 16.0)) {
+            RuntimeEnvironment.setFontScale(letters)
+            val days = List(17) { i ->
+                val date = today.minusDays(7).plusDays(i.toLong())
+                val high = 4 * sin(i * 0.7) - 1.6
+                ChartDay(date, DayValues(date, high, high - gap), Origin.MEASURED, null, null, RecordDay(high + record, 1999, high - 38, 1990), isRangeOfStations = true)
+            }
+            val painter = DaysPainter(app.resources)
+            val words = ChartWords(app, UnitSystem.METRIC, berlin.zone, today)
+            val plot = DaysPlot(DaysTable(today, days), Measure.TEMPERATURE, words, painter.area(1782, painter.leastHeight, words, Measure.TEMPERATURE, 17), painter.small, painter.strong)
+            val size = painter.strong.textSize
+            for ((i, a) in plot.values.withIndex()) for (b in plot.values.drop(i + 1)) assertTrue(
+                "$letters, $gap, $record: ${a.text.text} of ${a.day} and ${b.text.text} of ${b.day}",
+                abs(a.text.x - b.text.x) >= (a.text.width + b.text.width) / 2 || abs(a.text.y - b.text.y) >= size * 0.74f
+            )
+        }
+    }
+
+    /** A flat line at 7 with the record 2 over it, as in Bismarck on December 25: there is room under the point. */
+    @Test
+    fun aHighUnderItsRecordHasItsNumberUnderThePoint() {
+        fun day(i: Int, high: Double) = today.minusDays(7).plusDays(i.toLong()).let { date ->
+            ChartDay(date, DayValues(date, high, -14.0), Origin.MEASURED, null, null, RecordDay(if (i == 5) 9.4 else 14.0, 1999, -40.0, 1990), isRangeOfStations = true)
+        }
+        val days = List(17) { day(it, if (it == 5) 7.2 else 3.0) }
+        val painter = DaysPainter(app.resources)
+        val words = ChartWords(app, UnitSystem.METRIC, berlin.zone, today)
+        val plot = DaysPlot(DaysTable(today, days), Measure.TEMPERATURE, words, painter.area(1782, 640, words, Measure.TEMPERATURE, 17), painter.small, painter.strong)
+        val number = plot.values.single { it.text.text == "7°" }
+        assertTrue("${number.text.y} and the point at ${plot.highs[5]}", number.text.y > plot.highs[5] && !number.coversMark)
+        assertTrue("The others stay over theirs", plot.values.filter { it.text.text == "3°" }.all { it.text.y < plot.highs[it.day] })
     }
 
     @Test
@@ -172,6 +220,17 @@ class DaysDrawingTest {
             for (fromNormal in listOf(null, -20.0, -9.0, -6.0, -3.0, -1.0, 0.0, 1.0, 3.0, 6.0, 9.0, 20.0)) {
                 assertTrue("theme $theme: $fromNormal", ColorUtils.calculateContrast(chart.value, MonthPlot.tileColour(chart, fromNormal)) >= 4.5)
             }
+        }
+    }
+
+    /** The bars of the forecasts: the accent of the theme 3 to 1 on the page, and lighter or darker than the others, not only of another colour. */
+    @Test
+    fun theForecastInUseStandsOutInEveryTheme() {
+        for (theme in THEMES) {
+            val palette = BoutiqueThemeEngine.getThemePalette(theme)
+            val others = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(palette.chart.label, ScoresChartView.FAINT), palette.background)
+            assertTrue("theme $theme", ColorUtils.calculateContrast(palette.chart.happened, palette.background) >= 3.0)
+            assertTrue("theme $theme: the others", ColorUtils.calculateContrast(palette.chart.happened, others) >= 1.8)
         }
     }
 

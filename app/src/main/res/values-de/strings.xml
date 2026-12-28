@@ -168,18 +168,6 @@
     <string name="title_donate">Spenden</string>
     <string name="title_rate_review">Bewerten und rezensieren</string>
     <string name="title_user_manual">Benutzerhandbuch</string>
-    <string name="title_about_weatherapp">Über WeatherAPP</string>
-    <string name="subtitle_about_weatherapp">Wetter aus mehreren Modellen und Sonnenzeiten, mit Vorrang für deine Privatsphäre</string>
-    <string name="about_section1_title">Umfang der App und meteorologische Grundlage</string>
-    <string name="about_section1_desc">WeatherAPP ist eine hochpräzise Plattform für Wetter und Astronomie, bei der Datenschutz an erster Stelle steht. Sie richtet sich an Wetterbegeisterte, an alle, die Aktivitäten im Freien planen, und an Beobachter des Nachthimmels. WeatherAPP bindet globale numerische Wettermodelle ein (GEM von Environment Canada, GFS der NOAA, ECMWF und CMA-GFS) und bietet so den Vergleich der Vorhersagen mehrerer Modelle sowie die Überwachung von Unwetter-Warnmeldungen in Echtzeit.</string>
-    <string name="about_section2_title">Privatsphäre ohne GPS und dauerhafter Cache</string>
-    <string name="about_section2_desc">Anders als herkömmliche Wetter-Apps, die die Bewegungen deines Geräts im Hintergrund verfolgen, braucht WeatherAPP keinerlei GPS-Berechtigung. Alle Ortsberechnungen und Abfragen von Wetterdaten beruhen auf den Städten, die du selbst auswählst. Vorhersagedaten werden lokal auf deinem Gerät zwischengespeichert, mit einstellbarer Dauer (Time-To-Live, TTL), um den Netzwerkverkehr zu den APIs gering zu halten und die App auch offline nutzbar zu machen.</string>
-    <string name="about_section3_title">Sonnenzeiten und Analyse mit generativer KI</string>
-    <string name="about_section3_desc">Über die üblichen Werte für Temperatur und Niederschlag hinaus bietet WeatherAPP ausführliche Phasen des Sonnenlichts (Goldene Stunde, Blaue Stunde, bürgerliche, nautische und astronomische Dämmerung), die Berechnung der Zeitfenster mit echter Dunkelheit, Schätzungen der Sicht bei Nacht und Zeiten solunarer Aktivität. Wetterzusammenfassungen und atmosphärische Trends werden optional mit generativen KI-Modellen auf dem Gerät oder in der Cloud ergänzt.</string>
-    <string name="about_section4_title">100&#8239;% werbefrei, von Nutzern getragen, mit Datenschutzgarantie</string>
-    <string name="about_section4_desc">WeatherAPP ist mit Stolz zu 100&#8239;% werbefrei. Wir sind fest davon überzeugt, dass mit Wettervorhersagen und Unwetterwarnungen niemals über aufdringliche Werbebanner, Nutzer-Tracking oder Datenhandel Geld verdient werden sollte. WeatherAPP wird durch freiwillige Beiträge der Nutzer und die Unterstützung der Open-Source-Community getragen.</string>
-    <string name="about_section5_title">Transparenz zu KI und Hinweis zur Entwicklung</string>
-    <string name="about_section5_desc">Um unseren Nutzern gegenüber vollständig transparent zu sein: Bei der Entwicklung, dem Entwurf der Architektur und der Optimierung des Codes von WeatherAPP wurden Werkzeuge mit generativer KI eingesetzt. Alle zentralen meteorologischen Algorithmen, astronomischen Berechnungen und Abläufe zur Verarbeitung von Warnmeldungen wurden gründlich auf ihre Richtigkeit geprüft.</string>
     <string name="title_notifications">Benachrichtigungen</string>
     <string name="desc_notifications">Verwalte Unwetter-Warnmeldungen und die Vorlaufzeit der Sonnenwecker zur Goldenen Stunde.</string>
     <string name="title_solar_alarm_lead">Vorlaufzeit der Sonnenwecker</string>
@@ -214,18 +202,6 @@
     <string name="desc_lunar_almanac">Entdecke Mondphasen, astronomische Ereignisse und Daten zum Mondaufgang.</string>
     <string name="title_changelog">Änderungsprotokoll</string>
     <string name="desc_user_manual">Lies das ausführliche Benutzerhandbuch und die Dokumentation der App.</string>
-    <string name="title_licenses_data_sources">Lizenzen und Datenquellen</string>
-    <string name="desc_licenses_data_sources">Datenanbieter, Open-Source-Bibliotheken und APIs, die diese App verwendet:</string>
-    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
-    <string name="source_eccc_desc">Stellt die numerischen Wettervorhersagemodelle GEM (Global Environmental Multiscale), die Unwetterwarnungen des MSC im Format CAP-CP und kanadische Radarbilder unter der Lizenz „Open Government Licence - Canada“ bereit.</string>
-    <string name="source_open_meteo_title">Open-Meteo-API für Wetter und Geokodierung</string>
-    <string name="source_open_meteo_desc">Open-Source-Wetter-API mit hochaufgelösten Modelldaten, Luftqualitätsindex (AQI) und Geokodierung unter der Lizenz Namensnennung 4.0 International (CC BY 4.0).</string>
-    <string name="source_noaa_title">NOAA / Nationaler Wetterdienst der USA</string>
-    <string name="source_noaa_desc">Stellt die globalen Vorhersagemodelle GFS und GEFS sowie die gemeinfreien astronomischen Algorithmen der NOAA für die Sonnenhöhe bereit.</string>
-    <string name="source_ai_title">Generative KI-Modelle (Qwen, Gemini und Mistral)</string>
-    <string name="source_ai_desc">Analyse mit generativer KI durch Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash und Mistral NeMo, um Vorhersagen in natürlicher Sprache zusammenzufassen.</string>
-    <string name="source_android_libraries_title">Open-Source-Bibliotheken für Android</string>
-    <string name="source_android_libraries_desc">Erstellt mit Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp und AndroidX-Bibliotheken unter der Apache-Lizenz 2.0.</string>
     <string name="title_models">Modelle</string>
     <string name="desc_models">Wähle das Standardmodell für die Wettervorhersage.</string>
     <string name="header_western_models">Westliche Modelle</string>
@@ -294,11 +270,8 @@
     <string name="cd_drag_handle">Griff zum Ziehen</string>
     <string name="cd_dark_sky_icon">Symbol für echte Dunkelheit</string>
     <string name="cd_visibility_icon">Symbol für Sicht bei Nacht</string>
-    <string name="cd_active_check">Häkchen am ausgewählten Ort</string>
-    <string name="cd_settings_header">Kopfbereich der Einstellungen</string>
     <string name="cd_dismiss_shimmer">Hitzeflimmern ausblenden</string>
     <string name="cd_dismiss_snow">Fallenden Schnee ausblenden</string>
-    <string name="cd_location_icon">Ortssymbol</string>
 
     <!-- Extracted Strings for Localization -->
     <string name="title_cached_data_inspector">Daten im Cache ansehen</string>
@@ -364,7 +337,6 @@
     <string name="score_good_desc">Gute Bedingungen zum Beobachten</string>
     <string name="score_poor_desc">Schlechte Sicht durch Wolken oder hellen Himmel</string>
     <string name="label_eclipse_event">Mondfinsternis</string>
-    <string name="title_eclipse_contacts">Kontaktzeiten der Finsternis</string>
     <string name="label_moon_distance_km">Entfernung: %1$,d&#8239;km</string>
     <string name="label_moon_timings">Mondaufgang und Monduntergang</string>
     <string name="label_lunar_geometry">Mondgeometrie</string>
@@ -733,6 +705,7 @@
     <string name="source_name_eccc">Environment and Climate Change Canada</string>
     <string name="chart_loading">Wird geladen: %1$s</string>
     <string name="chart_failed">Konnte nicht geladen werden: %1$s</string>
+    <string name="chart_incomplete">Unvollständig: %1$s</string>
     <string name="chart_stored">Nicht aktuell: %1$s, Stand: %2$s</string>
     <string name="chart_try_again">Erneut versuchen</string>
     <string name="chart_show_list">Als Liste anzeigen</string>

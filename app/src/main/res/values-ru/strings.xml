@@ -170,18 +170,6 @@
     <string name="title_donate">Поддержать проект</string>
     <string name="title_rate_review">Оценить и оставить отзыв</string>
     <string name="title_user_manual">Руководство пользователя</string>
-    <string name="title_about_weatherapp">О приложении WeatherAPP</string>
-    <string name="subtitle_about_weatherapp">Погода по нескольким моделям и солнечный свет, с заботой о конфиденциальности</string>
-    <string name="about_section1_title">Назначение приложения и метеорологическая основа</string>
-    <string name="about_section1_desc">WeatherAPP — это высокоточная метеорологическая и астрономическая платформа, для которой главное — конфиденциальность. Она создана для тех, кто увлечён метеорологией, планирует время на природе или наблюдает ночное небо. WeatherAPP объединяет глобальные численные модели погоды (GEM от Environment Canada, GFS от NOAA, ECMWF и CMA-GFS), позволяет сравнивать прогнозы нескольких моделей и в реальном времени отслеживает оповещения об опасной погоде.</string>
-    <string name="about_section2_title">Конфиденциальность без GPS и постоянный кеш</string>
-    <string name="about_section2_desc">В отличие от обычных погодных приложений, которые в фоновом режиме следят за перемещениями вашего устройства, WeatherAPP не требует разрешений на доступ к GPS. Все расчёты для места и запросы данных о погоде относятся к городам, которые вы выбрали сами. Данные прогноза хранятся в кеше на вашем устройстве, а срок хранения (Time-To-Live, TTL) можно настроить: так приложение реже обращается к сети и работает без подключения.</string>
-    <string name="about_section3_title">Солнечный свет и анализ с помощью генеративного ИИ</string>
-    <string name="about_section3_desc">Помимо обычных данных о температуре и осадках, WeatherAPP показывает подробные фазы солнечного освещения (золотой час, синий час, гражданские, навигационные и астрономические сумерки), рассчитывает промежутки полной темноты, оценивает видимость ночью и определяет периоды солунарной активности. Сводки погоды и атмосферные тенденции при желании дополняются моделями генеративного ИИ на устройстве или в облаке.</string>
-    <string name="about_section4_title">100&#8239;% без рекламы, при поддержке пользователей, с гарантией конфиденциальности</string>
-    <string name="about_section4_desc">Мы гордимся тем, что в WeatherAPP на 100&#8239;% нет рекламы. Мы твёрдо убеждены, что на прогнозах погоды и предупреждениях об опасности нельзя зарабатывать с помощью навязчивых баннеров, слежки за пользователями или торговли данными. WeatherAPP существует благодаря добровольным взносам пользователей и поддержке сообщества открытого ПО.</string>
-    <string name="about_section5_title">Прозрачность в вопросах ИИ и сведения о разработке</string>
-    <string name="about_section5_desc">Мы хотим быть полностью открытыми с пользователями: при разработке, проектировании архитектуры и оптимизации кода WeatherAPP применялись инструменты генеративного ИИ. Все основные метеорологические алгоритмы, астрономические расчёты и процессы обработки оповещений тщательно проверены на точность.</string>
     <string name="title_notifications">Уведомления</string>
     <string name="desc_notifications">Настройте оповещения об опасной погоде и то, за сколько минут до золотого часа звонят солнечные будильники.</string>
     <string name="title_solar_alarm_lead">Когда звонит солнечный будильник</string>
@@ -216,18 +204,6 @@
     <string name="desc_lunar_almanac">Узнайте о фазах Луны, астрономических событиях и времени восхода Луны.</string>
     <string name="title_changelog">Список изменений</string>
     <string name="desc_user_manual">Прочитайте подробное руководство пользователя и документацию приложения.</string>
-    <string name="title_licenses_data_sources">Лицензии и источники данных</string>
-    <string name="desc_licenses_data_sources">Поставщики данных, библиотеки с открытым кодом и API, которые использует приложение:</string>
-    <string name="source_eccc_title">Environment Canada (MSC / ECCC)</string>
-    <string name="source_eccc_desc">Предоставляет численные модели прогноза погоды GEM (Global Environmental Multiscale), предупреждения MSC об опасной погоде в формате CAP-CP и данные канадских радаров по лицензии Open Government Licence - Canada.</string>
-    <string name="source_open_meteo_title">API погоды и геокодирования Open-Meteo</string>
-    <string name="source_open_meteo_desc">Открытый API погоды с моделями высокого разрешения, индексом качества воздуха (AQI) и геокодированием по лицензии Creative Commons Attribution 4.0 International (CC BY 4.0).</string>
-    <string name="source_noaa_title">NOAA / Национальная метеорологическая служба США</string>
-    <string name="source_noaa_desc">Предоставляет глобальные модели прогноза GFS и GEFS, а также астрономические алгоритмы NOAA для расчёта высоты Солнца, находящиеся в общественном достоянии.</string>
-    <string name="source_ai_title">Модели генеративного ИИ (Qwen, Gemini и Mistral)</string>
-    <string name="source_ai_desc">Анализ с помощью генеративного ИИ: Alibaba Cloud Qwen 2.5 72B, Google Gemini 1.5 Flash и Mistral NeMo обобщают прогнозы на естественном языке.</string>
-    <string name="source_android_libraries_title">Библиотеки Android с открытым кодом</string>
-    <string name="source_android_libraries_desc">Создано с использованием Android Jetpack, Google Material Design 3, Kotlin Coroutines, Square OkHttp и библиотек AndroidX по лицензии Apache 2.0.</string>
     <string name="title_models">Модели</string>
     <string name="desc_models">Выберите модель прогноза по умолчанию.</string>
     <string name="header_western_models">Западные модели</string>
@@ -296,11 +272,8 @@
     <string name="cd_drag_handle">Маркер перемещения</string>
     <string name="cd_dark_sky_icon">Значок полной темноты</string>
     <string name="cd_visibility_icon">Значок видимости ночью</string>
-    <string name="cd_active_check">Отметка выбранного места</string>
-    <string name="cd_settings_header">Заголовок настроек</string>
     <string name="cd_dismiss_shimmer">Убрать эффект горячего воздуха</string>
     <string name="cd_dismiss_snow">Убрать эффект снега</string>
-    <string name="cd_location_icon">Значок места</string>
 
     <!-- Extracted Strings for Localization -->
     <string name="title_cached_data_inspector">Просмотр кеша</string>
@@ -370,7 +343,6 @@
     <string name="score_good_desc">Хорошие условия для наблюдений</string>
     <string name="score_poor_desc">Плохая видимость из-за облаков или светлого неба</string>
     <string name="label_eclipse_event">Лунное затмение</string>
-    <string name="title_eclipse_contacts">Моменты контактов затмения</string>
     <string name="label_moon_distance_km">Расстояние: %1$,d&#8239;км</string>
     <string name="label_moon_timings">Восход и заход Луны</string>
     <string name="label_lunar_geometry">Расстояние и возраст Луны</string>
@@ -749,6 +721,7 @@
     <string name="source_name_eccc">Министерство окружающей среды и изменения климата Канады</string>
     <string name="chart_loading">Загрузка: %1$s</string>
     <string name="chart_failed">Не удалось загрузить: %1$s</string>
+    <string name="chart_incomplete">Неполные данные: %1$s</string>
     <string name="chart_stored">Не обновлено: %1$s; последняя загрузка: %2$s</string>
     <string name="chart_try_again">Повторить</string>
     <string name="chart_show_list">Показать списком</string>

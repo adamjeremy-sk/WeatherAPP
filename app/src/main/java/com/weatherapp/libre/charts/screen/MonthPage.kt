@@ -54,7 +54,7 @@ class MonthPage(
     override suspend fun prepare(state: ChartsState) {
         val month = month(state)
         val dates = (1..month.lengthOfMonth()).map(month::atDay)
-        table = withContext(Dispatchers.Default) { MonthTable(month, DaysTable.of(state, dates, state.parts.months[month].valueOrNull()), FirstDayOfWeek.ofThePhone()) }
+        table = withContext(Dispatchers.Default) { MonthTable(month, DaysTable.of(state, dates, state.parts.months[month]), FirstDayOfWeek.ofThePhone()) }
         this.state = state
     }
 
@@ -116,23 +116,34 @@ class MonthPage(
         }
     }
 
+    /** Without the book, but with days of the hourly readings, the month is not whole; it has not failed. */
+    private fun book(table: MonthTable, state: ChartsState): ChartPart<*>? {
+        val book = state.parts.months[table.month]
+        return if (book == ChartPart.Failed && table.knownDays > 0) ChartPart.Loaded(Unit, isIncomplete = true) else book
+    }
+
+    /** Whose the days are. */
+    private fun sourceOf(table: MonthTable, state: ChartsState): PastSource? = state.parts.months[table.month].valueOrNull()?.source
+        ?: state.parts.happened.valueOrNull()?.source?.takeIf { table.days.any { day -> day.origin == Origin.FROM_HOURS } }
+
     override fun foot(measure: Measure, words: ChartWords): Foot {
         val table = checkNotNull(table)
         val state = checkNotNull(state)
         val texts = dayWords(words)
         val picked = table.days.find { it.date == binding.chartMonth.picked }
         val shown = picked?.let { texts.footOf(it, Measure.TEMPERATURE) } ?: listOf(FootWord(text(R.string.chart_tap_hint_days), isExtra = true, isHint = true))
-        val named = mutableListOf<Pair<ChartPart<*>?, Int>>(state.parts.months[table.month] to R.string.chart_part_past_days, state.parts.range to R.string.chart_part_normal)
+        val named = mutableListOf(book(table, state) to R.string.chart_part_past_days, state.parts.range to R.string.chart_part_normal)
         if (table.days.any { it.isForecast }) named += state.parts.series to R.string.chart_part_forecast
         return Foot(shown, listOfNotNull(picked?.let { texts.allOf(it, Measure.TEMPERATURE) }) + about(table, state, texts), troublesOf(context, words, named).withRefused(context, state.parts.range))
     }
 
     private fun about(table: MonthTable, state: ChartsState, texts: DayWords): List<AboutSection> {
-        val source = state.parts.months[table.month].valueOrNull()?.source
+        val source = sourceOf(table, state)
         val hasColours = table.days.any { it.fromNormal != null }
         val hasForecast = table.days.any { it.isForecast && it.high != null }
         return listOfNotNull(
-            sectionOf(
+            // How to pick a day is only said where there is more to say
+            if (!hasColours && table.days.none { it.isForecast }) null else sectionOf(
                 context, R.string.chart_info_reading,
                 text(R.string.chart_month_key_colours).takeIf { hasColours },
                 "${text(R.string.chart_colder_side)}. ${text(R.string.chart_warmer_side)}.".takeIf { hasColours },
@@ -142,7 +153,7 @@ class MonthPage(
             sectionOf(
                 context, R.string.chart_info_values,
                 if (source is PastSource.ModelAnalysis) text(R.string.chart_month_of_model, shortName(source.model)) else texts.station(source),
-                text(R.string.chart_month_days, table.knownDays, table.passed).takeIf { table.knownDays > 0 }
+                text(R.string.chart_month_days, table.knownDays, table.passed).takeIf { table.knownDays in 1 until table.passed }
             ),
             texts.normals(state.parts.range, whyNotCompared(table, state)),
             servicesOf(context, services(table, state), state.parts.series.valueOrNull()?.takeIf { hasForecast }?.let { shortName(it.model) })

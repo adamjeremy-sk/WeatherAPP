@@ -89,8 +89,11 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | R6.8 | Switch the phone between 12 and 24 hours: every page, the alert details and the widgets follow |
 | R6.3 | See N-60 above: Calgary against https://aa.usno.navy.mil/data/RS_OneDay for UTC-6 |
 | R6.4 | Airplane mode for a few hours: the widget goes on with the hours |
+| R7.8, R7.9 | Install over 0.10.1: the globe is there, "Play the day" runs smoothly, the row Charts opens the four views, and the globe is still there after going back |
+| R7.6 | Set the app to one of the new languages in the phone's settings: screens, widgets and notification channels follow |
+| R7.10 | A European warning shows "MeteoAlarm" with its link and its disclaimer |
 
 ## Open questions for Adam (none blocks; moved here from the R6 handover)
 - Open-Meteo's free service is for non-commercial use and the app is a paid download: ask info@open-meteo.com, make the app free with donations, pay a plan (needs a proxy for the key), host it ourselves, or use MET Norway.
 - F-Droid.
-- The Data safety form for the versions already out (`PLAY_DATA_SAFETY.md`).
+- The Data safety form (`PLAY_DATA_SAFETY.md` in the claude.ai Project): the charts change no answer.

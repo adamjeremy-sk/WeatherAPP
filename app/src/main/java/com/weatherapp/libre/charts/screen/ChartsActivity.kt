@@ -225,11 +225,13 @@ class ChartsActivity : AppCompatActivity() {
         ask()
     }
 
-    /** The line of now goes on each minute; with a new hour there are new values. */
+    /** The line of now goes on each minute, and at once when the screen is back in sight; with a new hour there are new values. */
     private suspend fun keepTime() {
         while (true) {
+            if (loader != null) {
+                if (clock().truncatedTo(ChronoUnit.HOURS) > loadedAt.truncatedTo(ChronoUnit.HOURS)) reload() else draw()
+            }
             delay(MINUTE_MILLIS)
-            if (clock().truncatedTo(ChronoUnit.HOURS) > loadedAt.truncatedTo(ChronoUnit.HOURS)) reload() else draw()
         }
     }
 

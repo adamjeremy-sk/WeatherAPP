@@ -155,7 +155,8 @@ data class Records(val source: RecordSource, val days: Map<MonthDay, RecordDay>)
 
 /** Each part of the charts arrives or fails alone. */
 sealed interface ChartPart<out T> {
-    data class Loaded<T>(val value: T) : ChartPart<T>
+    /** With [isIncomplete] one of several services did not answer, and what it has is missing or old. */
+    data class Loaded<T>(val value: T, val isIncomplete: Boolean = false) : ChartPart<T>
 
     /** What was stored before, as of [asOf]: the service did not answer, or, with [isOnItsWay], has not answered yet. */
     data class Stored<T>(val value: T, val asOf: Instant, val isOnItsWay: Boolean = false) : ChartPart<T>

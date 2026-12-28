@@ -39,7 +39,7 @@ class ScoresChartView @JvmOverloads constructor(context: Context, attrs: Attribu
     fun setColours(colours: ChartColors) {
         plain.color = colours.label
         strong.color = colours.value
-        chosenColour = colours.rain
+        chosenColour = colours.happened
         otherColour = colours.label
         invalidate()
     }
@@ -83,8 +83,10 @@ class ScoresChartView @JvmOverloads constructor(context: Context, attrs: Attribu
         }
     }
 
-    private companion object {
+    internal companion object {
         const val FULL = 255
-        const val FAINT = 120
+
+        /** Of the other bars, so that the accent stands out from them in every theme. */
+        const val FAINT = 90
     }
 }

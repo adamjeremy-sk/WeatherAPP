@@ -66,21 +66,30 @@ interface ChartsPage {
     fun restore(state: Bundle) = Unit
 }
 
-/** In a few words for each state: what is on its way, failed, or stored at the same time. [parts] have the texts of their names. */
-fun troublesOf(context: Context, words: ChartWords, parts: List<Pair<ChartPart<*>?, Int>>): Troubles {
-    fun isOnItsWay(part: ChartPart<*>?) = part == null || (part is ChartPart.Stored && part.isOnItsWay)
-    val lines = parts.filterNot { (part, _) -> part is ChartPart.Loaded || part == ChartPart.NotAvailable }
-        .groupBy({ (part, _) -> if (isOnItsWay(part)) null else (part as? ChartPart.Stored)?.asOf ?: part }, { (_, name) -> context.getString(name) })
-        .map { (state, names) ->
-            val named = names.joinToString(", ")
-            when (state) {
-                null -> context.getString(R.string.chart_loading, named)
-                is Instant -> context.getString(R.string.chart_stored, named, words.dayAndTime(state))
-                else -> context.getString(R.string.chart_failed, named)
-            }
-        }
-    return Troubles(lines, parts.any { (part, _) -> isOnItsWay(part) }, parts.any { (part, _) -> part.hasFailed })
+/** What is to be said of a part, the same for all that are in the same state. [since]: when it was brought up to date last. */
+private data class Trouble(val text: Int, val since: Instant? = null)
+
+private fun troubleOf(part: ChartPart<*>?): Trouble? = when (part) {
+    null -> Trouble(R.string.chart_loading)
+    is ChartPart.Stored -> if (part.isOnItsWay) Trouble(R.string.chart_loading) else Trouble(R.string.chart_stored, part.asOf)
+    is ChartPart.Loaded -> Trouble(R.string.chart_incomplete).takeIf { part.isIncomplete }
+    ChartPart.Failed -> Trouble(R.string.chart_failed)
+    ChartPart.NotAvailable -> null
 }
+
+/** In a few words for each state: what is on its way, failed, not whole, or stored at the same time. [parts] have the texts of their names. */
+fun troublesOf(context: Context, words: ChartWords, parts: List<Pair<ChartPart<*>?, Int>>): Troubles {
+    val troubles = parts.mapNotNull { (part, name) -> troubleOf(part)?.let { it to context.getString(name) } }.groupBy({ it.first }, { it.second })
+    val lines = troubles.map { (trouble, names) ->
+        val named = names.joinToString(", ")
+        if (trouble.since == null) context.getString(trouble.text, named) else context.getString(trouble.text, named, words.dayAndTime(trouble.since))
+    }
+    return Troubles(lines, troubles.keys.any { it.text == R.string.chart_loading }, parts.any { (part, _) -> part.hasFailed })
+}
+
+/** [part] as a view sees it: it is only incomplete where something [isMissing] in what the view shows. */
+fun <T> seenAs(part: ChartPart<T>?, isMissing: Boolean): ChartPart<T>? =
+    if (part is ChartPart.Loaded && part.isIncomplete && !isMissing) part.copy(isIncomplete = false) else part
 
 /** The paragraphs that there are, under the text [title]; null where there is none. */
 fun sectionOf(context: Context, title: Int, vararg paragraphs: String?): AboutSection? =

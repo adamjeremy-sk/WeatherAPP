@@ -39,8 +39,9 @@ fun <T> ChartPart<T>?.valueOrNull(): T? = when (this) {
     ChartPart.NotAvailable, ChartPart.Failed, null -> null
 }
 
-/** Whether the service did not answer, so that it is worth another try. */
-val ChartPart<*>?.hasFailed: Boolean get() = this == ChartPart.Failed || (this is ChartPart.Stored && !isOnItsWay)
+/** Whether a service did not answer, so that it is worth another try. */
+val ChartPart<*>?.hasFailed: Boolean
+    get() = this == ChartPart.Failed || (this is ChartPart.Stored && !isOnItsWay) || (this is ChartPart.Loaded && isIncomplete)
 
 class ChartsLoader(
     private val scope: CoroutineScope,

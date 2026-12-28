@@ -104,6 +104,40 @@ class ViewsPictureTest {
         pictures.save("forecasts-ecmwf")
     }
 
+    /** One of the services is silent: what the others have, and the word that says so. */
+    @Test
+    fun aServiceIsDown() {
+        pictures.services.broken["climate-"] = 503
+        pictures.open(regina, "Regina").awaitAll().show(R.id.btnViewDays)
+        pictures.save("days-climate-down")
+        screen.show(R.id.btnViewMonth)
+        pictures.save("month-climate-down")
+        pictures.services.broken.clear()
+        pictures.services.broken["aviationweather"] = 503
+        // Another place, so that nothing is stored for it
+        pictures.open(regina.copy(latitude = 50.451), "Regina").awaitAll()
+        pictures.save("hours-airports-down")
+    }
+
+    @Test
+    @Config(qualifiers = PHONE, fontScale = 2f)
+    fun bismarckWithLargeLetters() {
+        pictures.open(bismarck, "Bismarck").awaitAll().show(R.id.btnViewDays)
+        pictures.save("days-bismarck-letters-x2")
+    }
+
+    @Test
+    fun theForecastInUseInFourMoreThemes() {
+        val themes = mapOf(
+            "jade" to LocationPreferences.THEME_JADE, "grove" to LocationPreferences.THEME_ORANGE_GROVE,
+            "frost" to LocationPreferences.THEME_FROST, "heron" to LocationPreferences.THEME_HARDY_HERON
+        )
+        for ((name, theme) in themes) {
+            pictures.open(regina, "Regina", theme).awaitAll().show(R.id.btnViewForecasts)
+            pictures.save("forecasts-$name")
+        }
+    }
+
     @Test
     fun lists() {
         pictures.open(regina, "Regina").awaitAll().show(R.id.btnViewDays).tap(R.id.btnChartList)

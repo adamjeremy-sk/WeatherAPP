@@ -40,9 +40,9 @@ class KeySample(private val sample: Sample, colours: ChartColors, private val de
         style = Paint.Style.STROKE
         strokeWidth = density * if (sample in THICK) 3f else 2f
         color = when (sample) {
-            Sample.HAPPENED, Sample.FORECAST, Sample.GUSTS, Sample.WIND, Sample.WIND_OF_MODEL -> colours.happened
+            Sample.HAPPENED, Sample.FORECAST, Sample.GUSTS, Sample.WIND, Sample.WIND_OF_MODEL, Sample.YOURS -> colours.happened
             Sample.BEFORE -> colours.before
-            Sample.RAIN, Sample.RAIN_OF_MODEL, Sample.YOURS -> colours.rain
+            Sample.RAIN, Sample.RAIN_OF_MODEL -> colours.rain
             Sample.HIGH -> colours.high
             Sample.LOW -> colours.low
             Sample.PAST_DAYS, Sample.COMING_DAYS, Sample.EXTREME -> colours.label

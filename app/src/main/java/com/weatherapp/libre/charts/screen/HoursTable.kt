@@ -64,6 +64,9 @@ class HoursTable(val place: ChartPlace, val now: Instant, val hours: List<ChartH
         .takeWhile { it.second <= hours.size }
         .toList()
 
+    /** Whether an hour is without its temperature that a thermometer should have by now. */
+    val lacksReadings: Boolean get() = hours.any { it.time <= now - READINGS_ARE_LATE && it.happened?.temperature == null }
+
     companion object {
         const val DAYS_BACK = 2L
         private const val MILLIS_AN_HOUR = 3_600_000f

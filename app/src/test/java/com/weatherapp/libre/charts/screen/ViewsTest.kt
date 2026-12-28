@@ -142,7 +142,7 @@ class ViewsTest {
         assertEquals("December 2026", screen.text(R.id.tvMonthName))
         assertEquals("So far this month: 5.1° warmer than normal", screen.text(R.id.tvMonthSum))
         assertEquals("On average: high 4.3°C, low -8.9°C", screen.plain(R.id.tvMonthDays))
-        assertTrue(screen.about(), "From 26 of 26 days." in screen.about())
+        assertTrue("All days are there: nothing to say of them", "of 26 days" !in screen.about())
         assertEquals("December 2026. So far this month: 5.1° warmer than normal", screen.activity.findViewById<View>(R.id.chartMonth).contentDescription)
         assertEquals(31, rows().size)
         val before = screen.activity.findViewById<View>(R.id.btnMonthBefore)
@@ -186,7 +186,9 @@ class ViewsTest {
         val row = rows()[25]
         assertTrue(row, row.startsWith("Yesterday, Sat, Dec 26: Actual: high -7.0°C, low -16.0°C • from hourly readings"))
         val about = screen.about()
-        for (words in listOf("From 26 of 26 days.", "NOAA Aviation Weather Center")) assertTrue(about, words in about)
+        // The day counts like the others: no day is missing
+        assertTrue(about, "NOAA Aviation Weather Center" in about && "of 26 days" !in about)
+        assertTrue(screen.text(R.id.tvMonthDays), "From " !in screen.text(R.id.tvMonthDays))
     }
 
     /** On the 27th the recording ends at 16:01: 17 readings are too few for a day. The model had 2.5 and -10.4; it does not count for the average. */
@@ -270,7 +272,7 @@ class ViewsTest {
         assertTrue("The first time this takes a few minutes" in screen.about())
         waits.countDown()
         screen.await("the normal values") { "than normal" in screen.text(R.id.tvMonthSum) }
-        assertTrue("From 26 of 26 days." in screen.about())
+        assertTrue(screen.plain(R.id.tvMonthDays), screen.plain(R.id.tvMonthDays) == "On average: high -0.4°C, low -13.0°C")
     }
 
     @Test

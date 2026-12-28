@@ -10,11 +10,16 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 
-data class DayReadings(val hours: List<HourValues> = emptyList(), val day: DayValues? = null)
+data class DayReadings(val hours: List<HourValues> = emptyList(), val day: DayValues? = null) {
+    /** Neither the hours nor the day itself: some stations send a day only weeks later. */
+    val isWithoutTemperatures: Boolean
+        get() = hours.none { it.temperature != null } && (day?.temperatureMax == null || day.temperatureMin == null)
+}
 
 private data class DayPiece(val fetchedAt: Instant, val readings: DayReadings)
 
 private val AGAIN_AFTER: Duration = Duration.ofHours(1)
+private val LATE_AGAIN_AFTER: Duration = Duration.ofDays(1)
 private const val DAYS_KEPT = 45L
 
 class DayCache(private val store: ChartStore, private val now: () -> Instant) {
@@ -22,8 +27,10 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
     /**
      * The readings of [dates], those that are there. [fetch] gets the dates that have to be asked for: those never
      * received, and, an hour after the last time, those received before they were [settledAfter] past their end; null
-     * means that they never settle. A date that [fetch] leaves out keeps what it had, or is kept as having nothing. What [fetch] throws
-     * is thrown here, and nothing changes. Under [StoredOnly] nothing is asked for. Days older than [daysKept] are dropped from the file; with null none are.
+     * means that they never settle. A settled day that [isLate] is asked for again once a day, as long as it is of the running
+     * month or the one before. A date that [fetch] leaves out keeps what it had, or is kept as having nothing. What [fetch]
+     * throws is thrown here, and nothing changes. Under [StoredOnly] nothing is asked for. Days older than [daysKept] are
+     * dropped from the file; with null none are.
      */
     suspend fun days(
         name: String,
@@ -31,6 +38,7 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
         dates: List<LocalDate>,
         settledAfter: Duration?,
         daysKept: Long? = DAYS_KEPT,
+        isLate: (DayReadings) -> Boolean = { false },
         fetch: suspend (List<LocalDate>) -> Map<LocalDate, DayReadings>
     ): Map<LocalDate, DayReadings> = locks.getOrPut(name) { Mutex() }.withLock {
         val pieces = decode(store.read(name)).toMutableMap()
@@ -40,11 +48,13 @@ class DayCache(private val store: ChartStore, private val now: () -> Instant) {
             return@withLock dates.mapNotNull { date -> pieces[date]?.let { date to it.readings } }.toMap()
         }
         val moment = now()
+        val oldestLate = moment.atZone(zone).toLocalDate().withDayOfMonth(1).minusMonths(1)
         val due = dates.filter { date ->
             val piece = pieces[date] ?: return@filter true
             val settled = settledAfter != null &&
                 piece.fetchedAt >= date.plusDays(1).atStartOfDay(zone).toInstant() + settledAfter
-            !settled && Duration.between(piece.fetchedAt, moment) >= AGAIN_AFTER
+            val age = Duration.between(piece.fetchedAt, moment)
+            if (settled) date >= oldestLate && isLate(piece.readings) && age >= LATE_AGAIN_AFTER else age >= AGAIN_AFTER
         }
         if (due.isNotEmpty()) {
             val received = fetch(due)

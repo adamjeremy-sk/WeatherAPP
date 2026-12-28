@@ -126,8 +126,8 @@ class DaysPainter(resources: Resources) {
     private fun drawTemperatures(canvas: Canvas, plot: DaysPlot, colours: ChartColors) {
         val half = minOf(plot.dayWidth * 0.25f, dp4 * 2.5f)
         for (i in plot.warmest.indices) {
-            drawTick(canvas, plot.middle(i), plot.warmest[i], half)
-            drawTick(canvas, plot.middle(i), plot.coldest[i], half)
+            drawTick(canvas, plot.middle(i), plot.warmestMarks[i], half)
+            drawTick(canvas, plot.middle(i), plot.coldestMarks[i], half)
         }
         drawLine(canvas, plot, plot.highLines, colours.high)
         drawLine(canvas, plot, plot.lowLines, colours.low)
@@ -193,7 +193,8 @@ class DaysPainter(resources: Resources) {
     }
 
     private companion object {
-        const val LEAST_DRAWING_DP = 160f
+        /** With letters at 200 % the chart and its key are then in sight together on a phone of 411 dp. */
+        const val LEAST_DRAWING_DP = 130f
         const val GRID_ALPHA = 60
         const val MONTH_ALPHA = 160
     }
