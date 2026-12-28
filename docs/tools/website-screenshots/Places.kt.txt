@@ -1,0 +1,54 @@
+// The places of the pictures: public cities, as the search of the app names them. Not a test.
+package com.weatherapp.libre.shots
+
+import com.weatherapp.libre.LocationItem
+import java.io.File
+
+object Places {
+    val folder = File(System.getenv("RECORDED") ?: "/tmp/recorded")
+
+    class Place(val zone: String, val location: LocationItem)
+
+    private fun place(zone: String, name: String, region: String, lat: Double, lon: Double, elevation: Double, country: String = "Canada", code: String = "CA") =
+        Place(zone, LocationItem((lat * 1e4).toLong(), name, region, country, code, lat, lon, elevation))
+
+    private fun us(zone: String, name: String, state: String, lat: Double, lon: Double, elevation: Double) = place(zone, name, state, lat, lon, elevation, "United States", "US")
+
+    val regina = place("America/Regina", "Regina", "Saskatchewan", 50.4501, -104.6178, 577.0)
+    val churchill = place("America/Winnipeg", "Churchill", "Manitoba", 58.7684, -94.1650, 8.0)
+    val tofino = place("America/Vancouver", "Tofino", "British Columbia", 49.1530, -125.9066, 10.0)
+    val jasper = place("America/Edmonton", "Jasper", "Alberta", 52.8737, -118.0814, 1062.0)
+    val whitehorse = place("America/Whitehorse", "Whitehorse", "Yukon", 60.7161, -135.0538, 670.0)
+    val stJohns = place("America/St_Johns", "St. John's", "Newfoundland and Labrador", 47.5649, -52.7093, 60.0)
+    val halifax = place("America/Halifax", "Halifax", "Nova Scotia", 44.6454, -63.5767, 20.0)
+    val honolulu = us("Pacific/Honolulu", "Honolulu", "Hawaii", 21.3069, -157.8583, 5.0)
+    val sydney = place("Australia/Sydney", "Sydney", "New South Wales", -33.8688, 151.2093, 20.0, "Australia", "AU")
+    val perth = place("Australia/Perth", "Perth", "Western Australia", -31.9522, 115.8614, 20.0, "Australia", "AU")
+    val berlin = place("Europe/Berlin", "Berlin", "Berlin", 52.5244, 13.4105, 74.0, "Germany", "DE")
+    val lisbon = place("Europe/Lisbon", "Lisbon", "Lisbon", 38.7167, -9.1333, 45.0, "Portugal", "PT")
+    val nairobi = place("Africa/Nairobi", "Nairobi", "Nairobi County", -1.2833, 36.8167, 1669.0, "Kenya", "KE")
+    val capeTown = place("Africa/Johannesburg", "Cape Town", "Western Cape", -33.9258, 18.4232, 25.0, "South Africa", "ZA")
+
+    val southLakeTahoe = us("America/Los_Angeles", "South Lake Tahoe", "California", 38.9333, -119.9844, 1901.0)
+
+    val withForecast = listOf(regina, sydney, berlin, nairobi, capeTown, perth, lisbon, honolulu, jasper, tofino, whitehorse, stJohns, halifax, churchill)
+
+    /** Where a warning may be in force in the last days of December. */
+    val forWarnings = listOf(
+        us("America/New_York", "Buffalo", "New York", 42.8865, -78.8784, 183.0), us("America/New_York", "Watertown", "New York", 43.9748, -75.9108, 142.0),
+        us("America/New_York", "Burlington", "Vermont", 44.4759, -73.2121, 61.0), us("America/New_York", "Caribou", "Maine", 46.8606, -68.0120, 135.0),
+        us("America/New_York", "Erie", "Pennsylvania", 42.1292, -80.0851, 222.0), us("America/Detroit", "Marquette", "Michigan", 46.5436, -87.3954, 203.0),
+        us("America/Chicago", "Duluth", "Minnesota", 46.7833, -92.1066, 214.0), us("America/Chicago", "Fargo", "North Dakota", 46.8772, -96.7898, 275.0),
+        us("America/Chicago", "Bismarck", "North Dakota", 46.8083, -100.7837, 514.0), us("America/Denver", "Rapid City", "South Dakota", 44.0805, -103.2310, 976.0),
+        us("America/Denver", "Cheyenne", "Wyoming", 41.1400, -104.8202, 1848.0), us("America/Denver", "Browning", "Montana", 48.5569, -113.0134, 1334.0),
+        us("America/Denver", "Great Falls", "Montana", 47.5002, -111.3008, 1015.0), us("America/Denver", "Missoula", "Montana", 46.8721, -113.9940, 978.0),
+        us("America/Denver", "Boulder", "Colorado", 40.0150, -105.2705, 1624.0), us("America/Denver", "Aspen", "Colorado", 39.1911, -106.8175, 2411.0),
+        us("America/Denver", "Salt Lake City", "Utah", 40.7608, -111.8911, 1288.0), us("America/Phoenix", "Flagstaff", "Arizona", 35.1981, -111.6513, 2106.0),
+        us("America/Los_Angeles", "South Lake Tahoe", "California", 38.9333, -119.9844, 1901.0), us("America/Los_Angeles", "Eureka", "California", 40.8021, -124.1637, 13.0),
+        us("America/Los_Angeles", "Astoria", "Oregon", 46.1879, -123.8313, 7.0), us("America/Los_Angeles", "Seattle", "Washington", 47.6062, -122.3321, 56.0),
+        us("America/Los_Angeles", "Bellingham", "Washington", 48.7596, -122.4882, 27.0), us("America/Juneau", "Juneau", "Alaska", 58.3019, -134.4197, 17.0),
+        us("America/Anchorage", "Anchorage", "Alaska", 61.2181, -149.9003, 31.0), us("America/Anchorage", "Fairbanks", "Alaska", 64.8378, -147.7164, 136.0),
+        us("America/Nome", "Nome", "Alaska", 64.5011, -165.4064, 6.0), us("Pacific/Honolulu", "Honolulu", "Hawaii", 21.3069, -157.8583, 5.0),
+        us("America/Chicago", "Galveston", "Texas", 29.3013, -94.7977, 2.0), us("America/New_York", "Key West", "Florida", 24.5557, -81.7826, 2.0)
+    )
+}

@@ -14,9 +14,10 @@ Tippe auf „Tag abspielen“ und die nächsten 24 Stunden ziehen in 20 Sekunden
 WIE GUT WAR DIE VORHERSAGE?
 Die meisten Wetter-Apps verraten es dir nie. Diese schon.
 • Sieh, was in deiner Nähe gemessen wurde, und daneben, was am Tag zuvor vorhergesagt war.
-• Vergleiche die Woche mit den Normalwerten und mit den wärmsten und kältesten Tagen seit 1996.
-• Sieh den ganzen Monat als Kalender, warme Tage in Orange, kalte in Blau.
+• Vergleiche die Woche mit den Normalwerten und mit den wärmsten und kältesten Tagen vergangener Jahre.
+• Sieh den ganzen Monat als Kalender. In Kanada und den USA zeigen die Farben, welche Tage wärmer oder kälter als normal waren.
 • Finde heraus, welche Vorhersage bei dir am genauesten war, und wechsle zu ihr.
+• Gemessene Werte gibt es nur mit einer Wetterstation im Umkreis von 50 km. Fehlt sie, sagt es dir die App.
 
 FÜNF VORHERSAGEN ZUR AUSWAHL
 Environment Canada (GEM), das Europäische Zentrum (ECMWF), die NOAA (GFS und GEFS) und der chinesische Wetterdienst (CMA-GFS). Du siehst immer, welche du gerade vor dir hast. 36 Stunden im Detail, sieben Tage auf einen Blick, mit Wind, Böen, Luftfeuchtigkeit, Luftqualität, UV-Index und Sichtweite.
@@ -57,6 +58,6 @@ WeatherAPP Libre wird von einem einzigen Menschen in Kanada gemacht. Fragen und 
 ## What's new
 Neu: ein Globus mit deinem Ort in der Mitte. Er zeigt Tag und Nacht, Sonne und Mond, wie sie gerade sind. Spiel den Tag ab und sieh dir die nächsten 24 Stunden an.
 
-Neue Diagramme: Gemessenes neben Vorhergesagtem, Normalwerte, Rekorde und welche Vorhersage bei dir am genauesten ist.
+Neue Diagramme: Gemessenes neben Vorhergesagtem, Normalwerte, Extremwerte vergangener Jahre und welche Vorhersage bei dir am genauesten ist.
 
 Amtliche Warnungen für die USA. Deutsch, Spanisch, Indonesisch, Portugiesisch und Russisch. Alles auf einer Seite und ein neu gezeichnetes Symbol.

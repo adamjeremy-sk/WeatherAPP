@@ -14,9 +14,10 @@ Toque em “Reproduzir o dia” e as próximas 24 horas passam em 20 segundos. A
 A PREVISÃO ACERTOU?
 A maioria dos apps de clima nunca conta. Este conta.
 • Veja o que foi medido perto de você ao lado do que tinha sido previsto no dia anterior.
-• Compare a semana com os valores normais e com os dias mais quentes e mais frios desde 1996.
-• Veja o mês inteiro como um calendário: os dias quentes em laranja e os frios em azul.
+• Compare a semana com os valores normais e com os dias mais quentes e mais frios de anos anteriores.
+• Veja o mês inteiro como um calendário. No Canadá e nos Estados Unidos, as cores mostram quais dias foram mais quentes ou mais frios que o normal.
 • Descubra qual previsão chegou mais perto onde você mora e mude para ela.
+• Os valores medidos dependem de uma estação meteorológica a no máximo 50 km. Onde não há nenhuma, o app informa.
 
 CINCO PREVISÕES PARA ESCOLHER
 Environment Canada (GEM), o Centro Europeu (ECMWF), a NOAA (GFS e GEFS) e a Administração Meteorológica da China (CMA-GFS). Você sempre sabe qual está vendo. 36 horas em detalhe e sete dias em resumo, com vento, rajadas, umidade, qualidade do ar, índice UV e visibilidade.
@@ -57,6 +58,6 @@ O WeatherAPP Libre é feito por uma só pessoa, no Canadá. Perguntas e ideias s
 ## What's new
 Novo: um globo com o seu local no centro, que mostra o dia e a noite, o sol e a lua como estão agora. Reproduza o dia e veja passar as próximas 24 horas.
 
-Novos gráficos: o medido ao lado do previsto, valores normais, recordes e qual previsão chega mais perto onde você mora.
+Novos gráficos: o medido ao lado do previsto, valores normais, extremos de anos anteriores e qual previsão chega mais perto onde você mora.
 
 Avisos oficiais para os Estados Unidos. Alemão, espanhol, indonésio, português e russo. Tudo em uma só página e um ícone redesenhado.

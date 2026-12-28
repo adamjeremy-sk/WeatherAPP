@@ -1,118 +1,252 @@
-// Draws the real screens of the app, with the forecast of this moment, as the pictures of the website. Not a test.
+// Draws the real screens of the app with recorded live answers, as the pictures of Google Play and of the website. Not a test.
 package com.weatherapp.libre.shots
 
 import android.app.Application
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Rect
 import android.view.View
+import android.widget.TextView
 import androidx.appcompat.app.AppCompatDelegate
-import com.weatherapp.libre.*
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import com.weatherapp.libre.InlineSubTab
+import com.weatherapp.libre.LocationPreferences
+import com.weatherapp.libre.MainActivity
+import com.weatherapp.libre.R
+import com.weatherapp.libre.ThemeManager
+import com.weatherapp.libre.alerts.workers.AlertSyncWorker
+import com.weatherapp.libre.charts.ChartsRepository
+import com.weatherapp.libre.charts.screen.ChartsActivity
+import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
+import com.weatherapp.libre.net.forPictures
+import kotlinx.coroutines.runBlocking
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowChoreographer
+import org.robolectric.shadows.ShadowSettings
 import java.io.File
+import java.time.Duration
 import java.util.TimeZone
 
-abstract class Screens(private val prefix: String) {
-    private val app: Application = RuntimeEnvironment.getApplication()
-    private val prefs = LocationPreferences(app)
-    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots", prefix).also { it.mkdirs() }
+/** The app on a phone that stands in the zone of its open tab, with a 12-hour clock. */
+class Stage {
+    val app: Application = RuntimeEnvironment.getApplication()
+    val prefs = LocationPreferences(app)
+    lateinit var controller: ActivityController<MainActivity>
+    val main: MainActivity get() = controller.get()
 
-    private fun place(name: String, region: String, lat: Double, lon: Double, elevation: Double, country: String = "Canada", code: String = "CA") =
-        LocationItem((lat * 1e4).toLong(), name, region, country, code, lat, lon, elevation)
-
-    private val regina = place("Regina", "Saskatchewan", 50.4501, -104.6178, 577.0)
-    private val saskatoon = place("Saskatoon", "Saskatchewan", 52.1318, -106.6608, 482.0)
-    private val churchill = place("Churchill", "Manitoba", 58.7684, -94.1650, 8.0)
-    private val tofino = place("Tofino", "British Columbia", 49.1530, -125.9066, 10.0)
-    private val jasper = place("Jasper", "Alberta", 52.8737, -118.0814, 1062.0)
-    private val whitehorse = place("Whitehorse", "Yukon", 60.7161, -135.0538, 670.0)
-    private val stJohns = place("St. John's", "Newfoundland and Labrador", 47.5649, -52.7093, 60.0)
-    private val halifax = place("Halifax", "Nova Scotia", 44.6454, -63.5767, 20.0)
-    private val portHardy = place("Port Hardy", "British Columbia", 50.7213, -127.4985, 22.0)
-    private val cutBank = place("Cut Bank", "Montana", 48.6331, -112.3261, 1150.0, "United States", "US")
-    private val browning = place("Browning", "Montana", 48.5569, -113.0134, 1334.0, "United States", "US")
-    private val brisbane = place("Brisbane", "Queensland", -27.4698, 153.0251, 28.0, "Australia", "AU")
-    private val honolulu = place("Honolulu", "Hawaii", 21.3069, -157.8583, 5.0, "United States", "US")
-    private val sydney = place("Sydney", "New South Wales", -33.8688, 151.2093, 20.0, "Australia", "AU")
-
-    private fun shoot(file: String, tabs: List<LocationItem>, active: Int, zone: String, theme: Int, page: InlineSubTab, alerts: Boolean = false, model: ForecastModel = ForecastModel.GEM, seconds: Int = 6, prepare: (MainActivity) -> Unit = {}) {
-        TimeZone.setDefault(TimeZone.getTimeZone(zone))
+    init {
+        ShadowChoreographer.setPaused(false) // when the one before it failed
+        forPictures = Recorded(Places.folder)
         initializeWorkManagerWithoutWidgetSync(app)
         prefs.setFirstLaunchCompleted()
-        prefs.saveAlertConsentState(if (alerts) LocationPreferences.ALERT_CONSENT_OPT_IN else LocationPreferences.ALERT_CONSENT_OPT_OUT)
         prefs.menu.saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
-        org.robolectric.shadows.ShadowSettings.set24HourTimeFormat(false)
+        ShadowSettings.set24HourTimeFormat(false)
+    }
+
+    fun open(tabs: List<Places.Place>, active: Int, theme: Int, warnings: Boolean = false) {
+        TimeZone.setDefault(TimeZone.getTimeZone(tabs[active].zone))
+        prefs.saveAlertConsentState(if (warnings) LocationPreferences.ALERT_CONSENT_OPT_IN else LocationPreferences.ALERT_CONSENT_OPT_OUT)
         prefs.saveTabCount(tabs.size)
-        tabs.forEachIndexed(prefs::saveTabLocation)
+        tabs.forEachIndexed { i, place -> prefs.saveTabLocation(i, place.location) }
         prefs.saveActiveTabIndex(active)
         prefs.saveThemeMode(theme)
-        prefs.saveForecastModel(model)
-        if (alerts) kotlinx.coroutines.runBlocking {
-            println("SYNC " + androidx.work.testing.TestListenableWorkerBuilder.from(app, com.weatherapp.libre.alerts.workers.AlertSyncWorker::class.java).build().let { (it as com.weatherapp.libre.alerts.workers.AlertSyncWorker).doWork() })
+        if (warnings) runBlocking {
+            val worker = androidx.work.testing.TestListenableWorkerBuilder.from(app, AlertSyncWorker::class.java).build() as AlertSyncWorker
+            println("SHOT the warnings: ${worker.doWork()}")
         }
-        val controller = Robolectric.buildActivity(MainActivity::class.java)
-        val main = controller.get()
+        controller = Robolectric.buildActivity(MainActivity::class.java)
         controller.setup()
-        wait(20) { main.weatherDisplayManager.locationTimezone != null && main.binding.pbLoading.visibility == View.GONE }
-        if (page != InlineSubTab.CURRENT) main.mainSections.openAndScroll(page)
-        wait(seconds) { false }
-        prepare(main)
-        wait(2) { false }
-        save(main.window.decorView, file)
+        awaitForecast()
+    }
+
+    fun awaitForecast() = await("the forecast") {
+        main.weatherDisplayManager.locationTimezone != null && main.binding.pbLoading.visibility == View.GONE && main.binding.layoutError.visibility == View.GONE
+    }
+
+    /** Until [done]; the clock of the views goes on, and other threads have their time. */
+    fun await(what: String, done: () -> Boolean) {
+        repeat(600) {
+            pass(50)
+            if (done()) return
+            Thread.sleep(20)
+        }
+        throw AssertionError("Timed out waiting for $what")
+    }
+
+    fun pass(millis: Long) = shadowOf(app.mainLooper).idleFor(Duration.ofMillis(millis))
+
+    /** The globe is drawn on another thread, also when it is scrolled out of sight. */
+    fun awaitGlobe() {
+        val globe = main.binding.globe
+        repeat(1000) { times ->
+            globe.draw(nowhere)
+            if (globe.isUpToDate) return
+            if (globe.isTurning && times > 60) return // a turn that is about to begin has nothing new to show yet
+            Thread.sleep(3)
+            shadowOf(app.mainLooper).idle()
+        }
+        throw AssertionError("The globe is not ready")
+    }
+
+    /** From here on frames come with the time that is let pass; else a played day is over at once. Only for a screen that stands. */
+    fun frameByFrame() {
+        ShadowChoreographer.setPaused(true)
+        ShadowChoreographer.setFrameDelay(Duration.ofMillis(16))
+    }
+
+    private val nowhere by lazy { Canvas(Bitmap.createBitmap(main.binding.globe.width, main.binding.globe.height, Bitmap.Config.ARGB_8888)) }
+
+    /** The bar of the day at [minutes] from now; with [plays] the day goes on from there. */
+    fun playTo(minutes: Int, plays: Boolean) {
+        frameByFrame()
+        val controls = main.binding.sectionPlayDay
+        controls.barDay.performAccessibilityAction(
+            AccessibilityNodeInfoCompat.AccessibilityActionCompat.ACTION_SET_PROGRESS.id,
+            android.os.Bundle().apply { putFloat(AccessibilityNodeInfoCompat.ACTION_ARGUMENT_PROGRESS_VALUE, minutes.toFloat()) }
+        )
+        if (plays) controls.btnPlayDay.performClick()
+        pass(100)
+    }
+
+    /** Scrolls so that [view] is the first thing on the page, [below] dp under its top. At the end of a page it goes no further. */
+    fun scrollTo(view: View, below: Int = 8) {
+        val scroll = main.binding.scrollMain
+        val place = Rect(0, 0, view.width, view.height).also { scroll.offsetDescendantRectToMyCoords(view, it) }
+        scroll.scrollTo(0, place.top - (below * main.resources.displayMetrics.density).toInt())
+        pass(300)
+    }
+
+    fun scrollBy(dp: Int) {
+        main.binding.scrollMain.scrollBy(0, (dp * main.resources.displayMetrics.density).toInt())
+        pass(300)
+    }
+
+    fun close() {
+        ShadowChoreographer.setPaused(false)
         controller.pause().stop().destroy()
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_UNSPECIFIED)
     }
+}
 
-    private fun wait(seconds: Int, done: () -> Boolean) {
-        repeat(seconds * 20) {
-            shadowOf(app.mainLooper).idleFor(java.time.Duration.ofMillis(50))
-            if (done()) return
-            Thread.sleep(50)
-        }
-        if (seconds == 20) println("TIMED OUT")
+/** With [size] in pixels, where no whole number of dp gives it, the screen is a little larger and its edges are left out. */
+abstract class Screens(folder: String, private val size: Pair<Int, Int>? = null) {
+    protected val stage = Stage()
+    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots", folder).also { it.mkdirs() }
+
+    protected fun shoot(
+        file: String,
+        tabs: List<Places.Place>,
+        active: Int,
+        theme: Int,
+        section: InlineSubTab = InlineSubTab.CURRENT,
+        warnings: Boolean = false,
+        prepare: Stage.() -> Unit = {}
+    ) {
+        stage.open(tabs, active, theme, warnings)
+        if (section != InlineSubTab.CURRENT) stage.main.mainSections.openAndScroll(section)
+        settle()
+        stage.prepare()
+        stage.awaitGlobe()
+        save(stage.main.window.decorView, file)
+        stage.close()
     }
 
-    private fun save(view: View, file: String) {
-        val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
-        view.draw(Canvas(bitmap))
+    /** What is worked out off the main thread comes when it is ready, and nobody says when all of it is. */
+    protected fun settle(times: Int = 60) = repeat(times) {
+        stage.pass(50)
+        Thread.sleep(50)
+    }
+
+    protected fun save(view: View, file: String) {
+        val (width, height) = size ?: (view.width to view.height)
+        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+        view.draw(Canvas(bitmap).apply { translate(-(view.width - width) / 2f, 0f) })
         File(out, "$file.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-        println("SAVED $file ${view.width}x${view.height}")
+        println("SHOT $file ${width}x$height of ${view.width}x${view.height}")
     }
 
-    private val r = "America/Regina"
-    private val vancouver = "America/Vancouver"
-
-    /** So far down that the rows with their key facts fill the lower part. */
-    private fun rows(main: MainActivity) {
-        main.binding.scrollMain.scrollTo(0, 100000)
+    /** The four views of the charts, each in its own theme; the first one asks for what the others share. */
+    protected fun charts(prefix: String, place: Places.Place, themes: List<Int>) {
+        stage.open(listOf(place), 0, themes[0])
+        val repository = ChartsRepository(stage.app, pause = {})
+        for ((i, view) in listOf(R.id.btnViewHours to "hours", R.id.btnViewDays to "days", R.id.btnViewMonth to "month", R.id.btnViewForecasts to "forecasts").withIndex()) {
+            stage.prefs.saveThemeMode(themes[i])
+            AppCompatDelegate.setDefaultNightMode(ThemeManager.nightModeFor(themes[i]))
+            ChartsActivity.lastShown = view.first
+            val controller = Robolectric.buildActivity(ChartsActivity::class.java)
+            controller.get().charts = repository
+            controller.setup()
+            val words = controller.get().findViewById<TextView>(R.id.tvChartTroubles)
+            val loading = controller.get().getString(R.string.chart_loading, "").trim()
+            settle(20)
+            stage.await("the charts") { loading !in words.text }
+            settle(20)
+            println("SHOT ${view.second}: troubles '${words.text}'")
+            save(controller.get().window.decorView, "$prefix${view.second}")
+            controller.pause().stop().destroy()
+        }
+        stage.close()
     }
-
-    @Test fun a_current() = shoot("1-now", listOf(regina, honolulu, brisbane), 2, "Australia/Brisbane", LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT, model = ForecastModel.GFS)
-    @Test fun b_sections() = shoot("2-sections", listOf(regina, whitehorse, halifax), 0, r, LocationPreferences.THEME_COBALT, InlineSubTab.CURRENT, prepare = ::rows)
-    @Test fun c_warning_us() = shoot("3-warning-us", listOf(regina, browning, halifax), 1, "America/Denver", LocationPreferences.THEME_FROST, InlineSubTab.CURRENT, alerts = true, model = ForecastModel.GFS)
-    @Test fun d_hourly() = shoot("4-hourly", listOf(regina, tofino, stJohns), 1, vancouver, LocationPreferences.THEME_JADE, InlineSubTab.HOURLY)
-    @Test fun e_sevenDay() = shoot("5-seven-day", listOf(regina, stJohns, sydney), 2, "Australia/Sydney", LocationPreferences.THEME_HARDY_HERON, InlineSubTab.SEVEN_DAY)
-    @Test fun f_naturalLight() = shoot("6-natural-light", listOf(regina, honolulu, jasper), 1, "Pacific/Honolulu", LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
-    @Test fun g_darkSky() = shoot("7-dark-sky", listOf(saskatoon, jasper, regina), 1, "America/Edmonton", LocationPreferences.THEME_CREMA, InlineSubTab.DARK_SKY)
-    @Test fun h_nightVisibility() = shoot("8-night-visibility", listOf(halifax, whitehorse, regina), 1, "America/Whitehorse", LocationPreferences.THEME_CHARCOAL, InlineSubTab.NIGHT_VISIBILITY)
-    @Test fun i_lunarCalendar() = shoot("9-lunar-calendar", listOf(regina, sydney, halifax), 0, r, LocationPreferences.THEME_AURORA, InlineSubTab.LUNAR_CALENDAR, seconds = 10)
-    @Test fun j_solunar() = shoot("10-solunar", listOf(halifax, stJohns, regina), 0, "America/Halifax", LocationPreferences.THEME_ORANGE_GROVE, InlineSubTab.SOLUNAR)
 }
 
 /** 1080 x 1920 pixels, for Google Play. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "en-rCA-w432dp-h768dp-400dpi")
-class PlayScreens : Screens("play")
+@Config(sdk = [34], qualifiers = "en-rCA-w468dp-h833dp-370dpi")
+class PlayScreens : Screens("play", 1080 to 1920) {
+    private val p = Places
+
+    @Test fun a() = shoot("1-globe-by-day", listOf(p.regina, p.nairobi, p.sydney), 1, LocationPreferences.THEME_LIGHT)
+    @Test fun b() = shoot("2-globe-by-night", listOf(p.regina, p.sydney, p.berlin), 0, LocationPreferences.THEME_DARK)
+    @Test fun c() = shoot("3-play-the-day", listOf(p.regina, p.sydney, p.berlin), 0, LocationPreferences.THEME_CREMA) { playTo(8 * 60 + 10, plays = true) }
+    @Test fun d() = shoot("4-sections", listOf(p.regina, p.halifax, p.whitehorse), 0, LocationPreferences.THEME_JADE) { scrollTo(main.findViewById(R.id.layoutMetricMoon)); scrollBy(-16) }
+    @Test fun e() = shoot("5-warning", listOf(p.regina, p.southLakeTahoe, p.sydney), 1, LocationPreferences.THEME_FROST, warnings = true) { scrollBy(9) }
+    @Test fun f() = shoot("6-natural-light", listOf(p.regina, p.sydney, p.berlin), 1, LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
+    @Test fun g() = shoot("7-dark-sky", listOf(p.regina, p.jasper, p.churchill), 1, LocationPreferences.THEME_AURORA, InlineSubTab.DARK_SKY)
+    @Test fun h() = shoot("8-seven-days", listOf(p.regina, p.halifax, p.tofino), 0, LocationPreferences.THEME_COBALT, InlineSubTab.SEVEN_DAY)
+}
+
+/** 1920 x 1080 pixels. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w800dp-h450dp-land-384dpi")
+class ChartScreens : Screens("charts") {
+    @Test fun all() = charts("", Places.regina, listOf(LocationPreferences.THEME_DARK, LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_CREMA, LocationPreferences.THEME_JADE))
+}
 
 /** For the website, scaled to 540 pixels wide afterwards. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [34], qualifiers = "en-rCA-w411dp-h891dp-420dpi")
-class WebsiteScreens : Screens("website")
+@Config(sdk = [34], qualifiers = "en-rCA-w412dp-h892dp-420dpi")
+class WebsiteScreens : Screens("website", 1080 to 2340) {
+    private val p = Places
+
+    @Test fun a() = shoot("globe", listOf(p.regina, p.sydney, p.berlin), 0, LocationPreferences.THEME_DARK)
+    @Test fun b() = shoot("play-the-day", listOf(p.regina, p.sydney, p.berlin), 0, LocationPreferences.THEME_CREMA) { playTo(8 * 60 + 10, plays = true) }
+    @Test fun c() = shoot("current", listOf(p.regina, p.perth, p.lisbon), 1, LocationPreferences.THEME_LIGHT) { scrollTo(main.binding.sectionPlayDay.root, 0) }
+    @Test fun d() = shoot("sections", listOf(p.regina, p.halifax, p.whitehorse), 0, LocationPreferences.THEME_COBALT) { scrollTo(main.findViewById(R.id.layoutMetricMoon)) }
+    @Test fun e() = shoot("warning", listOf(p.regina, p.southLakeTahoe, p.sydney), 1, LocationPreferences.THEME_FROST, warnings = true)
+    @Test fun f() = shoot("hourly", listOf(p.regina, p.tofino, p.stJohns), 1, LocationPreferences.THEME_JADE, InlineSubTab.HOURLY)
+    @Test fun g() = shoot("seven-day", listOf(p.regina, p.stJohns, p.sydney), 0, LocationPreferences.THEME_HARDY_HERON, InlineSubTab.SEVEN_DAY)
+    @Test fun h() = shoot("natural-light", listOf(p.regina, p.sydney, p.berlin), 1, LocationPreferences.THEME_TERRACOTTA, InlineSubTab.NATURAL_LIGHT)
+    @Test fun i() = shoot("dark-sky", listOf(p.regina, p.jasper, p.churchill), 1, LocationPreferences.THEME_CREMA, InlineSubTab.DARK_SKY)
+    @Test fun j() = shoot("night-visibility", listOf(p.halifax, p.whitehorse, p.regina), 1, LocationPreferences.THEME_CHARCOAL, InlineSubTab.NIGHT_VISIBILITY)
+    @Test fun k() = shoot("lunar-calendar", listOf(p.regina, p.sydney, p.halifax), 0, LocationPreferences.THEME_AURORA, InlineSubTab.LUNAR_CALENDAR)
+    @Test fun l() = shoot("solunar", listOf(p.halifax, p.stJohns, p.regina), 0, LocationPreferences.THEME_ORANGE_GROVE, InlineSubTab.SOLUNAR)
+}
+
+/** For the website, scaled to 540 pixels high afterwards. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w892dp-h412dp-land-420dpi")
+class WebsiteChartScreens : Screens("website", 2340 to 1080) {
+    @Test fun all() = charts("charts-", Places.regina, listOf(LocationPreferences.THEME_DARK, LocationPreferences.THEME_LIGHT, LocationPreferences.THEME_CREMA, LocationPreferences.THEME_JADE))
+}

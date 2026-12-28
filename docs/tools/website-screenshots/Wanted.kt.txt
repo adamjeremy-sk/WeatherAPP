@@ -1,0 +1,61 @@
+// Asks through the app's own code for all that the pictures need, so that the missing answers are noted. Not a test.
+package com.weatherapp.libre.shots
+
+import com.weatherapp.libre.ForecastModel
+import com.weatherapp.libre.WeatherRepository
+import com.weatherapp.libre.alerts.providers.nws.NwsProvider
+import com.weatherapp.libre.charts.ChartPlace
+import com.weatherapp.libre.charts.ChartsRepository
+import com.weatherapp.libre.charts.FakeServices
+import com.weatherapp.libre.forecastJson
+import com.weatherapp.libre.net.forPictures
+import kotlinx.coroutines.runBlocking
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.time.ZoneId
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
+class Wanted {
+    private val fake = FakeServices().apply { now = Instant.now() }
+
+    /** WARNED names those of [Places.forWarnings], with commas between them, that shall have a forecast too. */
+    @Test
+    fun all() = runBlocking {
+        forPictures = Recorded(Places.folder) { request ->
+            val url = request.url.toString()
+            when {
+                "api.weather.gov" in url -> 200 to """{"type":"FeatureCollection","features":[]}"""
+                "air-quality" in url -> 200 to """{"current":{"us_aqi":20}}"""
+                "models=" !in url && "api.open-meteo.com" in url || "timeformat=iso8601" in url ->
+                    200 to forecastJson(ZoneId.of("UTC"), Instant.now(), 5.0)
+                else -> fake.client.newCall(request).execute().use { it.code to it.body?.string().orEmpty() }
+            }
+        }
+        val warned = Places.forWarnings.filter { it.location.name in System.getenv("WARNED").orEmpty().split(',') }
+        for (place in Places.withForecast + warned) {
+            val answer = WeatherRepository().getWeatherForecast(place.location.latitude, place.location.longitude, ForecastModel.GEM, forceRefresh = true)
+            println("WANT ${place.location.name} ${answer.isSuccess} ${answer.getOrNull()?.current?.temperature}")
+        }
+        val nws = NwsProvider(heldAlerts = { emptyList() })
+        for (place in Places.forWarnings) println("WANT warnings ${place.location.name} ${nws.fetchAlertsForLocation(place.location)}")
+        val charts = ChartsRepository(RuntimeEnvironment.getApplication(), pause = {})
+        val regina = Places.regina.run { ChartPlace(location.latitude, location.longitude, "CA", location.elevationMeters, ZoneId.of(zone)) }
+        val today = LocalDate.now(regina.zone)
+        val gem = ForecastModel.GEM
+        println("WANT model ${charts.model(regina, gem).javaClass.simpleName}")
+        println("WANT happened ${charts.happened(regina, gem).javaClass.simpleName}")
+        println("WANT before ${charts.forecastBefore(regina, gem).javaClass.simpleName}")
+        println("WANT records ${charts.records(regina, (0L..365L).map { LocalDate.of(2028, 1, 1).plusDays(it) }).javaClass.simpleName}")
+        println("WANT scores ${charts.scores(regina).javaClass.simpleName}")
+        for (back in 0L..1L) println("WANT month ${charts.month(regina, YearMonth.from(today).minusMonths(back), gem).javaClass.simpleName}")
+        println("WANT range ${charts.normalRange(regina).javaClass.simpleName}")
+        Unit
+    }
+}

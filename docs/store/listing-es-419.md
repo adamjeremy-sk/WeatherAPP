@@ -14,9 +14,10 @@ Toca «Reproducir el día» y las próximas 24 horas pasan en 20 segundos. La lu
 ¿QUÉ TAN BUENO FUE EL PRONÓSTICO?
 La mayoría de las apps del clima nunca te lo dicen. Esta sí.
 • Mira lo que se midió cerca de ti junto a lo que se había pronosticado el día anterior.
-• Compara la semana con los valores normales y con los días más cálidos y más fríos desde 1996.
-• Ve el mes entero como un calendario: los días cálidos en naranja y los fríos en azul.
+• Compara la semana con los valores normales y con los días más cálidos y más fríos de años anteriores.
+• Ve el mes entero como un calendario. En Canadá y Estados Unidos, los colores muestran qué días fueron más cálidos o más fríos de lo normal.
 • Descubre qué pronóstico se ha acercado más donde vives, y cámbiate a ese.
+• Para tener valores medidos hace falta una estación meteorológica a menos de 50 km. Si no la hay, la app te lo dice.
 
 CINCO PRONÓSTICOS PARA ELEGIR
 Environment Canada (GEM), el Centro Europeo (ECMWF), la NOAA (GFS y GEFS) y la Administración Meteorológica de China (CMA-GFS). Siempre sabes cuál estás viendo. 36 horas en detalle y siete días de un vistazo, con viento, rachas, humedad, calidad del aire, índice UV y visibilidad.
@@ -57,6 +58,6 @@ WeatherAPP Libre es obra de una sola persona, en Canadá. Tus preguntas e ideas 
 ## What's new
 Nuevo: un globo terráqueo con tu lugar en el centro, que muestra el día y la noche, el sol y la luna tal como están ahora. Reproduce el día y mira pasar las próximas 24 horas.
 
-Nuevos gráficos: lo medido junto a lo pronosticado, valores normales, récords y qué pronóstico se acerca más donde vives.
+Nuevos gráficos: lo medido junto a lo pronosticado, valores normales, extremos de años anteriores y qué pronóstico se acerca más donde vives.
 
 Avisos oficiales para Estados Unidos. Alemán, español, indonesio, portugués y ruso. Todo en una sola página y un ícono rediseñado.

@@ -1,6 +1,6 @@
 # Google Play listing, English
 
-**Approved by Adam, 2026-12-27 22:40.**
+**Approved by Adam, 2026-12-27 22:40; two lines about the week and the month 2026-12-28 01:19; "What's new" and the line about 50 km 01:31.**
 
 ## Title (30 at most)
 WeatherAPP Libre: Golden Hour
@@ -16,9 +16,10 @@ Tap "Play the day" and the next 24 hours pass in 20 seconds. The light moves acr
 HOW GOOD WAS THE FORECAST?
 Most weather apps never tell you. This one does.
 • See what was measured near you beside what had been forecast the day before.
-• Compare the week with the normal values and with the warmest and coldest days since 1996.
-• See the whole month as a calendar, warm days in orange and cold days in blue.
+• Compare the week with the normal values and with the warmest and coldest days of past years.
+• See the whole month as a calendar. In Canada and the United States, its colours show which days were warmer or colder than normal.
 • Find out which forecast has been the closest where you live, and switch to it.
+• Measured values need a weather station within 50 km. Where there is none, the app says so.
 
 FIVE FORECASTS TO CHOOSE FROM
 Environment Canada (GEM), the European Centre (ECMWF), NOAA (GFS and GEFS) and the China Meteorological Administration (CMA-GFS). You always see which one you are looking at. 36 hours in detail, seven days at a glance, with wind, gusts, humidity, air quality, UV index and visibility.
@@ -59,6 +60,6 @@ WeatherAPP Libre is made by one person in Canada. Questions and ideas are welcom
 ## What's new (500 at most)
 New: a globe with your place in the middle, showing day and night, the Sun and the Moon as they are now. Play the day to watch the next 24 hours.
 
-New charts: what was measured beside what was forecast, normal values, records, and which forecast is closest where you live.
+New charts: what was measured beside what was forecast, normal values, the extremes of past years, and which forecast is closest where you live.
 
 Official warnings for the United States. German, Spanish, Indonesian, Portuguese and Russian. Everything on one page, and a redrawn icon.

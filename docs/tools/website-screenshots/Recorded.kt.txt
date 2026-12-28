@@ -1,0 +1,62 @@
+// The live answers of the services, recorded elsewhere and served from a folder; what is missing there is noted. Not a test.
+package com.weatherapp.libre.shots
+
+import okhttp3.Interceptor
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import java.io.File
+import java.io.IOException
+import java.security.MessageDigest
+
+/**
+ * For each request `<sha1>.body` and `<sha1>.type` in [folder]; the sha1 is that of the address, and with a question in the body of
+ * "address, line end, body". The type is the content type, or "HTTP <code>" for an answer that was none.
+ * [standIn] answers what is missing, to see what is asked next; without it there is no network.
+ */
+class Recorded(private val folder: File, private val standIn: ((Request) -> Pair<Int, String>)? = null) : Interceptor {
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val body = request.body?.let { Buffer().also(it::writeTo).readUtf8() }
+        val url = request.url.toString()
+        val key = sha1(if (body == null) url else "$url\n$body")
+        val file = File(folder, "$key.body").takeIf(File::exists) ?: sameAirport(url)
+        if (file != null) {
+            val type = File(folder, "${file.nameWithoutExtension}.type").takeIf(File::exists)?.readText()?.trim().orEmpty()
+            val status = type.removePrefix("HTTP ").takeIf { type.startsWith("HTTP ") }?.take(3)?.toInt() ?: 200
+            return answer(request, status, file.readText(), type)
+        }
+        note(key, request, url, body)
+        val (status, text) = standIn?.invoke(request) ?: throw IOException("not recorded: $url")
+        return answer(request, status, text, "application/json")
+    }
+
+    private fun answer(request: Request, status: Int, text: String, type: String) = Response.Builder().request(request)
+        .protocol(Protocol.HTTP_1_1).code(status).message("").body(text.toResponseBody(type.toMediaTypeOrNull())).build()
+
+    /** The newest readings of an airport are asked for by the hours since a midnight, which grow while the pictures are made. */
+    private fun sameAirport(url: String): File? {
+        if ("aviationweather.gov" !in url || "date=" in url) return null
+        val station = url.substringBefore("&hours=")
+        val line = File(folder, WANTED).takeIf(File::exists)?.readLines()?.firstOrNull { station in it && "date=" !in it } ?: return null
+        return File(folder, "${line.substringBefore('\t')}.body").takeIf(File::exists)
+    }
+
+    private fun note(key: String, request: Request, url: String, body: String?) = synchronized(WANTED) {
+        val wanted = File(folder, WANTED)
+        if (wanted.exists() && wanted.readLines().any { it.startsWith(key) }) return@synchronized
+        val headers = listOf("User-Agent", "Accept", "Content-Type").mapNotNull { name -> request.header(name)?.let { "$name: $it" } } +
+            listOfNotNull(body?.let { "Content-Type: application/json" })
+        wanted.appendText(listOf(key, request.method, url, headers.joinToString(" | "), body.orEmpty()).joinToString("\t") + "\n")
+    }
+
+    private fun sha1(text: String) = MessageDigest.getInstance("SHA-1").digest(text.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private companion object {
+        const val WANTED = "wanted.txt"
+    }
+}

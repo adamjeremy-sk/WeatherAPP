@@ -14,9 +14,10 @@ Ketuk “Tayangkan satu hari” dan 24 jam ke depan berlalu dalam 20 detik. Caha
 SEBERAPA TEPAT PRAKIRAANNYA?
 Kebanyakan aplikasi cuaca tidak pernah memberi tahu Anda. Aplikasi ini memberi tahu.
 • Lihat apa yang terukur di dekat Anda berdampingan dengan apa yang diprakirakan sehari sebelumnya.
-• Bandingkan minggu ini dengan nilai normal serta dengan hari terpanas dan terdingin sejak 1996.
-• Lihat sebulan penuh seperti kalender: hari yang hangat berwarna oranye, hari yang dingin berwarna biru.
+• Bandingkan minggu ini dengan nilai normal serta dengan hari terpanas dan terdingin pada tahun-tahun sebelumnya.
+• Lihat sebulan penuh seperti kalender. Di Kanada dan Amerika Serikat, warnanya menunjukkan hari mana yang lebih hangat atau lebih dingin daripada normal.
 • Cari tahu prakiraan mana yang paling mendekati di tempat tinggal Anda, lalu beralihlah ke prakiraan itu.
+• Nilai terukur memerlukan stasiun cuaca dalam radius 50 km. Jika tidak ada, aplikasi ini memberitahukannya.
 
 LIMA PRAKIRAAN UNTUK DIPILIH
 Environment Canada (GEM), Pusat Eropa (ECMWF), NOAA (GFS dan GEFS), dan Administrasi Meteorologi Tiongkok (CMA-GFS). Anda selalu tahu prakiraan mana yang sedang Anda lihat. 36 jam secara terperinci dan tujuh hari dalam sekali pandang, dengan angin, embusan, kelembapan, kualitas udara, indeks UV, dan jarak pandang.
@@ -57,6 +58,6 @@ WeatherAPP Libre dibuat oleh satu orang di Kanada. Pertanyaan dan ide Anda saya 
 ## What's new
 Baru: bola dunia dengan lokasi Anda di tengahnya, yang menampilkan siang dan malam, Matahari dan Bulan seperti keadaannya sekarang. Tayangkan satu hari untuk melihat 24 jam ke depan.
 
-Grafik baru: yang terukur di samping yang diprakirakan, nilai normal, rekor, dan prakiraan yang paling mendekati di tempat Anda.
+Grafik baru: yang terukur di samping yang diprakirakan, nilai normal, suhu ekstrem tahun-tahun lalu, dan prakiraan yang paling mendekati di tempat Anda.
 
 Peringatan resmi untuk Amerika Serikat. Bahasa Jerman, Spanyol, Indonesia, Portugis, dan Rusia. Semuanya di satu halaman, dan ikon yang digambar ulang.

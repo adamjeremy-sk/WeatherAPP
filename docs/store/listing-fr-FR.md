@@ -14,9 +14,10 @@ Touchez « Dérouler la journée » et les 24 prochaines heures défilent en 2
 QUE VALAIT LA PRÉVISION ?
 La plupart des applis météo ne vous le disent jamais. Celle-ci, si.
 • Voyez ce qui a été mesuré près de chez vous à côté de ce qui était prévu la veille.
-• Comparez la semaine aux valeurs normales, ainsi qu’aux jours les plus chauds et les plus froids depuis 1996.
-• Parcourez le mois entier comme un calendrier : les jours chauds en orange, les jours froids en bleu.
+• Comparez la semaine aux valeurs normales, ainsi qu’aux jours les plus chauds et les plus froids des années passées.
+• Parcourez le mois entier comme un calendrier. Au Canada et aux États-Unis, ses couleurs montrent quels jours ont été plus chauds ou plus froids que la normale.
 • Découvrez quelle prévision a été la plus proche de la réalité chez vous, et adoptez-la.
+• Les valeurs mesurées supposent une station météo à moins de 50 km. S’il n’y en a pas, l’appli le dit.
 
 CINQ PRÉVISIONS AU CHOIX
 Environnement Canada (GEM), le Centre européen (ECMWF), la NOAA (GFS et GEFS) et l’Administration météorologique de Chine (CMA-GFS). Vous savez toujours laquelle vous regardez. 36 heures en détail, sept jours en un coup d’œil, avec le vent, les rafales, l’humidité, la qualité de l’air, l’indice UV et la visibilité.
@@ -57,6 +58,6 @@ WeatherAPP Libre est l’œuvre d’une seule personne, au Canada. Questions et 
 ## What's new
 Nouveau : un globe avec votre lieu au centre, qui montre le jour et la nuit, le Soleil et la Lune tels qu’ils sont maintenant. Déroulez la journée pour voir passer les 24 prochaines heures.
 
-Nouveaux graphiques : le mesuré à côté du prévu, les valeurs normales, les records et la prévision la plus juste chez vous.
+Nouveaux graphiques : le mesuré à côté du prévu, les valeurs normales, les extrêmes des années passées et la prévision la plus juste chez vous.
 
 Alertes officielles pour les États-Unis. Allemand, espagnol, indonésien, portugais et russe. Tout sur une seule page, et une icône redessinée.

@@ -1,0 +1,127 @@
+// Films the real main page with recorded live answers: a played day, and the globe that turns to other places. Not a test.
+package com.weatherapp.libre.shots
+
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.view.View
+import com.weatherapp.libre.LocationPreferences
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.nio.IntBuffer
+import java.time.Duration
+
+/** 1080 x 2340 pixels, 30 pictures a second; ffmpeg gets them one by one, so nothing is stored but the film. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "en-rCA-w412dp-h892dp-420dpi")
+class Film {
+    private val stage = Stage()
+    private val out = File(System.getenv("SHOTS_DIR") ?: "/tmp/shots", "film").also { it.mkdirs() }
+    private val places = listOf(Places.regina, Places.sydney, Places.berlin)
+
+    private inner class Camera(name: String) : AutoCloseable {
+        private val picture = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
+        private val canvas = Canvas(picture)
+        private val pixels = IntArray(WIDTH * HEIGHT)
+        private val bytes = ByteArray(3 * WIDTH * HEIGHT)
+        private var frames = 0
+
+        /** Whether red is in the lowest byte: a bitmap keeps its colours as the computer does. */
+        private val redIsLowest = IntArray(1).also { one ->
+            Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.RED) }.copyPixelsToBuffer(IntBuffer.wrap(one))
+        }[0] and 0xFF == 0xFF
+
+        private val ffmpeg = ProcessBuilder(
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", "${WIDTH}x$HEIGHT", "-r", "$RATE", "-i", "-",
+            "-vf", "scale=out_color_matrix=bt709:out_range=tv", "-c:v", "libx264", "-preset", "medium", "-crf", "10", "-threads", "2", "-pix_fmt", "yuv420p",
+            "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-movflags", "+faststart", File(out, "$name.mp4").path
+        ).redirectErrorStream(true).redirectOutput(File(out, "$name.log")).start()
+
+        fun film(count: Int) = repeat(count) {
+            // 33, 33 and 34 ms, so that a second is one
+            stage.pass(1000L * (frames + 1) / RATE - 1000L * frames / RATE)
+            stage.awaitGlobe()
+            val view = stage.main.window.decorView
+            canvas.save()
+            canvas.translate(-(view.width - WIDTH) / 2f, 0f)
+            view.draw(canvas)
+            canvas.restore()
+            picture.copyPixelsToBuffer(IntBuffer.wrap(pixels))
+            val red = if (redIsLowest) 0 else 16
+            for (i in pixels.indices) {
+                val pixel = pixels[i]
+                bytes[3 * i] = (pixel shr red).toByte()
+                bytes[3 * i + 1] = (pixel shr 8).toByte()
+                bytes[3 * i + 2] = (pixel shr (16 - red)).toByte()
+            }
+            ffmpeg.outputStream.write(bytes)
+            frames++
+        }
+
+        override fun close() {
+            ffmpeg.outputStream.close()
+            println("SHOT film: $frames frames, ffmpeg ended with ${ffmpeg.waitFor()}")
+        }
+    }
+
+    private fun tap(tab: Int) {
+        stage.main.binding.tabLayoutLocations.getTabAt(tab)!!.view.performClick()
+        // The answers are on this computer, but they come from another thread; the clock of the film waits for them
+        repeat(500) {
+            shadowOf(stage.app.mainLooper).idle()
+            if (stage.main.binding.pbLoading.visibility == View.GONE) return
+            Thread.sleep(5)
+        }
+        throw AssertionError("The forecast did not come")
+    }
+
+    private fun open() {
+        stage.open(places, 0, LocationPreferences.THEME_DARK)
+        for (tab in listOf(1, 2, 0)) { // seen before, as on a phone in use
+            stage.main.binding.tabLayoutLocations.getTabAt(tab)!!.select()
+            stage.awaitForecast()
+        }
+        repeat(60) {
+            stage.pass(50)
+            Thread.sleep(20)
+        }
+        stage.frameByFrame()
+    }
+
+    @Test
+    fun playTheDay() {
+        open()
+        Camera("play-the-day-regina").use { camera ->
+            camera.film(RATE)
+            stage.main.binding.sectionPlayDay.btnPlayDay.performClick()
+            camera.film(21 * RATE)
+        }
+        stage.close()
+    }
+
+    @Test
+    fun turningGlobe() {
+        open()
+        Camera("globe-regina-sydney-berlin").use { camera ->
+            camera.film(RATE / 2)
+            for (tab in listOf(1, 2)) {
+                tap(tab)
+                camera.film(RATE * 3 / 2)
+            }
+            camera.film(RATE / 2)
+        }
+        stage.close()
+    }
+
+    private companion object {
+        const val WIDTH = 1080
+        const val HEIGHT = 2340
+        const val RATE = 30
+    }
+}
