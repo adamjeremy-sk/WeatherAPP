@@ -2,9 +2,9 @@
 
 **Effective date:** September 23, 2026
 
-**Last revised:** December 27, 2026
+**Last revised:** December 28, 2026
 
-**Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data, and, if you opt in to severe weather alerts, to the U.S. National Weather Service for locations in the United States. With alerts on, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region.
+**Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data, and, if you opt in to severe weather alerts, to the U.S. National Weather Service for locations in the United States. With alerts on, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region. When you open the charts, the services that provide the measurements can see which weather station the app asks for, but not your coordinates.
 
 ## 1. Introduction
 
@@ -46,6 +46,8 @@ Weather forecast responses may be stored locally in memory and persistent Androi
 
 Expired entries may remain until replaced, cleared through Android settings or an in-app clearing function, or removed when the Application is uninstalled.
 
+Values for the charts, such as past measurements and normal values, are stored in the same way.
+
 ### 3.4 Weather Alerts
 
 If you opt in to severe weather alerts, the current alerts for your saved locations and a log of the alerts you have received are stored locally. You can clear both in the Application.
@@ -62,7 +64,7 @@ WeatherAPP requires internet access to provide weather, air-quality, geocoding, 
 
 ### 4.1 Location Search
 
-When you type a city, region, or place name into location search, the search text is transmitted to the Open-Meteo Geocoding API so matching places and coordinates can be returned.
+When you type a city, region, or place name into location search, the search text and a two-letter code for your language are transmitted to the Open-Meteo Geocoding API so matching places and coordinates can be returned, with their names in your language.
 
 ### 4.2 Weather and Air-Quality Requests
 
@@ -89,6 +91,16 @@ These organizations provide or operate forecast models. WeatherAPP does not nece
 ### 5.1 Air Quality and Visibility
 
 The Open-Meteo Air Quality API is used to retrieve supported air-quality information, such as the current US Air Quality Index. Visibility is retrieved through the weather forecast service when available.
+
+### 5.2 Charts
+
+When you open the charts of a location, WeatherAPP requests past and earlier forecasts and weather data of past years from Open-Meteo, with the coordinates of the location. Past measurements come from the nearest weather station. The app finds that station on your device and then requests its data by the station's identifier:
+
+- **Aviation Weather Center (NOAA, aviationweather.gov):** airports in all countries. The request also names the app and its version, because the service asks for it.
+- **Environment and Climate Change Canada (api.weather.gc.ca):** stations in Canada.
+- **NOAA Regional Climate Centers (data.rcc-acis.org):** stations in the United States.
+
+These services do not receive your coordinates or the name of your location. They can see your IP address and which station was requested, which can show the region of your location. Nothing is requested from them until you open the charts.
 
 ## 6. Official Alerts
 
