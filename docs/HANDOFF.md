@@ -65,6 +65,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 18:27: the row "Current Weather" goes; the globe with everything around it is always open and is the front page; time and date stand above it. This ends what he asked at 11:25 (opens and closes).
 - 19:05: he likes the charts' hours view; his words for its lines: "Actual", "Forecast (Historical)", "Forecast".
 - 21:54: the layout for tablets and foldables (R7.13) waits for **0.11.1**, with its screenshots.
+- 22:00: the last public texts are approved as sent (`docs/milestones/release-0.11.0-draft3.md`); he wants to release tonight, with a video for Google Play on his YouTube channel.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.

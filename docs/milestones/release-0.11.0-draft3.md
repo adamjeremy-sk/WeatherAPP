@@ -1,5 +1,7 @@
 # 0.11.0: the texts that still need Adam's yes (2026-12-27, night)
 
+**Approved by Adam as sent, 2026-12-27 22:00.** The video goes to his channel: https://www.youtube.com/channel/UC-u9mloPRztLIw3N67JGpcA
+
 Only what is new or changed since his yes of 16:27. The release date becomes the day of publishing. "Before" is what stands there today, or what he approved at 16:27.
 
 ## 1. Changelog
