@@ -25,6 +25,7 @@ def warp(o,im,a,cx,cy,s,ang,k=1.):
     if bw<4 or bh<4: return
     x0=int(math.floor(cx-bw/2)); y0=int(math.floor(cy-bh/2)); M=cv2.getRotationMatrix2D((w/2,h/2),-ang,s); M[0,2]+=cx-x0-w/2; M[1,2]+=cy-y0-h/2
     fl=cv2.INTER_AREA if s<.6 and ang==0 else cv2.INTER_LINEAR
+    if s<.6 and ang: im,a=cv2.resize(im,(w//2,h//2),interpolation=cv2.INTER_AREA),cv2.resize(a,(w//2,h//2),interpolation=cv2.INTER_AREA); M=cv2.getRotationMatrix2D((w//2/2,h//2/2),-ang,s*2); M[0,2]+=cx-x0-w//2/2; M[1,2]+=cy-y0-h//2/2
     blend(o,cv2.warpAffine(im,M,(bw,bh),flags=fl),cv2.warpAffine(a,M,(bw,bh),flags=fl),x0,y0,k)
 EDGE=.028
 def device(im,w,land=False):
@@ -248,14 +249,31 @@ FISH='''<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox
 <path d="M44 112C20 92 2 66-30 48c10 28 12 44 10 62-2 20-8 36-22 62 34-14 56-34 86-52z" fill="#22344f"/><path d="M150 62c16-26 46-40 84-40-6 18-4 28 6 44z" fill="#22344f"/><path d="M196 158c-4 20-18 34-40 42 0-18 0-32 8-46z" fill="#3a5069"/><path d="M96 146c-4 14-14 24-30 28 2-14 4-24 10-34z" fill="#3a5069"/>
 <path d="M36 112C92 60 180 44 262 62c44 10 78 30 100 54-6 6-14 8-22 12-52 34-128 44-200 32-44-8-80-26-104-48z" fill="url(#g)"/><path d="M286 74c-14 20-14 48 2 72" fill="none" stroke="#1c2c4a" stroke-opacity=".5" stroke-width="4"/><g fill="#1c2c4a" fill-opacity=".34"><circle cx="120" cy="92" r="6"/><circle cx="150" cy="80" r="5"/><circle cx="182" cy="88" r="6"/><circle cx="214" cy="76" r="5"/><circle cx="244" cy="90" r="6"/><circle cx="166" cy="102" r="4"/><circle cx="228" cy="104" r="4"/></g><circle cx="318" cy="96" r="10" fill="#e9cf9a"/><circle cx="319" cy="96" r="7" fill="#0b1020"/><circle cx="321.500" cy="93" r="2" fill="#fff"/><path d="M360 116c-12 3-22 3-32 0" fill="none" stroke="#1c2c4a" stroke-width="3.500" stroke-linecap="round"/></svg>'''
 def fish():
-    if not os.path.exists('fish2.png'):
+    if not os.path.exists('fish3.png'):
         from playwright.sync_api import sync_playwright
-        with sync_playwright() as p: b=p.chromium.launch(); g=b.new_page(viewport={'width':560,'height':300}); g.set_content('<body style="margin:0;background:transparent">'+FISH); g.screenshot(path='fish2.png',omit_background=True); b.close()
-    a=np.array(Image.open('fish2.png').convert('RGBA')); return a[...,:3].copy(),a[...,3].copy()
-SHORE=806
+        with sync_playwright() as p: b=p.chromium.launch(); g=b.new_page(viewport={'width':560,'height':300},device_scale_factor=2); g.set_content('<body style="margin:0;background:transparent">'+FISH); g.screenshot(path='fish3.png',omit_background=True); b.close()
+    a=np.array(Image.open('fish3.png').convert('RGBA')); c,m=a[...,:3].copy(),a[...,3].copy()
+    for _ in range(4): e=cv2.dilate(c,np.ones((3,3),np.uint8)); c[m==0]=e[m==0]
+    return c,m
+def slough():
+    """the bank with its cattails (rgb, alpha) and the depth of the water at each place, 0 on land"""
+    x=np.arange(W); shore=906+7*np.sin(x/210+.6)+4*np.sin(x/71)+2*np.sin(x/23); k=3; m=Image.new('L',(W*k//2,H*k//2),0); d=ImageDraw.Draw(m); q=k/2; r=np.random.default_rng(12)
+    d.polygon([(a*q,(b-5)*q) for a,b in zip(x[::6],shore[::6])]+[(a*q,(b+4)*q) for a,b in zip(x[::-6],shore[::-6])],fill=255)
+    def reed(x0,y0,h,lean,w,tail):
+        p=[(x0+lean*(u**2),y0-h*u) for u in np.linspace(0,1,12)]; d.line([(a*q,b*q) for a,b in p],fill=255,width=max(1,int(w*q)))
+        if tail: a,b=p[9]; c,e=p[11]; d.line([(a*q,b*q),(c*q,e*q)],fill=255,width=int(w*4.2*q)); [d.ellipse(((u-w*2.1)*q,(v-w*2.1)*q,(u+w*2.1)*q,(v+w*2.1)*q),fill=255) for u,v in ((a,b),(c,e))]; d.line([(c*q,e*q),((c+lean*.06)*q,(e-h*.09)*q)],fill=255,width=max(1,int(w*q)))
+    for _ in range(330): a=r.uniform(0,W); reed(a,shore[int(a)]+3,r.uniform(10,34)*(1.5 if r.random()<.15 else 1),r.uniform(-9,12),1.6,False)
+    for c in (90,130,410,440,1010,1045,1080,1480,1700,1730,1840):
+        for _ in range(4): a=np.clip(c+r.normal(0,16),0,W-1); reed(a,shore[int(a)]+4,r.uniform(46,82),r.uniform(-9,13),2.1,r.random()<.6)
+    for c,n in ((40,9),(1880,10)):
+        for _ in range(n): a=c+r.normal(0,48); reed(a,H+20,r.uniform(190,330),r.uniform(-34,40),5,r.random()<.55)
+    return np.array(m.resize((W,H),Image.LANCZOS)),shore
 def lake(i,t):
-    """the sky lies in the water, with small waves that grow towards us"""
-    o=bg('lake',i); y=np.arange(SHORE,H).astype(np.float32)[:,None]; x=np.arange(W).astype(np.float32)[None]; d=(y-SHORE)/(H-SHORE); my=SHORE-3-(y-SHORE)*1.55+(1+13*d)*np.sin(y*(.9-.62*d)+t*3.1+2.2*np.sin(x/230+t*.8)); mx=x+(1+16*d)*np.sin(y*(.5-.3*d)-t*2.3+x/310); r=cv2.remap(o,np.broadcast_to(mx,my.shape).astype(np.float32),np.clip(my,0,SHORE-3).astype(np.float32),cv2.INTER_LINEAR); o[SHORE:]=(r*(.86-.2*d[...,None])+np.array([10,16,44])*.1).astype(np.uint8); return o
+    """a slough in front of the field: the sky lies in it, with small waves that grow towards us"""
+    o=bg('lake',i); reeds,shore=once('slough',slough); sky=once('skyonly',lambda:rgb('bg/skyonly.png')); y=np.arange(890,H).astype(np.float32)[:,None]; x=np.arange(W).astype(np.float32)[None]; d=np.clip((y-shore[None])/(H-905),0,1).astype(np.float32)
+    my=788-d*560+(1+12*d)*np.sin(y*(.9-.62*d)+t*3.1+2.2*np.sin(x/230+t*.8)); mx=x+(1+14*d)*np.sin(y*(.5-.3*d)-t*2.3+x/310)
+    w=cv2.remap(sky,mx.astype(np.float32),my.astype(np.float32),cv2.INTER_LINEAR,borderMode=cv2.BORDER_REFLECT).astype(np.float32); bank=np.clip((y-shore[None]-2-5*np.sin(x/19+t*2)*np.sin(x/47))/20,0,1)[...,None]; w=w*(.9-.12*d[...,None])*(.42+.58*bank); a=np.clip(y-shore[None]+.5,0,1)[...,None]
+    o[890:]=(o[890:]*(1-a)+w*a).astype(np.uint8); blend(o,once('ink',lambda:np.full((H,W,3),(20,18,34),np.uint8)),reeds,0,0); return o
 def ring(o,cx,cy,p,k):
     if not 0<p<1: return
     m=np.zeros((H,W),np.uint8)
@@ -273,10 +291,10 @@ def drops(o,cx,cy,q,n,seed):
 def s_fish(t):
     p=t-T['fish']; o=lake(min(67,p*30),t); cx=640
     d=once('fish',lambda:device(app(O+'solunar.png'),560)); put(o,d,1290,196); r=.42+.0*p; a=(p-.42)/1.28; x0,x1=230,880
-    for x,b in ((x0+30,.42),(x1-10,1.66)): ring(o,x,975,(p-b)/1.5,1)
+    for x,b in ((x0+30,.42),(x1-10,1.66)): ring(o,x,1002,(p-b)/1.5,1)
     if 0<a<1:
-        x=x0+(x1-x0)*a; y=1010-2000*a*(1-a)*1.06; th=math.degrees(math.atan2(-2120*(1-2*a),(x1-x0)))*.8; lay=np.zeros((H,W),np.uint8); f=once('fishpic',fish); q=o.copy(); warp(o,f[0],f[1],x,y,.92,th); o[978:]=q[978:]
-    drops(o,x0+30,978,p-.5,26,3); drops(o,x1-10,978,p-1.62,34,5)
+        x=x0+(x1-x0)*a; y=1036-2060*a*(1-a)*1.06; th=math.degrees(math.atan2(-2120*(1-2*a),(x1-x0)))*.8; lay=np.zeros((H,W),np.uint8); f=once('fishpic',fish); q=o.copy(); warp(o,f[0],f[1],x,y,.46,th); o[1004:]=q[1004:]
+    drops(o,x0+30,1004,p-.5,26,3); drops(o,x1-10,1004,p-1.62,34,5)
     cap(o,'And when, by tradition,\nthe fish bite.',ease((p-.12)/.25),y=60,size=76) if False else caps(o,t,[(T['fish']+.1,'And when, by tradition, the fish bite.')]); return o
 def s_end(t):
     p=t-T['end']; o=card(); icon(o,W//2,318,380,-150*math.exp(-p*1.6)+(0)); line(o,'WeatherAPP Libre',606,118,800,cl(p/.12)); line(o,'On Google Play.',716,52,400,cl((p-.5)/.25))
