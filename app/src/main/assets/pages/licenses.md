@@ -34,7 +34,14 @@ The application routes requests to specific global models based on user selectio
 
 ### 2.2 Air Quality & UV Data
 
-Air Quality Index (AQI) and UV Index data are sourced via Open-Meteo's Air Quality API, which aggregates data from the Copernicus Atmosphere Monitoring Service (CAMS) and NOAA.
+The Air Quality Index (AQI) comes from Open-Meteo's Air Quality API, which uses data from the Copernicus Atmosphere Monitoring Service (CAMS). The UV index and the visibility come from the forecast model, or from Open-Meteo's best match when the model does not have them.
+
+### 2.3 Charts
+
+- **Measurements of airports:** Aviation Weather Center, NOAA / National Weather Service (aviationweather.gov). Public domain.
+- **Canadian stations and records:** Environment and Climate Change Canada (api.weather.gc.ca). Contains information licensed under the Open Government Licence – Canada.
+- **Records of stations in the United States:** Applied Climate Information System of the NOAA Regional Climate Centers (rcc-acis.org).
+- **Earlier forecasts and past years:** Open-Meteo. The past years come from ERA5. Contains modified Copernicus Climate Change Service information, 2026. Neither the European Commission nor ECMWF is responsible for any use that may be made of it.
 
 ## 3. Weather Alerts
 
@@ -56,7 +63,9 @@ European alerts are fetched via the MeteoAlarm network, which aggregates officia
 
 - **Source:** MeteoAlarm (meteoalarm.org) and participating National Meteorological Services.
 - **License / Terms:** Subject to the terms of use of MeteoAlarm and the respective issuing National Meteorological Service.
-- **Attribution:** Alerts provided by MeteoAlarm and the respective National Meteorological Service. Delays and discrepancies may exist; always refer to official national sources for critical safety information.
+- **Attribution:** Alerts provided by MeteoAlarm and the respective National Meteorological Service.
+
+**Note from MeteoAlarm:** Time delays between this website and the [www.meteoalarm.org](https://www.meteoalarm.org/) website are possible. For the most up-to-date awareness information as published by the participating National Meteorological and Hydrological Services, please refer to [www.meteoalarm.org](https://www.meteoalarm.org/).
 
 ### 3.3 National Weather Service (United States)
 
@@ -118,3 +127,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 - **Feather Icons** — Used for UI navigation and system icons. Licensed under the [MIT License](https://opensource.org/licenses/MIT).
 - **Custom Weather Vector Icons** — A custom 28-state vector icon set designed specifically for WeatherAPP Libre to replace standard emojis, ensuring consistent theme reactivity and visual identity across all devices.
 - **Moon Phase Emojis** — Standard Unicode emoji characters used for moon phases, rendered natively by the device's operating system font.
+
+### 7.3 Globe
+
+Coastlines, lakes and the positions of the cities: made with [Natural Earth](https://www.naturalearthdata.com/), public domain.

@@ -1,19 +1,40 @@
 ---------------
-Changelog 0.11.0VC34 - 2026/12/27
+Changelog 0.11.0VC34 - 2026/12/28
 ---------------
-* Everything is on one page now. The current weather stays on top. The hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below it. Tap one to open it, and tap it again to close it.
+* The current weather has a new look: a globe with your place in the middle. It shows day and night on the Earth as they are at this moment, the lights of the cities, and the Sun and the Moon on their paths.
+* Play the day runs through the next 24 hours in about 20 seconds, with the forecast of each hour. Pause it, or drag the bar to any time.
+* The time and the date stand above the globe. For a place where the clock differs from yours, the app says whose time it is.
+* Everything is on one page now. The hourly forecast, the 7-day forecast and the pages for the Sun and the Moon are sections below the current weather. Tap a section to open it, and tap it again to close it.
 * Each closed section already shows its key fact, such as the next hour or tonight's dark sky window.
 * The lists are wider, and an open section has the whole screen.
 * Menu Organization in the settings sets the order of the sections, which ones are hidden, and which one is open when the app starts. Your old settings are kept.
-* With a screen reader you can move the sections too.
+* The UV index and the visibility are shown with every forecast model. GEM, ECMWF and CMA-GFS lack one or both, so the app takes the missing values from Open-Meteo's best match. Tap the current weather to see where they come from.
+* A clear night shows a moon instead of a sun.
+* With a screen reader you can move the sections too, and the globe says in words what it shows.
+* A new screen, turned sideways to use the full width of your phone. Open it with the row Charts on the main page.
+* Hours: yesterday, today and tomorrow. You see what was measured beside what had been forecast the day before. Tap any hour to read it in words.
+* Days: the past week and the days ahead, with the normal values for the time of year and the records. Outside Canada and the United States, the warmest and coldest since 1996 take the place of the records.
+* Month: a calendar with the high and low of each day. In Canada and the United States, it colours each day by how far it was from normal.
+* Forecasts: which forecast model was closest at your place in the last 7 and 30 days. Outside Canada, the 30 days appear after some weeks of use.
+* The measured values come from the nearest weather station, mostly an airport. Where there is none, the app says so and shows the values of the model.
 * Official warnings for the United States and its territories, from the National Weather Service. You are notified of warnings and watches. Advisories and statements appear in the app only. The texts are in English.
 * When a tornado or flash flood warning becomes an emergency, your phone sounds again and says so.
+* European warnings name the national weather service that issued them and link to MeteoAlarm.
 * Fixed: after you had cleared the alert cache, a warning that became more severe could sound twice.
 * Golden hour and blue hour are shown in the far north, also on days when the Sun stays in their range for hours.
 * The moons of the lunar calendar are easy to see in every theme.
+* The app now speaks German, Spanish, Indonesian, Brazilian Portuguese and Russian, besides English and French.
+* You can search for a place in your own language, for example "Москва" or "Ciudad de México".
+* The system settings of your phone let you choose a language for this app alone.
+* The manual and the other information pages are still in English.
 * Every time in the app and its widgets follows your phone's 12-hour or 24-hour setting.
 * British Columbia, Alberta, Manitoba and the Northwest Territories no longer change their clocks. The app shows the right time there, also on a phone that has not received the new rules.
 * Without a network, widgets go on with the hours of the last forecast.
+* The weather icon of the widgets can be seen on light themes too.
+* A widget shows the same night visibility as the main page.
+* Large letters no longer cut off texts in the app. Small widgets leave something out instead.
+* Switches and buttons in the settings have the colours of your theme.
+* The app has a redrawn icon.
 
 ---------------
 Changelog 0.10.1VC33 - 2026/12/23

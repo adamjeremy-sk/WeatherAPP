@@ -21,7 +21,13 @@ You can track multiple locations simultaneously using the location tabs situated
 
 ## 2. The Main Page
 
-The current weather is always at the top of the main page. Everything else is a section below it. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. The Back button closes it too, unless it is the one that is open when the app starts.
+The main page begins with the current weather. The globe has your place in the middle. The bright side of the Earth is where it is day right now, and on the dark side you see the lights of the cities. The Sun and the Moon stand on their paths where they are at this moment, as seen from your place. The coloured parts of the Sun's path are golden hour and blue hour.
+
+The time and the date above the globe are those of the place you look at. If the clock there differs from the one on your phone, a line below says whose time it is.
+
+**Play the day:** Tap the button under the globe to watch the next 24 hours in about 20 seconds. The temperature and the conditions below change with the hours. Tap **Pause** to stop, drag the bar to any time, or tap **Now** to return.
+
+Everything else is a section below. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. The Back button closes it too, unless it is the one that is open when the app starts.
 
 ### The Sections
 
@@ -59,9 +65,22 @@ Open the main navigation drawer (swipe from the left edge or tap the menu icon) 
 
 When you switch models manually, the app will automatically refresh the data for your current location.
 
+GEM and ECMWF have no UV index and no visibility, and CMA-GFS has no UV index. The app then takes these values from Open-Meteo's best match, the model that Open-Meteo recommends for the place. Tap the current weather to see the source.
+
 ### Interacting with Forecasts
 
 Tap any day in the **7-Day Forecast** list to expand it and view detailed daily metrics for that date. The **Hourly** page shows the next 36 hours.
+
+### Charts
+
+Tap the row **Charts** on the main page. The charts open on a screen of their own, turned sideways.
+
+- **Hours:** The solid line is what a weather station measured. The thin dotted line is what had been forecast for the same hours one day earlier. The dashed line is the forecast.
+- **Days:** High and low of the past week and of the days ahead. The grey band shows the normal values. The short marks are the records of the day in Canada and the United States, and elsewhere the warmest and the coldest since 1996.
+- **Month:** High and low of each day. In Canada and the United States, orange days were warmer than normal and blue days colder.
+- **Forecasts:** How far each model was off, on average, with the temperature of the next day. A shorter bar is better.
+
+Tap an hour or a day to read its values. **Show as a list** gives the same values as text. Tap ⓘ to see which station was used, how far away it is and where the data comes from. The normal values take a few minutes the first time you open the charts of a place. After that they stay on your phone.
 
 ### Force Refreshing Data
 
@@ -138,6 +157,7 @@ Navigate to **Drawer > System > Widgets** to access the centralized widget manag
 - **Units:** Toggle between Metric (°C, km/h) and US Customary (°F, mph).
 - **Time format:** The app follows the 12-hour or 24-hour setting of your phone.
 - **Volume Key Date Cycling:** Enable this to use your phone's physical volume buttons to rapidly scroll forward and backward through dates while Natural Light or the Lunar Calendar is open.
+- **Language:** The app follows the language of your phone. To choose another one for this app alone, open the system settings of your phone, then the languages of this app.
 
 ### Cache Management
 

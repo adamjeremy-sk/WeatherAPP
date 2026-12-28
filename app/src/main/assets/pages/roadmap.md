@@ -38,6 +38,8 @@ These features are planned, but none of them has a date yet.
 
 - You can choose among five weather models, and every page names the one it shows.
 - The hourly forecast covers 36 hours and the daily forecast covers seven days.
+- A globe shows day and night, the Sun and the Moon over your place, and plays through the next 24 hours.
+- Charts compare the weather that was measured with what had been forecast, with the normal values and with the records.
 - Widgets in three sizes bring the forecast to your home screen.
 
 ### 2.3 Sun and Moon
@@ -48,7 +50,7 @@ These features are planned, but none of them has a date yet.
 ### 2.4 Privacy and Language
 
 - There are no advertisements, accounts or analytics, and the app has no permission to use your location.
-- The screens, the widgets and the notifications are available in English and French.
+- The screens, the widgets and the notifications are available in English, French, German, Spanish, Indonesian, Brazilian Portuguese and Russian.
 
 ## 3. What the Tests Check
 
