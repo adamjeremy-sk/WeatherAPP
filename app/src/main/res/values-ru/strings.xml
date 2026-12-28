@@ -278,8 +278,6 @@
     <string name="source_eccc_protocol">Источник: Министерство окружающей среды и изменения климата Канады (ECCC / протокол CAP-CP)</string>
     <string name="source_meteoalarm">Источник: MeteoAlarm (ЕС)</string>
     <string name="source_nws">Источник: Национальная метеорологическая служба США (NWS)</string>
-    <string name="label_sunlight_duration">Светлое время суток</string>
-    <string name="label_moon_phase_cycle">Фаза и цикл Луны</string>
     <string name="label_high">Макс.</string>
     <string name="label_low">Мин.</string>
     <string name="label_air_quality">Качество воздуха</string>
@@ -300,14 +298,8 @@
     <string name="cd_visibility_icon">Значок видимости ночью</string>
     <string name="cd_active_check">Отметка выбранного места</string>
     <string name="cd_settings_header">Заголовок настроек</string>
-    <string name="cd_daily_high_icon">Значок максимальной температуры дня</string>
-    <string name="cd_daily_low_icon">Значок минимальной температуры дня</string>
     <string name="cd_dismiss_shimmer">Убрать эффект горячего воздуха</string>
     <string name="cd_dismiss_snow">Убрать эффект снега</string>
-    <string name="cd_sunrise_icon">Значок восхода</string>
-    <string name="cd_sunset_icon">Значок заката</string>
-    <string name="cd_daylight_icon">Значок светлого времени суток</string>
-    <string name="cd_moon_icon">Значок Луны</string>
     <string name="cd_location_icon">Значок места</string>
 
     <!-- Extracted Strings for Localization -->

@@ -53,16 +53,6 @@
         <item name="android:background">@color/divider_color</item>
     </style>
 
-    <!-- A tile of the current weather; TileGrid gives it its width -->
-    <style name="WeatherTile">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:minHeight">82dp</item>
-        <item name="android:background">@drawable/bg_page_cell</item>
-        <item name="android:elevation">2dp</item>
-        <item name="android:padding">12dp</item>
-    </style>
-
     <!--
         A line of a widget. A widget cannot grow, so its lines share the height they have (layout_weight, in a column that is
         as high as its content) and their letters shrink before a text is cut. The height is given, so that a line that is

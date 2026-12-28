@@ -276,8 +276,6 @@
     <string name="source_eccc_protocol">Quelle: Environment and Climate Change Canada (ECCC / CAP-CP-Protokoll)</string>
     <string name="source_meteoalarm">Quelle: MeteoAlarm (EU)</string>
     <string name="source_nws">Quelle: Nationaler Wetterdienst der USA (NWS)</string>
-    <string name="label_sunlight_duration">Dauer des Tageslichts</string>
-    <string name="label_moon_phase_cycle">Mondphase und -zyklus</string>
     <string name="label_high">Max.</string>
     <string name="label_low">Min.</string>
     <string name="label_air_quality">Luftqualität</string>
@@ -298,14 +296,8 @@
     <string name="cd_visibility_icon">Symbol für Sicht bei Nacht</string>
     <string name="cd_active_check">Häkchen am ausgewählten Ort</string>
     <string name="cd_settings_header">Kopfbereich der Einstellungen</string>
-    <string name="cd_daily_high_icon">Symbol für Tageshöchsttemperatur</string>
-    <string name="cd_daily_low_icon">Symbol für Tagestiefsttemperatur</string>
     <string name="cd_dismiss_shimmer">Hitzeflimmern ausblenden</string>
     <string name="cd_dismiss_snow">Fallenden Schnee ausblenden</string>
-    <string name="cd_sunrise_icon">Symbol für Sonnenaufgang</string>
-    <string name="cd_sunset_icon">Symbol für Sonnenuntergang</string>
-    <string name="cd_daylight_icon">Symbol für Tageslicht</string>
-    <string name="cd_moon_icon">Mondsymbol</string>
     <string name="cd_location_icon">Ortssymbol</string>
 
     <!-- Extracted Strings for Localization -->

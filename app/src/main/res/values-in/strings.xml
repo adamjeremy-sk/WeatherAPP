@@ -275,8 +275,6 @@
     <string name="source_eccc_protocol">Sumber: Kementerian Lingkungan Hidup dan Perubahan Iklim Kanada (ECCC / protokol CAP-CP)</string>
     <string name="source_meteoalarm">Sumber: MeteoAlarm (UE)</string>
     <string name="source_nws">Sumber: Layanan Cuaca Nasional AS (NWS)</string>
-    <string name="label_sunlight_duration">Lama siang hari</string>
-    <string name="label_moon_phase_cycle">Fase dan siklus Bulan</string>
     <string name="label_high">Maks</string>
     <string name="label_low">Min</string>
     <string name="label_air_quality">Kualitas udara</string>
@@ -297,14 +295,8 @@
     <string name="cd_visibility_icon">Ikon visibilitas malam</string>
     <string name="cd_active_check">Tanda centang lokasi yang dipilih</string>
     <string name="cd_settings_header">Header setelan</string>
-    <string name="cd_daily_high_icon">Ikon suhu tertinggi hari itu</string>
-    <string name="cd_daily_low_icon">Ikon suhu terendah hari itu</string>
     <string name="cd_dismiss_shimmer">Hilangkan efek udara panas</string>
     <string name="cd_dismiss_snow">Hilangkan efek salju</string>
-    <string name="cd_sunrise_icon">Ikon Matahari terbit</string>
-    <string name="cd_sunset_icon">Ikon Matahari terbenam</string>
-    <string name="cd_daylight_icon">Ikon siang hari</string>
-    <string name="cd_moon_icon">Ikon Bulan</string>
     <string name="cd_location_icon">Ikon lokasi</string>
 
     <!-- Extracted Strings for Localization -->

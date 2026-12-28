@@ -381,9 +381,6 @@
     <string name="source_eccc_protocol">Source: Environment and Climate Change Canada (ECCC / CAP-CP Protocol)</string>
     <string name="source_meteoalarm">Source: MeteoAlarm (EU)</string>
     <string name="source_nws">Source: U.S. National Weather Service (NWS)</string>
-    <!-- Small line under the length of the day. -->
-    <string name="label_sunlight_duration">Sunlight duration</string>
-    <string name="label_moon_phase_cycle">Moon Phase &amp; Cycle</string>
 
     <!-- The highest and the lowest temperature of the day, above each value. One short word: "High", "Low" or "Max", "Min". -->
     <string name="label_high">High</string>
@@ -409,15 +406,9 @@
     <!-- The check mark at the place that is chosen. -->
     <string name="cd_active_check">Active Location Checkmark</string>
     <string name="cd_settings_header">Settings Header</string>
-    <string name="cd_daily_high_icon">Daily High Icon</string>
-    <string name="cd_daily_low_icon">Daily Low Icon</string>
     <!-- The button that ends the hot air that shimmers over the page; the next one ends the falling snow. -->
     <string name="cd_dismiss_shimmer">Dismiss Shimmer Effect</string>
     <string name="cd_dismiss_snow">Dismiss Snow Effect</string>
-    <string name="cd_sunrise_icon">Sunrise Icon</string>
-    <string name="cd_sunset_icon">Sunset Icon</string>
-    <string name="cd_daylight_icon">Daylight Icon</string>
-    <string name="cd_moon_icon">Moon Icon</string>
     <string name="cd_location_icon">Location Icon</string>
 
     <!-- Extracted Strings for Localization -->

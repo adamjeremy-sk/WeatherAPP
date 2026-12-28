@@ -251,8 +251,6 @@
     <string name="source_eccc_protocol">Source : Environnement et Changement climatique Canada (ECCC / Protocole CAP-CP)</string>
     <string name="source_meteoalarm">Source : MeteoAlarm (UE)</string>
     <string name="source_nws">Source : National Weather Service des États-Unis (NWS)</string>
-    <string name="label_sunlight_duration">Durée d\'ensoleillement</string>
-    <string name="label_moon_phase_cycle">Phase et cycle lunaires</string>
     <string name="label_high">Max</string>
     <string name="label_low">Min</string>
     <string name="label_air_quality">Qualité de l\'air</string>
@@ -271,14 +269,8 @@
     <string name="cd_visibility_icon">Icône de visibilité</string>
     <string name="cd_active_check">Coche de lieu actif</string>
     <string name="cd_settings_header">En-tête des paramètres</string>
-    <string name="cd_daily_high_icon">Icône de maximum du jour</string>
-    <string name="cd_daily_low_icon">Icône de minimum du jour</string>
     <string name="cd_dismiss_shimmer">Ignorer l\'effet de scintillement</string>
     <string name="cd_dismiss_snow">Ignorer l\'effet de neige</string>
-    <string name="cd_sunrise_icon">Icône de lever du soleil</string>
-    <string name="cd_sunset_icon">Icône de coucher du soleil</string>
-    <string name="cd_daylight_icon">Icône d\'ensoleillement</string>
-    <string name="cd_moon_icon">Icône de lune</string>
     <string name="cd_location_icon">Icône de lieu</string>
     <string name="title_cached_data_inspector">Inspecteur de données mises en cache</string>
     <string name="msg_no_cached_files_found">Aucun fichier mis en cache ou donnée météo trouvé.</string>
