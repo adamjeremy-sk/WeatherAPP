@@ -5,7 +5,7 @@ Maintained by the Orchestrator. What is open, in order of priority; an item is s
 - **Milestones** (`R8`) hold gates (`R8.1`). Each gate follows AI_ONBOARDING §2: Step 0 audit, steps, evidence files, "Prompt doubts", fix loops inside the gate, then one commit and push. Each milestone ends with a review before the next starts.
 - **Kind**: `CODE` (a Coder subagent edits code), `DOCS` (the Orchestrator edits documents), `DECISION` (Adam decides first), `CHECK` (Adam checks on a device), `TEST`, `IDEA`.
 - **Risk**: `LOW`; `ORD` ordinary; `HIGH` = HIGH-STAKES (adds a cold second review, AI_ONBOARDING §1); `UNLOCK` = edits a PROTECTED path, so the prompt carries an UNLOCK line.
-- **Finding ids** `N-…` are numbered on; the next free one is **N-91**.
+- **Finding ids** `N-…` are numbered on; the next free one is **N-92**.
 - **Done when** = the evidence that closes the gate. A defect gate shows a red run first, then the fix, then a green run. The test count never falls.
 - Status: ☐ open · ▶ in progress · ☑ done.
 
@@ -24,6 +24,7 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 |---|---|---|---|---|
 | R7.13 | **N-83** (Adam, 2026-12-27 17:12) A layout for tablets and unfolded phones, from 600 dp of width: the globe on the left, the sections on the right. Folding and unfolding keeps the place, the open section and the scroll; nothing important lies on the hinge | CODE / ORD | Pictures at 600, 840 and 1280 dp, square and 4:3, in both directions; folded to unfolded and back in a test | ☐ postponed, after 1.0.0 (Adam, 2026-12-28 20:46); its rules stand in `docs/milestones/R7.8-prompt.md` |
 | later | **N-90** Turn the globe with a finger: a sideways drag takes it, north stays up; open: does it glide back by itself or after a tap. The Sun's colours must stay tied to the place, not to the middle (`SkyPathPainter`, `SunPicture` use the view) | CODE / ORD | Phone test for stutter | ☐ postponed (Adam, 2026-12-28 20:46) |
+| next | **N-91** Canadian English in what is there already: "color", "behavior", "favors", "license" as a noun in the app's strings, the pages and the website (proper names stay) | DOCS / LOW | A search finds none | ☐ with the next version |
 | later | **N-84** Unused files of the old main page (`MetricGridAdapter.kt` and its layouts, `day_cell_height_placeholder`) | CODE / LOW | A build without them | ☐ |
 | later | **N-85** The lunar calendar's week begins on Sunday for everybody (`AstronomyDisplayManager`); the charts follow the phone's region | CODE / LOW | Test in two regions | ☐ |
 | later | **N-86** The name of CMA-GFS takes two lines in the list of models | IDEA | | ☐ |
