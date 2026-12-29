@@ -62,4 +62,4 @@ Si une station météo tarde à répondre, le modèle de prévision la remplace 
 
 Les « valeurs normales » s’appellent maintenant « moyenne sur 30 ans ».
 
-Toutes les sections sont fermées au démarrage. Appuyez longuement sur une ligne dans « Organisation du menu » pour l’ouvrir d’office.
+Toutes les sections sont fermées au démarrage. Appuyez longuement sur une ligne dans « Organisation du menu » pour que sa section s’ouvre d’emblée.

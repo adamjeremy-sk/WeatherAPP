@@ -58,8 +58,8 @@ WeatherAPP Libre es obra de una sola persona, en Canadá. Tus preguntas e ideas 
 ## What's new
 Los gráficos cargan mucho más rápido. Cada parte aparece en cuanto llega y una barra muestra cuánto falta.
 
-Si una estación meteorológica tarda en responder, el modelo de pronóstico la sustituye hasta que llegan los valores medidos.
+Si una estación meteorológica se demora en responder, el modelo de pronóstico la sustituye hasta que llegan los valores medidos.
 
 Los «valores normales» se llaman ahora «media de 30 años».
 
-Todas las secciones empiezan cerradas. Mantén pulsada una fila en «Organización del menú» para que se abra al inicio.
+Todas las secciones empiezan cerradas. Mantén presionada una fila en «Organización del menú» para que se abra al inicio.

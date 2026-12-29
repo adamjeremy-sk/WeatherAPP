@@ -56,10 +56,10 @@ La position du Soleil et de la Lune est calculée sur votre téléphone et véri
 WeatherAPP Libre est l’œuvre d’une seule personne, au Canada. Questions et idées sont les bienvenues : adamhainstock@tutamail.com
 
 ## What's new
-Les graphiques se chargent bien plus vite. Chaque partie s’affiche dès qu’elle arrive, et une barre montre l’avancement.
+Les graphiques se chargent beaucoup plus vite. Chaque partie s’affiche dès qu’elle arrive, et une barre indique la progression.
 
-Si une station météo tarde à répondre, le modèle de prévision la remplace en attendant les mesures.
+Lorsqu’une station météorologique est lente à répondre, le modèle de prévision prend le relais jusqu’à l’arrivée des mesures.
 
 Les « valeurs normales » s’appellent maintenant « moyenne sur 30 ans ».
 
-Toutes les sections sont fermées au démarrage. Appuyez longuement sur une ligne dans « Organisation du menu » pour l’ouvrir d’office.
+Toutes les sections sont fermées au démarrage. Maintenez le doigt sur une ligne dans « Organisation du menu » pour que sa section soit ouverte.

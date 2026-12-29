@@ -56,7 +56,7 @@ Las posiciones del sol y de la luna se calculan en tu móvil y están comprobada
 WeatherAPP Libre es obra de una sola persona, en Canadá. Tus preguntas e ideas son bienvenidas: adamhainstock@tutamail.com
 
 ## What's new
-Los gráficos cargan mucho más rápido. Cada parte aparece en cuanto llega y una barra muestra cuánto falta.
+Los gráficos cargan mucho más rápido. Cada parte aparece en cuanto llega y una barra indica cuánto falta.
 
 Si una estación meteorológica tarda en responder, el modelo de pronóstico la sustituye hasta que llegan los valores medidos.
 
