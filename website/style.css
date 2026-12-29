@@ -117,7 +117,7 @@ main h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); }
 .play { position: relative; display: block; margin-top: 2rem; }
 .play img { display: block; width: 100%; height: auto; border-radius: 1.1rem; border: 1px solid var(--rule); }
 .play::after { content: "\25B6\FE0E\2002 Watch on YouTube"; display: table; margin-top: 1rem; padding: .5rem 1.1rem; border-radius: .6rem; background: #0b1020; color: #fff; font-weight: 700; white-space: nowrap; }
-@media (min-width: 40rem) { .play::after { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); } }
+@media (min-width: 40rem) { .play::after { position: absolute; left: 5.4%; bottom: 5%; } }
 .film { align-items: center !important; }
 .film video { display: block; width: min(100%, 22rem); height: auto; margin-inline: auto; border-radius: 1.6rem; border: 1px solid var(--rule); background: #0d1629; }
 .charts { display: grid; gap: clamp(1rem, 2.5vw, 2rem); margin-top: 2rem; }
