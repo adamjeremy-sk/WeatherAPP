@@ -4,6 +4,7 @@ Made on 2026-12-29 for the Google Ads app campaign: ten ideas, each laid out for
 | File | What it is |
 |---|---|
 | `ads.py` | draws all twenty into `ads/`, and a sheet of each shape to look at (`sheet-*.jpg`) |
+| `ads_extra.py` | one square (1200 x 1200) and one tall portrait (1080 x 1920), which Google Ads also asks for |
 | `thumb.py` | the thumbnail |
 
 ## How to make them again, a few minutes
