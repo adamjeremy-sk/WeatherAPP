@@ -5,26 +5,39 @@ Maintained by the Orchestrator. What is open, in order of priority; an item is s
 - **Milestones** (`R8`) hold gates (`R8.1`). Each gate follows AI_ONBOARDING §2: Step 0 audit, steps, evidence files, "Prompt doubts", fix loops inside the gate, then one commit and push. Each milestone ends with a review before the next starts.
 - **Kind**: `CODE` (a Coder subagent edits code), `DOCS` (the Orchestrator edits documents), `DECISION` (Adam decides first), `CHECK` (Adam checks on a device), `TEST`, `IDEA`.
 - **Risk**: `LOW`; `ORD` ordinary; `HIGH` = HIGH-STAKES (adds a cold second review, AI_ONBOARDING §1); `UNLOCK` = edits a PROTECTED path, so the prompt carries an UNLOCK line.
-- **Finding ids** `N-…` are numbered on; the next free one is **N-88**.
+- **Finding ids** `N-…` are numbered on; the next free one is **N-91**.
 - **Done when** = the evidence that closes the gate. A defect gate shows a red run first, then the fix, then a green run. The test count never falls.
 - Status: ☐ open · ▶ in progress · ☑ done.
 
-## Version 0.11.1, and small leftovers
+## R9 — Version 1.0.0 (VC35), Adam, 2026-12-28
+Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the globe with a finger and the layout for tablets (both postponed).
+
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
-| R7.13 | **N-83** (Adam, 2026-12-27 17:12) A layout for tablets and unfolded phones, from 600 dp of width: the globe on the left, the sections on the right. Folding and unfolding keeps the place, the open section and the scroll; nothing important lies on the hinge | CODE / ORD | Pictures at 600, 840 and 1280 dp, square and 4:3, in both directions; folded to unfolded and back in a test | ☐ **0.11.1** (Adam, 2026-12-27 21:54), not 0.11.0; its rules stand in `docs/milestones/R7.8-prompt.md` |
+| R9.1 | **N-88** All sections closed at a fresh start; a saved "7 days" of version 34 is reset once; other choices stay; VC35 | CODE / HIGH, small | `docs/milestones/R9.1-prompt.md` | ▶ |
+| R9.2 | **N-89** Charts in slices: all requests at once, Environment Canada first in Canada, backup at 3 s, given up at 20 s, 42 s in all, a bar that moves with every answer; "30-year average" instead of "normal" | CODE / ORD, large | `docs/milestones/R9.2-prompt.md` | ▶ |
+| R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts | DOCS | Adam's yes | ☐ |
+| R9.4 | Phone test, then the release | CHECK | Adam | ☐ |
+
+## Postponed, and small leftovers
+| ID | Task | Kind / Risk | Done when | Status |
+|---|---|---|---|---|
+| R7.13 | **N-83** (Adam, 2026-12-27 17:12) A layout for tablets and unfolded phones, from 600 dp of width: the globe on the left, the sections on the right. Folding and unfolding keeps the place, the open section and the scroll; nothing important lies on the hinge | CODE / ORD | Pictures at 600, 840 and 1280 dp, square and 4:3, in both directions; folded to unfolded and back in a test | ☐ postponed, after 1.0.0 (Adam, 2026-12-28 20:46); its rules stand in `docs/milestones/R7.8-prompt.md` |
+| later | **N-90** Turn the globe with a finger: a sideways drag takes it, north stays up; open: does it glide back by itself or after a tap. The Sun's colours must stay tied to the place, not to the middle (`SkyPathPainter`, `SunPicture` use the view) | CODE / ORD | Phone test for stutter | ☐ postponed (Adam, 2026-12-28 20:46) |
 | later | **N-84** Unused files of the old main page (`MetricGridAdapter.kt` and its layouts, `day_cell_height_placeholder`) | CODE / LOW | A build without them | ☐ |
 | later | **N-85** The lunar calendar's week begins on Sunday for everybody (`AstronomyDisplayManager`); the charts follow the phone's region | CODE / LOW | Test in two regions | ☐ |
 | later | **N-86** The name of CMA-GFS takes two lines in the list of models | IDEA | | ☐ |
 | later | **N-87** With large letters a day's record mark is left out where its number needs the place; the day's words still have it | IDEA | | ☐ |
 
-## R8 — Version 0.12.0: directly from the sources (Adam, 2026-12-27 16:47)
+## R8 — Version 1.1.0 (planned as 0.12.0): directly from the sources (Adam, 2026-12-27 16:47)
 "0.11.0 will build around open-meteo, and 0.12.0 will build around dropping open-meteo and going directly to the sources." No server of our own. 0.11.0 is out since 2026-12-28; nothing is built before R8.3 has his yes.
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | R8.1 | **N-80** Research: which service gives what, for where, under which terms; tried live | DOCS | Every piece of the app has a source or a decision | ▶ three rounds: `docs/sources/national-services-2026-12-27/README.md`, with the open questions |
-| R8.3 | Plan of 0.12.0 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
+| R8.3 | Plan of 1.1.0 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
+
+For the 30-year averages NASA POWER was tried on 2026-12-28 with the check of R7.9 F1 (Regina, 1981 to 2010, moved to the station): 0.9° off on average and 2.11° at most; the archive in use 0.6° and 1.57°. The limit is 2.0° in each value, so it fails as it is. `swob-realtime` of Environment Canada gives the hours of today for Canada (R9.2).
 
 ## Open with Adam (none blocks)
 - Open-Meteo's terms for an app that is sold: its free service is for non-commercial use. R8 would end the question.
