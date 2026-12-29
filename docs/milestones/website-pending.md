@@ -4,7 +4,7 @@ Wording of the public pages that waits for his yes. After it the Orchestrator ap
 Format: gate, page, then the proposed text (or the change in one line).
 
 ## Pending
-**Question: is it still a "public beta"?** The website's front page, the roadmap, the support page and its form say so; the listing on Google Play does not. It stays until he says.
+**"Public beta" stays** until Adam says that the app leaves it (2026-12-28 18:18: "soon, but not yet"). Then the word goes from `website/home.html`, `website/pages/support.md`, `website/pages/form.html`, the roadmap and his GitHub profile.
 
 All earlier items went live with 0.10.0 (2026-12-23) and 0.11.0 (2026-12-28).
 
