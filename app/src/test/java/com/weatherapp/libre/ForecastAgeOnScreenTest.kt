@@ -30,6 +30,7 @@ class ForecastAgeOnScreenTest {
     fun setUp() {
         screen = MainScreenHarness()
         ShadowSettings.set24HourTimeFormat(true)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY) // a closed page has no list to look at
     }
 
     @After

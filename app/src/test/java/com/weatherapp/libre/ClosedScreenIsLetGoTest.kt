@@ -20,6 +20,7 @@ class ClosedScreenIsLetGoTest {
     private fun closedMainScreen(): WeakReference<MainActivity> {
         val harness = MainScreenHarness()
         harness.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
+        harness.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY) // its Moons are still being calculated at the close
         val screen = WeakReference(harness.open())
         harness.close()
         return screen

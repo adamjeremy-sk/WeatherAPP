@@ -16,6 +16,9 @@ class MenuPreferences(private val prefs: SharedPreferences) {
         /** Version 0.11.0, the first one with sections. */
         private const val FIRST_VERSION_WITH_SECTIONS = 34
 
+        /** Version 1.0.0, the first one that starts with all sections closed when the user has not chosen one. */
+        private const val FIRST_VERSION_THAT_STARTS_CLOSED = 35
+
         private const val KEY_ORDER = "app_menu_order_json"
         private const val KEY_ENABLED = "app_menu_enabled_json"
         private const val KEY_START = "app_default_launch_sub_tab"
@@ -46,8 +49,8 @@ class MenuPreferences(private val prefs: SharedPreferences) {
 
     private fun textOf(flags: Map<InlineSubTab, Boolean>): String = flags.entries.joinToString(",") { "${it.key.name}:${it.value}" }
 
-    /** The section that is open at the start, [InlineSubTab.CURRENT] for none; the 7 days when the user has not chosen. */
-    fun getDefaultLaunchSubTab(): InlineSubTab = savedStart() ?: InlineSubTab.SEVEN_DAY
+    /** The section that is open at the start, [InlineSubTab.CURRENT] for none, also when the user has not chosen. */
+    fun getDefaultLaunchSubTab(): InlineSubTab = savedStart() ?: InlineSubTab.CURRENT
 
     private fun savedStart(): InlineSubTab? = prefs.getString(KEY_START, null)?.let { name -> InlineSubTab.entries.find { it.name == name } }
 
@@ -56,29 +59,38 @@ class MenuPreferences(private val prefs: SharedPreferences) {
     fun reset() {
         saveMenuOrder(DEFAULT_MENU_ORDER)
         saveMenuEnabledFlags(InlineSubTab.entries.associateWith { true })
-        saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
+        saveDefaultLaunchSubTab(InlineSubTab.CURRENT)
     }
 
     /**
-     * Once, when the app comes from a version with the menu. There the 7 days stood under the current weather, unless the
-     * user had made them a menu item, and their flag said "hidden" although they were in sight. Whoever saw them at the
-     * start sees them again, and whoever saw the current weather alone does too.
+     * Once, at the update to a version that starts with all sections closed; a section that the user chose stays the choice.
+     *
+     * From a version with the menu: there the 7 days stood under the current weather, unless the user had made them a menu
+     * item, and their flag said "hidden" although they were in sight. So they get their row.
+     *
+     * From version 34: its own update wrote the 7 days as the start section for people who had chosen nothing. That cannot
+     * be told apart from a choice, so the 7 days are taken away once. Where nothing is saved, as after a new installation of
+     * 34, nothing has to be written, but that version opened the 7 days by itself, so they can be open on a restored screen.
      *
      * [editor] must save the version code in the same write: then the change is made as a whole or not at all, and never again.
      * Only an older version in between, which Android installs by adb alone, makes it run a second time.
      *
-     * True when it did that: then this start opens the start section, also of a screen that Android restores.
+     * True when this start must open the start section, or none, also of a screen that Android restores. False when it comes
+     * from version 34 with another choice, and at every other start: then a restored screen stays as it was.
      */
     fun moveToSections(lastVersion: Int, currentVersion: Int, editor: SharedPreferences.Editor): Boolean {
-        if (lastVersion !in 0 until FIRST_VERSION_WITH_SECTIONS || currentVersion < FIRST_VERSION_WITH_SECTIONS) return false
+        if (lastVersion !in 0 until FIRST_VERSION_THAT_STARTS_CLOSED || currentVersion < FIRST_VERSION_THAT_STARTS_CLOSED) return false
+        val start = savedStart()
+        if (lastVersion >= FIRST_VERSION_WITH_SECTIONS) {
+            if (start == InlineSubTab.SEVEN_DAY) editor.putString(KEY_START, InlineSubTab.CURRENT.name)
+            return start == null || start == InlineSubTab.SEVEN_DAY
+        }
         val wereInSight = !prefs.getBoolean(KEY_SEVEN_DAY_AS_MENU_ITEM, false)
         val flags = getMenuEnabledFlags()
         if (wereInSight && flags[InlineSubTab.SEVEN_DAY] == false) {
             editor.putString(KEY_ENABLED, textOf(flags + (InlineSubTab.SEVEN_DAY to true)))
         }
-        if ((savedStart() ?: InlineSubTab.CURRENT) == InlineSubTab.CURRENT) {
-            editor.putString(KEY_START, (if (wereInSight) InlineSubTab.SEVEN_DAY else InlineSubTab.CURRENT).name)
-        }
+        if (start == null) editor.putString(KEY_START, InlineSubTab.CURRENT.name)
         return true
     }
 }

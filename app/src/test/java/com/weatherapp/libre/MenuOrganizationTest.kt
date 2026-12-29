@@ -111,7 +111,7 @@ class MenuOrganizationTest {
 
     @Test
     fun testDefaultLaunchSubTabPreferenceRoundTrip() {
-        assertEquals("Without a choice", InlineSubTab.SEVEN_DAY, prefs.menu.getDefaultLaunchSubTab())
+        assertEquals("Without a choice", InlineSubTab.CURRENT, prefs.menu.getDefaultLaunchSubTab())
 
         prefs.menu.saveDefaultLaunchSubTab(InlineSubTab.HOURLY)
         assertEquals(InlineSubTab.HOURLY, prefs.menu.getDefaultLaunchSubTab())

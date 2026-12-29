@@ -97,7 +97,7 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        val isFirstWithSections = locationPreferences.checkAndPerformVersionMigration(versionCode)
+        val isStartSectionMoved = locationPreferences.checkAndPerformVersionMigration(versionCode)
 
         alertBannerManager = AlertBannerManager(this, binding, locationPreferences)
 
@@ -117,8 +117,9 @@ class MainActivity : AppCompatActivity() {
         bannerInSight = BannerInSight(this, binding, mainSections.scroller)
         alertBannerManager.onUpdated = bannerInSight::onBanner
         val isFreshLaunch = (savedInstanceState == null)
-        // The page that a version with the menu saved says little: it did not save the one of a fresh start
-        astronomyManager.applyInitialLaunchState(isFreshLaunch || isFirstWithSections)
+        // After that move the saved page says little: a version with the menu did not save the one of a fresh start, and
+        // version 34 saved the 7 days that it had opened itself
+        astronomyManager.applyInitialLaunchState(isFreshLaunch || isStartSectionMoved)
         setupDrawerNavigation()
 
         val backCallback = object : OnBackPressedCallback(true) {

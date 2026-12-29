@@ -91,6 +91,7 @@ class MenuOrganizationLayoutTest : MainScreenSettingsTestBase() {
     /** With letters of the usual size the button and the mark stand beside the names, at the end of the line. */
     @Test
     fun withUsualLettersAllIsOnOneLine() {
+        preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
         val dialog = openScreen()
         val header = dialog.findViewById<View>(R.id.cardHeader)
         val title = dialog.text(R.id.tvHeaderTitle)

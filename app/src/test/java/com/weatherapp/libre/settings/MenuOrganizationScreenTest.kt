@@ -35,6 +35,12 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
     private fun openScreen() = open { showMenuOrganizationScreen() }
 
+    /** For who chose the 7 days as the start section before. */
+    private fun openScreenWithTheSevenDaysChosen(): Dialog {
+        preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY)
+        return openScreen()
+    }
+
     private fun Dialog.list(): RecyclerView = findViewById(R.id.rvMenuOrgItems)
 
     private fun Dialog.items(): List<String> = (list().adapter as MenuOrganizationAdapter).getItemList().toList()
@@ -147,9 +153,9 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
     // The section that is open at the start
 
     @Test
-    fun withoutAChoiceTheSevenDaysAreMarked() {
-        assertEquals(listOf("SEVEN_DAY"), openScreen().marked())
-        assertEquals(InlineSubTab.SEVEN_DAY, atTheStart())
+    fun withoutAChoiceNoneIsMarkedAndAllIsClosed() {
+        assertEquals(emptyList<String>(), openScreen().marked())
+        assertEquals(InlineSubTab.CURRENT, atTheStart())
     }
 
     @Test
@@ -169,7 +175,8 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
     @Test
     fun aLongPressOnTheStartSectionTakesTheChoiceAway() {
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
+        assertEquals(listOf("SEVEN_DAY"), dialog.marked())
 
         dialog.longPress("SEVEN_DAY")
 
@@ -186,7 +193,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
     @Test
     fun aHiddenStartSectionStaysHiddenWhenTheChoiceIsTakenAway() {
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
         dialog.tap("SEVEN_DAY")
         dialog.longPress("SEVEN_DAY")
         assertEquals(InlineSubTab.CURRENT, preferences.menu.getDefaultLaunchSubTab())
@@ -238,7 +245,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
     /** Sorting is no choice: a drag of the start section must not take its mark away. */
     private fun checkDragging(isLong: Boolean) {
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
         assertEquals(listOf("HOURLY", "SEVEN_DAY", "SEPARATOR"), dialog.items().take(3))
         val row = dialog.row("SEVEN_DAY")
         assertTrue("The row was laid out", row.height > 0)
@@ -283,7 +290,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
     @Test
     fun aScreenReaderSaysTheStartSectionWhatIsHiddenAndWhatALongPressDoes() {
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
         assertEquals(listOf("7-Day Forecast, start section", "shown", "hide it", "start with all sections closed"), dialog.spoken("SEVEN_DAY"))
         assertEquals(listOf("Solunar Activity", "shown", "hide it", "open it when the app starts"), dialog.spoken("SOLUNAR"))
 
@@ -327,7 +334,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
     @Test
     fun aScreenReaderMovesRowsAndSeparators() {
         withAScreenReader()
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
         val last = dialog.items().lastIndex
         assertEquals(listOf("HOURLY", "SEVEN_DAY", "SEPARATOR", "NATURAL_LIGHT"), dialog.items().take(4))
         for (place in 0..last) {
@@ -384,7 +391,7 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
     @Test
     @Config(qualifiers = "+fr")
     fun aScreenReaderSpeaksFrench() {
-        val dialog = openScreen()
+        val dialog = openScreenWithTheSevenDaysChosen()
         assertEquals(
             listOf("Prévisions sur 7 jours, section de départ", "section affichée", "masquer la section", "garder toutes les sections fermées au démarrage"),
             dialog.spoken("SEVEN_DAY")
@@ -410,14 +417,14 @@ class MenuOrganizationScreenTest : MainScreenSettingsTestBase() {
 
         assertEquals(MenuPreferences.DEFAULT_MENU_ORDER, preferences.menu.getMenuOrder())
         assertEquals(InlineSubTab.entries.associateWith { true }, preferences.menu.getMenuEnabledFlags())
-        assertEquals(InlineSubTab.SEVEN_DAY, preferences.menu.getDefaultLaunchSubTab())
+        assertEquals(InlineSubTab.CURRENT, preferences.menu.getDefaultLaunchSubTab())
         assertEquals("What is open stays open", InlineSubTab.LUNAR_CALENDAR, current())
         assertTrue((InlineSubTab.entries - InlineSubTab.CURRENT).all(::isOnThePage))
         assertTrue(ShadowToast.showedToast("Reset to default settings"))
         assertFalse(dialog.isShowing)
         assertNotSame(dialog, latest())
         assertTrue(latest().isShowing)
-        assertEquals(listOf("SEVEN_DAY"), latest().marked())
+        assertEquals(emptyList<String>(), latest().marked())
         assertEquals(1, manager.getMenuStackDepth())
     }
 

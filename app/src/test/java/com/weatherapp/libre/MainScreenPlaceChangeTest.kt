@@ -42,6 +42,7 @@ class MainScreenPlaceChangeTest {
         screen.phoneIn("America/Regina")
         ShadowSettings.set24HourTimeFormat(true)
         screen.preferences.storeForecast(edmonton, edmontonZone, minutesAgo(0), 5.5)
+        screen.preferences.menu.saveDefaultLaunchSubTab(InlineSubTab.SEVEN_DAY) // a closed page has no list that could keep the old place
     }
 
     @After

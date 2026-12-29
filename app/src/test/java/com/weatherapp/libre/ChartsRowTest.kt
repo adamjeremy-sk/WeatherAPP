@@ -52,6 +52,9 @@ class ChartsRowTest {
         open()
         assertEquals(listOf("7-Day Forecast", "Charts"), names().take(2))
         // Also when the page of the seven days is open between them
+        screen.tap(InlineSubTab.SEVEN_DAY)
+        assertEquals(listOf(InlineSubTab.SEVEN_DAY), screen.openPages())
+        assertEquals(listOf("7-Day Forecast", "Charts"), names().take(2))
         val list = screen.main.findViewById<ViewGroup>(R.id.layoutSections)
         assertTrue(list.indexOfChild(row()) > list.indexOfChild(screen.page(InlineSubTab.SEVEN_DAY)))
     }
