@@ -1,7 +1,7 @@
 # Architecture — WeatherAPP Libre
 Privacy-first, ad-free Android weather + astronomy app (Kotlin, GPLv3, on Google Play): manual location tabs, selectable forecast models, official ECCC, MeteoAlarm and NWS alerts, on-device Meeus-grade solar/lunar tools, home-screen widgets. No GPS permission, no accounts, no ad/analytics SDKs.
 
-*Last verified against repo: v0.11.0 (VC34), 2026-12-28 at 454bd78: every file, path, module and permission named here was looked up, and the files it did not name were added. Behaviour is swept in with each gate. Claim tags: **[V]** verified by a command or test; **[U]** unverified; **[F]** known false or violated today, with its fix scheduled in ACTION_PLAN.md. An untagged line is a structural description read from the repo; if the repo disagrees, the repo wins. No astronomy accuracy claim is [V] until a golden test earns it (AGENTS.md rules 23-24).*
+*Last verified against repo: v0.11.0 (VC34), 2026-12-28 at 454bd78; the charts and the start sections at v1.0.0 (VC35): every file, path, module and permission named here was looked up, and the files it did not name were added. Behaviour is swept in with each gate. Claim tags: **[V]** verified by a command or test; **[U]** unverified; **[F]** known false or violated today, with its fix scheduled in ACTION_PLAN.md. An untagged line is a structural description read from the repo; if the repo disagrees, the repo wins. No astronomy accuracy claim is [V] until a golden test earns it (AGENTS.md rules 23-24).*
 
 ## Modules & build
 | Module | Path | Responsibility | Depends on |

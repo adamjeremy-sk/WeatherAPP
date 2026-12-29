@@ -14,10 +14,10 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
-| R9.1 | **N-88** All sections closed at a fresh start; a saved "7 days" of version 34 is reset once; other choices stay; VC35 | CODE / HIGH, small | `docs/milestones/R9.1-prompt.md` | ☑ on `wip/r9`; second reader PASS |
-| R9.2 | **N-89** Charts in slices: all requests at once, Environment Canada first in Canada, backup at 3 s, given up at 20 s, 42 s in all, a bar that moves with every answer; "30-year average" instead of "normal" | CODE / ORD, large | `docs/milestones/R9.2-prompt.md` | ☑ on `wip/r9`; the full suite is Adam's run |
-| R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts (the old ones say "Normal values") | DOCS | Adam's yes | ▶ the words are on `wip/r9`; pictures only when Adam wants them |
-| R9.4 | Phone test, then the release | CHECK | Adam | ☐ |
+| R9.1 | **N-88** All sections closed at a fresh start; a saved "7 days" of version 34 is reset once; other choices stay; VC35 | CODE / HIGH, small | `docs/milestones/R9.1-prompt.md` | ☑ second reader PASS |
+| R9.2 | **N-89** Charts in slices: all requests at once, Environment Canada first in Canada, backup at 3 s, given up at 20 s, 42 s in all, a bar that moves with every answer; "30-year average" instead of "normal" | CODE / ORD, large | `docs/milestones/R9.2-prompt.md` | ☑ full suite passed on Adam's computer |
+| R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts (the old ones say "Normal values") | DOCS | Adam's yes | ☑ words; pictures only when Adam wants them |
+| R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28 23:22; with Google Play |
 
 ## Postponed, and small leftovers
 | ID | Task | Kind / Risk | Done when | Status |

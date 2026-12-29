@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-28 23:00. **0.11.0 (VC34) is out; the code of 1.0.0 (VC35) is on `wip/r9` and waits for Adam's full test run and phone test (R9).** |
-| App version | **0.11.0 (VC34)** on Google Play since 2026-12-28, on `main`, website and privacy policy live. |
-| Repo | `main` on GitHub is the truth. **`wip/r9` holds 1.0.0: keep it.** Every other `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
-| Tests | 2,403 on `main`, 0 failures, 62 skipped (pictures and measurements). The whole suite no longer fits into memory at once: `docs/tools/cloud-workspace/fullrun.sh` runs it in two parts. |
-| In work | R9, version 1.0.0: R9.1 (sections closed at the start) and R9.2 (charts in slices, backups, bar), prompts in `docs/milestones/`. Then 1.1.0 without Open-Meteo (R8). |
-| Next action | Everything of R9.1 and R9.2 is on `wip/r9`, audited, `charts.*` and `rails.*` green (363). Adam runs the full suite and the release build and tests on his phone. The wording is in the pages, the website and the nine listings there. Then: merge into `main` on the day of the release. The website's picture of the days still says "Normal values". The film file stays out of git. |
-| Awaiting Adam | His full test run and phone test. On the day of the release "beta" also goes from his GitHub profile. Open: Open-Meteo's terms until 1.1.0, F-Droid. |
+| Updated | 2026-12-28 23:25. **1.0.0 (VC35) is on `main`; Adam is publishing it on Google Play. The beta is over.** |
+| App version | **1.0.0 (VC35)**, on `main`, website and privacy policy live since 2026-12-28 23:25; sent to Google Play by Adam that evening. |
+| Repo | `main` on GitHub is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
+| Tests | Adam's run on his computer 2026-12-28 23:22: passed. The whole suite runs in one process; `testForks` (12 on his computer, 2 here) was begun and not finished: two lines in `app/build.gradle.kts`, `maxParallelForks` from a Gradle property. |
+| In work | Nothing. R9 is done but for its review. |
+| Next action | Review of R9 with Adam, then R8: version 1.1.0 without Open-Meteo. The website's picture of the days still says "Normal values"; new pictures only when Adam wants them. The film file stays out of git. |
+| Awaiting Adam | Google Play's approval of 1.0.0. Open: Open-Meteo's terms until 1.1.0, F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
@@ -75,6 +75,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 22:05: **no work on a new video unless Adam says so**; usage is low for the rest of the week, so work sparingly (few pictures, no new screenshots unasked, short reports).
 - 22:35: the full test run and the release build are made by Adam on his own computer (much faster); the Orchestrator runs only the classes a gate touches, pushes to a `wip/` branch and gives him the commands.
 - 23:06: the wording of 1.0.0 goes onto `wip/r9`; the website makes no claims about itself (servers, cookies, visitors): such claims are for the app alone; a YouTube film embedded in the page is fine. The changelog's date (December 29) is set right on the day of the release.
+- 23:22 to 23:23: tested, passed; his yes to merge 1.0.0 into `main`, to the website going live and to the update of his own site.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
