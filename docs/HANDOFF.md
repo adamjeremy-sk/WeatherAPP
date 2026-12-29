@@ -4,9 +4,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-28 21:45. **0.11.0 (VC34) is out; 1.0.0 (VC35) is being built (R9).** |
+| Updated | 2026-12-28 23:00. **0.11.0 (VC34) is out; the code of 1.0.0 (VC35) is on `wip/r9` and waits for Adam's full test run and phone test (R9).** |
 | App version | **0.11.0 (VC34)** on Google Play since 2026-12-28, on `main`, website and privacy policy live. |
-| Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
+| Repo | `main` on GitHub is the truth. **`wip/r9` holds 1.0.0: keep it.** Every other `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 2,403 on `main`, 0 failures, 62 skipped (pictures and measurements). The whole suite no longer fits into memory at once: `docs/tools/cloud-workspace/fullrun.sh` runs it in two parts. |
 | In work | R9, version 1.0.0: R9.1 (sections closed at the start) and R9.2 (charts in slices, backups, bar), prompts in `docs/milestones/`. Then 1.1.0 without Open-Meteo (R8). |
 | Next action | Everything of R9.1 and R9.2 is on `wip/r9`, audited, `charts.*` and `rails.*` green (363). Adam runs the full suite and the release build and tests on his phone. Then: his yes to `release-1.0.0-draft1.md`, wording into pages, website and nine listings, merge into `main`. The film file stays out of git. |
@@ -83,8 +83,9 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 Everything open is in **ACTION_PLAN.md**, ordered by priority, each with an ID; the closed milestones are in `docs/archive/ACTION_PLAN_R0-R7.md`. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-28, night — 1.0.0 built (R9.1, R9.2)
+- Measure before planning: the answers were tiny and the airport service was the slow one; a second identical request is never answered sooner. SWOB has no reading of 06:00 UTC for most staffed airports (midnight at Regina): my first check counted hours and missed it, the Coder saw it. `CanadianHours.fillGaps` asks the airport service for it when all is drawn; the Orchestrator wrote those lines himself to save usage.
 ### 2026-12-28, evening — film, websites, document sweep
 - README rewritten; the plan cut from 61 KB to what is open; names, paths and numbers in ARCHITECTURE and AI_ONBOARDING looked up in the code. The manual still described a search bar and empty tabs that the app does not have: after a gate that changes a screen, read the manual with the app beside it.
 ### 2026-12-27/28 — R7 closed, 0.11.0 complete
 - Globe, charts, five languages, icon, store listing, pictures, video, website in two days; everything learned: `docs/milestones/R7-review.md`. Adam's own phone test found what no test had: the stutter and the black screen after the charts.
-- Recordings for the pictures: `/home/claude/reader-data/shots2` (also on Adam's computer, `evidence/shots2-*.tgz`).
