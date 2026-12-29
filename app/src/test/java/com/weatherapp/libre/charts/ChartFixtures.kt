@@ -5,19 +5,25 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.weatherapp.libre.rails.RepoRoot
-import okhttp3.Interceptor
+import com.weatherapp.libre.ForecastModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.last
+import okhttp3.Call
+import okhttp3.Callback
 import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.OkHttpClient
 import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import okio.Timeout
 import java.io.File
 import java.io.IOException
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Collections
 import java.util.zip.GZIPInputStream
 
 fun fixture(name: String): String {
@@ -38,13 +44,38 @@ val lhasa = ChartPlace(29.65, 91.1, "CN", 3650.0, ZoneId.of("Asia/Shanghai"))
 
 private const val NOTHING = """{"features":[]}"""
 
-class FakeServices {
-    var now: Instant = recordedAt
-    val pauses: MutableList<Duration> = Collections.synchronizedList(mutableListOf<Duration>())
-    val asked: MutableList<String> = Collections.synchronizedList(mutableListOf<String>())
+/** An answer: its status, 0 for no network, and its text. */
+class Reply(val status: Int, val body: String)
+
+/** The services as a network client: it sends nothing, and answers in the time of the test. */
+class FakeServices(val time: TestTime = VirtualTime()) : Call.Factory {
+
+    /** The moment at which the time of the test began, unless the test moved it. */
+    private var base: Instant = recordedAt
+    var now: Instant
+        get() = base.plusMillis(time.elapsedMillis)
+        set(value) {
+            base = value.minusMillis(time.elapsedMillis)
+        }
+
+    /** The waits between the pieces of the archive. */
+    val pauses: MutableList<Duration> = mutableListOf()
+
+    /** A screen does not live through these waits: only its clock is moved. */
+    var jumpsOverPauses = time is MainThreadTime
+
+    val asked: MutableList<String> = mutableListOf()
+
+    /** When each of [asked] went out and, if it came, was answered, in milliseconds. */
+    val sentAt: MutableList<Long> = mutableListOf()
+    val answered: MutableList<Pair<String, Long>> = mutableListOf()
+    val cancelled: MutableList<String> = mutableListOf()
 
     /** The airports that report, and the recording each sends. To every other one the answer is 204 without a body. */
     val airports: MutableMap<String, String> = listOf("CYQR", "EDDB", "KBIS", "YSSY").associateWith { it }.toMutableMap()
+
+    /** The airports of which Environment Canada has real-time readings, with the recording of each; of the others it has none. */
+    val realTime: MutableMap<String, String> = listOf("CYQR", "CYHZ").associateWith { it }.toMutableMap()
 
     /** How often each recorded reading is sent: an airport that reports very often fills an answer. */
     var reportsEach = 1
@@ -55,27 +86,62 @@ class FakeServices {
     /** Addresses that hold this text get this HTTP status; 0 means no network. */
     val broken: MutableMap<String, Int> = mutableMapOf()
 
-    fun askedFor(text: String): Int = synchronized(asked) { asked.count { text in it } }
+    /** How many milliseconds an answer takes; [NEVER] for one that does not come. */
+    var takes: (String) -> Long = { 0 }
 
-    val client: OkHttpClient = OkHttpClient.Builder().addInterceptor(
-        Interceptor { chain ->
-            val address = chain.request().url.toString()
-            // A question in the body is kept and matched like a part of the address.
-            val body = chain.request().body?.let { Buffer().also(it::writeTo).readUtf8() }
-            val url = if (body == null) address else "$address $body"
+    fun askedFor(text: String): Int = asked.count { text in it }
+
+    /** Runs [block] in the time of the test. */
+    fun <T> run(block: suspend CoroutineScope.() -> T): T = (time as VirtualTime).run(block)
+
+    override fun newCall(request: Request): Call = FakeCall(request)
+
+    private inner class FakeCall(private val request: Request) : Call {
+        // A question in the body is kept and matched like a part of the address.
+        private val url = request.url.toString() + (request.body?.let { " " + Buffer().also(it::writeTo).readUtf8() } ?: "")
+        private var plan: (() -> Unit)? = null
+        private var isOver = false
+
+        override fun enqueue(responseCallback: Callback) {
             asked.add(url)
-            val status = broken.entries.firstOrNull { it.key in url }?.value
-            if (status == 0) throw IOException("no network")
-            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).message("")
-                .code(status ?: if (isUnknownAirport(url)) 204 else 200)
-                .body((if (status == null) answer(url) else "").toResponseBody("application/json".toMediaType()))
-                .build()
+            sentAt.add(time.elapsedMillis)
+            val wait = takes(url)
+            // As the service was when it was asked
+            val reply = reply(url)
+            if (wait == NEVER) return
+            plan = time.after(wait) {
+                isOver = true
+                answered.add(url to time.elapsedMillis)
+                if (reply.status == 0) responseCallback.onFailure(this, IOException("no network")) else responseCallback.onResponse(this, responseOf(reply))
+            }
         }
-    ).build()
 
-    fun repository(context: android.content.Context) = ChartsRepository(context, client, { now }) { wait ->
+        private fun responseOf(reply: Reply) = Response.Builder().request(request).protocol(Protocol.HTTP_1_1).message("").code(reply.status)
+            .body(reply.body.toResponseBody("application/json".toMediaType())).build()
+
+        override fun cancel() {
+            if (!isOver) cancelled.add(url)
+            isOver = true
+            plan?.invoke()
+        }
+
+        override fun request() = request
+        override fun execute(): Response = throw UnsupportedOperationException()
+        override fun isExecuted() = plan != null
+        override fun isCanceled() = url in cancelled
+        override fun timeout(): Timeout = Timeout.NONE
+        override fun clone(): Call = FakeCall(request)
+    }
+
+    private fun reply(url: String): Reply {
+        val status = broken.entries.firstOrNull { it.key in url }?.value
+        if (status != null) return Reply(status, "")
+        return Reply(if (isUnknownAirport(url)) 204 else 200, answer(url))
+    }
+
+    fun repository(context: android.content.Context) = ChartsRepository(context, this, { now }, time.dispatcher) { wait ->
         pauses.add(wait)
-        now += wait
+        if (jumpsOverPauses) now += wait else delay(wait.toMillis())
     }
 
     /** Another answer for an address, or null for the recorded one. */
@@ -87,10 +153,11 @@ class FakeServices {
             "smry" in url -> fixture("acis_kbis_records.json.gz")
             else -> fixture("acis_kbis.json.gz")
         }
-        "skipGeometry" in url -> if ("4016566" in url) fixture("eccc_history_regina.json.gz") else NOTHING
+        "climate-daily" in url && "skipGeometry" in url -> if ("4016566" in url) fixture("eccc_history_regina.json.gz") else NOTHING
         "climate-hourly" in url -> if ("4016566" in url) fixture("eccc_hourly_regina.json") else NOTHING
         "climate-daily" in url -> if ("4016566" in url) fixture("eccc_daily_regina.json") else NOTHING
         "ltce-temperature" in url -> if ("VSSK23V" in url) fixture("eccc_records_rosetown.json") else NOTHING
+        "swob-realtime" in url -> messages(url)
         "aviationweather.gov" in url -> airport(url)
         "previous-runs" in url -> fixture("previous_regina_${url.substringAfter("models=").substringBefore('&')}.json")
         "archive-api" in url && "models=era5_seamless" in url ->
@@ -100,6 +167,18 @@ class FakeServices {
 
     private fun isUnknownAirport(url: String) =
         "aviationweather.gov" in url && url.substringAfter("ids=").substringBefore('&') !in airports
+
+    /** The messages of the time asked for. The recordings of the other airports have another day: a test that needs them moves the clock. */
+    private fun messages(url: String): String {
+        val recording = realTime[url.substringAfter("icao_stn_id-value=")] ?: return NOTHING
+        val (from, to) = url.substringAfter("datetime=").substringBefore('&').split('/').map(Instant::parse)
+        val answer = JsonParser.parseString(fixture("swob_$recording.json")).asJsonObject
+        val wanted = JsonArray()
+        answer.getAsJsonArray("features").filter { Instant.parse(it.asJsonObject.getAsJsonObject("properties")["obs_date_tm"].asString) in from..to }.forEach(wanted::add)
+        answer.add("features", wanted)
+        answer.addProperty("numberMatched", wanted.size())
+        return answer.toString()
+    }
 
     /** As the service does it: the readings of the hours before the end, newest first, so many at most. */
     private fun airport(url: String): String {
@@ -135,4 +214,22 @@ class FakeServices {
     }
 }
 
+/** An answer that never comes. */
+const val NEVER = Long.MAX_VALUE
+
+/** What there is of a part in the end. */
+suspend fun <T> Flow<ChartPart<T>>.end(): ChartPart<T> = last()
+
+suspend fun <T> Flow<ChartPart<T>>.value(): T = end().value()
+
 fun <T> ChartPart<T>.value(): T = (this as? ChartPart.Loaded<T>)?.value ?: throw AssertionError("Not loaded: $this")
+
+/** Hours and days together, as the views of the days have them. The model is only asked where it has to serve. */
+suspend fun ChartsRepository.happened(place: ChartPlace, model: ForecastModel, now: Instant): ChartPart<Happened> {
+    val hours = pastHours(place).end()
+    val days = pastDays(place).end()
+    fun together(series: ModelSeries?) = happenedOf(place, now, weekOf(place), hours, days, series)!!
+    val without = together(null)
+    val needsModel = (hours == ChartPart.NotAvailable && days == ChartPart.NotAvailable) || ((place.isCanadian || place.isAmerican) && days == ChartPart.NotAvailable)
+    return if (needsModel) together(model(place, model).end().valueOrNull()) else without
+}

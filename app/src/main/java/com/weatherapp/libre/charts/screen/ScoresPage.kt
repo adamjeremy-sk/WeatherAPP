@@ -11,6 +11,7 @@ import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.Score
 import com.weatherapp.libre.charts.Scores
 import com.weatherapp.libre.charts.screen.ChartWords.Companion.shortName
+import com.weatherapp.libre.charts.valueOrNull
 import com.weatherapp.libre.databinding.ChartScoresBinding
 
 class ScoresPage(private val context: Context, private val binding: ChartScoresBinding, private val units: UnitSystem) : ChartsPage {
@@ -38,20 +39,22 @@ class ScoresPage(private val context: Context, private val binding: ChartScoresB
         val scores = scores
         val models = scores?.let(::models).orEmpty()
         binding.chartScores.visibility = if (models.isEmpty()) View.GONE else View.VISIBLE
-        binding.tvScoresNone.visibility = if (models.isEmpty() && state?.parts?.scores != null && state?.parts?.scores != ChartPart.Failed) View.VISIBLE else View.GONE
+        val part = state?.parts?.scores
+        binding.tvScoresNone.visibility = if (models.isEmpty() && (part == ChartPart.NotAvailable || part is ChartPart.Loaded || part is ChartPart.Stored)) View.VISIBLE else View.GONE
         binding.tvScoresNone.text = text(if (scores == null) R.string.chart_scores_no_station else R.string.chart_scores_too_few)
         if (scores == null || models.isEmpty()) return
         val days = DayWords(context, units, words, range = null, records = null)
-        val groups = listOfNotNull(scores.week, scores.month)
-        val greatest = groups.flatMap { it.models }.maxOf { it.meanAbsolute }.coerceAtLeast(LEAST_SCALE)
+        // While the longer time is on its way its place is kept, so that what is there does not move
+        val groups = listOf(WEEK to scores.week, MONTH to scores.month).filter { it.second != null || part is ChartPart.Coming }
+        val greatest = groups.flatMap { it.second?.models.orEmpty() }.maxOf { it.meanAbsolute }.coerceAtLeast(LEAST_SCALE)
         val rows = models.map { model ->
-            val errors = groups.map { it.errorOf(model) }
+            val errors = groups.map { it.second.errorOf(model) }
             ScoreRow(
                 shortName(model), model == state?.model, FloatArray(errors.size) { i -> errors[i]?.let { (it / greatest).toFloat() } ?: Float.NaN },
                 errors.map { it?.let(days::error).orEmpty() }
             )
         }
-        binding.chartScores.show(groups.map { text(R.string.chart_last_days, it.days) }, rows)
+        binding.chartScores.show(groups.map { text(R.string.chart_last_days, it.first) }, rows)
         binding.chartScores.contentDescription = listOf(binding.tvScoresTitle.text, closest(scores)).joinToString(" ")
     }
 
@@ -70,7 +73,9 @@ class ScoresPage(private val context: Context, private val binding: ChartScoresB
         val troubles = troublesOf(context, words, listOf(state.parts.scores to R.string.chart_part_scores))
         if (scores == null || !isThere) return Foot(emptyList(), emptyList(), troubles)
         val isCompared = state.model in models(scores)
-        val services = listOfNotNull(R.string.source_name_airports, R.string.source_name_eccc.takeIf { state.place.isCanadian }, R.string.source_name_open_meteo)
+        val services = listOfNotNull(
+            R.string.source_name_airports.takeIf { scores.hasAirports }, R.string.source_name_eccc.takeIf { !scores.isOnlyAirports },
+            R.string.source_name_open_meteo)
         val about = listOfNotNull(
             sectionOf(
                 context, R.string.chart_info_reading, text(R.string.chart_scores_shorter),
@@ -79,7 +84,7 @@ class ScoresPage(private val context: Context, private val binding: ChartScoresB
             sectionOf(
                 context, R.string.chart_info_values,
                 text(R.string.chart_scores_against, scores.station.stationName, words.distance(scores.station.distanceKm)),
-                text(R.string.chart_scores_month_later).takeIf { scores.month == null }
+                text(R.string.chart_scores_month_later).takeIf { scores.month == null && state.parts.scores !is ChartPart.Coming }
             ),
             servicesOf(context, services, forecastOf = null)
         )
@@ -101,5 +106,9 @@ class ScoresPage(private val context: Context, private val binding: ChartScoresB
     private companion object {
         /** In degrees: errors that are all tiny do not fill the chart. */
         const val LEAST_SCALE = 1.0
+
+        /** The two times, in days. */
+        const val WEEK = 7
+        const val MONTH = 30
     }
 }

@@ -16,8 +16,8 @@ import java.time.format.TextStyle
 import java.util.Locale
 import kotlin.math.abs
 
-/** The texts of a day with their widths, and the colour of its tile. */
-class MonthTile(val number: String, val high: String?, val highWidth: Float, val low: String?, val lowWidth: Float, val colour: Int)
+/** The texts of a day with their widths, and the colour of its tile. [isOfModel]: they are the model's own for a day that has passed. */
+class MonthTile(val number: String, val high: String?, val highWidth: Float, val low: String?, val lowWidth: Float, val colour: Int, val isOfModel: Boolean = false)
 
 /** Everything of the calendar that is worked out once for its size, values and units. */
 class MonthPlot(val table: MonthTable, width: Float, height: Float, private val words: ChartWords, painter: MonthPainter, colours: ChartColors) {
@@ -41,7 +41,8 @@ class MonthPlot(val table: MonthTable, width: Float, height: Float, private val 
         val low = whole(day.low)
         MonthTile(
             String.format(Locale.getDefault(), "%d", day.date.dayOfMonth),
-            high, (high?.let(painter.strong::measureText) ?: 0f) * letters, low, (low?.let(painter.small::measureText) ?: 0f) * letters, tileColour(colours, day.fromNormal)
+            high, (high?.let(painter.strong::measureText) ?: 0f) * letters, low, (low?.let(painter.small::measureText) ?: 0f) * letters, tileColour(colours, day.fromNormal),
+            isOfModel = day.origin == Origin.OF_MODEL
         )
     }
 
@@ -127,7 +128,11 @@ class MonthPainter(resources: Resources) {
         val first = y + (plot.rowHeight - lines) / 2 + strong.textSize * 0.9f
         canvas.drawText(texts.number, x + inset, first, small)
         val end = x + plot.columnWidth - inset
+        // What the model has for a day that nobody measured is paler
+        strong.color = if (texts.isOfModel) colours.label else colours.value
+        small.color = strong.color
         if (texts.high != null) canvas.drawText(texts.high, end - texts.highWidth, first, strong)
         if (texts.low != null) canvas.drawText(texts.low, end - texts.lowWidth, first + small.textSize * 1.2f, small)
+        small.color = colours.value
     }
 }

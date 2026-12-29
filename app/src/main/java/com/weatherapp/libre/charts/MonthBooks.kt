@@ -13,7 +13,7 @@ private const val MONTHS_BACK = 12L
 private const val MODEL_DAYS_BACK = 92L
 
 /** A day's values come or are corrected late; after this they are not asked for again. */
-private val SETTLES: Duration = Duration.ofHours(48)
+private val SETTLING = Settling(Duration.ofHours(48)) { it.isWithoutTemperatures }
 
 internal class MonthBooks(
     private val cache: DayCache,
@@ -23,35 +23,20 @@ internal class MonthBooks(
     private val now: () -> Instant
 ) {
 
-    /** Null when [month] is not one of the running month and the 12 before, or there is no more any source for it. */
-    suspend fun load(place: ChartPlace, month: YearMonth, model: ForecastModel): MonthValues? {
+    /** Null when [month] is not one of the running month and the 12 before, or there is no more any source for it. [onLate]: a station's book lets wait for itself. */
+    suspend fun load(place: ChartPlace, month: YearMonth, model: ForecastModel, onLate: () -> Unit): MonthValues? {
         val today = now().atZone(place.zone).toLocalDate()
         val current = YearMonth.from(today)
         if (month > current || month < current.minusMonths(MONTHS_BACK)) return null
         val dates = (1..month.lengthOfMonth()).map(month::atDay).filter { it < today }
         if (dates.isEmpty()) return MonthValues(month, emptyList(), null)
-        return official(place, month, dates) ?: ofModel(place, month, dates, today, model)
+        return official(place, month, dates, onLate) ?: ofModel(place, month, dates, today, model)
     }
 
     /** Of the nearest fitting station with days in this month, of three at most; null when none has any. */
-    private suspend fun official(place: ChartPlace, month: YearMonth, dates: List<LocalDate>): MonthValues? {
-        val kind = when {
-            place.isCanadian -> StationKind.C
-            place.isAmerican -> StationKind.A
-            else -> return null
-        }
-        val near = stations().fitting(kind, place.latitude, place.longitude, place.elevation) {
-            kind == StationKind.C || it.isAmerican
-        }
-        for ((station, distance) in near) {
-            val days = stored(place, "$month-${station.id}", dates) { due ->
-                if (kind == StationKind.C) {
-                    val daily = source.eccc(EcccCharts.dailyUrl(station.id, due.first(), due.last()))
-                    EcccCharts.days(daily)
-                } else {
-                    source.acis(AcisCharts.daysRequest(station.id, due.first(), due.last()))?.let(AcisCharts::days).orEmpty()
-                }
-            }
+    private suspend fun official(place: ChartPlace, month: YearMonth, dates: List<LocalDate>, onLate: () -> Unit): MonthValues? {
+        for ((station, distance) in stations().withDays(place)) {
+            val days = stored(place, "$month-${station.id}", dates) { due -> source.daysOf(station, due, onLate) }
             if (days.isNotEmpty()) return MonthValues(month, days, PastSource.Thermometer(station.name, distance))
         }
         return null
@@ -64,17 +49,29 @@ internal class MonthBooks(
         today: LocalDate,
         chosen: ForecastModel
     ): MonthValues? {
-        // As for the other parts: the ensemble has no days of its own.
-        val model = if (chosen.isEnsemble) ForecastModel.GFS else chosen
+        val model = chosen.withDays
         val oldest = today.minusDays(MODEL_DAYS_BACK)
+        // The service has nothing of such a month any more, but the phone may have kept it
+        if (dates.last() < oldest) return keptOf(place, "month-$month-${model.idKey}", dates).ifEmpty { null }?.let { MonthValues(month, it, PastSource.ModelAnalysis(model)) }
         val days = stored(place, "$month-${model.idKey}", dates) { due ->
             val there = due.filter { it >= oldest }
             if (there.isEmpty()) return@stored emptyMap()
             val pastDays = today.toEpochDay() - there.first().toEpochDay()
             OpenMeteoCharts.days(source.openMeteo(OpenMeteoCharts.pastDaysUrl(place.latitude, place.longitude, model, pastDays)))
         }
-        if (days.isEmpty()) return if (dates.last() < oldest) null else MonthValues(month, days, null)
-        return MonthValues(month, days, PastSource.ModelAnalysis(model))
+        return MonthValues(month, days, PastSource.ModelAnalysis(model).takeIf { days.isNotEmpty() })
+    }
+
+    /** What the phone holds of [model]'s own past days in [month], to stand in for a station's book; there is no request for it. */
+    fun ofModelOnThePhone(place: ChartPlace, month: YearMonth, model: ForecastModel): List<DayValues> {
+        val dates = (1..month.lengthOfMonth()).map(month::atDay)
+        return (keptOf(place, "month-$month-${model.withDays.idKey}", dates) + keptOf(place, "model-${model.withDays.idKey}", dates)).distinctBy { it.date }
+    }
+
+    /** Only days that were over when they came: of the others the file has what was forecast for them. */
+    private fun keptOf(place: ChartPlace, what: String, dates: List<LocalDate>): List<DayValues> {
+        val kept = cache.look(store.nameFor(place.latitude, place.longitude, what), place.zone, dates, Settling(Duration.ZERO))
+        return dates.filter { it !in kept.due }.mapNotNull { kept.readings[it]?.day }.filter { it != DayValues(it.date) }
     }
 
     /** The days of [dates] that have values; a day with none is left out. */
@@ -85,7 +82,7 @@ internal class MonthBooks(
         fetch: suspend (List<LocalDate>) -> Map<LocalDate, DayValues>
     ): List<DayValues> {
         val name = store.nameFor(place.latitude, place.longitude, "month-$what")
-        val readings = cache.days(name, place.zone, dates, SETTLES, daysKept = null, isLate = { it.isWithoutTemperatures }) { due ->
+        val readings = cache.days(name, place.zone, dates, SETTLING, daysKept = null) { due ->
             fetch(due).filterValues { it != DayValues(it.date) }.mapValues { DayReadings(day = it.value) }
         }
         return dates.mapNotNull { readings[it]?.day }

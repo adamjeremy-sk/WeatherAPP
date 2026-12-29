@@ -4,7 +4,9 @@ package com.weatherapp.libre.charts.screen
 import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.FakeServices
-import com.weatherapp.libre.charts.Happened
+import com.weatherapp.libre.charts.ChartPart
+import com.weatherapp.libre.charts.PastHours
+import com.weatherapp.libre.charts.end
 import com.weatherapp.libre.charts.HourValues
 import com.weatherapp.libre.charts.ModelSeries
 import com.weatherapp.libre.charts.PastSource
@@ -13,7 +15,6 @@ import com.weatherapp.libre.charts.lhasa
 import com.weatherapp.libre.charts.recordedAt
 import com.weatherapp.libre.charts.regina
 import com.weatherapp.libre.charts.value
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -30,10 +31,12 @@ import java.time.temporal.ChronoUnit
 @Config(sdk = [34])
 class HoursTableTest {
 
-    private fun recorded(place: ChartPlace): HoursTable = runBlocking {
-        val charts = FakeServices().repository(RuntimeEnvironment.getApplication())
-        val model = ForecastModel.GEM
-        HoursTable.of(place, recordedAt, charts.happened(place, model).value(), charts.forecastBefore(place, model).value(), charts.model(place, model).value())
+    private fun recorded(place: ChartPlace): HoursTable = FakeServices().let { services ->
+        services.run {
+            val charts = services.repository(RuntimeEnvironment.getApplication())
+            val model = ForecastModel.GEM
+            HoursTable.of(place, recordedAt, charts.pastHours(place).end(), charts.forecastBefore(place, model).value(), charts.model(place, model).value())
+        }
     }
 
     private fun HoursTable.at(time: String): ChartHour = LocalDateTime.parse(time).atZone(place.zone).toInstant().let { moment -> hours.first { it.time == moment } }
@@ -101,7 +104,7 @@ class HoursTableTest {
     fun hoursWithoutReadingsStayAGap() {
         val now = recordedAt.truncatedTo(ChronoUnit.HOURS)
         fun hours(from: Long, to: Long) = (from..to).map { HourValues(now.plus(it, ChronoUnit.HOURS), temperature = 1.0) }
-        val happened = Happened(PastSource.Thermometer("X", 1.0), hours(-40, -20), emptyList(), null)
+        val happened = ChartPart.Loaded(PastHours(PastSource.Thermometer("X", 1.0), hours(-40, -20)))
         val table = HoursTable.of(regina, now, happened, null, ModelSeries(ForecastModel.GEM, hours(-60, 40), emptyList()))
         fun value(hour: Long) = table.hours.first { it.time == now.plus(hour, ChronoUnit.HOURS) }.value(Measure.TEMPERATURE)
         assertEquals(1.0, value(-20)!!, 0.0)

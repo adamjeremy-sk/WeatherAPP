@@ -1,7 +1,6 @@
 // Draws the hours of the charts screen and the ways into it, to look at. Runs only where ChartsPictures has its folders.
 package com.weatherapp.libre.charts.screen
 
-import com.weatherapp.libre.InlineSubTab
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.MainScreenHarness
 import com.weatherapp.libre.R
@@ -189,7 +188,6 @@ class ChartsPictureTest {
             val store = ChartStore(main.app)
             store.write(store.nameFor(edmonton.latitude, edmonton.longitude, "closest"), "${LocalDate.now(edmontonZone)}\t${if (name == "light") "GEM" else "ECMWF,GEM,GFS"}")
             main.open()
-            main.tap(InlineSubTab.SEVEN_DAY)
             val row = main.main.findViewById<ViewGroup>(R.id.layoutSections)
             main.main.binding.scrollMain.scrollTo(0, row.top + (row.parent as View).top)
             repeat(10) {

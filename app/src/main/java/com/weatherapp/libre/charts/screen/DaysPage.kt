@@ -10,13 +10,14 @@ import com.weatherapp.libre.charts.PastSource
 import com.weatherapp.libre.charts.RangeBasis
 import com.weatherapp.libre.charts.RecordSource
 import com.weatherapp.libre.charts.screen.ChartWords.Companion.shortName
+import com.weatherapp.libre.charts.valueOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 class DaysPage(private val context: Context, override val view: DaysChartView, private val units: UnitSystem, onPick: () -> Unit) : ChartsPage {
 
-    override val needs = setOf(Part.SERIES, Part.HAPPENED, Part.RECORDS, Part.RANGE)
+    override val needs = setOf(Part.SERIES, Part.HOURS, Part.DAYS, Part.RECORDS, Part.RANGE)
     override val hasMeasures = true
 
     private var state: ChartsState? = null
@@ -52,7 +53,7 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
         val picked = table.days.find { it.date == view.picked }
         val hint = FootWord(text(R.string.chart_tap_hint_days), isExtra = true, isHint = true)
         val shown = if (picked == null) key(measure, table) + hint else texts.footOf(picked, measure)
-        val named = mutableListOf<Pair<ChartPart<*>?, Int>>(seenAs(parts.happened, table.lacksMeasuredDays(measure)) to R.string.chart_part_past_days, parts.series to R.string.chart_part_forecast)
+        val named = mutableListOf<Pair<ChartPart<*>?, Int>>(seenAs(checkNotNull(state).happened, table.lacksMeasuredDays(measure)) to R.string.chart_part_past_days, parts.series to R.string.chart_part_forecast)
         if (measure == Measure.TEMPERATURE) named += listOf(parts.records to R.string.chart_part_records, parts.range to R.string.chart_part_normal)
         val troubles = troublesOf(context, words, named).withRefused(context, parts.range.takeIf { measure == Measure.TEMPERATURE })
         return Foot(shown, listOfNotNull(picked?.let { texts.allOf(it, measure) }) + about(measure, table, texts), troubles)
@@ -60,7 +61,7 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
 
     /** Only what is there. */
     private fun key(measure: Measure, table: DaysTable): List<FootWord> {
-        val origins = table.days.filter { it.bar(measure) != null || (measure == Measure.TEMPERATURE && it.high != null) }.map { it.origin(measure) }.toSet()
+        val origins = table.days.filter { (if (measure == Measure.TEMPERATURE) it.high else it.bar(measure)) != null }.map { it.origin(measure) }.toSet()
         if (origins.isEmpty()) return emptyList()
         val parts = checkNotNull(state).parts
         val isTemperature = measure == Measure.TEMPERATURE
@@ -73,7 +74,7 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
             FootWord(text(R.string.chart_key_high), sample = Sample.HIGH).takeIf { isTemperature },
             FootWord(text(R.string.chart_key_low), sample = Sample.LOW).takeIf { isTemperature },
             FootWord(text(R.string.chart_key_happened), sample = full).takeIf { Origin.MEASURED in origins || Origin.FROM_HOURS in origins },
-            FootWord(text(R.string.chart_key_of_model_days, modelName()), sample = if (isTemperature) full else pale).takeIf { Origin.OF_MODEL in origins },
+            FootWord(text(R.string.chart_key_of_model_days, modelName()), sample = if (isTemperature) Sample.PAST_DAYS_OF_MODEL else pale).takeIf { Origin.OF_MODEL in origins },
             FootWord(text(R.string.chart_part_forecast), sample = pale).takeIf { Origin.FORECAST in origins },
             FootWord(text(R.string.chart_key_gusts), sample = Sample.GUSTS).takeIf { measure == Measure.WIND && table.days.any { it.gustKmh != null } },
             FootWord(text(R.string.chart_part_normal), sample = Sample.NORMAL).takeIf { isTemperature && parts.range.valueOrNull() != null },
@@ -88,14 +89,14 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
     private fun about(measure: Measure, table: DaysTable, texts: DayWords): List<AboutSection> {
         val state = checkNotNull(state)
         val parts = state.parts
-        val source = parts.happened.valueOrNull()?.daysSource
+        val source = state.happened.valueOrNull()?.daysSource
         val isTemperature = measure == Measure.TEMPERATURE
         val isOfModel = source is PastSource.Thermometer && table.days.any { it.origin(measure) == Origin.OF_MODEL && it.bar(measure) != null }
         val extremes = text(R.string.chart_key_extremes).takeIf { parts.records.valueOrNull()?.source is RecordSource.ThirtyYears }
         return listOfNotNull(
             sectionOf(
                 context, R.string.chart_info_values, texts.station(source),
-                text(R.string.chart_from_hours_note).takeIf { isTemperature && parts.happened.valueOrNull()?.daysFromHours == true },
+                text(R.string.chart_from_hours_note).takeIf { isTemperature && state.happened.valueOrNull()?.daysFromHours == true },
                 text(R.string.chart_days_not_measured, modelName()).takeIf { !isTemperature && isOfModel }
             ),
             if (isTemperature) texts.normals(parts.range, extremes) else null,
@@ -105,11 +106,15 @@ class DaysPage(private val context: Context, override val view: DaysChartView, p
 
     private fun services(measure: Measure, table: DaysTable, state: ChartsState): Set<Int> {
         val parts = state.parts
-        val happened = parts.happened.valueOrNull()
+        val happened = state.happened.valueOrNull()
         val isTemperature = measure == Measure.TEMPERATURE
         val services = mutableSetOf<Int>()
         if (happened?.daysSource is PastSource.Thermometer) {
-            if (happened.daysFromHours || table.days.any { it.origin == Origin.FROM_HOURS } || measure == Measure.WIND) services += R.string.source_name_airports
+            // The days whose hourly readings are on the screen, as highs and lows or as the strongest wind
+            val fromHours = table.days.filter { it.origin == Origin.FROM_HOURS || (measure == Measure.WIND && it.origin(measure) == Origin.MEASURED) }.map { it.date }.toSet()
+            val used = happened.hours.filter { it.time.atZone(state.place.zone).toLocalDate() in fromHours }
+            if (used.any { it.time in happened.fromAirports }) services += R.string.source_name_airports
+            if (used.any { it.time !in happened.fromAirports }) services += R.string.source_name_eccc
             if (!happened.daysFromHours && state.place.isCanadian) services += R.string.source_name_eccc
             if (!happened.daysFromHours && state.place.isAmerican) services += R.string.source_name_acis
         }

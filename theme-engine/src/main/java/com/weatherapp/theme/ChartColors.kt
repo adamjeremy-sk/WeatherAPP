@@ -18,9 +18,9 @@ data class ChartColors(
     /** The highest and the lowest temperature of the days. */
     val high: Int,
     val low: Int,
-    /** The band of the normal values behind them. */
+    /** The band of the 30-year averages behind them. */
     val normal: Int,
-    /** A day of the calendar: as normal, and as far warmer or colder than normal as the colours go. */
+    /** A day of the calendar: as the average, and as far warmer or colder than average as the colours go. */
     val even: Int,
     val warm: Int,
     val cold: Int

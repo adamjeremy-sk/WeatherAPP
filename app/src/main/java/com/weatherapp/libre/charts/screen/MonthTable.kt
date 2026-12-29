@@ -22,7 +22,7 @@ class MonthTable(val month: YearMonth, val table: DaysTable, val firstDayOfWeek:
 
     /** The days that have passed; those of them that have a high and a low. In a station's month the model's days do not count. */
     val passed: Int = days.count { !it.isForecast }
-    private val isOfAStation = days.any { it.origin == Origin.MEASURED && it.high != null }
+    private val isOfAStation = days.any { (it.origin == Origin.MEASURED || it.origin == Origin.FROM_HOURS) && it.high != null }
     private val known = days.filter { !it.isForecast && it.high != null && it.low != null && !(isOfAStation && it.origin == Origin.OF_MODEL) }
     val knownDays: Int = known.size
     val meanHigh: Double? = known.mapNotNull { it.high }.takeIf { it.isNotEmpty() }?.average()

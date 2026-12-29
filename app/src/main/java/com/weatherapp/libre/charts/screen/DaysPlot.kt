@@ -13,6 +13,9 @@ class DayBar(val top: Float, val gust: Float, val isMeasured: Boolean) {
     val highest get() = if (gust.isNaN()) top else gust
 }
 
+/** The highs or the lows as lines: measured, the model's own of days that have passed, and forecast. */
+class DayLines(val past: ChartLine, val ofModel: ChartLine, val coming: ChartLine)
+
 /** Positions are in pixels from the left edge of the drawing; a day has its middle at [middle]. */
 class DaysPlot(
     val table: DaysTable,
@@ -76,12 +79,17 @@ class DaysPlot(
 
     private val lastPast = days.indexOfLast { !it.isForecast }
 
-    /** Up to the last day that has passed, and from it on, so that the two lines meet. */
-    private fun split(heights: FloatArray): Pair<ChartLine, ChartLine> {
-        val past = FloatArray(heights.size) { if (it <= lastPast) heights[it] else Float.NaN }
-        val coming = FloatArray(heights.size) { if (it >= lastPast) heights[it] else Float.NaN }
-        if (lastPast >= 0 && lastPast < heights.lastIndex && heights[lastPast + 1].isNaN()) coming[lastPast] = Float.NaN
-        return ChartLine.through(past, dayWidth) to ChartLine.through(coming, dayWidth)
+    /** A past day of the model, whose line is not joined to that of the measured ones. */
+    fun isOfModel(day: Int): Boolean = days[day].origin == Origin.OF_MODEL
+
+    /** Up to the last day that has passed, measured or of the model, and from it on, so that the line of the forecast meets them. */
+    private fun split(heights: FloatArray): DayLines {
+        fun through(takes: (Int) -> Boolean) = ChartLine.through(FloatArray(heights.size) { if (takes(it)) heights[it] else Float.NaN }, dayWidth)
+        val hasComing = lastPast < heights.lastIndex && !heights[lastPast + 1].isNaN()
+        return DayLines(
+            past = through { it <= lastPast && !isOfModel(it) }, ofModel = through { it <= lastPast && isOfModel(it) },
+            coming = through { it > lastPast || (it == lastPast && hasComing) }
+        )
     }
 
     val highLines = split(highs)

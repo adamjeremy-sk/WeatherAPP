@@ -167,6 +167,9 @@ class ChartDrawingTest {
                 for (drawn in listOf(chart.happened, chart.before, chart.rain)) {
                     assertTrue("theme $theme, $name", ColorUtils.calculateContrast(drawn, ground) >= 3.0)
                 }
+                // The model's line of the past is paler than the measured one, and can still be seen
+                val ofModel = ColorUtils.compositeColors(ColorUtils.setAlphaComponent(chart.happened, PaleLine.alphaOf(chart.happened, chart)), ground)
+                assertTrue("theme $theme, $name: of the model ${ColorUtils.calculateContrast(ofModel, ground)}", ColorUtils.calculateContrast(ofModel, ground) >= 3.0)
                 for (text in listOf(chart.label, chart.value)) assertTrue("theme $theme, $name: text", ColorUtils.calculateContrast(text, ground) >= 4.5)
             }
         }

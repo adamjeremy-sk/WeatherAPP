@@ -31,20 +31,17 @@ internal object EcccCharts {
         localDate(p) to StationAdjustment.StationDay(p.number("MAX_TEMPERATURE"), p.number("MIN_TEMPERATURE"))
     }
 
-    /** The station's days: the date is that of its local standard time, also in summer. */
-    fun readings(hourly: JsonObject, daily: JsonObject): Map<LocalDate, DayReadings> {
-        val hours = properties(hourly).map { p ->
-            localDate(p) to HourValues(
-                time = LocalDateTime.parse(p.get("UTC_DATE").asString).toInstant(ZoneOffset.UTC),
-                temperature = p.number("TEMP"),
-                precipitationMm = p.number("PRECIP_AMOUNT"),
-                windKmh = p.number("WIND_SPEED")
-            )
-        }.filter { (_, h) -> h.temperature != null || h.precipitationMm != null || h.windKmh != null }
-            .groupBy({ it.first }, { it.second })
-        val days = days(daily)
-        return (hours.keys + days.keys).associateWith { DayReadings(hours[it].orEmpty().sortedBy { h -> h.time }, days[it]) }
-    }
+    /** The station's hours by its days: the date is that of its local standard time, also in summer. */
+    fun hours(hourly: JsonObject): Map<LocalDate, DayReadings> = properties(hourly).map { p ->
+        localDate(p) to HourValues(
+            time = LocalDateTime.parse(p.get("UTC_DATE").asString).toInstant(ZoneOffset.UTC),
+            temperature = p.number("TEMP"),
+            precipitationMm = p.number("PRECIP_AMOUNT"),
+            windKmh = p.number("WIND_SPEED")
+        )
+    }.filter { (_, h) -> h.temperature != null || h.precipitationMm != null || h.windKmh != null }
+        .groupBy({ it.first }, { it.second })
+        .mapValues { (_, hours) -> DayReadings(hours.sortedBy { it.time }) }
 
     fun days(daily: JsonObject): Map<LocalDate, DayValues> =
         properties(daily).map { p ->

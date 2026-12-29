@@ -8,12 +8,22 @@ import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.R
 import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.ChartPlace
+import com.weatherapp.libre.charts.Happened
+import com.weatherapp.libre.charts.happenedOf
+import com.weatherapp.libre.charts.hasFailed
+import com.weatherapp.libre.charts.valueOrNull
 import java.time.Instant
 import java.time.LocalDate
 
 /** All that is known at one moment, from which a view is drawn. */
 class ChartsState(val place: ChartPlace, val now: Instant, val model: ForecastModel, val parts: ChartsParts) {
     val today: LocalDate = now.atZone(place.zone).toLocalDate()
+
+    /** The hours and the days of the last week together. Worked out off the main thread, with the view that needs it. */
+    val happened: ChartPart<Happened>? by lazy {
+        val week = (DaysTable.DAYS_BACK downTo 1).map(today::minusDays)
+        happenedOf(place, now, week, parts.hours, parts.days, parts.series.valueOrNull())
+    }
 }
 
 /**
@@ -32,16 +42,16 @@ class FootWord(
 /** Some paragraphs under a small heading, in the panel "About this data". */
 class AboutSection(val title: String, val paragraphs: List<String>)
 
-/** [words]: the key or what is picked. [about]: how to read it and where it is from, for the panel. [troubles]: what is not there yet or not new. */
+/** [words]: the key or what is picked. [about]: how to read it and where it is from, for the panel. [troubles]: what did not come or is not new. */
 class Foot(val words: List<FootWord>, val about: List<AboutSection>, val troubles: Troubles)
 
-/** [isLoading]: something is on its way. [canTryAgain]: something did not come. */
-class Troubles(val lines: List<String>, val isLoading: Boolean, val canTryAgain: Boolean) {
+/** [canTryAgain]: something did not come. */
+class Troubles(val lines: List<String>, val canTryAgain: Boolean) {
 
-    /** The service can refuse the normal values for a day: that is said, but another try today would not help. */
+    /** The service can refuse the 30-year averages for a day: that is said, but another try today would not help. */
     fun withRefused(context: Context, range: ChartPart<*>?): Troubles {
         if (range != ChartPart.NotAvailable) return this
-        return Troubles(lines + context.getString(R.string.chart_failed, context.getString(R.string.chart_part_normal)), isLoading, canTryAgain)
+        return Troubles(lines + context.getString(R.string.chart_failed, context.getString(R.string.chart_part_normal)), canTryAgain)
     }
 }
 
@@ -70,22 +80,24 @@ interface ChartsPage {
 private data class Trouble(val text: Int, val since: Instant? = null)
 
 private fun troubleOf(part: ChartPart<*>?): Trouble? = when (part) {
-    null -> Trouble(R.string.chart_loading)
-    is ChartPart.Stored -> if (part.isOnItsWay) Trouble(R.string.chart_loading) else Trouble(R.string.chart_stored, part.asOf)
+    is ChartPart.Stored -> Trouble(R.string.chart_stored, part.asOf).takeIf { !part.isOnItsWay }
     is ChartPart.Loaded -> Trouble(R.string.chart_incomplete).takeIf { part.isIncomplete }
     ChartPart.Failed -> Trouble(R.string.chart_failed)
-    ChartPart.NotAvailable -> null
+    ChartPart.NotAvailable, is ChartPart.Coming, null -> null
 }
 
-/** In a few words for each state: what is on its way, failed, not whole, or stored at the same time. [parts] have the texts of their names. */
+/** In a few words for each state: what has failed, is not whole, or was stored at the same time; what is on its way has the bar. [parts] have the texts of their names. */
 fun troublesOf(context: Context, words: ChartWords, parts: List<Pair<ChartPart<*>?, Int>>): Troubles {
     val troubles = parts.mapNotNull { (part, name) -> troubleOf(part)?.let { it to context.getString(name) } }.groupBy({ it.first }, { it.second })
     val lines = troubles.map { (trouble, names) ->
         val named = names.joinToString(", ")
         if (trouble.since == null) context.getString(trouble.text, named) else context.getString(trouble.text, named, words.dayAndTime(trouble.since))
     }
-    return Troubles(lines, troubles.keys.any { it.text == R.string.chart_loading }, parts.any { (part, _) -> part.hasFailed })
+    return Troubles(lines, parts.any { (part, _) -> part.hasFailed })
 }
+
+/** Whether [part] is as it is going to be, or had the time to be there. */
+val ChartPart<*>?.hasCome: Boolean get() = this != null && !(this is ChartPart.Coming && !isLate)
 
 /** [part] as a view sees it: it is only incomplete where something [isMissing] in what the view shows. */
 fun <T> seenAs(part: ChartPart<T>?, isMissing: Boolean): ChartPart<T>? =

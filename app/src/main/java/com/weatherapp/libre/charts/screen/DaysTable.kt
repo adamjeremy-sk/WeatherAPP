@@ -1,11 +1,9 @@
-// The days of a chart as one table: what happened, what is forecast, the normal values and the records, joined by date.
+// The days of a chart as one table: what happened, what is forecast, the 30-year averages and the records, joined by date.
 package com.weatherapp.libre.charts.screen
 
 import com.weatherapp.libre.charts.AirportReadings
 import com.weatherapp.libre.charts.ChartPart
-import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.DayValues
-import com.weatherapp.libre.charts.Happened
 import com.weatherapp.libre.charts.ModelSeries
 import com.weatherapp.libre.charts.MonthValues
 import com.weatherapp.libre.charts.NormalDay
@@ -14,8 +12,11 @@ import com.weatherapp.libre.charts.PastSource
 import com.weatherapp.libre.charts.RangeBasis
 import com.weatherapp.libre.charts.RecordDay
 import com.weatherapp.libre.charts.Records
+import com.weatherapp.libre.charts.needsBackup
+import com.weatherapp.libre.charts.valueOrNull
 import java.time.LocalDate
 import java.time.MonthDay
+import java.time.YearMonth
 
 /** Whose a value is: a station's, the model's own for a day that has passed, or forecast. */
 enum class Origin { MEASURED, FROM_HOURS, OF_MODEL, FORECAST }
@@ -55,7 +56,7 @@ class ChartDay(
     fun bar(measure: Measure): Double? = if (measure == Measure.WIND) windKmh else precipitationMm
 
     /**
-     * How much warmer the day was than normal, the mean of its high and low. Null where that is not to be said: a range
+     * How much warmer the day was than average, the mean of its high and low. Null where that is not to be said: a range
      * that does not fit the thermometers here, or a past day that none of them measured.
      */
     val fromNormal: Double?
@@ -87,9 +88,9 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
             val series = parts.series.valueOrNull()
             val last = series?.days?.lastOrNull { it.temperatureMax != null }?.date?.takeIf { it >= today } ?: today
             val dates = generateSequence(today.minusDays(DAYS_BACK)) { it.plusDays(1) }.takeWhile { it <= last }.toList()
-            val happened = parts.happened.valueOrNull()
-            val past = happened?.let { pastDays(state.place, it, dates.filter { date -> date < today }) }.orEmpty()
-            return DaysTable(today, days(dates, today, past, series, parts), isComplete = parts.happened != null && parts.series != null)
+            val past = pastDays(state, dates.filter { date -> date < today })
+            val isComplete = state.happened.hasCome && parts.series.hasCome
+            return DaysTable(today, days(dates, today, past, series, parts), isComplete)
         }
 
         /** All days of a month; the finished ones of [values], and in the running month the coming ones of the model. */
@@ -97,19 +98,21 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
             val values = book.valueOrNull()
             val origin = if (values?.source is PastSource.Thermometer) Origin.MEASURED else Origin.OF_MODEL
             val inTheBook = values?.days.orEmpty().associate { it.date to (it to origin) }
-            val past = inTheBook + if (book == null) emptyMap() else notInTheBook(state, dates.filter { it < state.today && it !in inTheBook })
+            val past = inTheBook + if (book.hasCome) notInTheBook(state, dates.filter { it < state.today && it !in inTheBook }, book) else emptyMap()
             return DaysTable(state.today, days(dates, state.today, past, state.parts.series.valueOrNull(), state.parts), isComplete = values != null)
         }
 
         /**
          * The book of a day comes hours after its end, and sometimes not at all: until then it is made of the station's hourly
-         * readings, or, where these are known not to be there, it is the model's.
+         * readings, or, where these are known not to be there or the book does not come, it is the model's.
          */
-        private fun notInTheBook(state: ChartsState, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
-            val happened = state.parts.happened.valueOrNull()
-            val hours = happened?.takeIf { it.source is PastSource.Thermometer }?.hours.orEmpty().groupBy { it.time.atZone(state.place.zone).toLocalDate() }
-            val isKnown = state.parts.happened.let { it is ChartPart.Loaded && !it.isIncomplete }
-            val ofModel = state.parts.series.valueOrNull()?.takeIf { isKnown }?.days.orEmpty().associateBy { it.date }
+        private fun notInTheBook(state: ChartsState, dates: List<LocalDate>, book: ChartPart<MonthValues>?): Map<LocalDate, Pair<DayValues, Origin>> {
+            val readings = state.parts.hours
+            val hours = readings.valueOrNull()?.hours.orEmpty().groupBy { it.time.atZone(state.place.zone).toLocalDate() }
+            val isKnown = readings == ChartPart.NotAvailable || (readings is ChartPart.Loaded && !readings.isIncomplete)
+            val ofModel = mutableMapOf<LocalDate, DayValues>()
+            if (book.needsBackup) state.parts.monthsOfModel[YearMonth.from(dates.firstOrNull() ?: state.today)]?.associateByTo(ofModel) { it.date }
+            if (book.needsBackup || isKnown) state.parts.series.valueOrNull()?.days?.associateByTo(ofModel) { it.date }
             return dates.mapNotNull { date ->
                 AirportReadings.fromHours(date, hours[date].orEmpty())?.let { date to (it to Origin.FROM_HOURS) }
                     ?: ofModel[date]?.let { date to (it to Origin.OF_MODEL) }
@@ -129,17 +132,28 @@ class DaysTable(val today: LocalDate, val days: List<ChartDay>, val isComplete: 
 
         /**
          * A station's days with the wind of its hourly readings, which the daily books leave out. A day that is not in the
-         * book yet is made of the hourly readings, and says so.
+         * book yet is made of the hourly readings, and says so; where neither comes in time, or at all, it is the model's.
          */
-        private fun pastDays(place: ChartPlace, happened: Happened, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
-            val days = happened.days.associateBy { it.date }
-            if (happened.daysSource !is PastSource.Thermometer) return days.mapValues { it.value to Origin.OF_MODEL }
-            val hours = happened.hours.groupBy { it.time.atZone(place.zone).toLocalDate() }
+        private fun pastDays(state: ChartsState, dates: List<LocalDate>): Map<LocalDate, Pair<DayValues, Origin>> {
+            val part = state.happened
+            val happened = part.valueOrNull()
+            val ofModel = state.parts.series.valueOrNull()?.days.orEmpty().associateBy { it.date }
+            val days = happened?.days.orEmpty().associateBy { it.date }
+            if (happened?.daysSource is PastSource.ModelAnalysis) return days.mapValues { it.value to Origin.OF_MODEL }
+            val missing = happened?.missing ?: if (part.needsBackup) dates.toSet() else state.parts.hours.valueOrNull()?.missing.orEmpty()
+            val hours = happened?.hours.orEmpty().groupBy { it.time.atZone(state.place.zone).toLocalDate() }
             return dates.mapNotNull { date ->
                 val read = AirportReadings.fromHours(date, hours[date].orEmpty())
-                val day = days[date] ?: return@mapNotNull read?.let { date to (it to Origin.FROM_HOURS) }
-                val origin = if (happened.daysFromHours) Origin.FROM_HOURS else Origin.MEASURED
-                date to (day.copy(windMaxKmh = day.windMaxKmh ?: read?.windMaxKmh, gustMaxKmh = day.gustMaxKmh ?: read?.gustMaxKmh) to origin)
+                val day = days[date]
+                when {
+                    day != null -> {
+                        val origin = if (happened?.daysFromHours == true) Origin.FROM_HOURS else Origin.MEASURED
+                        date to (day.copy(windMaxKmh = day.windMaxKmh ?: read?.windMaxKmh, gustMaxKmh = day.gustMaxKmh ?: read?.gustMaxKmh) to origin)
+                    }
+                    read != null -> date to (read to Origin.FROM_HOURS)
+                    date in missing -> ofModel[date]?.let { date to (it to Origin.OF_MODEL) }
+                    else -> null
+                }
             }.toMap()
         }
     }

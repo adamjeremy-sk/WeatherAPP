@@ -4,6 +4,7 @@ package com.weatherapp.libre.charts.screen
 import android.content.Context
 import android.os.Bundle
 import com.weatherapp.libre.R
+import com.weatherapp.libre.charts.valueOrNull
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.time.Instant
@@ -11,7 +12,7 @@ import java.time.temporal.ChronoUnit
 
 class HoursPage(private val context: Context, override val view: HoursChartView, onPick: () -> Unit) : ChartsPage {
 
-    override val needs = setOf(Part.SERIES, Part.HAPPENED, Part.BEFORE)
+    override val needs = setOf(Part.SERIES, Part.HOURS, Part.BEFORE)
     override val hasMeasures = true
 
     private var state: ChartsState? = null
@@ -28,8 +29,8 @@ class HoursPage(private val context: Context, override val view: HoursChartView,
         val (newTable, newNights) = withContext(Dispatchers.Default) {
             val parts = state.parts
             val table = HoursTable.of(
-                state.place, state.now, parts.happened.valueOrNull(), parts.before.valueOrNull(), parts.series.valueOrNull(),
-                isComplete = parts.happened != null && parts.before != null && parts.series != null
+                state.place, state.now, parts.hours, parts.before.valueOrNull(), parts.series.valueOrNull(),
+                isComplete = parts.hours.hasCome && parts.before.hasCome && parts.series.hasCome
             )
             val isCovered = before != null && before.start == table.start && before.hours.size == table.hours.size
             table to if (isCovered) known else Nights.between(state.place, table.start, table.hours.last().time.plus(1, ChronoUnit.HOURS))

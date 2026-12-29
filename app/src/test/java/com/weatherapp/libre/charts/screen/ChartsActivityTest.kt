@@ -16,6 +16,7 @@ import com.weatherapp.libre.UnitSystem
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.ChartStore
 import com.weatherapp.libre.charts.FakeServices
+import com.weatherapp.libre.charts.MainThreadTime
 import com.weatherapp.libre.charts.berlin
 import com.weatherapp.libre.charts.lhasa
 import com.weatherapp.libre.charts.regina
@@ -44,7 +45,7 @@ import java.time.ZonedDateTime
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class ChartsActivityTest {
 
-    private val services = FakeServices()
+    private val services = FakeServices(MainThreadTime())
     private var screen: ChartsScreen? = null
 
     @Before
@@ -96,11 +97,11 @@ class ChartsActivityTest {
     /** The airport reads whole degrees: today's readings, and what is said of them, have no decimals. */
     @Test
     fun wholeDegreesStayWhole() {
-        val screen = open().awaitAll()
+        val screen = open(berlin).awaitAll()
         screen.touch(screen.xOf(24 + 9))
-        assertEquals(listOf("Today, 9:00 AM", "Actual: -8°C"), screen.words().take(2))
+        assertEquals(listOf("Today, 9:00 AM", "Actual: 7°C"), screen.words().take(2))
         assertTrue("${screen.words()}", screen.words()[screen.words().size - 2].matches(Regex("""\d+° (warmer|colder) than forecast|As forecast""")))
-        // The Sun rose at 8:58
+        // The Sun rose at 8:17
         assertEquals("Golden Hour", screen.words().last())
     }
 
@@ -174,7 +175,7 @@ class ChartsActivityTest {
         val screen = open().awaitAll()
         assertEquals("Could not be loaded: Past hours, Forecast (Historical)\nNot up to date: Forecast, as of Today, 4:01 PM", screen.text(R.id.tvChartTroubles))
         // The forecast of the main page is there all the same
-        assertEquals(listOf("Forecast", "Tap the chart for any hour."), screen.words())
+        assertEquals(listOf("Past hours by the model (GEM)", "Forecast", "Tap the chart for any hour."), screen.words())
     }
 
     @Test
@@ -249,7 +250,7 @@ class ChartsActivityTest {
     @Config(qualifiers = PHONE, fontScale = 2f)
     fun whatIsDrawnIsNamedInSightWithTheLargestLetters() {
         val screen = open().awaitAll().show(R.id.btnViewDays)
-        assertEquals(listOf("High", "Low", "Actual", "Forecast", "Normal values", "Extremes"), screen.words().filterNot { it.startsWith("Tap") })
+        assertEquals(listOf("High", "Low", "Actual", "Forecast", "30-year average", "Extremes"), screen.words().filterNot { it.startsWith("Tap") })
         val window = screen.activity.findViewById<View>(R.id.scrollChart)
         val words = screen.activity.findViewById<View>(R.id.flowChartWords)
         val foot = words.parent as View
@@ -309,17 +310,12 @@ class ChartsActivityTest {
     /** The services do not answer before the test lets them: what the phone holds is drawn at once. */
     @Test
     fun theFirstDrawingDoesNotWaitForTheNetwork() {
-        val waits = java.util.concurrent.CountDownLatch(1)
-        services.instead = {
-            waits.await(20, java.util.concurrent.TimeUnit.SECONDS)
-            null
-        }
+        services.takes = { 2000 }
         val screen = ChartsScreen(services).also { screen = it }.open(regina, "Here")
         assertEquals("The colour of the page", BoutiqueThemeEngine.LIGHT_PALETTE.background, (screen.activity.window.decorView.background as ColorDrawable).color)
         screen.await("the forecast in hand") { "Forecast" in screen.words() }
-        assertEquals("Loading: Past hours, Forecast (Historical), Forecast", screen.text(R.id.tvChartTroubles))
-        assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
-        waits.countDown()
+        assertEquals("0 of 4", screen.bar().state?.words)
+        assertEquals("What is on its way is no trouble", View.GONE, screen.activity.findViewById<View>(R.id.layoutChartTroubles).visibility)
         screen.awaitAll()
         assertTrue("${screen.words()}", "Actual" in screen.words())
     }

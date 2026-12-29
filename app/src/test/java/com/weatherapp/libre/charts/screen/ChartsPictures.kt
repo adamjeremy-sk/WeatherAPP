@@ -1,4 +1,4 @@
-// Test helper: draws the charts screen from the recorded answers into picture files. Only when SCREEN_PICTURES and CHART_RECORDINGS name their folders.
+// Test helper: draws the charts screen from the recorded answers into picture files. Only when SCREEN_PICTURES names their folder; with CHART_RECORDINGS, the folder of the full recordings, each city has its own forecast.
 package com.weatherapp.libre.charts.screen
 
 import android.graphics.Bitmap
@@ -10,6 +10,8 @@ import com.weatherapp.libre.ForecastModel
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.FakeServices
+import com.weatherapp.libre.charts.fixture
+import com.weatherapp.libre.charts.MainThreadTime
 import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
 import org.junit.Assume.assumeTrue
 import org.robolectric.RuntimeEnvironment
@@ -26,12 +28,12 @@ class ChartsPictures : Closeable {
 
     private val folder = System.getenv("SCREEN_PICTURES")?.let(::File)
     private val recordings = System.getenv("CHART_RECORDINGS")?.let(::File)
-    val services = FakeServices()
+    val services = FakeServices(MainThreadTime())
     var screen: ChartsScreen? = null
         private set
 
     init {
-        assumeTrue("SCREEN_PICTURES or CHART_RECORDINGS is not set", folder != null && recordings != null)
+        assumeTrue("SCREEN_PICTURES is not set", folder != null)
         initializeWorkManagerWithoutWidgetSync(RuntimeEnvironment.getApplication())
         ShadowSettings.set24HourTimeFormat(false)
         services.instead = ::recorded
@@ -41,6 +43,7 @@ class ChartsPictures : Closeable {
 
     /** Bismarck's and Berlin's own answers, and Regina's days of past months. Lhasa, for which none is recorded, has the numbers of Regina. */
     private fun recorded(url: String): String? {
+        if (recordings == null) return null
         if ("climate-daily" in url && "4016566" in url && "datetime=2026-12" !in url && "skipGeometry" !in url) return daysOfRegina(url)
         val city = if ("latitude=46.81" in url) "bismarck" else if ("latitude=52.52" in url) "berlin" else return null
         return when {
@@ -63,6 +66,7 @@ class ChartsPictures : Closeable {
         screen?.close()
         val new = ChartsScreen(services, model).also { screen = it }
         new.preferences.saveThemeMode(theme)
+        if (recordings == null) new.forecast = fixture("model_regina.json")
         return new.open(place, name)
     }
 

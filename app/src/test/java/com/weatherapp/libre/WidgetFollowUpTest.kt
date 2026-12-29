@@ -251,7 +251,7 @@ class WidgetFollowUpTest {
     /** Audit L9: the files hold metric values, which are converted when they are shown. */
     @Test
     fun otherUnitsShowTheStoredForecastOnTheScreenAndTheWidgetWithoutANetwork() = onTheMainScreen { screen ->
-        if (InlineSubTab.SEVEN_DAY !in screen.openPages()) screen.tap(InlineSubTab.SEVEN_DAY)
+        screen.tap(InlineSubTab.SEVEN_DAY)
         val id = placeWidget()
         screen.main.settingsDialogManager.showBehaviourSettingsScreen()
         idle()

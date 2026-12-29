@@ -3,7 +3,6 @@ package com.weatherapp.libre.charts
 
 import android.app.Application
 import com.weatherapp.libre.ForecastModel
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -30,10 +29,10 @@ class MonthTest {
     private fun date(text: String) = LocalDate.parse(text)
 
     private suspend fun month(place: ChartPlace, month: YearMonth, model: ForecastModel = ForecastModel.GEM) =
-        charts.month(place, month, model)
+        charts.month(place, month, model).end()
 
     @Test
-    fun aCanadianMonthIsItsClimateStationsFinishedDays() = runBlocking {
+    fun aCanadianMonthIsItsClimateStationsFinishedDays() = services.run {
         val values = month(regina, december).value()
         assertEquals("Regina International", (values.source as PastSource.Thermometer).stationName)
         // The 1st to yesterday.
@@ -45,7 +44,7 @@ class MonthTest {
     }
 
     @Test
-    fun aUsMonthIsTheClimateCentersDays() = runBlocking {
+    fun aUsMonthIsTheClimateCentersDays() = services.run {
         val values = month(bismarck, november).value()
         assertEquals("Bismarck Airport", (values.source as PastSource.Thermometer).stationName)
         assertEquals(30, values.days.size)
@@ -56,7 +55,7 @@ class MonthTest {
     }
 
     @Test
-    fun elsewhereTheMonthIsTheModelsPastDays() = runBlocking {
+    fun elsewhereTheMonthIsTheModelsPastDays() = services.run {
         val values = month(berlin, december, ForecastModel.ECMWF).value()
         assertEquals(PastSource.ModelAnalysis(ForecastModel.ECMWF), values.source)
         // The recording starts on the 20th; today is not a finished day.
@@ -66,7 +65,7 @@ class MonthTest {
     }
 
     @Test
-    fun aFinishedMonthIsAskedForOnceAlsoMuchLater() = runBlocking {
+    fun aFinishedMonthIsAskedForOnceAlsoMuchLater() = services.run {
         val first = month(bismarck, november).value()
         services.now += Duration.ofDays(120)
         assertEquals(first, month(bismarck, november).value())
@@ -74,7 +73,7 @@ class MonthTest {
     }
 
     @Test
-    fun theRunningMonthIsAskedAgainAfterAnHourForItsYoungDaysOnly() = runBlocking {
+    fun theRunningMonthIsAskedAgainAfterAnHourForItsYoungDaysOnly() = services.run {
         month(regina, december).value()
         month(regina, december).value()
         assertEquals(1, services.askedFor("climate-daily"))
@@ -86,7 +85,7 @@ class MonthTest {
     }
 
     @Test
-    fun onTheFirstOfAMonthThereIsNoDayYetAndNothingIsAsked() = runBlocking {
+    fun onTheFirstOfAMonthThereIsNoDayYetAndNothingIsAsked() = services.run {
         services.now = recordedAt + Duration.ofDays(5)
         val values = month(regina, YearMonth.of(2027, 1)).value()
         assertEquals(emptyList<DayValues>(), values.days)
@@ -95,14 +94,14 @@ class MonthTest {
     }
 
     @Test
-    fun thereAreTheRunningMonthAndTheTwelveBefore() = runBlocking {
+    fun thereAreTheRunningMonthAndTheTwelveBefore() = services.run {
         assertEquals(ChartPart.NotAvailable, month(bismarck, YearMonth.of(2027, 1)))
         assertEquals(ChartPart.NotAvailable, month(bismarck, YearMonth.of(2025, 11)))
         assertEquals(31, month(bismarck, YearMonth.of(2025, 12)).value().days.size)
     }
 
     @Test
-    fun theModelsDaysGoBack92Days() = runBlocking {
+    fun theModelsDaysGoBack92Days() = services.run {
         // 2026-12-27 less 92 days is 2026-09-26.
         assertEquals(ChartPart.NotAvailable, month(berlin, YearMonth.of(2026, 8)))
         assertTrue(services.asked.isEmpty())
@@ -111,7 +110,7 @@ class MonthTest {
     }
 
     @Test
-    fun withoutAStationsDaysACanadianMonthIsTheModels() = runBlocking {
+    fun withoutAStationsDaysACanadianMonthIsTheModels() = services.run {
         val toronto = ChartPlace(43.6535, -79.3839, "CA", 91.0, regina.zone)
         val values = month(toronto, december, ForecastModel.GEFS).value()
         assertEquals(PastSource.ModelAnalysis(ForecastModel.GFS), values.source)
@@ -119,11 +118,12 @@ class MonthTest {
     }
 
     @Test
-    fun aFailureLeavesNothingBehindAndTheNextCallAsksAgain() = runBlocking {
+    fun aFailureLeavesNothingBehindAndTheNextCallAsksAgain() = services.run {
         services.broken["climate-daily"] = 500
         assertEquals(ChartPart.Failed, month(regina, december))
         services.broken.clear()
         assertEquals(date("2026-12-26"), month(regina, december).value().days.last().date)
-        assertEquals(2, services.askedFor("climate-daily"))
+        // Twice, a second try included, then once
+        assertEquals(3, services.askedFor("climate-daily"))
     }
 }

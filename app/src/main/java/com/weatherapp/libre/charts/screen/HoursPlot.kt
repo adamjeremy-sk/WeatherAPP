@@ -48,18 +48,27 @@ class HoursPlot(
 
     private fun yOf(value: Double): Float = area.bottom - scale.heightOf(value) * area.height
 
-    val happened = heights { if (measure == Measure.PRECIPITATION) it.measuredPrecipitation else it.happened?.of(measure) }
+    val happened = heights { if (measure == Measure.PRECIPITATION) it.measuredPrecipitation else it.happened?.of(measure).takeIf { _ -> it.isMeasured } }
+
+    /** What the model has for hours that nobody measured; its rain are bars of their own. */
+    val ofModel = heights { it.happened?.of(measure).takeIf { _ -> !it.isMeasured && measure != Measure.PRECIPITATION } }
     val before = heights { it.before?.of(measure) }
     val gusts = heights(::gust)
     val modelRain = heights { hour -> hour.modelPrecipitation.takeIf { measure == Measure.PRECIPITATION } }
 
     /** From the last hour that has happened on, so that the two lines meet. */
     val forecast: FloatArray = heights { it.forecast?.of(measure) }.also { line ->
-        val last = happened.indexOfLast { !it.isNaN() }
-        if (measure != Measure.PRECIPITATION && last >= 0 && last + 1 < line.size && !line[last + 1].isNaN()) line[last] = happened[last]
+        val last = happened.indices.lastOrNull { !past(it).isNaN() } ?: -1
+        if (measure != Measure.PRECIPITATION && last >= 0 && last + 1 < line.size && !line[last + 1].isNaN()) line[last] = past(last)
     }
 
+    private fun past(hour: Int): Float = if (happened[hour].isNaN()) ofModel[hour] else happened[hour]
+
+    /** The value of an hour that has happened, else its forecast. */
+    fun main(hour: Int): Float = past(hour).let { if (it.isNaN()) forecast[hour] else it }
+
     val happenedLine = ChartLine.through(happened, area.hourWidth)
+    val ofModelLine = ChartLine.through(ofModel, area.hourWidth)
     val beforeLine = ChartLine.through(before, area.hourWidth)
     val forecastLine = ChartLine.through(forecast, area.hourWidth)
 
@@ -67,7 +76,7 @@ class HoursPlot(
     val nightEdges = FloatArray(nights.size * 2) { i -> table.positionOf(nights[i / 2].run { if (i % 2 == 0) start else end }) * area.hourWidth }
 
     /** False while nothing is there: a scale without values would say something that is not known. */
-    val hasValues = listOf(happened, before, forecast, modelRain).any { line -> line.any { !it.isNaN() } }
+    val hasValues = listOf(happened, ofModel, before, forecast, modelRain).any { line -> line.any { !it.isNaN() } }
 
     val isNowAtNight: Boolean = nights.any { table.now in it }
 
@@ -96,7 +105,7 @@ class HoursPlot(
 
     /** The values at which the line turns for some hours, where there is room: high and low temperatures, else the high ones alone. */
     private fun valuesToName(paint: TextPaint): List<PlacedText> {
-        val shown = FloatArray(table.hours.size) { i -> listOf(happened[i], forecast[i], modelRain[i]).firstOrNull { !it.isNaN() } ?: Float.NaN }
+        val shown = FloatArray(table.hours.size) { i -> listOf(main(i), modelRain[i]).firstOrNull { !it.isNaN() } ?: Float.NaN }
         val places = LabelPlaces(shown, before, area, paint.textSize, isBars = measure == Measure.PRECIPITATION)
         val placed = mutableListOf<PlacedText>()
         for (i in shown.indices) {

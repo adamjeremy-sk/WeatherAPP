@@ -10,7 +10,10 @@ import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.PastSource
 import com.weatherapp.libre.charts.RangeBasis
 import com.weatherapp.libre.charts.RecordSource
+import com.weatherapp.libre.charts.needsBackup
 import com.weatherapp.libre.charts.screen.ChartWords.Companion.shortName
+import com.weatherapp.libre.charts.valueOrNull
+import com.weatherapp.libre.charts.withDays
 import com.weatherapp.libre.databinding.ChartMonthBinding
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -26,7 +29,7 @@ class MonthPage(
 ) : ChartsPage {
 
     override val view: View = binding.root
-    override val needs = setOf(Part.SERIES, Part.HAPPENED, Part.RECORDS, Part.RANGE)
+    override val needs = setOf(Part.SERIES, Part.HOURS, Part.RECORDS, Part.RANGE)
     override val hasMeasures = false
 
     /** Null is the month that it is now, also when that becomes another one. */
@@ -93,12 +96,13 @@ class MonthPage(
 
     /** Under the sentence: the averages, or why there are none; and of how many days they are, when days that are over are missing. */
     private fun averages(table: MonthTable, texts: DayWords, state: ChartsState): String {
-        val part = state.parts.months[table.month] ?: return ""
+        val part = state.parts.months[table.month]
+        if (!part.hasCome) return ""
         val high = table.meanHigh
         val low = table.meanLow
         return when {
             part == ChartPart.NotAvailable -> text(R.string.chart_month_not_kept)
-            high == null || low == null -> if (part == ChartPart.Failed) "" else text(R.string.chart_month_no_days)
+            high == null || low == null -> if (part.needsBackup) "" else text(R.string.chart_month_no_days)
             else -> listOfNotNull(
                 texts.averages(high, low).takeIf { table.fromNormal != null },
                 text(R.string.chart_month_days, table.knownDays, table.passed).takeIf { table.knownDays < table.passed }
@@ -122,16 +126,20 @@ class MonthPage(
         return if (book == ChartPart.Failed && table.knownDays > 0) ChartPart.Loaded(Unit, isIncomplete = true) else book
     }
 
+    /** Whose the days are that no station has. */
+    private fun modelOf(table: MonthTable, state: ChartsState) = (state.parts.months[table.month].valueOrNull()?.source as? PastSource.ModelAnalysis)?.model ?: state.model.withDays
+
     /** Whose the days are. */
     private fun sourceOf(table: MonthTable, state: ChartsState): PastSource? = state.parts.months[table.month].valueOrNull()?.source
-        ?: state.parts.happened.valueOrNull()?.source?.takeIf { table.days.any { day -> day.origin == Origin.FROM_HOURS } }
+        ?: state.parts.hours.valueOrNull()?.source?.takeIf { table.days.any { day -> day.origin == Origin.FROM_HOURS } }
 
     override fun foot(measure: Measure, words: ChartWords): Foot {
         val table = checkNotNull(table)
         val state = checkNotNull(state)
         val texts = dayWords(words)
         val picked = table.days.find { it.date == binding.chartMonth.picked }
-        val shown = picked?.let { texts.footOf(it, Measure.TEMPERATURE) } ?: listOf(FootWord(text(R.string.chart_tap_hint_days), isExtra = true, isHint = true))
+        val ofModel = FootWord(text(R.string.chart_key_of_model_days, shortName(modelOf(table, state)))).takeIf { table.days.any { it.origin == Origin.OF_MODEL && it.high != null } }
+        val shown = picked?.let { texts.footOf(it, Measure.TEMPERATURE) } ?: listOfNotNull(ofModel, FootWord(text(R.string.chart_tap_hint_days), isExtra = true, isHint = true))
         val named = mutableListOf(book(table, state) to R.string.chart_part_past_days, state.parts.range to R.string.chart_part_normal)
         if (table.days.any { it.isForecast }) named += state.parts.series to R.string.chart_part_forecast
         return Foot(shown, listOfNotNull(picked?.let { texts.allOf(it, Measure.TEMPERATURE) }) + about(table, state, texts), troublesOf(context, words, named).withRefused(context, state.parts.range))
@@ -165,7 +173,11 @@ class MonthPage(
         val basis = state.parts.range.valueOrNull()?.basis
         val services = mutableSetOf<Int>()
         if (source is PastSource.Thermometer) services += if (state.place.isCanadian) R.string.source_name_eccc else R.string.source_name_acis
-        if (table.days.any { it.origin == Origin.FROM_HOURS }) services += R.string.source_name_airports
+        val fromHours = table.days.filter { it.origin == Origin.FROM_HOURS }.map { it.date }.toSet()
+        val readings = state.parts.hours.valueOrNull()
+        val used = readings?.hours.orEmpty().filter { it.time.atZone(state.place.zone).toLocalDate() in fromHours }
+        if (used.any { it.time in readings!!.fromAirports }) services += R.string.source_name_airports
+        if (used.any { it.time !in readings!!.fromAirports }) services += R.string.source_name_eccc
         if (state.parts.records.valueOrNull()?.source is RecordSource.Area) services += R.string.source_name_eccc
         if (table.days.any { it.origin == Origin.OF_MODEL } || (basis != null && basis !is RangeBasis.Official)) services += R.string.source_name_open_meteo
         return services

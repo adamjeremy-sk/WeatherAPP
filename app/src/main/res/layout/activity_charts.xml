@@ -7,91 +7,101 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <!-- In one line where there is room, else what has none goes to the next -->
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/flowChartsHeader"
+    <com.weatherapp.libre.charts.screen.HeaderAndBar
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:paddingStart="4dp"
-        android:paddingEnd="8dp"
-        app:chipSpacingHorizontal="12dp"
-        app:chipSpacingVertical="0dp">
+        android:layout_height="wrap_content">
 
-        <LinearLayout
-            android:layout_width="wrap_content"
+        <!-- In one line where there is room, else what has none goes to the next -->
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/flowChartsHeader"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:paddingStart="4dp"
+            android:paddingEnd="8dp"
+            app:chipSpacingHorizontal="12dp"
+            app:chipSpacingVertical="0dp">
 
-            <ImageButton
-                android:id="@+id/btnChartsBack"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
-                android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="@string/cd_back"
-                android:src="@drawable/ic_back" />
-
-            <TextView
-                android:id="@+id/tvChartsPlace"
+            <LinearLayout
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:accessibilityHeading="true"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                tools:text="Regina" />
-        </LinearLayout>
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/groupView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+                <ImageButton
+                    android:id="@+id/btnChartsBack"
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/cd_back"
+                    android:src="@drawable/ic_back" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnViewHours"
-                style="@style/ChartChoice"
-                android:text="@string/chart_view_hours" />
+                <TextView
+                    android:id="@+id/tvChartsPlace"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:textSize="18sp"
+                    android:textStyle="bold"
+                    tools:text="Regina" />
+            </LinearLayout>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnViewDays"
-                style="@style/ChartChoice"
-                android:text="@string/chart_view_days" />
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/groupView"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnViewMonth"
-                style="@style/ChartChoice"
-                android:text="@string/chart_view_month" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewHours"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_view_hours" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnViewForecasts"
-                style="@style/ChartChoice"
-                android:text="@string/chart_view_forecasts" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewDays"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_view_days" />
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/groupMeasure"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            app:selectionRequired="true"
-            app:singleSelection="true">
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewMonth"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_view_month" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnTemperature"
-                style="@style/ChartChoice"
-                android:text="@string/chart_temperature" />
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnViewForecasts"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_view_forecasts" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnRain"
-                style="@style/ChartChoice"
-                android:text="@string/chart_rain_and_snow" />
+            <com.google.android.material.button.MaterialButtonToggleGroup
+                android:id="@+id/groupMeasure"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                app:selectionRequired="true"
+                app:singleSelection="true">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnWind"
-                style="@style/ChartChoice"
-                android:text="@string/chart_wind" />
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-    </com.google.android.material.chip.ChipGroup>
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnTemperature"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_temperature" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnRain"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_rain_and_snow" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/btnWind"
+                    style="@style/ChartChoice"
+                    android:text="@string/chart_wind" />
+            </com.google.android.material.button.MaterialButtonToggleGroup>
+        </com.google.android.material.chip.ChipGroup>
+
+        <com.weatherapp.libre.charts.screen.LoadingBar
+            android:id="@+id/barChartsLoading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+    </com.weatherapp.libre.charts.screen.HeaderAndBar>
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollChart"
@@ -161,20 +171,12 @@
                         android:visibility="gone"
                         tools:visibility="visible">
 
-                        <ProgressBar
-                            android:id="@+id/pbChart"
-                            style="?android:attr/progressBarStyleSmall"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_marginEnd="6dp"
-                            android:importantForAccessibility="no" />
-
                         <TextView
                             android:id="@+id/tvChartTroubles"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:textSize="14sp"
-                            tools:text="Loading: Normal values" />
+                            tools:text="Could not be loaded: Past hours" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/btnChartTryAgain"

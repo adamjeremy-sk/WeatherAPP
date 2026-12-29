@@ -12,6 +12,7 @@ import com.weatherapp.theme.ChartColors
 /** How something looks in a chart. The last ones are of the days and of the forecasts. */
 enum class Sample {
     HAPPENED,
+    HAPPENED_OF_MODEL,
     BEFORE,
     FORECAST,
     GUSTS,
@@ -20,6 +21,7 @@ enum class Sample {
     HIGH,
     LOW,
     PAST_DAYS,
+    PAST_DAYS_OF_MODEL,
     COMING_DAYS,
     NORMAL,
     EXTREME,
@@ -38,14 +40,14 @@ class KeySample(private val sample: Sample, colours: ChartColors, private val de
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
-        strokeWidth = density * if (sample in THICK) 3f else 2f
+        strokeWidth = density * if (sample in THICK) 3f else if (sample in OF_MODEL) PaleLine.WIDTH_DP else 2f
         color = when (sample) {
-            Sample.HAPPENED, Sample.FORECAST, Sample.GUSTS, Sample.WIND, Sample.WIND_OF_MODEL, Sample.YOURS -> colours.happened
+            Sample.HAPPENED, Sample.HAPPENED_OF_MODEL, Sample.FORECAST, Sample.GUSTS, Sample.WIND, Sample.WIND_OF_MODEL, Sample.YOURS -> colours.happened
             Sample.BEFORE -> colours.before
             Sample.RAIN, Sample.RAIN_OF_MODEL -> colours.rain
             Sample.HIGH -> colours.high
             Sample.LOW -> colours.low
-            Sample.PAST_DAYS, Sample.COMING_DAYS, Sample.EXTREME -> colours.label
+            Sample.PAST_DAYS, Sample.PAST_DAYS_OF_MODEL, Sample.COMING_DAYS, Sample.EXTREME -> colours.label
             Sample.NORMAL -> colours.normal
         }
         when (sample) {
@@ -53,6 +55,7 @@ class KeySample(private val sample: Sample, colours: ChartColors, private val de
             Sample.FORECAST, Sample.COMING_DAYS -> pathEffect = DashPathEffect(floatArrayOf(6 * density, 4 * density), 0f)
             else -> Unit
         }
+        if (sample in OF_MODEL) alpha = PaleLine.alphaOf(color, colours)
     }
 
     override fun getIntrinsicWidth() = ((if (isBar || sample == Sample.GUSTS || sample == Sample.EXTREME) 10 else 22) * density).toInt()
@@ -89,6 +92,7 @@ class KeySample(private val sample: Sample, colours: ChartColors, private val de
     override fun getOpacity() = PixelFormat.TRANSLUCENT
 
     private companion object {
+        val OF_MODEL = setOf(Sample.HAPPENED_OF_MODEL, Sample.PAST_DAYS_OF_MODEL)
         val THICK = setOf(Sample.HAPPENED, Sample.HIGH, Sample.LOW, Sample.PAST_DAYS)
     }
 }

@@ -4,7 +4,6 @@ package com.weatherapp.libre.charts
 import com.google.gson.JsonArray
 import com.google.gson.JsonParser
 import com.weatherapp.libre.ForecastModel
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -28,104 +27,104 @@ class FailingServicesTest {
 
     private fun <T> loaded(part: ChartPart<T>): ChartPart.Loaded<T> = part as? ChartPart.Loaded ?: throw AssertionError("Not loaded: $part")
 
-    /** Of the 24 hours of the 26th the airport read -7 at most and -16 at least, worked out from the recording apart from the app. */
+    /** Of the hours of the 26th, 23 of the real-time service and midnight of the airport service, they are -7.4 at most and -16.3 at least, worked out from the recording apart from the app. */
     @Test
-    fun withoutTheClimateServiceReginaHasItsAirport() = runBlocking {
+    fun withoutTheClimateServiceReginaHasItsAirport() = services.run {
         services.broken["climate-"] = 503
-        val part = loaded(charts.happened(regina, model))
+        val part = loaded(charts.happened(regina, model, services.now))
         assertTrue(part.isIncomplete)
         assertEquals("Regina International Airport", (part.value.source as PastSource.Thermometer).stationName)
         assertEquals(24, part.value.hours.count { it.time.atZone(regina.zone).toLocalDate() == yesterday })
         val day = part.value.days.single { it.date == yesterday }
-        assertEquals(listOf(-7.0, -16.0), listOf(day.temperatureMax, day.temperatureMin))
+        assertEquals(listOf(-7.4, -16.3), listOf(day.temperatureMax, day.temperatureMin))
         assertTrue(part.value.daysFromHours)
         // The airport's readings go back 14 days: enough for the week, not for the month
-        val scores = loaded(charts.scores(regina))
+        val scores = loaded(charts.scores(regina).end())
         assertTrue(scores.isIncomplete && scores.value.week != null && scores.value.month == null)
 
         services.broken.clear()
-        val again = loaded(charts.happened(regina, model))
+        val again = loaded(charts.happened(regina, model, services.now))
         assertFalse(again.isIncomplete)
         assertEquals(-6.7, again.value.days.single { it.date == yesterday }.temperatureMax!!, 0.0)
-        val whole = loaded(charts.scores(regina))
+        val whole = loaded(charts.scores(regina).end())
         assertTrue(!whole.isIncomplete && whole.value.month != null)
     }
 
     @Test
-    fun withoutTheClimateCentersBismarckHasItsAirport() = runBlocking {
+    fun withoutTheClimateCentersBismarckHasItsAirport() = services.run {
         services.broken["rcc-acis"] = 503
-        val part = loaded(charts.happened(bismarck, model))
+        val part = loaded(charts.happened(bismarck, model, services.now))
         assertTrue(part.isIncomplete && part.value.daysFromHours)
         assertEquals("Bismarck Airport", (part.value.source as PastSource.Thermometer).stationName)
         assertTrue(part.value.hours.size > 100 && part.value.days.isNotEmpty())
         services.broken.clear()
-        val again = loaded(charts.happened(bismarck, model))
+        val again = loaded(charts.happened(bismarck, model, services.now))
         assertFalse(again.isIncomplete || again.value.daysFromHours)
         // 43 degrees Fahrenheit
         assertEquals(6.11, again.value.days.single { it.date == yesterday }.temperatureMax!!, 0.01)
     }
 
     @Test
-    fun withoutTheAirportsReginaHasItsClimateStation() = runBlocking {
-        services.broken["aviationweather"] = 503
-        val part = loaded(charts.happened(regina, model))
+    fun withoutAnyReadingsOfTodayReginaHasItsClimateStation() = services.run {
+        for (service in listOf("aviationweather", "swob-realtime")) services.broken[service] = 503
+        val part = loaded(charts.happened(regina, model, services.now))
         assertTrue(part.isIncomplete)
         assertEquals("Regina International", (part.value.source as PastSource.Thermometer).stationName)
         assertEquals(-6.7, part.value.days.single { it.date == yesterday }.temperatureMax!!, 0.0)
         assertTrue(part.value.hours.isNotEmpty())
-        val scores = loaded(charts.scores(regina))
+        val scores = loaded(charts.scores(regina).end())
         assertTrue(scores.value.month != null)
     }
 
     @Test
-    fun withoutTheAirportsBismarckHasTheDaysOfTheClimateCenters() = runBlocking {
+    fun withoutTheAirportsBismarckHasTheDaysOfTheClimateCenters() = services.run {
         services.broken["aviationweather"] = 503
-        val part = loaded(charts.happened(bismarck, model))
+        val part = loaded(charts.happened(bismarck, model, services.now))
         assertTrue(part.isIncomplete && part.value.hours.isEmpty())
         assertEquals(6.11, part.value.days.single { it.date == yesterday }.temperatureMax!!, 0.01)
     }
 
     /** Not the model in the place of a thermometer: that would look as if there were none. */
     @Test
-    fun whenNothingMeasuredComesThePartFails() = runBlocking {
-        for (service in listOf("aviationweather", "climate-", "rcc-acis")) services.broken[service] = 503
+    fun whenNothingMeasuredComesThePartFails() = services.run {
+        for (service in listOf("aviationweather", "swob-realtime", "climate-", "rcc-acis")) services.broken[service] = 503
         for (place in listOf(regina, bismarck, berlin)) {
-            assertEquals(ChartPart.Failed, charts.happened(place, model))
-            assertEquals(ChartPart.Failed, charts.scores(place))
+            assertEquals(ChartPart.Failed, charts.happened(place, model, services.now))
+            assertEquals(ChartPart.Failed, charts.scores(place).end())
         }
     }
 
     /** What a service had sent before stands in for it; when all are silent it is old, and is said to be. */
     @Test
-    fun whatWasStoredStandsInForAServiceThatFails() = runBlocking {
-        charts.happened(regina, model).value()
+    fun whatWasStoredStandsInForAServiceThatFails() = services.run {
+        charts.happened(regina, model, services.now).value()
         services.now += Duration.ofHours(3)
         services.broken["climate-"] = 503
-        val part = loaded(charts.happened(regina, model))
+        val part = loaded(charts.happened(regina, model, services.now))
         assertTrue(part.isIncomplete)
         assertEquals(-6.7, part.value.days.single { it.date == yesterday }.temperatureMax!!, 0.0)
         services.now += Duration.ofHours(3)
-        services.broken["aviationweather"] = 503
-        val old = charts.happened(regina, model) as ChartPart.Stored
+        for (service in listOf("aviationweather", "swob-realtime")) services.broken[service] = 503
+        val old = charts.happened(regina, model, services.now) as ChartPart.Stored
         assertEquals(recordedAt, old.asOf)
     }
 
     /** The row of the main page is not told a result of which a part is missing. */
     @Test
-    fun anIncompleteScoreIsNotKeptForTheMainPage() = runBlocking {
+    fun anIncompleteScoreIsNotKeptForTheMainPage() = services.run {
         val store = ChartStore(RuntimeEnvironment.getApplication())
         fun closest() = ClosestForecast.ofThisWeek(store, regina.latitude, regina.longitude, LocalDate.of(2026, 12, 27))
         services.broken["climate-"] = 503
-        charts.scores(regina)
+        charts.scores(regina).end()
         assertEquals(emptyList<ForecastModel>(), closest())
         services.broken.clear()
-        charts.scores(regina)
+        charts.scores(regina).end()
         assertEquals(3, closest().size)
     }
 
     /** The station sends its days of the 21st and later only on January 2: six days late. */
     @Test
-    fun aDayThatComesLateIsAskedForOnceADayUntilItIsThere() = runBlocking {
+    fun aDayThatComesLateIsAskedForOnceADayUntilItIsThere() = services.run {
         val december = YearMonth.of(2026, 12)
         var isLate = true
         services.instead = { url -> if ("climate-daily" in url && "skipGeometry" !in url && isLate) reginaDaysBefore("2026-12-21") else null }
@@ -146,13 +145,13 @@ class FailingServicesTest {
 
     /** After the month that follows, a day that never came is let go. */
     @Test
-    fun aDayOfAMonthLongAgoIsNotAskedForAgain() = runBlocking {
+    fun aDayOfAMonthLongAgoIsNotAskedForAgain() = services.run {
         val october = YearMonth.of(2026, 10)
         services.instead = { url -> if ("climate-daily" in url && "skipGeometry" !in url) """{"features":[]}""" else null }
-        charts.month(regina, october, model)
+        charts.month(regina, october, model).end()
         val asked = services.askedFor("climate-daily")
         services.now += Duration.ofDays(3)
-        charts.month(regina, october, model)
+        charts.month(regina, october, model).end()
         assertEquals(asked, services.askedFor("climate-daily"))
     }
 

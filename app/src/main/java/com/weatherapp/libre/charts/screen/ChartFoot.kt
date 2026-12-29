@@ -21,14 +21,21 @@ class ChartFoot(private val binding: ActivityChartsBinding, private val palette:
         binding.btnChartListAbout.setColorFilter(palette.textPrimary)
     }
 
-    /** The hint how a chart is used is left out where [isHintNeeded] is false. */
+    private var written: Any? = null
+
+    /**
+     * The hint how a chart is used is left out where [isHintNeeded] is false. The same words again are not written again: a screen
+     * reader would say them with every answer that comes.
+     */
     fun write(foot: Foot, isHintNeeded: Boolean) {
+        val new = listOf(foot.words.filter { isHintNeeded || !it.isHint }.map { listOf(it.text, it.sample, it.isStrong, it.isExtra) }, foot.troubles.lines, foot.troubles.canTryAgain, foot.about.isEmpty(), flow.width)
+        if (new == written) return
+        written = new
         // What is missing stands after the words, and stays there
         flow.removeViews(0, flow.childCount - 1)
         val troubles = foot.troubles
         binding.tvChartTroubles.text = troubles.lines.joinToString("\n")
         binding.tvChartTroubles.visibility = if (troubles.lines.isEmpty()) View.GONE else View.VISIBLE
-        binding.pbChart.visibility = if (troubles.isLoading) View.VISIBLE else View.GONE
         binding.btnChartTryAgain.visibility = if (troubles.canTryAgain) View.VISIBLE else View.GONE
         binding.layoutChartTroubles.visibility = binding.tvChartTroubles.visibility
 

@@ -5,6 +5,7 @@ import android.view.View
 import com.weatherapp.libre.R
 import com.weatherapp.libre.charts.ChartPlace
 import com.weatherapp.libre.charts.FakeServices
+import com.weatherapp.libre.charts.MainThreadTime
 import com.weatherapp.libre.charts.bismarck
 import com.weatherapp.libre.charts.regina
 import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
@@ -26,7 +27,7 @@ import java.time.LocalDate
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class IncompleteTest {
 
-    private val services = FakeServices()
+    private val services = FakeServices(MainThreadTime())
     private lateinit var screen: ChartsScreen
 
     @Before
@@ -50,16 +51,16 @@ class IncompleteTest {
         return screen.words().map { it.replace('\u00A0', ' ') }
     }
 
-    /** The airport has every hour, so the hours miss nothing; the days are made of them, and the book of the station is what is missing. */
+    /** The real-time readings and the airport service have all the hours; the days are made of them, and the book of the station is missing. */
     @Test
-    fun withoutTheClimateServiceOnlyTheDaysAreIncomplete() {
+    fun withoutTheClimateServiceTheDaysAreMadeOfTheHours() {
         services.broken["climate-"] = 503
         open(regina)
         assertEquals("", trouble())
         assertTrue("${screen.words()}", "Actual" in screen.words())
         screen.show(R.id.btnViewDays)
         assertTrue(trouble(), trouble().startsWith("Incomplete: Past days") && canTryAgain())
-        assertEquals(listOf("Actual: high -7.0°C, low -16.0°C", "from hourly readings"), day("2026-12-26").subList(1, 3))
+        assertEquals(listOf("Actual: high -7.4°C, low -16.3°C", "from hourly readings"), day("2026-12-26").subList(1, 3))
         // Of the month the seven days of the hourly readings
         screen.show(R.id.btnViewMonth)
         assertTrue(trouble(), "Incomplete: Past days" in trouble())
@@ -68,7 +69,8 @@ class IncompleteTest {
 
         services.broken.clear()
         screen.tap(R.id.btnChartTryAgain)
-        screen.await("the whole month") { trouble() == "" }
+        screen.awaitAll()
+        assertEquals("", trouble())
         assertTrue(screen.text(R.id.tvMonthDays), screen.text(R.id.tvMonthDays).startsWith("On average: high"))
         screen.show(R.id.btnViewDays)
         assertEquals("", trouble())
@@ -77,7 +79,8 @@ class IncompleteTest {
 
     /** The climate station has the days before today: today's hours are missing. Its book of days is whole. */
     @Test
-    fun withoutTheAirportsTheHoursAreIncomplete() {
+    fun withoutTheReadingsOfTodayTheHoursAreIncomplete() {
+        services.broken["swob-realtime"] = 503
         services.broken["aviationweather"] = 503
         open(regina)
         assertEquals("Incomplete: Actual", trouble())

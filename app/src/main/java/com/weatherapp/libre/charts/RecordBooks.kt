@@ -1,6 +1,7 @@
 // The records of the days of the year: of a Canadian area, of a U.S. station, else the extremes of the stored range.
 package com.weatherapp.libre.charts
 
+import kotlinx.coroutines.currentCoroutineContext
 import java.time.Duration
 import java.time.Instant
 import java.time.MonthDay
@@ -40,11 +41,13 @@ internal class RecordBooks(
         val name = store.nameFor(place.latitude, place.longitude, "records-${station.id}")
         val lines = store.read(name)?.lines().orEmpty()
         val fetched = lines.firstOrNull()?.toLongOrNull()
+        val storedOnly = currentCoroutineContext()[StoredOnly]
         if (fetched != null && Duration.between(Instant.ofEpochMilli(fetched), now()).toDays() < KEPT_DAYS) {
             return lines.drop(1).map { it.split('\t') }.filter { it.size == 5 }.associate { c ->
                 MonthDay.parse(c[0]) to RecordDay(c[1].toDoubleOrNull(), c[2].toIntOrNull(), c[3].toDoubleOrNull(), c[4].toIntOrNull())
             }
         }
+        if (storedOnly != null) storedOnly.note(emptyList(), isDue = true)
         val records = if (station.kind == StationKind.R) {
             EcccCharts.records(source.eccc(EcccCharts.recordsUrl(station.id)))
         } else {

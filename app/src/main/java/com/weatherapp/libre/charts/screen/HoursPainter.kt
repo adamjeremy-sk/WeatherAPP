@@ -28,6 +28,7 @@ class HoursPainter(private val resources: Resources) {
     private val fill = Paint(Paint.ANTI_ALIAS_FLAG)
     private val thin = Paint().apply { strokeWidth = dp(0.75f) }
     private val happened = line(2.8f)
+    private val ofModel = line(PaleLine.WIDTH_DP)
     private val forecast = line(2f, dp(7f), dp(5f))
     private val before = line(1.6f, dp(3f), dp(4.5f))
     private val touched = line(1f, dp(2f), dp(3f))
@@ -62,6 +63,8 @@ class HoursPainter(private val resources: Resources) {
         strong.color = colours.value
         sentence.setColours(colours)
         happened.color = colours.happened
+        ofModel.color = colours.happened
+        ofModel.alpha = PaleLine.alphaOf(colours.happened, colours)
         forecast.color = colours.happened
         before.color = colours.before
         touched.color = colours.value
@@ -100,6 +103,7 @@ class HoursPainter(private val resources: Resources) {
             if (plot.measure == Measure.WIND) drawGusts(canvas, plot, scrolled, right)
             plot.beforeLine.draw(canvas, before, scrolled, right)
             plot.forecastLine.draw(canvas, forecast, scrolled, right)
+            plot.ofModelLine.draw(canvas, ofModel, scrolled, right)
             plot.happenedLine.draw(canvas, happened, scrolled, right)
         }
         around.color = groundOf(colours, plot.isNowAtNight)
@@ -185,7 +189,7 @@ class HoursPainter(private val resources: Resources) {
         thin.color = happened.color
         thin.alpha = GUST_ALPHA
         for (i in maxOf(0, (left / width).toInt())..minOf(plot.gusts.lastIndex, (right / width).toInt() + 1)) {
-            val foot = if (plot.happened[i].isNaN()) plot.forecast[i] else plot.happened[i]
+            val foot = plot.main(i)
             val top = plot.gusts[i]
             if (foot.isNaN() || top.isNaN() || top >= foot) continue
             canvas.drawLine(i * width, foot, i * width, top, thin)
@@ -223,7 +227,7 @@ class HoursPainter(private val resources: Resources) {
         canvas.drawLine(x, plot.area.top, x, plot.area.bottom, touched)
         if (plot.measure == Measure.PRECIPITATION) return
         drawPoint(canvas, colours, x, plot.before[hour], before.color)
-        drawPoint(canvas, colours, x, if (plot.happened[hour].isNaN()) plot.forecast[hour] else plot.happened[hour], happened.color)
+        drawPoint(canvas, colours, x, plot.main(hour), happened.color)
     }
 
     private fun drawPoint(canvas: Canvas, colours: ChartColors, x: Float, y: Float, colour: Int) {

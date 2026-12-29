@@ -2,11 +2,12 @@
 package com.weatherapp.libre.charts.screen
 
 import com.weatherapp.libre.R
+import com.weatherapp.libre.charts.ChartPart
 import com.weatherapp.libre.charts.ChartPlace
-import com.weatherapp.libre.charts.Happened
 import com.weatherapp.libre.charts.HourValues
 import com.weatherapp.libre.charts.ModelSeries
-import com.weatherapp.libre.charts.PastSource
+import com.weatherapp.libre.charts.PastHours
+import com.weatherapp.libre.charts.valueOrNull
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -21,7 +22,7 @@ enum class Measure(val title: Int) {
 
 /**
  * An hour of the chart. A null is not known, never 0. [happened] was measured, or is the model's own value where no
- * thermometer is near: then not [isMeasured]. [ofModel]: what the model has for an hour that has passed.
+ * thermometer is near or its readings do not come: then not [isMeasured]. [ofModel]: what the model has for an hour that has passed.
  */
 class ChartHour(
     val time: Instant,
@@ -65,7 +66,7 @@ class HoursTable(val place: ChartPlace, val now: Instant, val hours: List<ChartH
         .toList()
 
     /** Whether an hour is without its temperature that a thermometer should have by now. */
-    val lacksReadings: Boolean get() = hours.any { it.time <= now - READINGS_ARE_LATE && it.happened?.temperature == null }
+    val lacksReadings: Boolean get() = hours.any { it.time <= now - READINGS_ARE_LATE && (!it.isMeasured || it.happened?.temperature == null) }
 
     companion object {
         const val DAYS_BACK = 2L
@@ -74,11 +75,14 @@ class HoursTable(val place: ChartPlace, val now: Instant, val hours: List<ChartH
         /** Readings are up to this late: the hours between the last one and now are the model's, shown as forecast. */
         private val READINGS_ARE_LATE: Duration = Duration.ofHours(3)
 
-        /** Each part is null until it is there; the hours of the others stand without it. */
+        /**
+         * Each part is null until it is there; the hours of the others stand without it. An hour that passed without a reading is a gap,
+         * but where the readings are late or have failed, or where there is no thermometer at all: there it is the model's.
+         */
         fun of(
             place: ChartPlace,
             now: Instant,
-            happened: Happened?,
+            past: ChartPart<PastHours>?,
             before: List<HourValues>?,
             series: ModelSeries?,
             isComplete: Boolean = true
@@ -88,17 +92,21 @@ class HoursTable(val place: ChartPlace, val now: Instant, val hours: List<ChartH
             val endOfToday = today.plusDays(1).atStartOfDay(place.zone).toInstant()
             val end = maxOf(endOfToday, series?.hours?.lastOrNull()?.time?.plus(1, ChronoUnit.HOURS) ?: endOfToday)
 
-            val ofHappened = happened?.hours.orEmpty().associateBy { it.time }
+            val readings = past.valueOrNull()
+            val measured = readings?.hours.orEmpty().associateBy { it.time }
+            val isWithoutReadings = past == ChartPart.NotAvailable || past == ChartPart.Failed
             val ofBefore = before.orEmpty().associateBy { it.time }
             val ofModel = series?.hours.orEmpty().associateBy { it.time }
-            val isMeasured = happened?.source is PastSource.Thermometer
-            val lastRead = happened?.hours?.lastOrNull { it.temperature != null }?.time
+            val lastRead = readings?.hours?.lastOrNull { it.temperature != null }?.time
             val firstForecast = maxOf(now - READINGS_ARE_LATE, lastRead ?: now)
 
             val hours = generateSequence(start) { it.plus(1, ChronoUnit.HOURS) }.takeWhile { it < end }.map { time ->
                 val isForecast = time > firstForecast
                 val values = ofModel[time]
-                ChartHour(time, ofHappened[time], isMeasured, values.takeUnless { isForecast }, ofBefore[time].takeIf { time <= now }, values.takeIf { isForecast })
+                val reading = measured[time]
+                val isOfModel = reading == null && !isForecast &&
+                    (isWithoutReadings || time.atZone(place.zone).toLocalDate() in readings?.missing.orEmpty())
+                ChartHour(time, reading ?: values.takeIf { isOfModel }, !isOfModel, values.takeUnless { isForecast }, ofBefore[time].takeIf { time <= now }, values.takeIf { isForecast })
             }.toList()
             return HoursTable(place, now, hours, isComplete)
         }

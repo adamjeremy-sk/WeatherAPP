@@ -34,6 +34,7 @@ class DaysPainter(resources: Resources) {
     private val thin = Paint().apply { strokeWidth = dp(0.75f) }
     private val extreme = Paint(Paint.ANTI_ALIAS_FLAG).apply { strokeWidth = dp(1.6f) }
     private val past = line(2.8f)
+    private val ofModel = line(PaleLine.WIDTH_DP)
     private val coming = line(2f, dp(6f), dp(5f))
     private val edge = line(1f)
     private val bar = RectF()
@@ -41,6 +42,12 @@ class DaysPainter(resources: Resources) {
 
     private var colours: ChartColors? = null
     private var ground = 0
+
+    /** Worked out once for a theme. */
+    private var paleHigh = 0
+    private var paleLow = 0
+
+    private fun paleAlpha(colour: Int) = if (colour == colours?.high) paleHigh else paleLow
 
     private fun line(width: Float, vararg dashes: Float) = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -56,6 +63,8 @@ class DaysPainter(resources: Resources) {
         small.color = colours.label
         strong.color = colours.value
         extreme.color = colours.label
+        paleHigh = PaleLine.alphaOf(colours.high, colours)
+        paleLow = PaleLine.alphaOf(colours.low, colours)
         sentence.setColours(colours)
     }
 
@@ -132,8 +141,8 @@ class DaysPainter(resources: Resources) {
         drawLine(canvas, plot, plot.highLines, colours.high)
         drawLine(canvas, plot, plot.lowLines, colours.low)
         for (i in plot.highs.indices) {
-            drawPoint(canvas, plot.middle(i), plot.highs[i], colours.high)
-            drawPoint(canvas, plot.middle(i), plot.lows[i], colours.low)
+            drawPoint(canvas, plot.middle(i), plot.highs[i], colours.high, plot.isOfModel(i))
+            drawPoint(canvas, plot.middle(i), plot.lows[i], colours.low, plot.isOfModel(i))
         }
     }
 
@@ -141,22 +150,27 @@ class DaysPainter(resources: Resources) {
         if (!y.isNaN()) canvas.drawLine(x - half, y, x + half, y, extreme)
     }
 
-    private fun drawLine(canvas: Canvas, plot: DaysPlot, lines: Pair<ChartLine, ChartLine>, colour: Int) {
+    private fun drawLine(canvas: Canvas, plot: DaysPlot, lines: DayLines, colour: Int) {
         canvas.save()
         canvas.translate(plot.dayWidth / 2, 0f)
         past.color = colour
+        ofModel.color = colour
+        ofModel.alpha = paleAlpha(colour)
         coming.color = colour
-        lines.first.draw(canvas, past, 0f, plot.area.width)
-        lines.second.draw(canvas, coming, 0f, plot.area.width)
+        lines.past.draw(canvas, past, 0f, plot.area.width)
+        lines.ofModel.draw(canvas, ofModel, 0f, plot.area.width)
+        lines.coming.draw(canvas, coming, 0f, plot.area.width)
         canvas.restore()
     }
 
-    private fun drawPoint(canvas: Canvas, x: Float, y: Float, colour: Int) {
+    /** Of the model a small pale one. */
+    private fun drawPoint(canvas: Canvas, x: Float, y: Float, colour: Int, isOfModel: Boolean) {
         if (y.isNaN()) return
         fill.color = ground
         canvas.drawCircle(x, y, dp4 * 1.25f, fill)
         fill.color = colour
-        canvas.drawCircle(x, y, dp4 * 0.95f, fill)
+        if (isOfModel) fill.alpha = paleAlpha(colour)
+        canvas.drawCircle(x, y, dp4 * if (isOfModel) 0.6f else 0.95f, fill)
     }
 
     /** What was measured is full, what is the model's or forecast is paler inside the same edge; a gust stands on its wind. */

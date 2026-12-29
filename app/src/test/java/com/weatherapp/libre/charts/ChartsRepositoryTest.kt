@@ -8,7 +8,7 @@ import com.weatherapp.libre.LocationItem
 import com.weatherapp.libre.LocationPreferences
 import com.weatherapp.libre.afterTabsChanged
 import com.weatherapp.libre.initializeWorkManagerWithoutWidgetSync
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.flow.first
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -32,29 +32,29 @@ class ChartsRepositoryTest {
     private fun date(text: String) = LocalDate.parse(text)
 
     @Test
-    fun whatHappenedInReginaIsItsAirportAndOnFinishedDaysItsClimateStation() = runBlocking {
-        val happened = charts.happened(regina, ForecastModel.GEM).value()
+    fun whatHappenedInReginaIsItsAirportAndOnFinishedDaysItsClimateStation() = services.run {
+        val happened = charts.happened(regina, ForecastModel.GEM, services.now).value()
         val source = happened.source as PastSource.Thermometer
         assertEquals("Regina International Airport", source.stationName)
         assertEquals(4.4, source.distanceKm, 0.1)
-        assertEquals("Regina International", happened.climate!!.stationName)
-        assertEquals((20..26).map { date("2026-12-$it") }.toSet(), happened.climateDates)
         // Seven days of 24 hours and today's 17, to 16:00.
         assertEquals(185, happened.hours.size)
-        assertEquals(17, happened.hours.count { it.isWholeDegrees })
-        assertEquals(happened.climate, happened.daysSource)
+        val midnight = setOf(java.time.Instant.parse("2026-12-27T06:00:00Z"))
+        assertEquals("All of Environment Canada, in tenths, but for midnight, of which it has no message", midnight, happened.fromAirports)
+        assertEquals(midnight, happened.hours.filter { it.isWholeDegrees }.map { it.time }.toSet())
+        assertEquals("Regina International", (happened.daysSource as PastSource.Thermometer).stationName)
         assertEquals((20..26).map { date("2026-12-$it") }, happened.days.map { it.date })
         assertTrue(happened.days.all { it.precipitationMm == null })
         // The recording has a gust on four of the days.
         assertEquals(listOf(64.0, 44.0, 32.0, 39.0), happened.days.mapNotNull { it.gustMaxKmh })
         assertEquals(0, services.askedFor("open-meteo") + services.askedFor("api.weather.gov"))
-        // Eight days, three at a time.
-        assertEquals(3, services.askedFor("ids=CYQR"))
+        // The finished days in one request each for hours and days, and in one the two that are not finished there yet; one to the airport service, for midnight
+        assertEquals(listOf(1, 1, 1, 1), listOf("climate-hourly", "climate-daily", "swob-realtime", "aviationweather").map(services::askedFor))
     }
 
     @Test
-    fun elsewhereTheDaysAreFromTheHourlyReadings() = runBlocking {
-        val happened = charts.happened(berlin, ForecastModel.ECMWF).value()
+    fun elsewhereTheDaysAreFromTheHourlyReadings() = services.run {
+        val happened = charts.happened(berlin, ForecastModel.ECMWF, services.now).value()
         assertEquals("Berlin/Brandenburg International", (happened.source as PastSource.Thermometer).stationName)
         assertTrue(happened.daysFromHours)
         assertEquals(happened.source, happened.daysSource)
@@ -66,8 +66,8 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun aUsPlaceHasTheAirportsHoursAndTheClimateCentersDays() = runBlocking {
-        val happened = charts.happened(bismarck, ForecastModel.GEM).value()
+    fun aUsPlaceHasTheAirportsHoursAndTheClimateCentersDays() = services.run {
+        val happened = charts.happened(bismarck, ForecastModel.GEM, services.now).value()
         assertEquals("Bismarck Airport", (happened.source as PastSource.Thermometer).stationName)
         assertEquals("Bismarck Airport", (happened.daysSource as PastSource.Thermometer).stationName)
         assertEquals((20..26).map { date("2026-12-$it") }, happened.days.map { it.date })
@@ -79,88 +79,95 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun withoutAnAirportItIsTheModelItself() = runBlocking {
-        val happened = charts.happened(lhasa, ForecastModel.ECMWF).value()
+    fun withoutAnAirportItIsTheModelItself() = services.run {
+        val happened = charts.happened(lhasa, ForecastModel.ECMWF, services.now).value()
         assertEquals(PastSource.ModelAnalysis(ForecastModel.ECMWF), happened.source)
         assertEquals(happened.source, happened.daysSource)
         assertEquals(7, happened.days.size)
         assertEquals(0, services.askedFor("aviationweather") + services.askedFor("weather.gc.ca"))
         assertEquals(1, services.askedFor("models=ecmwf_ifs025"))
-        assertEquals(ChartPart.NotAvailable, charts.scores(lhasa))
+        assertEquals(ChartPart.NotAvailable, charts.scores(lhasa).end())
     }
 
     @Test
-    fun anAirportThatStoppedReportingIsPassedOver() = runBlocking {
+    fun anAirportThatStoppedReportingIsPassedOver() = services.run {
         services.airports.remove("KBIS")
         services.airports["KY19"] = "KBIS"
-        val happened = charts.happened(bismarck, ForecastModel.GEM).value()
+        val happened = charts.happened(bismarck, ForecastModel.GEM, services.now).value()
         assertEquals("Mandan Municipal", (happened.source as PastSource.Thermometer).stationName)
         // The climate centers' days are still those of the nearest that they know.
         assertEquals("Bismarck Airport", (happened.daysSource as PastSource.Thermometer).stationName)
     }
 
     @Test
-    fun whenNoStationHasReadingsThreeAreAskedAndTheModelServes() = runBlocking {
+    fun whenNoStationHasReadingsThreeAreAskedAndTheModelServes() = services.run {
         val toronto = ChartPlace(43.6535, -79.3839, "CA", 91.0, regina.zone)
-        val happened = charts.happened(toronto, ForecastModel.GEM).value()
+        val happened = charts.happened(toronto, ForecastModel.GEM, services.now).value()
         assertEquals(PastSource.ModelAnalysis(ForecastModel.GEM), happened.source)
         for (airport in listOf("CXTO", "CYTZ", "CYYZ")) assertEquals(airport, 3, services.askedFor("ids=$airport"))
         assertEquals(3, services.askedFor("climate-hourly"))
+        // Of each airport first the two youngest days, then those that the climate stations do not have either
+        for (airport in listOf("CXTO", "CYTZ", "CYYZ")) assertEquals(airport, 2, services.askedFor("icao_stn_id-value=$airport"))
     }
 
     /** As tried live: status 204 and an empty body. */
     @Test
-    fun anAirportTheServiceDoesNotKnowIsPassedOver() = runBlocking {
+    fun anAirportTheServiceDoesNotKnowIsPassedOver() = services.run {
         services.airports.remove("EDDB")
-        val happened = charts.happened(berlin, ForecastModel.GEM).value()
+        val happened = charts.happened(berlin, ForecastModel.GEM, services.now).value()
         assertEquals(PastSource.ModelAnalysis(ForecastModel.GEM), happened.source)
         assertTrue(services.askedFor("ids=EDDB") > 0)
     }
 
     /** As tried live: status 200 and `{"error":"no data available"}`. */
     @Test
-    fun aStationTheClimateCentersDoNotKnowIsPassedOver() = runBlocking {
+    fun aStationTheClimateCentersDoNotKnowIsPassedOver() = services.run {
         val denver = ChartPlace(39.7392, -104.9847, "US", 1609.0, bismarck.zone)
         services.airports["KBKF"] = "KBIS"
-        val happened = charts.happened(denver, ForecastModel.GEM).value()
+        val happened = charts.happened(denver, ForecastModel.GEM, services.now).value()
         assertEquals(3, services.askedFor("rcc-acis"))
         assertEquals(PastSource.ModelAnalysis(ForecastModel.GEM), happened.daysSource)
-        assertEquals(ChartPart.NotAvailable, charts.records(denver, listOf(date("2026-12-26"))))
+        assertEquals(ChartPart.NotAvailable, charts.records(denver, listOf(date("2026-12-26"))).end())
     }
 
     @Test
-    fun aCutAnswerIsAskedForDayByDay() = runBlocking {
+    fun aCutAnswerIsAskedForDayByDay() = services.run {
+        val uncut = FakeServices().let { it.run { it.repository(app).pastHours(berlin).value() } }
+        app.cacheDir.deleteRecursively()
         services.reportsEach = 5
-        val happened = charts.happened(regina, ForecastModel.GEM).value()
-        assertEquals(185, happened.hours.size)
-        // Two pieces of three days come back full and are asked for again, day by day; the last piece of two is not.
-        assertEquals(9, services.askedFor("ids=CYQR"))
+        val happened = charts.happened(berlin, ForecastModel.GEM, services.now).value()
+        assertEquals(uncut.hours, happened.hours)
+        // Three pieces come back full, and each of their eight days is asked for by itself.
+        assertEquals(11, services.askedFor("ids=EDDB"))
     }
 
     @Test
-    fun aServiceThatDoesNotKeepToTheTimeAskedGivesNothing() = runBlocking {
+    fun anAnswerThatIsNotOfTheTimeAskedCountsForNothing() = services.run {
         services.ignoresTheEnd = true
-        assertEquals(ChartPart.Failed, charts.happened(berlin, ForecastModel.GEM))
+        val part = charts.pastHours(berlin).end() as ChartPart.Loaded
+        // Only the newest days were asked for without an end
+        assertTrue(part.isIncomplete)
+        assertEquals(setOf(date("2026-12-26"), date("2026-12-27")), part.value.hours.map { it.time.atZone(berlin.zone).toLocalDate() }.toSet())
         services.ignoresTheEnd = false
-        assertEquals(7, charts.happened(berlin, ForecastModel.GEM).value().days.size)
+        assertEquals(7, charts.happened(berlin, ForecastModel.GEM, services.now).value().days.size)
     }
 
     @Test
-    fun anAirportsScoreIsForAWeekAtOnceAndItsDaysStay() = runBlocking {
+    fun anAirportsScoreIsForAWeekAtOnceAndItsDaysStay() = services.run {
         val scores = charts.scores(berlin).value()
         assertEquals("Berlin/Brandenburg International", scores.station.stationName)
         assertTrue(scores.week != null)
         assertNull(scores.month)
         services.now += Duration.ofDays(20)
         services.airports.clear()
-        charts.happened(berlin, ForecastModel.GEM).value()
+        charts.happened(berlin, ForecastModel.GEM, services.now).value()
         val kept = ChartStore(app).files().first { it.name.endsWith("airport-EDDB") }.readText()
         assertTrue("P\t2026-12-20" in kept)
     }
 
     /** Errors of the week: GEM 2.02, ECMWF 2.21, GFS 2.29, CMA-GFS 3.59; within 0.3 of the best one they count as equal. */
     @Test
-    fun aScoreLeavesTheClosestForecastsForTheMainPage() = runBlocking {
+    fun aScoreLeavesTheClosestForecastsForTheMainPage() = services.run {
         val today = LocalDate.of(2026, 12, 27)
         val store = ChartStore(app)
         fun closest(date: LocalDate) = ClosestForecast.ofThisWeek(store, regina.latitude, regina.longitude, date)
@@ -173,42 +180,41 @@ class ChartsRepositoryTest {
         assertEquals("Another place", emptyList<ForecastModel>(), ClosestForecast.ofThisWeek(store, berlin.latitude, berlin.longitude, today))
     }
 
-    /** What the first drawing shows: also old values, and not one request. */
+    /** What the first drawing shows: also old values, without waiting for a request. */
     @Test
-    fun whatIsStoredComesWithoutARequest() = runBlocking {
-        assertNull(charts.stored { model(regina, ForecastModel.GEM) })
-        assertEquals(0, services.asked.size)
+    fun whatIsStoredComesAtOnce() = services.run {
         charts.model(regina, ForecastModel.GEM).value()
-        val asked = services.asked.size
         services.now += Duration.ofHours(30)
-        val stored = charts.stored { model(regina, ForecastModel.GEM) }!!
+        services.takes = { 5000 }
+        val before = services.now
+        val stored = charts.model(regina, ForecastModel.GEM).first() as ChartPart.Stored
         assertTrue(stored.isOnItsWay && stored.asOf == recordedAt && stored.value.hours.isNotEmpty())
-        assertEquals(asked, services.asked.size)
+        assertEquals("Not after the answer, but at once", before, services.now)
     }
 
     @Test
-    fun aPastDayIsAskedForOnceAndAYoungOneOnceAnHour() = runBlocking {
-        charts.happened(regina, ForecastModel.GEM).value()
-        charts.happened(regina, ForecastModel.GEM).value()
+    fun aPastDayIsAskedForOnceAndAYoungOneOnceAnHour() = services.run {
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
         assertEquals(1, services.askedFor("climate-hourly"))
         services.now += Duration.ofHours(1)
-        charts.happened(regina, ForecastModel.GEM).value()
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
         // The days that are not two days over: the station's readings come late.
         // Hours and days.
         assertEquals(2, services.askedFor("datetime=2026-12-25/2026-12-27"))
         assertEquals(2, services.askedFor("climate-hourly"))
         services.now += Duration.ofDays(3)
-        charts.happened(regina, ForecastModel.GEM).value()
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
         services.now += Duration.ofHours(1)
         val before = services.askedFor("datetime=2026-12-25")
-        charts.happened(regina, ForecastModel.GEM).value()
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
         assertEquals(before, services.askedFor("datetime=2026-12-25"))
         assertEquals(2, services.askedFor("datetime=2026-12-28/2026-12-30"))
     }
 
     /** The reference: 7 and 30 days before 2026-12-27 at thermometer 4016566, computed from the recordings. */
     @Test
-    fun theScoreOfReginaIsThatOfTheRecordings() = runBlocking {
+    fun theScoreOfReginaIsThatOfTheRecordings() = services.run {
         val scores = charts.scores(regina).value()
         fun check(score: Score, hours: Int, possible: Int, vararg expected: Pair<ForecastModel, Pair<Double, Double>>) {
             assertEquals(hours, score.hours)
@@ -233,15 +239,15 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun anEnsembleHasNoForecastOfTheDayBefore() = runBlocking {
-        assertEquals(ChartPart.NotAvailable, charts.forecastBefore(regina, ForecastModel.GEFS))
+    fun anEnsembleHasNoForecastOfTheDayBefore() = services.run {
+        assertEquals(ChartPart.NotAvailable, charts.forecastBefore(regina, ForecastModel.GEFS).end())
         assertEquals(emptyList<String>(), services.asked.toList())
         assertEquals(ForecastModel.GFS, charts.model(regina, ForecastModel.GEFS).value().model)
         assertEquals(0, services.askedFor("ensemble"))
     }
 
     @Test
-    fun theModelGivesSevenDaysBackAndSixteenFromToday() = runBlocking {
+    fun theModelGivesSevenDaysBackAndSixteenFromToday() = services.run {
         val series = charts.model(regina, ForecastModel.GEM).value()
         assertEquals(date("2026-12-20"), series.days.first().date)
         assertEquals(date("2027-01-11"), series.days.last().date)
@@ -252,35 +258,35 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun aPartThatFailsLeavesTheOthersStanding() = runBlocking {
+    fun aPartThatFailsLeavesTheOthersStanding() = services.run {
         services.broken["climate-"] = 500
         services.broken["previous-runs"] = 0
         // The airport answers without the climate station: FailingServicesTest
-        assertTrue((charts.happened(regina, ForecastModel.GEM) as ChartPart.Loaded).isIncomplete)
-        assertEquals(ChartPart.Failed, charts.forecastBefore(regina, ForecastModel.GEM))
+        assertTrue((charts.happened(regina, ForecastModel.GEM, services.now) as ChartPart.Loaded).isIncomplete)
+        assertEquals(ChartPart.Failed, charts.forecastBefore(regina, ForecastModel.GEM).end())
         assertEquals(23, charts.model(regina, ForecastModel.GEM).value().days.size)
         services.broken.clear()
-        assertEquals(185, charts.happened(regina, ForecastModel.GEM).value().hours.size)
+        assertEquals(185, charts.happened(regina, ForecastModel.GEM, services.now).value().hours.size)
     }
 
-    /** The value, its age, and not one request more than the one that failed. */
+    /** The value, its age, and no request but the one that failed, twice. */
     @Test
-    fun withoutANetworkAPartIsWhatWasStored() = runBlocking {
+    fun withoutANetworkAPartIsWhatWasStored() = services.run {
         val fresh = charts.model(regina, ForecastModel.GEM).value()
         val received = services.now
         services.now += Duration.ofHours(2)
         services.broken["http"] = 0
-        assertEquals(ChartPart.Stored(fresh, received), charts.model(regina, ForecastModel.GEM))
-        assertEquals(2, services.askedFor("forecast_days=16"))
-        assertEquals("Nothing was stored of it", ChartPart.Failed, charts.happened(regina, ForecastModel.GEM))
+        assertEquals(ChartPart.Stored(fresh, received), charts.model(regina, ForecastModel.GEM).end())
+        assertEquals("One more try", 3, services.askedFor("forecast_days=16"))
+        assertEquals("Nothing was stored of it", ChartPart.Failed, charts.happened(regina, ForecastModel.GEM, services.now))
         // The normal range is not kept by days: it is asked for once and has failed
-        assertEquals(ChartPart.Failed, charts.normalRange(regina))
+        assertEquals(ChartPart.Failed, charts.normalRange(regina).end())
         services.broken.clear()
-        assertTrue(charts.model(regina, ForecastModel.GEM) is ChartPart.Loaded)
+        assertTrue(charts.model(regina, ForecastModel.GEM).end() is ChartPart.Loaded)
     }
 
     @Test
-    fun recordsAreThoseOfTheAreaElseOfTheThirtyYears() = runBlocking {
+    fun recordsAreThoseOfTheAreaElseOfTheThirtyYears() = services.run {
         val day = date("2026-12-27")
         val official = charts.records(rosetown, listOf(day)).value()
         assertEquals(RecordSource.Area("Rosetown Area", "Rosetown"), official.source)
@@ -288,7 +294,7 @@ class ChartsRepositoryTest {
         charts.records(rosetown, listOf(day)).value()
         assertEquals(1, services.askedFor("ltce"))
 
-        assertEquals(ChartPart.NotAvailable, charts.records(berlin, listOf(day)))
+        assertEquals(ChartPart.NotAvailable, charts.records(berlin, listOf(day)).end())
         charts.normalRange(berlin).value()
         val own = charts.records(berlin, listOf(day)).value()
         assertEquals(RecordSource.ThirtyYears(isMoved = false), own.source)
@@ -298,7 +304,7 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun aUsStationHasItsOwnRecords() = runBlocking {
+    fun aUsStationHasItsOwnRecords() = services.run {
         val day = date("2026-12-26")
         val records = charts.records(bismarck, listOf(day)).value()
         assertEquals("Bismarck Airport", (records.source as RecordSource.Station).name)
@@ -313,22 +319,22 @@ class ChartsRepositoryTest {
     }
 
     @Test
-    fun theCacheScreenCountsTheFilesAndARemovedPlaceLosesThem() = runBlocking {
+    fun theCacheScreenCountsTheFilesAndARemovedPlaceLosesThem() = services.run {
         initializeWorkManagerWithoutWidgetSync(app)
         val preferences = LocationPreferences(app)
         preferences.saveTabCount(2)
         preferences.saveTabLocation(0, LocationItem(name = "Regina", latitude = regina.latitude, longitude = regina.longitude))
         preferences.saveTabLocation(1, LocationItem(name = "Berlin", latitude = berlin.latitude, longitude = berlin.longitude))
-        charts.happened(regina, ForecastModel.GEM).value()
-        charts.happened(berlin, ForecastModel.GEM).value()
+        charts.happened(regina, ForecastModel.GEM, services.now).value()
+        charts.happened(berlin, ForecastModel.GEM, services.now).value()
         fun listed() = CacheInspector.inspectAll(app).filter { it.key.startsWith("charts/") }
-        // Regina's airport and climate station, Berlin's airport.
-        assertEquals(3, listed().size)
+        // Regina's real-time readings, the hours and the days of its climate station, its airport for midnight, and Berlin's airport.
+        assertEquals(5, listed().size)
         assertTrue(listed().all { it.sizeBytes > 0 && CacheInspector.readFullContent(app, it).length.toLong() == it.sizeBytes })
         assertNull(CacheInspector.inspectAll(app).firstOrNull { it.key == "charts" })
 
         preferences.saveTabLocation(1, LocationItem(name = "Ottawa", latitude = 45.42, longitude = -75.7))
         afterTabsChanged(app)
-        assertEquals(2, listed().size)
+        assertEquals(4, listed().size)
     }
 }

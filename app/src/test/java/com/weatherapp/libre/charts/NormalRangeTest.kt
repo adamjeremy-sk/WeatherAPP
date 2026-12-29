@@ -10,7 +10,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -56,7 +55,7 @@ class NormalRangeTest {
      * the day itself from the archive, then the station's difference of the month, on a line from mid-month to mid-month.
      */
     @Test
-    fun reginasRangeIsTheThirtyYearsMovedToItsAirport() = runBlocking {
+    fun reginasRangeIsTheThirtyYearsMovedToItsAirport() = services.run {
         val range = charts.normalRange(regina).value()
         assertEquals(366, range.days.size)
         assertEquals("Regina International", (range.basis as RangeBasis.Adjusted).stationName)
@@ -82,7 +81,7 @@ class NormalRangeTest {
      * years, moved as the app moves its range. The station of today is another instrument than that of then, so a rest stays.
      */
     @Test
-    fun theStationsDifferenceBringsTheArchiveNearReginasOfficialAverages() = runBlocking {
+    fun theStationsDifferenceBringsTheArchiveNearReginasOfficialAverages() = services.run {
         val moved = charts.normalRange(regina).value()
         val archive = JsonParser.parseString(fixture("seamless_regina.json.gz")).asJsonObject
         val plain = NormalRanges.range(NormalRanges.piece(archive, NormalRanges.FIRST_YEAR..NormalRanges.LAST_YEAR)!!)
@@ -110,18 +109,18 @@ class NormalRangeTest {
     }
 
     @Test
-    fun onlyAMovedRangeHasExtremesThatNoThermometerRead() = runBlocking {
+    fun onlyAMovedRangeHasExtremesThatNoThermometerRead() = services.run {
         assertTrue(charts.normalRange(regina).value().areExtremesMoved)
         assertTrue(!charts.normalRange(berlin).value().areExtremesMoved)
         assertTrue(!charts.normalRange(bismarck).value().areExtremesMoved)
         // Without a record area the extremes of the range serve, with the same mark.
-        val unbooked = charts.records(regina, listOf(java.time.LocalDate.parse("2026-12-27")))
+        val unbooked = charts.records(regina, listOf(java.time.LocalDate.parse("2026-12-27"))).end()
         val source = unbooked.value().source
         assertTrue("$source", source == RecordSource.ThirtyYears(isMoved = true))
     }
 
     @Test
-    fun berlinsRangeIsAnEstimateWithItsPrecipitation() = runBlocking {
+    fun berlinsRangeIsAnEstimateWithItsPrecipitation() = services.run {
         val range = charts.normalRange(berlin).value()
         assertEquals(RangeBasis.Estimate, range.basis)
         assertEquals(1.619333, range.days.getValue(MonthDay.of(12, 27)).meanPrecipitationMm!!, 1e-6)
@@ -129,7 +128,7 @@ class NormalRangeTest {
     }
 
     @Test
-    fun aCanadianPlaceWithoutAStationsHistoryIsNotAdjusted() = runBlocking {
+    fun aCanadianPlaceWithoutAStationsHistoryIsNotAdjusted() = services.run {
         // The stations around Toronto answer with no days.
         val toronto = ChartPlace(43.6535, -79.3839, "CA", 91.0, regina.zone)
         assertEquals(RangeBasis.NotAdjusted, charts.normalRange(toronto).value().basis)
@@ -137,9 +136,9 @@ class NormalRangeTest {
     }
 
     @Test
-    fun aFailedStationHistoryDoesNotAskTheArchiveAgain() = runBlocking {
+    fun aFailedStationHistoryDoesNotAskTheArchiveAgain() = services.run {
         services.broken["skipGeometry"] = 500
-        assertEquals(ChartPart.Failed, charts.normalRange(regina))
+        assertEquals(ChartPart.Failed, charts.normalRange(regina).end())
         services.broken.clear()
         assertTrue(charts.normalRange(regina).value().basis is RangeBasis.Adjusted)
         assertEquals(3, services.askedFor("archive-api"))
@@ -147,7 +146,7 @@ class NormalRangeTest {
 
     /** Expected values computed from the recording: Fahrenheit of the official normals and of the extremes of 1996 to 2025. */
     @Test
-    fun aUsStationsRangeIsItsOfficialNormalsAndNoArchiveIsAsked() = runBlocking {
+    fun aUsStationsRangeIsItsOfficialNormalsAndNoArchiveIsAsked() = services.run {
         val range = charts.normalRange(bismarck).value()
         assertEquals("Bismarck Airport", (range.basis as RangeBasis.Official).stationName)
         assertEquals(366, range.days.size)
@@ -159,7 +158,7 @@ class NormalRangeTest {
     }
 
     @Test
-    fun aUsPlaceWhoseStationsTheClimateCentersDoNotKnowGetsTheArchive() = runBlocking {
+    fun aUsPlaceWhoseStationsTheClimateCentersDoNotKnowGetsTheArchive() = services.run {
         val denver = ChartPlace(39.7392, -104.9847, "US", 1609.0, bismarck.zone)
         assertEquals(RangeBasis.NotAdjusted, charts.normalRange(denver).value().basis)
         assertEquals(3, services.askedFor("rcc-acis"))
@@ -167,13 +166,13 @@ class NormalRangeTest {
     }
 
     @Test
-    fun brokenOffItGoesOnWhereItStopped() = runBlocking {
+    fun brokenOffItGoesOnWhereItStopped() = services.run {
         val waiting = CompletableDeferred<Unit>()
-        val broken = ChartsRepository(app, services.client, { services.now }) {
+        val broken = ChartsRepository(app, services, { services.now }, services.time.dispatcher) {
             waiting.complete(Unit)
             awaitCancellation()
         }
-        val first = launch { broken.normalRange(regina) }
+        val first = launch { broken.normalRange(regina).end() }
         waiting.await()
         first.cancelAndJoin()
         assertEquals(1, services.askedFor("archive-api"))
@@ -187,13 +186,13 @@ class NormalRangeTest {
     }
 
     @Test
-    fun aRefusalEndsItForThatDayForEveryPlace() = runBlocking {
+    fun aRefusalEndsItForThatDayForEveryPlace() = services.run {
         services.broken["start_date=2006"] = 429
-        assertEquals(ChartPart.NotAvailable, charts.normalRange(regina))
+        assertEquals(ChartPart.NotAvailable, charts.normalRange(regina).end())
         services.broken.clear()
         services.now += Duration.ofMinutes(10)
-        assertEquals(ChartPart.NotAvailable, charts.normalRange(regina))
-        assertEquals(ChartPart.NotAvailable, charts.normalRange(berlin))
+        assertEquals(ChartPart.NotAvailable, charts.normalRange(regina).end())
+        assertEquals(ChartPart.NotAvailable, charts.normalRange(berlin).end())
         assertEquals(2, services.askedFor("archive-api"))
         services.now += Duration.ofDays(1)
         charts.normalRange(regina).value()
@@ -201,21 +200,21 @@ class NormalRangeTest {
     }
 
     @Test
-    fun aPieceThatFailsGivesNoRangeFromTheOthers() = runBlocking {
+    fun aPieceThatFailsGivesNoRangeFromTheOthers() = services.run {
         services.broken["start_date=2016"] = 500
-        assertEquals(ChartPart.Failed, charts.normalRange(regina))
-        assertEquals(ChartPart.NotAvailable, charts.records(berlin, listOf(java.time.LocalDate.parse("2026-12-27"))))
+        assertEquals(ChartPart.Failed, charts.normalRange(regina).end())
+        assertEquals(ChartPart.NotAvailable, charts.records(berlin, listOf(java.time.LocalDate.parse("2026-12-27"))).end())
         services.broken.clear()
         charts.normalRange(regina).value()
         assertEquals(4, services.askedFor("archive-api"))
     }
 
     @Test
-    fun itWaitsForAForecastRequestToEnd() = runBlocking {
+    fun itWaitsForAForecastRequestToEnd() = services.run {
         val forecast = CompletableDeferred<Unit>()
         val request = launch { OpenMeteoTraffic.counted { forecast.await() } }
         delay(50)
-        val range = async { charts.normalRange(regina) }
+        val range = async { charts.normalRange(regina).end() }
         delay(300)
         assertTrue(services.asked.toString(), services.asked.isEmpty())
         forecast.complete(Unit)

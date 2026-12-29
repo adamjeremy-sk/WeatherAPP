@@ -8,6 +8,8 @@ import kotlinx.coroutines.flow.update
 object OpenMeteoTraffic {
     private val underWay = MutableStateFlow(0)
 
+    val isUnderWay: Boolean get() = underWay.value > 0
+
     suspend fun <T> counted(request: suspend () -> T): T {
         underWay.update { it + 1 }
         try {

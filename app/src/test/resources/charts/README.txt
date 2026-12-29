@@ -23,3 +23,12 @@ acis_kbis.json.gz
     POST https://data.rcc-acis.org/StnData {"sid":"KBIS","sdate":"1996-01-01","edate":"2026-12-26","elems":[maxt, mint, pcpn, snow, {"name":"maxt","normal":"1"}, {"name":"mint","normal":"1"}]}
 acis_kbis_records.json.gz
     POST the same with sdate and edate "por", the maximum and minimum of each day of the year with its date (groupby year)
+
+Recorded on 2026-12-27 at 22:01 UTC (CYQR) and on 2026-12-29 at 03:30 UTC, whole and not cut:
+
+swob_CYQR.json  (Regina: messages at full hours and between them, four corrections)
+swob_CYHZ.json  (Halifax: automatic, manual and corrected messages of the same hours; only the automatic ones have precipitation)
+swob_CYTZ.json  (Toronto Island: automatic messages alone)
+swob_CXTO.json  (Toronto: the service has nothing of this airport)
+    https://api.weather.gc.ca/collections/swob-realtime/items?f=json&limit=1500&skipGeometry=true&properties=obs_date_tm,air_temp,avg_wnd_spd_10m_pst2mts,avg_wnd_dir_10m_pst2mts,max_wnd_gst_spd_10m_pst10mts,pcpn_amt_pst1hr,url&datetime=<from>/<to>&icao_stn_id-value=<ICAO>
+    <from>/<to>: CYQR 2026-12-20T06:00:00Z/2026-12-27T22:01:00Z, CYHZ 2026-12-28T04:00:00Z/2026-12-29T03:30:00Z, CYTZ and CXTO 2026-12-28T05:00:00Z/2026-12-29T03:30:00Z

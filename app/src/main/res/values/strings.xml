@@ -928,7 +928,7 @@
     <!-- In the middle of the chart when there is nothing to draw. -->
     <string name="chart_no_rain">No rain or snow in these hours</string>
     <string name="chart_rain_not_known">Rain and snow of these hours are not known</string>
-    <!-- The key: what the lines and bars of the chart are, one or two words each, for all charts. They also stand after chart_loading, chart_failed and chart_stored. -->
+    <!-- The key: what the lines and bars of the chart are, one or two words each, for all charts. They also stand after chart_failed and chart_stored. -->
     <!-- The thick line, or the full bars: what a weather station really measured in the hours that are past. Never used for the values of a model. -->
     <string name="chart_key_happened">Actual</string>
     <!-- The thin dotted line: what the forecast had said one day earlier for the same hour, to hold against what was measured. "Historical" = an old forecast, not a forecast about history. -->
@@ -937,7 +937,7 @@
     <string name="chart_part_forecast">Forecast</string>
     <!-- Values of past hours that no station measured: they are by the forecast model %1$s, "GEM". -->
     <string name="chart_key_of_model">Past hours by the model (%1$s)</string>
-    <!-- Only after chart_loading, chart_failed and chart_stored, while it is not known whether a station or a model has these hours. -->
+    <!-- Only after chart_failed and chart_stored, while it is not known whether a station or a model has these hours. -->
     <string name="chart_part_past">Past hours</string>
     <string name="chart_key_gusts">Gusts</string>
     <string name="chart_tap_hint">Tap the chart for any hour.</string>
@@ -986,7 +986,14 @@
     <string name="station_word_executive" translatable="false">Executive</string>
     <string name="source_name_eccc">Environment and Climate Change Canada</string>
     <!-- %1$s is one or more of chart_key_happened, chart_part_past, chart_key_before and chart_part_forecast. -->
-    <string name="chart_loading">Loading: %1$s</string>
+    <!-- The thin bar that fills while the values of a chart are on their way. The next text is the name of it for a screen reader; then the count of the requests that are done, beside the bar; then what a screen reader says at the end. -->
+    <string name="chart_progress">Loading</string>
+    <string name="chart_progress_count">%1$d of %2$d</string>
+    <string name="chart_progress_done">Loading finished</string>
+    <!-- Beside the bar while only the 30-year averages are missing, which take about two minutes: how long that is still going to be, in minutes and seconds, short. -->
+    <string name="chart_averages_minutes">30-year average: %1$d min %2$d s left</string>
+    <string name="chart_averages_seconds">30-year average: %1$d s left</string>
+    <string name="chart_averages_almost">30-year average: almost there</string>
     <string name="chart_failed">Could not be loaded: %1$s</string>
     <!-- One of several weather services did not answer, so a part of the values is missing. %1$s as in the texts above. -->
     <string name="chart_incomplete">Incomplete: %1$s</string>
@@ -1015,22 +1022,22 @@
     <string name="chart_key_of_model_days">Past days by the model (%1$s)</string>
     <!-- The small lines over and under each day: the highest and lowest temperature this day of the year had in those years. -->
     <string name="chart_key_extremes">Warmest and coldest, 1996 to 2025</string>
-    <!-- Names of what is loaded, also after chart_loading, chart_failed and chart_stored. The first is also the name of a grey band in the chart. -->
-    <string name="chart_part_normal">Normal values</string>
+    <!-- Names of what is loaded, also after chart_failed and chart_stored. The first is also the name of a grey band in the chart. -->
+    <string name="chart_part_normal">30-year average</string>
     <string name="chart_part_records">Records</string>
     <string name="chart_part_past_days">Past days</string>
     <string name="chart_part_scores">How far off the forecasts were</string>
     <!-- One day in words. %1$s is the highest, %2$s the lowest temperature of the day, each after a no-break space; it stands in the texts below and after "Actual:" or "Forecast:". -->
     <string name="chart_high_and_low">high %1$s, low %2$s</string>
-    <!-- %1$s is chart_high_and_low: "Normal: high -9.1°C, low -18.9°C". -->
-    <string name="chart_normal">Normal: %1$s</string>
-    <string name="chart_normal_estimate">Normal (estimate): %1$s</string>
-    <!-- The normal values are of a computed archive that could not be matched to a weather station near the place. -->
-    <string name="chart_normal_not_adjusted">Normal (not adjusted to a station): %1$s</string>
+    <!-- %1$s is chart_high_and_low: "30-year average: high -9.1°C, low -18.9°C". -->
+    <string name="chart_normal">30-year average: %1$s</string>
+    <string name="chart_normal_estimate">30-year average (estimate): %1$s</string>
+    <!-- The 30-year averages are of a computed archive that could not be matched to a weather station near the place. -->
+    <string name="chart_normal_not_adjusted">30-year average (not adjusted to a station): %1$s</string>
     <!-- %1$s is a number of degrees, "2.3°". -->
-    <string name="chart_warmer_than_normal">%1$s warmer than normal</string>
-    <string name="chart_colder_than_normal">%1$s colder than normal</string>
-    <string name="chart_as_normal">as normal</string>
+    <string name="chart_warmer_than_normal">%1$s warmer than average</string>
+    <string name="chart_colder_than_normal">%1$s colder than average</string>
+    <string name="chart_as_normal">about average</string>
     <!-- %1$s is a temperature, %2$s the year in which it was. The first two are official records of this day of the year, the other two the extremes of 30 years. -->
     <string name="chart_record_high">Record high %1$s (%2$s)</string>
     <string name="chart_record_low">Record low %1$s (%2$s)</string>
@@ -1050,16 +1057,16 @@
     <!-- %1$s is a forecast model. -->
     <string name="chart_no_station_days">No weather station near: past days are by the model %1$s.</string>
     <string name="chart_days_not_measured">What the station doesn\'t report is by the model %1$s: the paler bars of past days.</string>
-    <!-- Under the heading chart_part_normal, which is not said again: what the normal values are. %1$s is a weather station. -->
+    <!-- Under the heading chart_part_normal, which is not said again: what the averages are made of. %1$s is a weather station. -->
     <string name="chart_basis_adjusted">1996 to 2025, adjusted to the station %1$s.</string>
-    <string name="chart_basis_official">The official ones of %1$s.</string>
+    <string name="chart_basis_official">The official one of %1$s.</string>
     <string name="chart_basis_not_adjusted">1996 to 2025, not adjusted to a station.</string>
     <string name="chart_basis_estimate">An estimate from 1996 to 2025.</string>
     <!-- %1$s is a weather station or an area with official records. -->
     <string name="chart_records_of">Records: %1$s.</string>
-    <!-- While the normal values are on their way: they are asked for slowly, so as not to burden a free service, and only once for a place. -->
-    <string name="chart_range_loading">The normal values are on their way. The first time this takes a few minutes; then they stay on this phone.</string>
-    <string name="chart_range_tomorrow">The normal values can\'t be loaded today. The app tries again tomorrow.</string>
+    <!-- While the 30-year averages are on their way: they are asked for slowly, so as not to burden a free service, and only once for a place. -->
+    <string name="chart_range_loading">The 30-year average is on its way. The first time this takes a few minutes; then it stays on this phone.</string>
+    <string name="chart_range_tomorrow">The 30-year average can\'t be loaded today. The app tries again tomorrow.</string>
     <!-- The month. The arrows beside its name. -->
     <string name="cd_month_before">Month before</string>
     <string name="cd_month_after">Month after</string>
@@ -1072,16 +1079,16 @@
     <string name="chart_month_days">From %1$d of %2$d days.</string>
     <string name="chart_month_no_days">No finished day of this month has values yet.</string>
     <string name="chart_month_not_kept">Without the daily records of a weather station, past days go back only three months.</string>
-    <!-- Why no day is called warmer or colder than normal. -->
-    <string name="chart_month_not_compared">The normal values here don\'t match a station, so the days are not compared with them.</string>
+    <!-- Why no day is called warmer or colder than average. -->
+    <string name="chart_month_not_compared">The 30-year average here doesn\'t match a station, so the days are not compared with it.</string>
     <!-- %1$s is a forecast model. There may be a weather station near, but none with a high and low for each day. -->
     <string name="chart_month_of_model">No station near here has daily records: the days are by the model %1$s.</string>
-    <!-- Why the month as a whole is not called warmer or colder than normal. -->
-    <string name="chart_month_too_few">Too few days are known to compare the month with normal.</string>
+    <!-- Why the month as a whole is not called warmer or colder than average. -->
+    <string name="chart_month_too_few">Too few days are known to compare the month with the 30-year average.</string>
     <!-- The two ends of a strip of colours from blue to orange. -->
-    <string name="chart_colder_side">Blue: colder than normal</string>
+    <string name="chart_colder_side">Blue: colder than average</string>
     <string name="chart_warmer_side">Orange: warmer</string>
-    <string name="chart_month_key_colours">High and low of each day, coloured by how far they were from normal.</string>
+    <string name="chart_month_key_colours">High and low of each day, coloured by how far they were from the 30-year average.</string>
     <string name="chart_month_key_frames">Full frame: today. Dashed: forecast.</string>
     <!-- How far off each forecast model was. "Off" is the mean distance between the temperature forecast one day before and the measured one. -->
     <string name="chart_scores_question">How far off was the next day\'s temperature here, on average?</string>
@@ -1143,7 +1150,7 @@
     <string name="chart_scores_shorter">The shorter the bar, the closer the forecast was.</string>
     <!-- In the key of the days, one word for chart_key_extremes: the highest and lowest temperature this day of the year had in 30 years. -->
     <string name="chart_key_extremes_short">Extremes</string>
-    <!-- At the two ends of a strip of colours, very short: colder and warmer than normal. -->
+    <!-- At the two ends of a strip of colours, very short: colder and warmer than average. -->
     <string name="chart_scale_colder">colder</string>
     <string name="chart_scale_warmer">warmer</string>
 </resources>

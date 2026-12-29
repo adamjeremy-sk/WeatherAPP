@@ -126,7 +126,9 @@ class ChartsReadingsTest {
 
     @Test
     fun whatTheStationDidNotMeasureStaysUnknown() {
-        val days = EcccCharts.readings(json(fixture("eccc_hourly_regina.json")), json(fixture("eccc_daily_regina.json")))
+        val hours = EcccCharts.hours(json(fixture("eccc_hourly_regina.json")))
+        val book = EcccCharts.days(json(fixture("eccc_daily_regina.json")))
+        val days = (hours.keys + book.keys).associateWith { DayReadings(hours[it]?.hours.orEmpty(), book[it]) }
         val day = days.getValue(LocalDate.parse("2026-12-20"))
         assertEquals(24, day.hours.size)
         assertEquals(Instant.parse("2026-12-20T06:00:00Z"), day.hours.first().time)

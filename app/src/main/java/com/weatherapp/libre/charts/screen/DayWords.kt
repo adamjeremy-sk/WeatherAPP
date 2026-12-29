@@ -1,4 +1,4 @@
-// What one day was or is to be, held against the normal values and the records, in words.
+// What one day was or is to be, held against the 30-year averages and the records, in words.
 package com.weatherapp.libre.charts.screen
 
 import android.content.Context
@@ -75,7 +75,7 @@ class DayWords(private val context: Context, private val units: UnitSystem, priv
         else -> R.string.chart_normal
     }
 
-    /** "2.3° warmer than normal", or "As normal" where the shown number would be 0. */
+    /** "2.3° warmer than average", or "About average" where the shown number would be 0. */
     fun fromNormal(celsius: Double): String {
         val shown = round(inUnits(celsius) * 10) / 10
         if (shown == 0.0) return text(R.string.chart_as_normal)
@@ -101,11 +101,11 @@ class DayWords(private val context: Context, private val units: UnitSystem, priv
         null -> null
     }
 
-    /** What the normal values are made of and can be held against, whose the records are, and [more]; also while they are on their way. */
+    /** What the 30-year averages are made of and can be held against, whose the records are, and [more]; also while they are on their way. */
     fun normals(part: ChartPart<NormalRange>?, vararg more: String?): AboutSection? = sectionOf(
         context, R.string.chart_part_normal,
         when (part) {
-            null -> text(R.string.chart_range_loading)
+            null, is ChartPart.Coming -> text(R.string.chart_range_loading)
             ChartPart.NotAvailable -> text(R.string.chart_range_tomorrow)
             else -> null
         },
