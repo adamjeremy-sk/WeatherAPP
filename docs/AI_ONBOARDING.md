@@ -2,7 +2,7 @@
 **Audience**: Any new Orchestrator (AI assistant) or Coding Agent instance.
 **Purpose**: To establish the roles, the gate protocol, the hand-off procedure, the architectural rails, and the known traps of WeatherAPP Libre.
 **Read order for a new Orchestrator**: AI_ONBOARDING.md → ARCHITECTURE.md → HANDOFF.md → ACTION_PLAN.md → (AGENTS.md, MASTER_EXAMPLE.md as reference).
-**Status**: Process aligned with vermilion-editor on 2026-11-12 (analysis: DRIFT_ANALYSIS_2026-11-12.md). The remediation program in ACTION_PLAN.md is under way; findings behind it: CODE_AUDIT_2026-11-12.md and ASTRONOMY_AUDIT_2026-11-12.md. Where this file and an audit disagree about the code, the repo wins; flag it and fix the doc.
+**Status (2026-12-28)**: version 0.11.0 is on Google Play; milestones R0 to R7 are closed (`docs/archive/ACTION_PLAN_R0-R7.md`), and ACTION_PLAN.md holds what is open. The audits in `docs/audits/` describe the code of their day. Where a document and the repo disagree, the repo wins; flag it and fix the doc.
 
 ## 1. Roles & Protocol of Interaction (CRITICAL)
 *   **SETUP SINCE 2026-12-14 (Adam)**: no Gemini and no Android Studio Agent. The Orchestrator starts Claude subagents as Coders, audits their work, builds and tests it, commits and pushes. Older text in the archive and in `docs/milestones/R0*` describes the earlier setup.
@@ -48,11 +48,11 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
     - Every UNLOCK is explicit: a prompt that must edit a PROTECTED path carries `UNLOCK: <path> — <reason> — approved by Adam <date>` and says which command regenerates `config/protected.sha256` (AGENTS.md rule 23).
     - **Check the live source (2026-12-14).** The November audit read the code and the docs, and missed that tornado warnings sit in a folder the app never opened, because nobody had looked at the server. A gate that depends on an outside service starts with a read-only look at that service and its documentation.
 9.  **Engineering options are discussed with Adam (ported from vermilion, Adam 2026-11-08).** The Orchestrator explains each option in plain words (what it means, what it costs, what could go wrong), gives a recommendation, and then they decide together. Adam may say "you decide" for a particular item; that is his choice each time, never the default. Questions are put one topic at a time. ACTION_PLAN.md lists these as DECISION items.
-10. **Rails are checked by machine where possible (Adam, 2026-11-12).** The 2026-11-12 audit found that only one rail (edge-to-edge) had a build check, and that one had a hole. Hex colours, Float coordinates, bottom sheets, hardcoded strings, backup file names and the "frozen" astronomy all drifted. Prose does not enforce a rail. Each rail gets a cheap check (a Gradle task or a unit test that scans the repo) as ACTION_PLAN.md schedules them; pre-existing violations go into a baseline file that may only shrink (the ratchet), so a check can be switched on before the last violation is fixed. **Done in R0.2 (2026-11-12)** for two rails: protected-path hashes (`ProtectedPathsTest`, `config/protected.sha256`) and file size (`SizeRatchetTest`, `config/size-baseline.txt`); the other rails follow in ACTION_PLAN R4.
+10. **Rails are checked by machine where possible (Adam, 2026-11-12).** The 2026-11-12 audit found that only one rail (edge-to-edge) had a build check, and that one had a hole. Hex colours, Float coordinates, bottom sheets, hardcoded strings, backup file names and the "frozen" astronomy all drifted. Prose does not enforce a rail. Each rail gets a cheap check (a Gradle task or a unit test that scans the repo) as ACTION_PLAN.md schedules them; pre-existing violations go into a baseline file that may only shrink (the ratchet), so a check can be switched on before the last violation is fixed. **Done in R0.2 (2026-11-12)** for two rails: protected-path hashes (`ProtectedPathsTest`, `config/protected.sha256`) and file size (`SizeRatchetTest`, `config/size-baseline.txt`). The other rails followed in R1 to R7; ARCHITECTURE.md, "Assets & tests", lists every one.
 
 ## 3. Architectural Rails (Non-Negotiable)
 1.  **Main Activity is a Thin Orchestrator**: Root Activity owns only wiring and Intent parsing. All business logic lives in dedicated Manager classes.
-2.  **Strict Localization (Zero Hardcoded Strings)**: Every user-facing string lives in `strings.xml` AND `values-fr/strings.xml`. French typography enforced (space before `:`, `;`, `!`, `?`, `»`). No hardcoded English in Kotlin/XML.
+2.  **Strict Localization (Zero Hardcoded Strings)**: Every user-facing string lives in `strings.xml` AND in each of the six translations (`values-fr`, `-de`, `-es`, `-in`, `-pt`, `-ru`), with the typography of the language (French: space before `:`, `;`, `!`, `?`, `»`). `StringFilesTest` and `TextInCodeTest` enforce it. The information pages are English only.
 3.  **Portable Theme Engine**: The `:theme-engine` module exposes only a palette object of typed color tokens. No hardcoded hex in views/adapters. Contrast derives from background luminance, not theme identity.
 4.  **Window & Inset Discipline**: Every Activity and full-screen Dialog uses edge-to-edge with 4-side `WindowInsets` padding (dialogs via `SystemBarContrastHelper`; small floating dialogs are exempt). The `verifyEdgeToEdge` Gradle gate enforces this. **NO bottom sheets anywhere.**
 5.  **Performance Invariants**: Debounced inputs. Background sync via WorkManager (cache-first). Long computations on `Dispatchers.Default`. **No work on the main thread that can be deferred.**
@@ -64,8 +64,9 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
 
 ## 4. Project Summary & Component Map
 **WeatherAPP Libre**: Privacy-first, GPLv3 Android weather & astronomy app (Kotlin, XML/ViewBinding, minSdk 33, targetSdk 37, R8 enabled).
-*   **Forecasts**: Open-Meteo (OkHttp/Gson).
-*   **Alerts**: ECCC Datamart (CAP-CP scraper) & MeteoAlarm (MeteoGate API).
+*   **Forecasts**: Open-Meteo (OkHttp/Gson); 0.12.0 is to ask the sources directly (ACTION_PLAN R8).
+*   **Front page**: the globe with "Play the day" (`globe/`). **Charts**: measured beside forecast (`charts/`: Open-Meteo, Aviation Weather Center, ECCC, NOAA Regional Climate Centers).
+*   **Alerts**: ECCC Datamart (CAP-CP), MeteoAlarm (MeteoGate API) & the U.S. National Weather Service.
 *   **Astronomy**: On-device Meeus math in `lunar/` and `solar/`. **PROTECTED** (the Coder may not edit it without an UNLOCK line). **Accuracy [V]**, each claim held by a golden test (milestone R2, 2026-12-23): Moon position within 6″ of JPL Horizons (`JplHorizonsGoldenTest`), 100 moon phases within 1 minute (`MoonPhaseTableGoldenTest`), 109 rises and sets within 31 s (`UsnoRiseSetGoldenTest`), solar noon within 29 s (`SolarTransitGoldenTest`), eclipse contacts within 72 s of NASA (`LunarEclipseCalculatorTest`), evenings past midnight within 60 s (`EveningPastMidnightGoldenTest`). A new claim needs a new golden test.
 *   **State**: `LocationPreferences` (SharedPreferences) & `GlobalAlertCache`.
 
@@ -73,10 +74,10 @@ Every non-trivial task executes under this protocol. No exceptions. A gate id lo
 |---|---|
 | `*Manager` classes | Own ViewBinding & screen logic. |
 | `WeatherRepository` | Open-Meteo fetch/merge/cache. **Warning**: Fetching must be strictly decoupled from widget drawing to prevent infinite refresh loops. |
-| `AlertProviderRouter` | Routes country codes to `EcccProvider` or `MeteoAlarmProvider`. |
+| `AlertProviderRouter` | Routes country codes to `EcccProvider`, `MeteoAlarmProvider` or `NwsProvider`. |
 | `EcccProvider` | Scrapes Datamart CAP-CP. **Warning**: Requires strict adherence to the live folder structure, see the Datamart trap in section 5. Its memo key carries the location (R1.1). |
 | `AlertSyncWorker` | 15-min sync loop. **Warning**: Must use typed failures to prevent wiping the cache on network errors. |
-| `WidgetSyncWorker` | 60-min widget sync. **Warning**: Must not use `runBlocking` or touch the network during UI redraws. |
+| `WidgetSyncWorker`, `WidgetRedrawWorker` | 60-min widget sync, and an hourly redraw that needs no network. **Warning**: Must not use `runBlocking` or touch the network during UI redraws. |
 | `solar/`, `lunar/` | **PROTECTED.** Do not modify without an UNLOCK line. Accuracy: see Astronomy above. |
 
 ## 5. Known Traps & Common Agent Drifts

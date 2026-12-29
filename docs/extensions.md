@@ -1,5 +1,11 @@
 # WeatherAPP Libre Extension Schema (Draft v1)
 
+**Status (2026-12-28): an idea, not built.** The app reads no manifests, there is
+no catalogue, and "Copy palette template" does not exist. The class called
+ThemePalette below is `ColorPalette` in `theme-engine/`, which has more tokens
+since the globe and the charts. The example with Open-Meteo's contract may change
+with version 0.12.0.
+
 Extensions are declarative JSON manifests hosted in the community catalog
 at weatherapplibre.ca and installed from within the app. Two kinds exist
 in v1: `theme` and `forecast-provider`. Compiled-code plugins are not

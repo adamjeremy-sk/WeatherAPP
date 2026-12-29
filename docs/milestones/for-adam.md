@@ -1,6 +1,8 @@
 # For Adam: choices made while you were away, and checks for your phone
 Started 2026-12-15 (R1 review, decision 6: the Orchestrator decides the small design choices inside gates and lists each one here). Website wording waiting for you is in `website-pending.md`.
 
+**On 2026-12-28 0.11.0 went out after your two phone tests.** The tables of checks below stay as a list to look things up in; nothing in them holds anything up.
+
 ## Decisions left to the Orchestrator (Adam, 2026-12-22 20:23)
 Adam: "I will defer them to you. Mark them all down and let me know what you would've offered and what you chose." There is no stop at the R3 and R2 reviews or before R4. A choice that would take about 1,000 changed lines or more to undo is not made: it waits for Adam, and the work goes on elsewhere.
 
@@ -18,7 +20,7 @@ Adam: "I will defer them to you. Mark them all down and let me know what you wou
 | 10 | Warnings found while notifications were off: announce them once they are on? | (a) yes, once, with sound; (b) silently | (a): the user has never heard of them. The price: someone who switches notifications off and on may hear a known warning once more | 5 lines |
 | 11 | An old forecast without a network | (a) show it and say how old it is; (b) show "——" | (a): the card's header then reads "Forecast from Wed, Dec 23 • 4:38 AM" | 10 lines |
 | 12 | The solunar rating never fell below 70 of 100, so "Fair" and "Poor" never appeared (audit L4) | (a) leave it; (b) spread the scale: 80 at new and full moon, 35 at the quarters, plus the bonuses as before | (b), after your "fix everything you found". It is a scale for a tradition, not a measurement: say so if you want other numbers | 1 line and its test |
-| 13 | Alberta no longer changes its clocks. A phone whose Android has older time zone data shows every time of an Alberta place one hour early (N-60) | (a) leave it to Android's own updates; (b) where Open-Meteo's offset for the place disagrees with the phone, follow Open-Meteo | (a) for now: the phone's own world clock is wrong in the same way, and Android updates the data through Google Play. Check your phone first (list below); if it is wrong there, (b) is worth doing before the release | (b): about 10 lines and tests, second reader |
+| 13 | Alberta no longer changes its clocks. A phone whose Android has older time zone data shows every time of an Alberta place one hour early (N-60) | (a) leave it to Android's own updates; (b) where Open-Meteo's offset for the place disagrees with the phone, follow Open-Meteo | (a) for now: the phone's own world clock is wrong in the same way, and Android updates the data through Google Play. Check your phone first (list below); if it is wrong there, (b) is worth doing before the release | **Done since: (b) is in 0.11.0** (R6.3, 2026-12-24) |
 
 ## Design choices the Orchestrator made
 | Gate | Choice | Why |

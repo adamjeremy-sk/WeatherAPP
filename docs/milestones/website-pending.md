@@ -1,10 +1,50 @@
 # Website changes waiting for Adam
-Adam decided on 2026-12-15 that the root `*.html` pages (the live website) are not changed while he is away. Each gate that would change what a page says adds its wording here. At the next release Adam approves or edits it; then the Orchestrator applies it to the pages, together with the changelog for the new version.
+Wording of the public pages that waits for his yes. After it the Orchestrator applies it.
 
 Format: gate, page, then the proposed text (or the change in one line).
 
 ## Pending
-Nothing. All earlier items went live with 0.10.0 (2026-12-23).
+Found in the document sweep of 2026-12-28; each was checked against the code of 0.11.0. On the website at once after his yes, in the app with 0.11.1.
+
+**1. User manual, section 1** (there is no search bar and no empty tab)
+> Upon opening the app, tap the name of the place at the top of the screen, then **Search New City**. Type the name of any city, town, or region, and select it from the results.
+>
+> - **Assigning Locations:** Every tab starts with a city. Long-press a tab to choose another place for it.
+
+"Long-Press to Search" in the same list goes; in section 7:
+> - **Long-Press Location Tab:** Opens your recent places, where you can also search for a new one.
+
+**2. User manual, sections 4 and 7** (nothing is called "Moon Phase & Cycle", and it opens a text, not a calendar)
+> ### Moon Phase
+>
+> Tap **Moon Phase** in the current weather to see the illumination, the age and the distance of the Moon, its rising and setting times, and the dates and times of the next main phases.
+
+Under "Lunar Atmospheric Phenomena": "in the window that **Moon Phase** opens". Section 7:
+> - **Tap Moon Phase:** Shows the next main phases and the chance of a halo or a moonbow.
+
+**3. User manual, section 6:** "Under **Settings > Cache**" becomes "Under **Drawer > System > Data Cache**".
+
+**4. About, section 1, new second paragraph** (the globe and the charts are missing)
+> The main page opens with a globe that shows day and night around your place, and **Play the day** runs through the next 24 hours. Charts compare what a weather station measured with what had been forecast the day before.
+
+Section 5, at the end:
+> The app speaks English, French, German, Spanish, Brazilian Portuguese, Russian and Indonesian.
+
+Section 7, at the end:
+> The measurements in the charts come from the Aviation Weather Center and the Regional Climate Centers of NOAA and from Environment and Climate Change Canada.
+
+**5. Licenses, sections 6 and 7** (the app has no Inter font; Retrofit is missing; some icons are Google's)
+> - **Jetpack / AndroidX** (AppCompat, Activity, ConstraintLayout, WorkManager and others) — *The Android Open Source Project (Apache 2.0)*
+> - **Kotlin Coroutines** — *JetBrains (Apache 2.0)*
+> - **Retrofit** — *Square, Inc. (Apache 2.0)*
+> - **Overpass** — The typeface of the website. Licensed under the SIL Open Font License 1.1. The app uses the font of your phone.
+> - **Material Icons** — *Google (Apache 2.0)*
+
+"A custom 28-state vector icon set" becomes "A custom set of weather icons".
+
+**6. Question: is it still a "public beta"?** The website's front page, the roadmap, the support page and its form say so; the listing on Google Play does not.
+
+All earlier items went live with 0.10.0 (2026-12-23) and 0.11.0 (2026-12-28).
 
 - **Since 2026-12-23** app and website are made from the same `app/src/main/assets/pages/*.md`, so there is nothing to keep in step. A push to `main` publishes them.
 
