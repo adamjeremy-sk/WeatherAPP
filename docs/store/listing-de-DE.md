@@ -14,8 +14,8 @@ Tippe auf „Tag abspielen“ und die nächsten 24 Stunden ziehen in 20 Sekunden
 WIE GUT WAR DIE VORHERSAGE?
 Die meisten Wetter-Apps verraten es dir nie. Diese schon.
 • Sieh, was in deiner Nähe gemessen wurde, und daneben, was am Tag zuvor vorhergesagt war.
-• Vergleiche die Woche mit den Normalwerten und mit den wärmsten und kältesten Tagen vergangener Jahre.
-• Sieh den ganzen Monat als Kalender. In Kanada und den USA zeigen die Farben, welche Tage wärmer oder kälter als normal waren.
+• Vergleiche die Woche mit dem 30-jährigen Mittel und mit den wärmsten und kältesten Tagen vergangener Jahre.
+• Sieh den ganzen Monat als Kalender. In Kanada und den USA zeigen die Farben, welche Tage wärmer oder kälter als im Mittel waren.
 • Finde heraus, welche Vorhersage bei dir am genauesten war, und wechsle zu ihr.
 • Gemessene Werte gibt es nur mit einer Wetterstation im Umkreis von 50 km. Fehlt sie, sagt es dir die App.
 
@@ -56,8 +56,10 @@ Die Positionen von Sonne und Mond werden auf deinem Smartphone berechnet und sin
 WeatherAPP Libre wird von einem einzigen Menschen in Kanada gemacht. Fragen und Ideen sind willkommen: adamhainstock@tutamail.com
 
 ## What's new
-Neu: ein Globus mit deinem Ort in der Mitte. Er zeigt Tag und Nacht, Sonne und Mond, wie sie gerade sind. Spiel den Tag ab und sieh dir die nächsten 24 Stunden an.
+Die Diagramme laden viel schneller. Jeder Teil erscheint, sobald er da ist, und ein Balken zeigt, wie weit es ist.
 
-Neue Diagramme: Gemessenes neben Vorhergesagtem, Normalwerte, Extremwerte vergangener Jahre und welche Vorhersage bei dir am genauesten ist.
+Antwortet eine Wetterstation langsam, springt das Vorhersagemodell ein, bis die Messwerte da sind.
 
-Amtliche Warnungen für die USA. Deutsch, Spanisch, Indonesisch, Portugiesisch und Russisch. Alles auf einer Seite und ein neu gezeichnetes Symbol.
+Die „Normalwerte“ heißen jetzt „30-jähriges Mittel“.
+
+Beim Start sind alle Abschnitte geschlossen. Halte in „Menü anordnen“ eine Zeile gedrückt, damit sie offen ist.

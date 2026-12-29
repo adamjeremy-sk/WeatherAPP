@@ -14,8 +14,8 @@ Toca «Reproducir el día» y las próximas 24 horas pasan en 20 segundos. La lu
 ¿ACERTÓ EL PRONÓSTICO?
 La mayoría de las aplicaciones del tiempo nunca te lo dicen. Esta sí.
 • Mira lo que se midió cerca de ti junto a lo que se había pronosticado el día anterior.
-• Compara la semana con los valores normales y con los días más cálidos y más fríos de años anteriores.
-• Ve el mes entero como un calendario. En Canadá y Estados Unidos, los colores muestran qué días fueron más cálidos o más fríos de lo normal.
+• Compara la semana con la media de 30 años y con los días más cálidos y más fríos de años anteriores.
+• Ve el mes entero como un calendario. En Canadá y Estados Unidos, los colores muestran qué días fueron más cálidos o más fríos que la media.
 • Descubre qué pronóstico se ha acercado más donde vives y cámbiate a él.
 • Para tener valores medidos hace falta una estación meteorológica a menos de 50 km. Si no la hay, la aplicación te lo dice.
 
@@ -56,8 +56,10 @@ Las posiciones del sol y de la luna se calculan en tu móvil y están comprobada
 WeatherAPP Libre es obra de una sola persona, en Canadá. Tus preguntas e ideas son bienvenidas: adamhainstock@tutamail.com
 
 ## What's new
-Nuevo: un globo terráqueo con tu lugar en el centro, que muestra el día y la noche, el sol y la luna tal como están ahora. Reproduce el día y mira pasar las próximas 24 horas.
+Los gráficos cargan mucho más rápido. Cada parte aparece en cuanto llega y una barra muestra cuánto falta.
 
-Nuevos gráficos: lo medido junto a lo pronosticado, valores normales, extremos de años anteriores y qué pronóstico se acerca más donde vives.
+Si una estación meteorológica tarda en responder, el modelo de pronóstico la sustituye hasta que llegan los valores medidos.
 
-Avisos oficiales para Estados Unidos. Alemán, español, indonesio, portugués y ruso. Todo en una sola página y un icono rediseñado.
+Los «valores normales» se llaman ahora «media de 30 años».
+
+Todas las secciones empiezan cerradas. Mantén pulsada una fila en «Organización del menú» para que se abra al inicio.

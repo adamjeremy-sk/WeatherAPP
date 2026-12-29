@@ -14,8 +14,8 @@ Toque em “Reproduzir o dia” e as próximas 24 horas passam em 20 segundos. A
 A PREVISÃO ACERTOU?
 A maioria dos apps de clima nunca conta. Este conta.
 • Veja o que foi medido perto de você ao lado do que tinha sido previsto no dia anterior.
-• Compare a semana com os valores normais e com os dias mais quentes e mais frios de anos anteriores.
-• Veja o mês inteiro como um calendário. No Canadá e nos Estados Unidos, as cores mostram quais dias foram mais quentes ou mais frios que o normal.
+• Compare a semana com a média de 30 anos e com os dias mais quentes e mais frios de anos anteriores.
+• Veja o mês inteiro como um calendário. No Canadá e nos Estados Unidos, as cores mostram quais dias foram mais quentes ou mais frios que a média.
 • Descubra qual previsão chegou mais perto onde você mora e mude para ela.
 • Os valores medidos dependem de uma estação meteorológica a no máximo 50 km. Onde não há nenhuma, o app informa.
 
@@ -56,8 +56,10 @@ As posições do sol e da lua são calculadas no seu celular e conferidas com as
 O WeatherAPP Libre é feito por uma só pessoa, no Canadá. Perguntas e ideias são bem-vindas: adamhainstock@tutamail.com
 
 ## What's new
-Novo: um globo com o seu local no centro, que mostra o dia e a noite, o sol e a lua como estão agora. Reproduza o dia e veja passar as próximas 24 horas.
+Os gráficos carregam muito mais rápido. Cada parte aparece assim que chega, e uma barra mostra o andamento.
 
-Novos gráficos: o medido ao lado do previsto, valores normais, extremos de anos anteriores e qual previsão chega mais perto onde você mora.
+Quando uma estação meteorológica demora a responder, o modelo de previsão a substitui até chegarem os valores medidos.
 
-Avisos oficiais para os Estados Unidos. Alemão, espanhol, indonésio, português e russo. Tudo em uma só página e um ícone redesenhado.
+Os "valores normais" agora se chamam "média de 30 anos".
+
+Todas as seções começam fechadas. Mantenha pressionada uma linha em "Organização do menu" para que ela abra no início.

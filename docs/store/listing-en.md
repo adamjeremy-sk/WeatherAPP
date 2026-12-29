@@ -1,6 +1,6 @@
 # Google Play listing, English
 
-**Approved by Adam, 2026-12-27 22:40; two lines about the week and the month 2026-12-28 01:19; "What's new" and the line about 50 km 01:31.**
+**Approved by Adam, 2026-12-27 22:40, and changed for 1.0.0 ("30-year average", new "What's new") 2026-12-28 23:06.**
 
 ## Title (30 at most)
 WeatherAPP Libre: Golden Hour
@@ -16,8 +16,8 @@ Tap "Play the day" and the next 24 hours pass in 20 seconds. The light moves acr
 HOW GOOD WAS THE FORECAST?
 Most weather apps never tell you. This one does.
 • See what was measured near you beside what had been forecast the day before.
-• Compare the week with the normal values and with the warmest and coldest days of past years.
-• See the whole month as a calendar. In Canada and the United States, its colours show which days were warmer or colder than normal.
+• Compare the week with the 30-year average and with the warmest and coldest days of past years.
+• See the whole month as a calendar. In Canada and the United States, its colours show which days were warmer or colder than average.
 • Find out which forecast has been the closest where you live, and switch to it.
 • Measured values need a weather station within 50 km. Where there is none, the app says so.
 
@@ -58,8 +58,10 @@ The positions of the Sun and the Moon are calculated on your phone and tested ag
 WeatherAPP Libre is made by one person in Canada. Questions and ideas are welcome: adamhainstock@tutamail.com
 
 ## What's new (500 at most)
-New: a globe with your place in the middle, showing day and night, the Sun and the Moon as they are now. Play the day to watch the next 24 hours.
+The charts load much faster. Each part appears as soon as it arrives, and a bar shows how far along it is.
 
-New charts: what was measured beside what was forecast, normal values, the extremes of past years, and which forecast is closest where you live.
+When a weather station answers slowly, the forecast model stands in until the measured values are there.
 
-Official warnings for the United States. German, Spanish, Indonesian, Portuguese and Russian. Everything on one page, and a redrawn icon.
+"Normal values" are now called "30-year average".
+
+All sections are closed when the app starts. Long-press a row in Menu Organization to have it open.

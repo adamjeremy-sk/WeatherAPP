@@ -2,7 +2,7 @@
 
 **Effective date:** September 23, 2026
 
-**Last revised:** December 28, 2026
+**Last revised:** December 29, 2026
 
 **Privacy at a glance:** No account. No GPS permission. No ads. No developer-operated analytics. The coordinates of your manually selected locations are sent only to Open-Meteo, for weather and air-quality data, and, if you opt in to severe weather alerts, to the U.S. National Weather Service for locations in the United States. With alerts on, Environment and Climate Change Canada (ECCC) can see which region's alerts the app downloads, and MeteoGate and MeteoAlarm (for European alerts) can see only the country of your location and which warnings the app downloads, which can show its region. When you open the charts, the services that provide the measurements can see which weather station the app asks for, but not your coordinates.
 
@@ -46,7 +46,7 @@ Weather forecast responses may be stored locally in memory and persistent Androi
 
 Expired entries may remain until replaced, cleared through Android settings or an in-app clearing function, or removed when the Application is uninstalled.
 
-Values for the charts, such as past measurements and normal values, are stored in the same way.
+Values for the charts, such as past measurements and 30-year averages, are stored in the same way.
 
 ### 3.4 Weather Alerts
 
@@ -136,9 +136,9 @@ The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac scree
 
 ### 8.2 This Website and E-mail
 
-The website weatherapplibre.ca sets no cookies and contains no analytics. It is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes, under its own privacy statement.
+The website weatherapplibre.ca is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes, under its own privacy statement.
 
-The film on the front page is hosted by YouTube. Nothing is requested from YouTube until you press play. Then YouTube, a service of Google, receives your IP address and may store information in your browser, under its own privacy policy.
+The film on the front page is a YouTube video. YouTube, a service of Google, can receive your IP address and store information in your browser, under its own privacy policy.
 
 If you write to us, we receive your e-mail address and whatever you include in your message. We use this information only to answer you and to correct the problem you describe, and we delete it on request.
 

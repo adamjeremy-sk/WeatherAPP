@@ -14,8 +14,8 @@ Touchez « Dérouler la journée » et les 24 prochaines heures défilent en 2
 QUE VALAIT LA PRÉVISION?
 La plupart des applis météo ne vous le disent jamais. Celle-ci, oui.
 • Voyez ce qui a été mesuré près de chez vous à côté de ce qui était prévu la veille.
-• Comparez la semaine aux valeurs normales, ainsi qu’aux jours les plus chauds et les plus froids des années passées.
-• Parcourez le mois entier comme un calendrier. Au Canada et aux États-Unis, ses couleurs montrent quels jours ont été plus chauds ou plus froids que la normale.
+• Comparez la semaine à la moyenne sur 30 ans, ainsi qu’aux jours les plus chauds et les plus froids des années passées.
+• Parcourez le mois entier comme un calendrier. Au Canada et aux États-Unis, ses couleurs montrent quels jours ont été plus chauds ou plus froids que la moyenne.
 • Découvrez quelle prévision a été la plus proche de la réalité chez vous, et adoptez-la.
 • Les valeurs mesurées supposent une station météo à moins de 50 km. S’il n’y en a pas, l’appli le dit.
 
@@ -56,8 +56,10 @@ La position du Soleil et de la Lune est calculée sur votre téléphone et véri
 WeatherAPP Libre est l’œuvre d’une seule personne, au Canada. Questions et idées sont les bienvenues : adamhainstock@tutamail.com
 
 ## What's new
-Nouveau : un globe avec votre lieu au centre, qui montre le jour et la nuit, le Soleil et la Lune tels qu’ils sont maintenant. Déroulez la journée pour voir passer les 24 prochaines heures.
+Les graphiques se chargent bien plus vite. Chaque partie s’affiche dès qu’elle arrive, et une barre montre l’avancement.
 
-Nouveaux graphiques : le mesuré à côté du prévu, les valeurs normales, les extrêmes des années passées et la prévision la plus juste chez vous.
+Si une station météo tarde à répondre, le modèle de prévision la remplace en attendant les mesures.
 
-Avertissements officiels pour les États-Unis. Allemand, espagnol, indonésien, portugais et russe. Tout sur une seule page, et une icône redessinée.
+Les « valeurs normales » s’appellent maintenant « moyenne sur 30 ans ».
+
+Toutes les sections sont fermées au démarrage. Appuyez longuement sur une ligne dans « Organisation du menu » pour l’ouvrir d’office.

@@ -116,7 +116,6 @@ main h2 { font-size: clamp(1.9rem, 4vw, 2.9rem); }
 .strip p { margin: 0; color: var(--soft); font-size: 1.05rem; line-height: 1.45; }
 .play { position: relative; display: block; margin-top: 2rem; }
 .player { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; margin-top: 2rem; border: 1px solid var(--rule); border-radius: 1.1rem; background: #0b1020; }
-.from { margin-top: .8rem; font-size: 1rem; }
 .play img { display: block; width: 100%; height: auto; border-radius: 1.1rem; border: 1px solid var(--rule); }
 .play::after { content: "\25B6\FE0E\2002 Play the film"; display: table; margin-top: 1rem; padding: .5rem 1.1rem; border-radius: .6rem; background: #0b1020; color: #fff; font-weight: 700; white-space: nowrap; }
 @media (min-width: 40rem) { .play::after { position: absolute; left: 5.4%; bottom: 5%; } }

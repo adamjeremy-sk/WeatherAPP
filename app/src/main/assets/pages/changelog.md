@@ -12,7 +12,23 @@ Every public release of WeatherAPP Libre is listed below, newest first. Each ent
 
 Version numbers are followed by a VC## suffix denoting the internal Android version code for that release.
 
-## 0.11.0VC34 Latest
+## 1.0.0VC35 Latest
+
+Released December 29, 2026
+
+### Main page
+
+- All sections are closed when the app starts. To have one open, long-press its row in **Menu Organization**. If the 7-day forecast was open at the start, this update closes it once.
+
+### Charts
+
+- The charts load much faster. Each part appears as soon as it arrives, in any order.
+- A bar shows how much has arrived and how much is still to come.
+- When a weather station answers slowly, the app shows the values of the forecast model in the meantime. They are drawn fainter and named as the model's, and the measured values replace them when they arrive.
+- In Canada, today's readings now come straight from Environment Canada, to a tenth of a degree.
+- "Normal values" are now called "30-year average". Loading them still takes a few minutes the first time for a place, and the bar counts the time down.
+
+## 0.11.0VC34
 
 Released December 28, 2026
 

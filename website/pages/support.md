@@ -1,10 +1,10 @@
 # Support
 
-If something in the app is wrong or missing, please write to us, because every report from the beta is read by the person who develops the application.
+If something in the app is wrong or missing, please write to us, because every report is read by the person who develops the application.
 
 ## Write a message
 
-The form prepares a message in your own e-mail app, where you can read and change it before you send it. This website receives nothing of what you type.
+The form prepares a message in your own e-mail app, where you can read and change it before you send it.
 
 {{form}}
 

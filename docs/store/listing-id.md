@@ -14,8 +14,8 @@ Ketuk “Tayangkan satu hari” dan 24 jam ke depan berlalu dalam 20 detik. Caha
 SEBERAPA TEPAT PRAKIRAANNYA?
 Kebanyakan aplikasi cuaca tidak pernah memberi tahu Anda. Aplikasi ini memberi tahu.
 • Lihat apa yang terukur di dekat Anda berdampingan dengan apa yang diprakirakan sehari sebelumnya.
-• Bandingkan minggu ini dengan nilai normal serta dengan hari terpanas dan terdingin pada tahun-tahun sebelumnya.
-• Lihat sebulan penuh seperti kalender. Di Kanada dan Amerika Serikat, warnanya menunjukkan hari mana yang lebih hangat atau lebih dingin daripada normal.
+• Bandingkan minggu ini dengan rata-rata 30 tahun serta dengan hari terpanas dan terdingin pada tahun-tahun sebelumnya.
+• Lihat sebulan penuh seperti kalender. Di Kanada dan Amerika Serikat, warnanya menunjukkan hari mana yang lebih hangat atau lebih dingin daripada rata-rata.
 • Cari tahu prakiraan mana yang paling mendekati di tempat tinggal Anda, lalu beralihlah ke prakiraan itu.
 • Nilai terukur memerlukan stasiun cuaca dalam radius 50 km. Jika tidak ada, aplikasi ini memberitahukannya.
 
@@ -56,8 +56,10 @@ Posisi Matahari dan Bulan dihitung di ponsel Anda dan diuji dengan tabel Observa
 WeatherAPP Libre dibuat oleh satu orang di Kanada. Pertanyaan dan ide Anda saya sambut: adamhainstock@tutamail.com
 
 ## What's new
-Baru: bola dunia dengan lokasi Anda di tengahnya, yang menampilkan siang dan malam, Matahari dan Bulan seperti keadaannya sekarang. Tayangkan satu hari untuk melihat 24 jam ke depan.
+Grafik dimuat jauh lebih cepat. Setiap bagian muncul begitu tiba, dan sebuah bilah menunjukkan kemajuannya.
 
-Grafik baru: yang terukur di samping yang diprakirakan, nilai normal, suhu ekstrem tahun-tahun lalu, dan prakiraan yang paling mendekati di tempat Anda.
+Jika stasiun cuaca lambat menjawab, model prakiraan menggantikannya sampai nilai terukur tiba.
 
-Peringatan resmi untuk Amerika Serikat. Bahasa Jerman, Spanyol, Indonesia, Portugis, dan Rusia. Semuanya di satu halaman, dan ikon yang digambar ulang.
+"Nilai normal" kini disebut "rata-rata 30 tahun".
+
+Semua bagian tertutup saat aplikasi dibuka. Tekan lama sebuah baris di "Susunan menu" agar bagian itu langsung terbuka.

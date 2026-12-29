@@ -26,7 +26,7 @@ The time and the date above the globe are those of the place you look at. If the
 
 **Play the day:** Tap the button under the globe to watch the next 24 hours in about 20 seconds. The temperature and the conditions below change with the hours. Tap **Pause** to stop, drag the bar to any time, or tap **Now** to return.
 
-Everything else is a section below. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. The Back button closes it too, unless it is the one that is open when the app starts.
+Everything else is a section below. A closed section is a row with its name and its key fact. Tap a row to open the section in its place, and tap it again to close it. Only one section is open at a time. All sections are closed when the app starts. To have one open, long-press its row in Menu Organization. The Back button closes it too, unless it is the one that is open when the app starts.
 
 ### The Sections
 
@@ -75,11 +75,13 @@ Tap any day in the **7-Day Forecast** list to expand it and view detailed daily 
 Tap the row **Charts** on the main page. The charts open on a screen of their own, turned sideways.
 
 - **Hours:** The solid line is what a weather station measured. The thin dotted line is what had been forecast for the same hours one day earlier. The dashed line is the forecast.
-- **Days:** High and low of the past week and of the days ahead. The grey band shows the normal values. The short marks are the records of the day in Canada and the United States, and elsewhere the warmest and the coldest since 1996.
-- **Month:** High and low of each day. In Canada and the United States, orange days were warmer than normal and blue days colder.
+- **Days:** High and low of the past week and of the days ahead. The grey band shows the 30-year average. The short marks are the records of the day in Canada and the United States, and elsewhere the warmest and the coldest since 1996.
+- **Month:** High and low of each day. In Canada and the United States, orange days were warmer than average and blue days colder.
 - **Forecasts:** How far each model was off, on average, with the temperature of the next day. A shorter bar is better.
 
-Tap an hour or a day to read its values. **Show as a list** gives the same values as text. Tap ⓘ to see which station was used, how far away it is and where the data comes from. The normal values take a few minutes the first time you open the charts of a place. After that they stay on your phone.
+Tap an hour or a day to read its values. **Show as a list** gives the same values as text. Tap ⓘ to see which station was used, how far away it is and where the data comes from. The 30-year average takes a few minutes the first time you open the charts of a place, and a bar counts the time down. After that it stays on your phone.
+
+While the charts load, a bar shows how many parts have arrived. A fainter line is the forecast model standing in for a station that has not answered yet.
 
 ### Force Refreshing Data
 

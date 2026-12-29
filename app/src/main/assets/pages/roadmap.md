@@ -1,6 +1,6 @@
 # Roadmap
 
-WeatherAPP Libre is in public beta, and this page lists the features we plan to add next as well as those that are already part of the app. The [changelog](https://www.weatherapplibre.ca/changelog.html) describes each release in detail.
+This page lists the features we plan to add next as well as those that are already part of the app. The [changelog](https://www.weatherapplibre.ca/changelog.html) describes each release in detail.
 
 ## 1. Planned
 
@@ -39,7 +39,7 @@ These features are planned, but none of them has a date yet.
 - You can choose among five weather models, and every page names the one it shows.
 - The hourly forecast covers 36 hours and the daily forecast covers seven days.
 - A globe shows day and night, the Sun and the Moon over your place, and plays through the next 24 hours.
-- Charts compare the weather that was measured with what had been forecast, with the normal values and with the records.
+- Charts compare the weather that was measured with what had been forecast, with the 30-year average and with the records.
 - Widgets in three sizes bring the forecast to your home screen.
 
 ### 2.3 Sun and Moon
