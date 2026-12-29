@@ -26,6 +26,16 @@ class WebsitePrivacyTest {
         }
     }
 
+    /** The film is the one thing from another server, and only a click may bring it: its address stands in the link, and no page has a frame. */
+    @Test
+    fun onlyTheFilmComesFromAnotherServerAndOnlyAfterAClick() {
+        val pages = websiteFiles(RepoRoot.find())
+        val players = pages.flatMap { Regex("data-player=\"([^\"?]*)").findAll(it.readText()).map { match -> match.groupValues[1] } }
+        assertEquals(listOf("https://www.youtube-nocookie.com/embed/QSg6KwymtqI"), players)
+        assertEquals(emptyList<String>(), pages.filter { it.readText().contains("<iframe", ignoreCase = true) }.map { it.name })
+        assertTrue(pages.single { it.name == "home.html" }.readText().contains(".addEventListener(\"click\""))
+    }
+
     @Test
     fun filesOfEveryKindAreScanned() {
         val root = RepoRoot.find()

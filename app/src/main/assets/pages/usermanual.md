@@ -8,16 +8,15 @@ This manual explains how to manage your places, how to use the astronomical tool
 
 ### Adding Your First Location
 
-Upon opening the app, tap the location search bar at the top of the screen. Type the name of any city, town, or region. Select your desired location from the search results to load the current weather and astronomical data.
+Upon opening the app, tap the name of the place at the top of the screen, then **Search New City**. Type the name of any city, town, or region, and select it from the results.
 
 ### Managing Location Tabs
 
 You can track multiple locations simultaneously using the location tabs situated just below the place name.
 
 - **Configuring Tab Count & Behavior:** Navigate to **Drawer > System > Location Tabs** to choose between 1 and 4 active tabs. Here you can also toggle whether tabs remain "sticky" at the top of the screen while scrolling, or scroll away with the weather data.
-- **Assigning Locations:** Tap an empty tab (or use the main search bar) to assign a city to that slot.
+- **Assigning Locations:** Every tab starts with a city. Long-press a tab to choose another place for it.
 - **Switching Locations:** Tap any active tab to instantly switch the app's data to that city.
-- **Long-Press to Search:** Long-press any location tab to instantly open the location search drawer without needing to tap the top search bar.
 
 ## 2. The Main Page
 
@@ -108,9 +107,9 @@ This tool estimates the ambient light potential for the night. It factors in lun
 
 Based on traditional solunar theory, this page calculates Major and Minor activity periods based on lunar transits (when the moon is directly overhead or underfoot) and moonrise/moonset times. Highly useful for fishing and wildlife observation.
 
-### Moon Phase & Cycle
+### Moon Phase
 
-View the current lunar illumination, phase category, and synodic cycle progress. **Tap the Moon Phase & Cycle button** to instantly pop up a detailed calendar view showing the exact dates and times of the next month's major moon phases (New Moon, First Quarter, Full Moon, and Last Quarter).
+Tap **Moon Phase** in the current weather to see the illumination, the age and the distance of the Moon, its rising and setting times, and the dates and times of the next main phases.
 
 ### Lunar Calendar
 
@@ -123,7 +122,7 @@ The Lunar Calendar provides a comprehensive, week-by-week view of lunar phases, 
 
 ### Lunar Atmospheric Phenomena
 
-WeatherAPP Libre estimates the likelihood of rare optical events caused by the interaction of moonlight with atmospheric conditions. These probabilities are displayed in the main **Moon Phase & Cycle** popup.
+WeatherAPP Libre estimates the likelihood of rare optical events caused by the interaction of moonlight with atmospheric conditions. These probabilities are displayed in the window that **Moon Phase** opens.
 
 - **Lunar Moonbow:** Estimates the chance of a lunar rainbow based on high illumination, low moon altitude, and specific cloud/precipitation alignments.
 - **Lunar Halo & Corona:** Calculates the probability of ice crystal or water droplet diffraction rings based on moon brightness and high-altitude/thin cloud cover.
@@ -161,17 +160,17 @@ Navigate to **Drawer > System > Widgets** to access the centralized widget manag
 
 ### Cache Management
 
-Under **Settings > Cache**, you can adjust the Time-To-Live (TTL) for weather data. The default TTL is aligned to 60 minutes to synchronize with background polling intervals. A shorter TTL means more frequent server requests; a longer TTL saves battery and data but requires manual pull-to-refresh for new updates.
+Under **Drawer > System > Data Cache**, you can adjust the Time-To-Live (TTL) for weather data. The default TTL is aligned to 60 minutes to synchronize with background polling intervals. A shorter TTL means more frequent server requests; a longer TTL saves battery and data but requires manual pull-to-refresh for new updates.
 
 ## 7. Pro-Tips & Hidden Gestures
 
 These gestures are quicker than the menus:
 
-- **Long-Press Location Tab:** Opens the location search drawer instantly.
+- **Long-Press Location Tab:** Opens your recent places, where you can also search for a new one.
 - **Long-Press a Row in Menu Organization:** Opens that section when the app starts; a second long press takes the choice away.
 - **Long-Press Natural Light Phase:** Instantly sets a solar alarm for that specific time of day.
 - **Long-Press Lunar Calendar Day:** Instantly creates a native calendar reminder for a major moon phase or eclipse.
 - **Pull-Down to Refresh:** Swiping down on the main screen forces a cache bypass and fetches fresh data.
 - **Volume Keys (When Enabled):** Scrub through future and past dates on the Natural Light page, or cycle through weeks on the Lunar Calendar, without touching the screen.
 - **Tap 7-Day Forecast Lines:** Expand any day in the weekly forecast to see granular daily details.
-- **Tap Moon Phase & Cycle:** Instantly opens a popup displaying the next month of upcoming lunar phases, events, and atmospheric heuristics.
+- **Tap Moon Phase:** Shows the next main phases and the chance of a halo or a moonbow.

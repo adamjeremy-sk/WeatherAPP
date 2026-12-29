@@ -4,7 +4,17 @@ Wording of the public pages that waits for his yes. After it the Orchestrator ap
 Format: gate, page, then the proposed text (or the change in one line).
 
 ## Pending
-Found in the document sweep of 2026-12-28; each was checked against the code of 0.11.0. On the website at once after his yes, in the app with 0.11.1.
+**Question: is it still a "public beta"?** The website's front page, the roadmap, the support page and its form say so; the listing on Google Play does not. It stays until he says.
+
+All earlier items went live with 0.10.0 (2026-12-23) and 0.11.0 (2026-12-28).
+
+- **Since 2026-12-23** app and website are made from the same `app/src/main/assets/pages/*.md`, so there is nothing to keep in step. A push to `main` publishes them.
+
+## Done after 0.10.0 (2026-12-23)
+The roadmap wording, the changelog intro and the 7 days in privacy policy 8.1: Adam left them to the Orchestrator (20:08); applied the same evening to the pages and to the bundled copies.
+
+## Published 2026-12-28, approved 18:18
+Found in the document sweep of 2026-12-28; each was checked against the code of 0.11.0. On the website since that evening, in the app with 0.11.1.
 
 **1. User manual, section 1** (there is no search bar and no empty tab)
 > Upon opening the app, tap the name of the place at the top of the screen, then **Search New City**. Type the name of any city, town, or region, and select it from the results.
@@ -42,11 +52,8 @@ Section 7, at the end:
 
 "A custom 28-state vector icon set" becomes "A custom set of weather icons".
 
-**6. Question: is it still a "public beta"?** The website's front page, the roadmap, the support page and its form say so; the listing on Google Play does not.
+**6. The film plays on the front page** (Adam, 2026-12-28 18:14). The picture stays until somebody presses play, so that nothing comes from YouTube before. Under it:
+> The film comes from YouTube, which learns of your visit only when you press play.
 
-All earlier items went live with 0.10.0 (2026-12-23) and 0.11.0 (2026-12-28).
-
-- **Since 2026-12-23** app and website are made from the same `app/src/main/assets/pages/*.md`, so there is nothing to keep in step. A push to `main` publishes them.
-
-## Done after 0.10.0 (2026-12-23)
-The roadmap wording, the changelog intro and the 7 days in privacy policy 8.1: Adam left them to the Orchestrator (20:08); applied the same evening to the pages and to the bundled copies.
+Footer of every page: "... loads nothing from other servers, except the film from YouTube when you press play." Privacy policy, 8.2:
+> The film on the front page is hosted by YouTube. Nothing is requested from YouTube until you press play. Then YouTube, a service of Google, receives your IP address and may store information in your browser, under its own privacy policy.

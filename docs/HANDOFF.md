@@ -4,13 +4,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-28 18:40. **0.11.0 (VC34) is out on Google Play; milestones R0 to R7 are closed.** |
+| Updated | 2026-12-28 18:20. **0.11.0 (VC34) is out on Google Play; milestones R0 to R7 are closed.** |
 | App version | **0.11.0 (VC34)** on Google Play since 2026-12-28, on `main`, website and privacy policy live. |
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | 2,403 on `main`, 0 failures, 62 skipped (pictures and measurements). The whole suite no longer fits into memory at once: `docs/tools/cloud-workspace/fullrun.sh` runs it in two parts. |
 | In work | Nothing. Next: 0.11.1 with the layout for tablets and foldables (R7.13; rules in `R7.8-prompt.md`), then R8 (0.12.0, research so far). |
 | Next action | 0.11.1. The film is on YouTube since 2026-12-28 (https://www.youtube.com/watch?v=QSg6KwymtqI); the film file itself stays out of git (Adam), its scripts and the small "Play the day" clip may stay. |
-| Awaiting Adam | His yes to six corrections of the public pages, and whether it is still a "beta" (`docs/milestones/website-pending.md`). Open, none blocks: Open-Meteo's terms for a paid app, F-Droid. |
+| Awaiting Adam | Whether it is still a "public beta": the website (front page, roadmap, support page and form) and his GitHub profile say so, Google Play does not. It stays until he says. Open, none blocks: Open-Meteo's terms for a paid app, F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
@@ -69,7 +69,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 22:40 to 22:46: his phone test (`R7.9-prompt.md`, end); the new store listing is approved (`docs/store/`), in nine versions; no hurry with the release. 23:27: "less is more" (AGENTS rule 25).
 
 **2026-12-28 (Adam)**
-- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship". 16:53 to 17:09: a short, funny film for the store in the style of his Vermilion films, with his own music (`docs/tools/film-0.11.0/`); his own site adamjeremy-sk.ca (repo `adamjeremy-sk`) gets the new icon and an update. 18:10: a sweep of all documents, the README included.
+- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship". 16:53 to 17:09: a short, funny film for the store in the style of his Vermilion films, with his own music (`docs/tools/film-0.11.0/`); his own site adamjeremy-sk.ca (repo `adamjeremy-sk`) gets the new icon and an update. 18:10: a sweep of all documents, the README included. 18:14: the film plays on the website's front page, from YouTube, after a click. 18:18: that, its sentences and the corrected pages approved.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.

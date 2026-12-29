@@ -138,6 +138,8 @@ The Privacy, Licenses, About, Roadmap, Changelog, User Manual, and Almanac scree
 
 The website weatherapplibre.ca sets no cookies and contains no analytics. It is hosted on GitHub Pages, and GitHub logs the IP addresses of visitors for security purposes, under its own privacy statement.
 
+The film on the front page is hosted by YouTube. Nothing is requested from YouTube until you press play. Then YouTube, a service of Google, receives your IP address and may store information in your browser, under its own privacy policy.
+
 If you write to us, we receive your e-mail address and whatever you include in your message. We use this information only to answer you and to correct the problem you describe, and we delete it on request.
 
 ## 9. Advertising and Analytics

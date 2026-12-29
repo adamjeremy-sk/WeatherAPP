@@ -20,7 +20,23 @@
 <section class="wide clip" aria-labelledby="film-h">
 <h2 id="film-h">The app in 47 seconds</h2>
 <p class="lead">The app and its weather are real. Only the storm is exaggerated.</p>
-<a class="play" href="https://www.youtube.com/watch?v=QSg6KwymtqI"><img src="images/film/weatherapp-libre.webp" width="1280" height="720" alt="Watch the film on YouTube. A fish leaps from a prairie slough at dusk, in front of a grain elevator, beside the words: Weather, and the light it comes in."></a>
+<a class="play" href="https://www.youtube.com/watch?v=QSg6KwymtqI" data-player="https://www.youtube-nocookie.com/embed/QSg6KwymtqI?autoplay=1&amp;rel=0&amp;playsinline=1"><img src="images/film/weatherapp-libre.webp" width="1280" height="720" alt="Play the film. A fish leaps from a prairie slough at dusk, in front of a grain elevator, beside the words: Weather, and the light it comes in."></a>
+<p class="from">The film comes from YouTube, which learns of your visit only when you press play.</p>
+<script>
+// Puts YouTube's player in the place of the picture, only when somebody asks for the film; before that nothing comes from another server.
+document.querySelector(".play").addEventListener("click", function (event) {
+  if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+  event.preventDefault();
+  var player = document.createElement("iframe");
+  player.className = "player";
+  player.title = "The film about WeatherAPP Libre";
+  player.allow = "autoplay; fullscreen; encrypted-media; picture-in-picture";
+  player.referrerPolicy = "strict-origin-when-cross-origin";
+  player.src = this.dataset.player;
+  this.replaceWith(player);
+  player.focus();
+});
+</script>
 </section>
 
 <section class="wide pair film" aria-labelledby="play-h">

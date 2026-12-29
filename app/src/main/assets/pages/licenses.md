@@ -96,9 +96,11 @@ Location search and geocoding (converting city names to coordinates) is handled 
 
 WeatherAPP Libre is built using the Android SDK and several open-source libraries, primarily licensed under the Apache License 2.0.
 
-- **Jetpack / AndroidX** (AppCompat, Lifecycle, RecyclerView, Coroutines) — *The Android Open Source Project (Apache 2.0)*
+- **Jetpack / AndroidX** (AppCompat, Activity, ConstraintLayout, WorkManager and others) — *The Android Open Source Project (Apache 2.0)*
 - **Material Components for Android** — *The Android Open Source Project (Apache 2.0)*
+- **Kotlin Coroutines** — *JetBrains (Apache 2.0)*
 - **OkHttp** — *Square, Inc. (Apache 2.0)*
+- **Retrofit** — *Square, Inc. (Apache 2.0)*
 - **Gson** — *Google Inc. (Apache 2.0)*
 - **Google Play App Update API** — *Google LLC (Google Play Terms of Service)*
 - **LeakCanary** (Debug builds only) — *Square, Inc. (Apache 2.0)*
@@ -120,12 +122,13 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ### 7.1 Typography
 
-- **Inter** — Designed by Rasmus Andersson. Licensed under the [SIL Open Font License 1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL).
+- **Overpass** — The typeface of the website. Licensed under the [SIL Open Font License 1.1](https://scripts.sil.org/cms/scripts/page.php?site_id=nrsi&id=OFL). The app uses the font of your phone.
 
 ### 7.2 Iconography
 
 - **Feather Icons** — Used for UI navigation and system icons. Licensed under the [MIT License](https://opensource.org/licenses/MIT).
-- **Custom Weather Vector Icons** — A custom 28-state vector icon set designed specifically for WeatherAPP Libre to replace standard emojis, ensuring consistent theme reactivity and visual identity across all devices.
+- **Material Icons** — Used for some system icons. *Google (Apache 2.0)*
+- **Custom Weather Vector Icons** — A custom set of weather icons designed specifically for WeatherAPP Libre to replace standard emojis, ensuring consistent theme reactivity and visual identity across all devices.
 - **Moon Phase Emojis** — Standard Unicode emoji characters used for moon phases, rendered natively by the device's operating system font.
 
 ### 7.3 Globe

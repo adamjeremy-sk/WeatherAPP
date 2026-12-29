@@ -6,6 +6,8 @@ WeatherAPP Libre is an Android app for photographers, stargazers, anglers and ev
 
 The app shows the current conditions, the next 36 hours and the next seven days. Beside the temperature you find the wind, the humidity, the visibility, the UV index and the air quality.
 
+The main page opens with a globe that shows day and night around your place, and **Play the day** runs through the next 24 hours. Charts compare what a weather station measured with what had been forecast the day before.
+
 You decide which weather model the forecast comes from:
 
 - **GEM**, by Environment and Climate Change Canada
@@ -47,7 +49,7 @@ Your saved places, your settings and the most recent forecasts are stored only o
 
 ## 5. Design & Customization
 
-You can choose among twelve light and dark themes, metric or imperial units, and one to four tabs for your places. The sections of the main page can be rearranged, and you can hide those you do not use. The widgets for the home screen follow the theme you select.
+You can choose among twelve light and dark themes, metric or imperial units, and one to four tabs for your places. The sections of the main page can be rearranged, and you can hide those you do not use. The widgets for the home screen follow the theme you select. The app speaks English, French, German, Spanish, Brazilian Portuguese, Russian and Indonesian.
 
 ## 6. Support WeatherAPP
 
@@ -55,7 +57,7 @@ WeatherAPP Libre is supported by purchases on Google Play and by voluntary donat
 
 ## 7. Credits
 
-Open-Meteo provides the forecasts, the place search and the air quality data, based on the models listed in section 1. The official alerts come from Environment and Climate Change Canada, from the National Weather Service in the United States and from the MeteoAlarm network.
+Open-Meteo provides the forecasts, the place search and the air quality data, based on the models listed in section 1. The official alerts come from Environment and Climate Change Canada, from the National Weather Service in the United States and from the MeteoAlarm network. The measurements in the charts come from the Aviation Weather Center and the Regional Climate Centers of NOAA and from Environment and Climate Change Canada.
 
 ## 8. Open Source
 
