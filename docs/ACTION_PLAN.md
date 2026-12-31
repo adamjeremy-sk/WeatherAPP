@@ -19,7 +19,9 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 | R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts (the old ones say "Normal values") | DOCS | Adam's yes | ☑ words; pictures only when Adam wants them |
 | R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28 23:22; with Google Play |
 
-## Adam's list, 2026-12-30 20:34 (no version set yet; nothing built)
+## Version 1.1.0: Adam's list of 2026-12-30 (nothing built)
+Adam, 21:09: all of this is for 1.1.0, the next release, together with R8 (the server) and N-91. Proposed order: N-92; the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96); the change to the server last, so that the rest does not wait for the hardware.
+
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | next | **N-92** Choosing a theme must not send the user back to the top of the list. Seen in the code: the card closes the screen and `showThemeSettingsScreen` opens a new one (`ThemeManager.kt`) | CODE / LOW | Choose the last theme: the list stays where it was, with and without a night-mode rebuild | ☐ |
@@ -35,7 +37,7 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 - The Orrery: a switch under that setting, on when the setting is turned on; off, the themes still change, without the show.
 - The show: the camera swings up to look down on the pole, almost straight down with a slight tilt; 12 pockets (6 light, 6 dark, alternating, in their themes' colours) ring the globe; the globe spins; the Sun and the Moon run on their paths and drop into pockets, lift out and glide back to where they truly are; the camera swings back to the place. About 4 s, a tap skips it, none with reduced motion, the forecast loads underneath. No numbers, chips or red and black: it must not look like gambling.
 - Seen in the code: centring on a pole and a smooth turn between two views exist (`GlobeOrientation`, `GlobeTurn`); from straight above neither body can be hidden (they go at 1.36 radii). The Sun's colour comes from the camera angle and must be tied to the place. A change between light and dark rebuilds the screen: solve this first.
-- Open for the plan: a place in the southern hemisphere looks down on the South Pole (proposed); what widgets and "system default" do.
+- A place in the southern hemisphere looks down on the South Pole (Adam, 21:09). Open for the plan: what widgets and "system default" do.
 
 ## Postponed, and small leftovers
 | ID | Task | Kind / Risk | Done when | Status |
