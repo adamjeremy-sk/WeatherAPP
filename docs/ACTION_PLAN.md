@@ -23,12 +23,19 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | next | **N-92** Choosing a theme must not send the user back to the top of the list. Seen in the code: the card closes the screen and `showThemeSettingsScreen` opens a new one (`ThemeManager.kt`) | CODE / LOW | Choose the last theme: the list stays where it was, with and without a night-mode rebuild | ☐ |
-| later | **N-93** "A daily random on load". Read as: a choice that picks a random theme each day | IDEA | Adam confirms the meaning | ☐ |
+| later | **N-93** A daily random theme, with the **Orrery** (name: Adam, 2026-12-30 21:02; what was agreed stands below this table) | CODE / ORD, large (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ agreed, not planned |
 | later | **N-90** Turn the globe with a finger, north stays up; a flick gives a satisfying spin; perhaps the Sun and Moon pull away from the Earth the faster it spins. The Sun's colours stay tied to the place (`SkyPathPainter`, `SunPicture` use the view). Was postponed on 2026-12-28 | CODE / ORD | Phone test for stutter; the page still scrolls | ☐ |
 | later | **N-94** Two-finger zoom on the globe (none today). Open: how far the map's detail allows | CODE / ORD | Phone test | ☐ question |
-| later | **N-95** Play the day over 36 hours instead of 24 (`DayPlayer.DAY_MINUTES`) | CODE / ORD | Adam decides where the 36 hours begin | ☐ question |
+| later | **N-95** Play the day over 36 hours from now, as today but 12 hours longer (`DayPlayer.DAY_MINUTES`, `PLAY_MILLIS`). Proposed: the same pace, so 30 s; days after tomorrow must be named rightly | CODE / ORD | Tests past the second midnight; phone test | ☐ |
 | later | **N-96** A notification when the temperature goes above or below a chosen value, perhaps per tab | CODE / ORD (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ |
 | later | **N-97** Choose which tabs send weather alerts (today one switch, and every tab's place is checked) | CODE / HIGH (alerts; new preference keys) | Plan with Adam's yes, then tests and phone test | ☐ |
+
+**N-93, as agreed (2026-12-30, 20:40 to 21:02)**
+- A setting, off to start. On the first opening of a day it picks two themes: a light one (the Sun's) for the day and a dark one (the Moon's) for the night, changing at sunrise and sunset.
+- The Orrery: a switch under that setting, on when the setting is turned on; off, the themes still change, without the show.
+- The show: the camera swings up to look down on the pole, almost straight down with a slight tilt; 12 pockets (6 light, 6 dark, alternating, in their themes' colours) ring the globe; the globe spins; the Sun and the Moon run on their paths and drop into pockets, lift out and glide back to where they truly are; the camera swings back to the place. About 4 s, a tap skips it, none with reduced motion, the forecast loads underneath. No numbers, chips or red and black: it must not look like gambling.
+- Seen in the code: centring on a pole and a smooth turn between two views exist (`GlobeOrientation`, `GlobeTurn`); from straight above neither body can be hidden (they go at 1.36 radii). The Sun's colour comes from the camera angle and must be tied to the place. A change between light and dark rebuilds the screen: solve this first.
+- Open for the plan: a place in the southern hemisphere looks down on the South Pole (proposed); what widgets and "system default" do.
 
 ## Postponed, and small leftovers
 | ID | Task | Kind / Risk | Done when | Status |
