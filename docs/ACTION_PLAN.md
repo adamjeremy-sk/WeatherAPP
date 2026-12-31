@@ -5,7 +5,7 @@ Maintained by the Orchestrator. What is open, in order of priority; an item is s
 - **Milestones** (`R8`) hold gates (`R8.1`). Each gate follows AI_ONBOARDING §2: Step 0 audit, steps, evidence files, "Prompt doubts", fix loops inside the gate, then one commit and push. Each milestone ends with a review before the next starts.
 - **Kind**: `CODE` (a Coder subagent edits code), `DOCS` (the Orchestrator edits documents), `DECISION` (Adam decides first), `CHECK` (Adam checks on a device), `TEST`, `IDEA`.
 - **Risk**: `LOW`; `ORD` ordinary; `HIGH` = HIGH-STAKES (adds a cold second review, AI_ONBOARDING §1); `UNLOCK` = edits a PROTECTED path, so the prompt carries an UNLOCK line.
-- **Finding ids** `N-…` are numbered on; the next free one is **N-92**.
+- **Finding ids** `N-…` are numbered on; the next free one is **N-98**.
 - **Done when** = the evidence that closes the gate. A defect gate shows a red run first, then the fix, then a green run. The test count never falls.
 - Status: ☐ open · ▶ in progress · ☑ done.
 
@@ -19,18 +19,31 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 | R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts (the old ones say "Normal values") | DOCS | Adam's yes | ☑ words; pictures only when Adam wants them |
 | R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28 23:22; with Google Play |
 
+## Adam's list, 2026-12-30 20:34 (no version set yet; nothing built)
+| ID | Task | Kind / Risk | Done when | Status |
+|---|---|---|---|---|
+| next | **N-92** Choosing a theme must not send the user back to the top of the list. Seen in the code: the card closes the screen and `showThemeSettingsScreen` opens a new one (`ThemeManager.kt`) | CODE / LOW | Choose the last theme: the list stays where it was, with and without a night-mode rebuild | ☐ |
+| later | **N-93** "A daily random on load". Read as: a choice that picks a random theme each day | IDEA | Adam confirms the meaning | ☐ |
+| later | **N-90** Turn the globe with a finger, north stays up; a flick gives a satisfying spin; perhaps the Sun and Moon pull away from the Earth the faster it spins. The Sun's colours stay tied to the place (`SkyPathPainter`, `SunPicture` use the view). Was postponed on 2026-12-28 | CODE / ORD | Phone test for stutter; the page still scrolls | ☐ |
+| later | **N-94** Two-finger zoom on the globe (none today). Open: how far the map's detail allows | CODE / ORD | Phone test | ☐ question |
+| later | **N-95** Play the day over 36 hours instead of 24 (`DayPlayer.DAY_MINUTES`) | CODE / ORD | Adam decides where the 36 hours begin | ☐ question |
+| later | **N-96** A notification when the temperature goes above or below a chosen value, perhaps per tab | CODE / ORD (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ |
+| later | **N-97** Choose which tabs send weather alerts (today one switch, and every tab's place is checked) | CODE / HIGH (alerts; new preference keys) | Plan with Adam's yes, then tests and phone test | ☐ |
+
 ## Postponed, and small leftovers
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | R7.13 | **N-83** (Adam, 2026-12-27 17:12) A layout for tablets and unfolded phones, from 600 dp of width: the globe on the left, the sections on the right. Folding and unfolding keeps the place, the open section and the scroll; nothing important lies on the hinge | CODE / ORD | Pictures at 600, 840 and 1280 dp, square and 4:3, in both directions; folded to unfolded and back in a test | ☐ postponed, after 1.0.0 (Adam, 2026-12-28 20:46); its rules stand in `docs/milestones/R7.8-prompt.md` |
-| later | **N-90** Turn the globe with a finger: a sideways drag takes it, north stays up; open: does it glide back by itself or after a tap. The Sun's colours must stay tied to the place, not to the middle (`SkyPathPainter`, `SunPicture` use the view) | CODE / ORD | Phone test for stutter | ☐ postponed (Adam, 2026-12-28 20:46) |
 | next | **N-91** Canadian English in what is there already: "color", "behavior", "favors", "license" as a noun in the app's strings, the pages and the website (proper names stay) | DOCS / LOW | A search finds none | ☐ with the next version |
 | later | **N-84** Unused files of the old main page (`MetricGridAdapter.kt` and its layouts, `day_cell_height_placeholder`) | CODE / LOW | A build without them | ☐ |
 | later | **N-85** The lunar calendar's week begins on Sunday for everybody (`AstronomyDisplayManager`); the charts follow the phone's region | CODE / LOW | Test in two regions | ☐ |
 | later | **N-86** The name of CMA-GFS takes two lines in the list of models | IDEA | | ☐ |
 | later | **N-87** With large letters a day's record mark is left out where its number needs the place; the day's words still have it | IDEA | | ☐ |
 
-## R8 — Version 1.1.0 (planned as 0.12.0): directly from the sources (Adam, 2026-12-27 16:47)
+## R8 — Version 1.1.0 (planned as 0.12.0): off Open-Meteo's service
+**Adam, 2026-12-30 20:34: a server hosted at home, as soon as he has his network gear.** This replaces "directly from the sources" and "no server of our own" below: the server is to run Open-Meteo's open-source code (commercial self-hosting allowed, the data is CC BY 4.0). R8.1 stays useful; R8.3 is to be written for the server. To settle there: the ensemble model (GEFS) is not in Open-Meteo's public data; its city search data is for non-commercial use only; whether past model runs are available (the forecast check chart); the privacy policy and Google's Data safety form (the server receives places); uptime; the server apart from any machine where agents work, and no signing keys on that computer. A letter to Open-Meteo about the time until then was proposed; not known to be sent.
+
+Before that (Adam, 2026-12-27 16:47):
 "0.11.0 will build around open-meteo, and 0.12.0 will build around dropping open-meteo and going directly to the sources." No server of our own. 0.11.0 is out since 2026-12-28; nothing is built before R8.3 has his yes.
 
 | ID | Task | Kind / Risk | Done when | Status |
