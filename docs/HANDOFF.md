@@ -5,12 +5,12 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 | Field | Value |
 |---|---|
 | Updated | 2026-12-30 21:45, for a clean session on Saturday, 2027-01-02. HEAD of `main` is the commit that brought this text, or later. |
-| App version | **1.0.0 (VC35)** on `main`, sent to Google Play by Adam on 2026-12-28; website and privacy policy live. The beta is over. App code unchanged since then. |
+| App version | **1.0.0 (VC35)** on `main`, live on Google Play since 2026-12-28 (30 minutes after he sent it); website and privacy policy live. The beta is over. App code unchanged since then. |
 | Repo | `main` on GitHub (`adamjeremy-sk/WeatherAPP`, **public**: nothing private in it) is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. The folder on his computer was last on `wip/r9`: `git switch main && git pull`. |
 | Tests | Adam's run on his computer 2026-12-28 23:22: passed. CI on `main` runs with every push. Several processes at once: N-98. |
 | In work | Nothing. No gate is open, no prompt is out. |
 | Next action | State readback, then wait for Adam. Then: the short review of R9; the plan of R10 (1.1.0), first gate N-92 (the list of themes jumps to the top). N-93, N-96 and N-97 need a plan with his yes first. Beside it the rehearsal of the server: `docs/sources/home-server-2026-12-30/README.md`. |
-| Awaiting Adam | Has Google Play approved 1.0.0? For the server: hardware, network and open questions stand in `orchestration/PRIVATE_NOTES.md` (Project only). GEFS: keep or drop. F-Droid. |
+| Awaiting Adam | A chat about network gear on 2026-12-31. For the server: hardware, network and open questions stand in `orchestration/PRIVATE_NOTES.md` (Project only). GEFS: keep or drop. F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
