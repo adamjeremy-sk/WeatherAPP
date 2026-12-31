@@ -5,12 +5,12 @@ Maintained by the Orchestrator. What is open, in order of priority; an item is s
 - **Milestones** (`R8`) hold gates (`R8.1`). Each gate follows AI_ONBOARDING §2: Step 0 audit, steps, evidence files, "Prompt doubts", fix loops inside the gate, then one commit and push. Each milestone ends with a review before the next starts.
 - **Kind**: `CODE` (a Coder subagent edits code), `DOCS` (the Orchestrator edits documents), `DECISION` (Adam decides first), `CHECK` (Adam checks on a device), `TEST`, `IDEA`.
 - **Risk**: `LOW`; `ORD` ordinary; `HIGH` = HIGH-STAKES (adds a cold second review, AI_ONBOARDING §1); `UNLOCK` = edits a PROTECTED path, so the prompt carries an UNLOCK line.
-- **Finding ids** `N-…` are numbered on; the next free one is **N-98**.
+- **Finding ids** `N-…` are numbered on; the next free one is **N-99**.
 - **Done when** = the evidence that closes the gate. A defect gate shows a red run first, then the fix, then a green run. The test count never falls.
 - Status: ☐ open · ▶ in progress · ☑ done.
 
 ## R9 — Version 1.0.0 (VC35), Adam, 2026-12-28
-Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the globe with a finger and the layout for tablets (both postponed).
+Released on 2026-12-28; its review is not held yet. It ended the beta and still uses Open-Meteo. Not in it: turning the globe with a finger and the layout for tablets (both postponed).
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 | R9.3 | Public wording without "beta" (`docs/milestones/release-1.0.0-draft1.md`), listing in nine versions, new pictures of the charts (the old ones say "Normal values") | DOCS | Adam's yes | ☑ words; pictures only when Adam wants them |
 | R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28 23:22; with Google Play |
 
-## Version 1.1.0: Adam's list of 2026-12-30 (nothing built)
+## R10 — Version 1.1.0: Adam's list of 2026-12-30 (nothing built)
 Adam, 21:09 and 21:32: all of this and N-91 are 1.1.0, the next release. Order: N-92; the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96). The server is only prepared here (R8): tried in a QEMU machine until its recipe is complete. The app changes over to it in 1.1.1.
 
 | ID | Task | Kind / Risk | Done when | Status |
@@ -29,8 +29,9 @@ Adam, 21:09 and 21:32: all of this and N-91 are 1.1.0, the next release. Order: 
 | later | **N-90** Turn the globe with a finger, north stays up; a flick gives a satisfying spin; perhaps the Sun and Moon pull away from the Earth the faster it spins. The Sun's colours stay tied to the place (`SkyPathPainter`, `SunPicture` use the view). Was postponed on 2026-12-28 | CODE / ORD | Phone test for stutter; the page still scrolls | ☐ |
 | later | **N-94** Two-finger zoom on the globe (none today). Open: how far the map's detail allows | CODE / ORD | Phone test | ☐ question |
 | later | **N-95** Play the day over 36 hours from now, as today but 12 hours longer (`DayPlayer.DAY_MINUTES`, `PLAY_MILLIS`). Proposed: the same pace, so 30 s; days after tomorrow must be named rightly | CODE / ORD | Tests past the second midnight; phone test | ☐ |
-| later | **N-96** A notification when the temperature goes above or below a chosen value, perhaps per tab | CODE / ORD (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ |
+| later | **N-96** A notification when the temperature goes above or below a chosen value, perhaps per tab. Proposed: per tab a high and a low, both off to start, on one screen with N-97 | CODE / ORD (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ |
 | later | **N-97** Choose which tabs send weather alerts (today one switch, and every tab's place is checked) | CODE / HIGH (alerts; new preference keys) | Plan with Adam's yes, then tests and phone test | ☐ |
+| next | **N-98** Tests in several processes: in `app/build.gradle.kts`, `tasks.withType<Test>`: `maxParallelForks = providers.gradleProperty("testForks").map { it.toInt() }.getOrElse(1)`; Adam's computer sets `testForks=12` in its own `~/.gradle/gradle.properties`, the workspace 2 | TEST / LOW | The same number of tests with 1, 2 and 12 | ☐ written, not tried |
 
 **N-93, as agreed (2026-12-30, 20:40 to 21:02)**
 - A setting, off to start. On the first opening of a day it picks two themes: a light one (the Sun's) for the day and a dark one (the Moon's) for the night, changing at sunrise and sunset.
@@ -59,11 +60,13 @@ Before that (Adam, 2026-12-27 16:47):
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | R8.1 | **N-80** Research: which service gives what, for where, under which terms; tried live | DOCS | Every piece of the app has a source or a decision | ▶ three rounds: `docs/sources/national-services-2026-12-27/README.md`, with the open questions |
-| R8.3 | Recipe of the server, rehearsed; then the plan of 1.1.1 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
+| R8.3 | Recipe of the server, rehearsed (what is known and when it is done: `docs/sources/home-server-2026-12-30/README.md`); then the plan of 1.1.1 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
 
 For the 30-year averages NASA POWER was tried on 2026-12-28 with the check of R7.9 F1 (Regina, 1981 to 2010, moved to the station): 0.9° off on average and 2.11° at most; the archive in use 0.6° and 1.57°. The limit is 2.0° in each value, so it fails as it is. `swob-realtime` of Environment Canada gives the hours of today for Canada (R9.2).
 
 ## Open with Adam (none blocks)
+- GEFS on our own server: fetch it from NOAA ourselves, or drop it from the app (asked 2026-12-30, to decide during the rehearsal).
+- The review of R9 is not held yet (AI_ONBOARDING §2.7).
 - Open-Meteo's terms for an app that is sold: its free service is for non-commercial use. Left as it is until 1.1.1, no letter (Adam, 2026-12-30).
 - F-Droid: `play-app-update-ktx` stands in the way.
 - Ideas without a gate: twilight around noon in the polar night (N-29), extensions (`docs/extensions.md`), and what the public roadmap names: meteor showers, aurora, warnings for Australia.

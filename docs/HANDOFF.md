@@ -1,16 +1,16 @@
 # HANDOFF.md — Orchestrator Continuity Log
-Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads this third, after AI_ONBOARDING.md and ARCHITECTURE.md, then ACTION_PLAN.md. **Capped at 15 KB.** Earlier logs, in full: `docs/archive/HANDOFF_2026-11-04.md`, `HANDOFF_2026-11-12_log.md`, `HANDOFF_2026-12-14.md` (before the change to Claude subagents) and `HANDOFF_2026-12-24.md` (with the decisions of 2026-12-14 to 23 in full).
+Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads this third, after AI_ONBOARDING.md and ARCHITECTURE.md, then ACTION_PLAN.md. **Capped at 15 KB.** Earlier logs, in full: `docs/archive/HANDOFF_2026-11-04.md`, `HANDOFF_2026-11-12_log.md`, `HANDOFF_2026-12-14.md` (before the change to Claude subagents) and `HANDOFF_2026-12-24.md` (with the decisions of 2026-12-14 to 23 in full), `HANDOFF_2026-12-30.md` (those of 2026-12-24 to 30 in full).
 
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-30 20:34 (home server, Adam's list); before that 2026-12-28 23:25. **1.0.0 (VC35) is on `main`; Adam is publishing it on Google Play. The beta is over.** |
-| App version | **1.0.0 (VC35)**, on `main`, website and privacy policy live since 2026-12-28 23:25; sent to Google Play by Adam that evening. |
-| Repo | `main` on GitHub is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
-| Tests | Adam's run on his computer 2026-12-28 23:22: passed. The whole suite runs in one process; `testForks` (12 on his computer, 2 here) was begun and not finished: two lines in `app/build.gradle.kts`, `maxParallelForks` from a Gradle property. |
-| In work | Nothing. R9 is done but for its review. |
-| Next action | Review of R9 with Adam, then 1.1.0 (Adam's list: N-90 to N-97; the home server only rehearsed), then 1.1.1 on that server, about mid January 2027. The website's picture of the days still says "Normal values"; new pictures only when Adam wants them. The film file stays out of git. |
-| Awaiting Adam | Google Play's approval of 1.0.0. Open: F-Droid. |
+| Updated | 2026-12-30 21:45, for a clean session on Saturday, 2027-01-02. HEAD of `main` is the commit that brought this text, or later. |
+| App version | **1.0.0 (VC35)** on `main`, sent to Google Play by Adam on 2026-12-28; website and privacy policy live. The beta is over. App code unchanged since then. |
+| Repo | `main` on GitHub (`adamjeremy-sk/WeatherAPP`, **public**: nothing private in it) is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. The folder on his computer was last on `wip/r9`: `git switch main && git pull`. |
+| Tests | Adam's run on his computer 2026-12-28 23:22: passed. CI on `main` runs with every push. Several processes at once: N-98. |
+| In work | Nothing. No gate is open, no prompt is out. |
+| Next action | State readback, then wait for Adam. Then: the short review of R9; the plan of R10 (1.1.0), first gate N-92 (the list of themes jumps to the top). N-93, N-96 and N-97 need a plan with his yes first. Beside it the rehearsal of the server: `docs/sources/home-server-2026-12-30/README.md`. |
+| Awaiting Adam | Has Google Play approved 1.0.0? For the server: hardware, network and open questions stand in `orchestration/PRIVATE_NOTES.md` (Project only). GEFS: keep or drop. F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
@@ -38,47 +38,19 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 2026-12-22: the Orchestrator decides milestone reviews and the choices in them and lists each in `docs/milestones/for-adam.md`; a choice that would take about 1,000 changed lines to undo waits for Adam.
 - 2026-12-23: the MeteoGate key is free and an old copy in the git history is no concern; it still stays out of new commits and logs. The website lives in `website/`, documents in `docs/`, the root holds the minimum; site texts at Fog index 10 to 12. Support address: adamhainstock@tutamail.com. Public wording needs his approval.
 
-**2026-12-24 (Adam)**
-- 10:21: decision 13 is left to the Orchestrator, who chose to fix it (N-60): it concerns BC, Manitoba and the NWT as well as Alberta. Live check 10:30 from Adam's computer: Open-Meteo sends the new offsets for Calgary, Yellowknife and Inuvik (-6), Vancouver (-7) and Winnipeg (-5).
-- 10:28: N-57, N-58, N-59, N-60, N-61 and N-63 are to be done. N-59 needs `solar/SolarRiseSetSolver.kt`: his order is the UNLOCK for that gate only.
-- 10:35: the main page changes: current weather stays on top; every other page becomes a section below it, a closed row with its key fact that opens in place, one at a time; the button at the top right and the 7-day placement switch go; Organize Menu sets order and hiding, the default page is the section open at the start. Sections use the full width of the 7-day rows, and an opened one scrolls to the top.
-- 10:35: warnings of the U.S. National Weather Service: the place's coordinates are sent, as their service finds the zones; notifications for warnings and watches, advisories only in the app; English text also in French. The privacy policy and the Data safety form change with it.
-- 10:35: all of this ships together as 0.11.0.
-- 13:11: "You do what you need to do. You go ahead": his yes to change one expected value in the protected `EveningPastMidnightGoldenTest` (Reykjavik at 00:01 in June: the evening's golden hour is current beside the daytime), for R6.5 only.
-- 14:22: every time in the app follows the phone's 12/24-hour setting (N-64, gate R6.8).
-
-**2026-12-26 (Adam)**
-- 10:39: about six subagents for the rest of 0.11.0, two at a time and at times three.
-- 21:47: the texts of 0.11.0 are approved (as sent at 21:05); people who said yes to alerts are not asked again; the screen keeps the name "Menu Organization".
-- 21:48: new screenshots for the website and for Google Play (made that evening; tool in `docs/tools/website-screenshots/`).
-- 2026-12-27, 00:46: the last changed sentences approved, and his yes to publish 0.11.0.
-
-**2026-12-27 (Adam)**
-- 11:18 to 11:26: UV index and visibility are filled from Open-Meteo's best match; the current weather opens and closes on its own, open at every fresh start; all five known faults (N-65, N-66, N-68, N-69, N-70) and translations into German, Spanish, Indonesian, Brazilian Portuguese (for every Portuguese phone) and Russian: all in 0.11.0 (VC34), no 0.11.1.
-- 12:34: the current weather no longer stands inside a big card; its tiles stand directly on the page (N-76, with R7.3).
-- 15:39 to 15:48: the current weather, hero part to Moon phase, becomes one unit and the draw of the app: a globe focused on the pinned place, with day and night side, Sun and Moon around it, and "Play the day" (R7.8; sketches in `docs/milestones/R7.8-*.html`). Release time for 0.11.0 is irrelevant: "We are making something awesome, even if more features come along."
-- 15:56 to 16:06: charts, all of them (N-79, R7.9), on a screen of their own on its side. Open-Meteo stays as it is; its terms for a sold app are dealt with later. Its limits count per internet address, not per app (terms page and its server's code, `RateLimiter.swift`, read 2026-12-27).
-- 16:27: he likes the first pictures of the globe, and the public texts are approved as sent (`docs/milestones/release-0.11.0-draft2.md`). What the globe and the charts add to them still needs his yes. Nothing is published before the release.
-- 16:42 to 16:47: he likes the sketch of the charts screen. **0.11.0 is built around Open-Meteo; 0.12.0 drops it and asks the sources directly, without a server of our own** (R8; research in `docs/sources/national-services-2026-12-27/`).
-- 17:03: airport readings of the world also in the charts of 0.11.0 (R7.9, part A2).
-- 17:10 to 17:14: a new app icon, "Orbit" (R7.11); pictures for Google Play (feature image, phone, tablet, foldable) and new ones on the website (R7.12); a layout for tablets and unfolded phones (R7.13).
-- 18:27: the row "Current Weather" goes; the globe with everything around it is always open and is the front page; time and date stand above it. This ends what he asked at 11:25 (opens and closes).
-- 19:05: he likes the charts' hours view; his words for its lines: "Actual", "Forecast (Historical)", "Forecast".
-- 21:54: the layout for tablets and foldables (R7.13) waits for **0.11.1**, with its screenshots.
-- 22:00: the last public texts are approved as sent (`docs/milestones/release-0.11.0-draft3.md`); with a video for Google Play on his YouTube channel.
-- 22:40 to 22:46: his phone test (`R7.9-prompt.md`, end); the new store listing is approved (`docs/store/`), in nine versions; no hurry with the release. 23:27: "less is more" (AGENTS rule 25).
-
-**2026-12-28 (Adam)**
-- 01:01: second phone test good. 01:19 and 01:31: corrected texts, listing and website texts approved. 01:37: the website's new front page ("Perfection"). 01:39: "Let's ship". 16:53 to 17:09: a short, funny film for the store in the style of his Vermilion films, with his own music (`docs/tools/film-0.11.0/`); his own site adamjeremy-sk.ca (repo `adamjeremy-sk`) gets the new icon and an update. 18:10: a sweep of all documents, the README included. 18:14: the film plays on the website's front page, from YouTube, after a click. 18:18: that, its sentences and the corrected pages approved.
-
-- 20:36 to 21:24, **1.0.0**: it ends the beta; no tablet layout, turning the globe postponed; 1.1.0 drops Open-Meteo. All sections closed at the start for whoever has not chosen one; the long press stays. Charts: everything asked at once and drawn in any order; backup at 3 s, given up at 20 s, one more try, 42 s in all; a better late answer replaces the backup, a worse one is ignored; nothing is cancelled for being superfluous; a bar whenever chart data loads, moved by every answer; the words "30-year average", never "normal". NASA POWER tried for it and refused (accuracy).
-- 22:05: **no work on a new video unless Adam says so**; usage is low for the rest of the week, so work sparingly (few pictures, no new screenshots unasked, short reports).
-- 22:35: the full test run and the release build are made by Adam on his own computer (much faster); the Orchestrator runs only the classes a gate touches, pushes to a `wip/` branch and gives him the commands.
-- 23:06: the wording of 1.0.0 goes onto `wip/r9`; the website makes no claims about itself (servers, cookies, visitors): such claims are for the app alone; a YouTube film embedded in the page is fine. The changelog's date (December 29) is set right on the day of the release.
-- 23:22 to 23:23: tested, passed; his yes to merge 1.0.0 into `main`, to the website going live and to the update of his own site.
-- 23:38: **ALL English is Canadian English (en-CA) from now on** (AGENTS rule 26). The English store description redone; the old texts are swept with N-91.
-- 2026-12-29, 00:15: his order for a portrait version of the film (`docs/tools/film-portrait/`, for YouTube and Google Ads); scripts and the app's pictures of a film are always kept, so that the next one is quick.
-- 2026-12-30, 20:34 and 21:32: **a server hosted at home** instead of asking the sources directly; rehearsed in QEMU during 1.1.0, in use from 1.1.1. Open-Meteo stays until then, no letter.
+**2026-12-24 to 30 (Adam; full text in `docs/archive/HANDOFF_2026-12-30.md`)**
+- Front page: the globe with everything around it is always open, time and date above it; every other page is a closed row below that opens in place, one at a time, all closed at a fresh start; a long press sets the one that opens at the start. "Menu Organization" keeps its name. Every time follows the phone's 12/24-hour setting.
+- U.S. warnings: notifications for warnings and watches, advisories only in the app; English text also in French. Who said yes to alerts is not asked again.
+- Charts: lines are called "Actual", "Forecast (Historical)", "Forecast"; "30-year average", never "normal"; everything asked at once, a bar whenever chart data loads, backup at 3 s, given up at 20 s, 42 s in all.
+- Open-Meteo's limits count per internet address, not per app. NASA POWER refused for the averages (accuracy).
+- "Less is more" (AGENTS rule 25). **All English is Canadian English** (rule 26). French of Canada and of France are two texts.
+- The website makes no claims about itself (servers, cookies, visitors); a YouTube film embedded in a page is fine.
+- The full test run and the release build are Adam's, on his computer; the Orchestrator runs only the classes a gate touches, pushes to a `wip/` branch and gives him the commands. Subagents: two at a time, at times three.
+- **No new video unless Adam says so.** Usage was low in the week of 2026-12-28: work sparingly, short reports.
+- Scripts and app pictures of films and ads are always kept, so that the next one is quick.
+- Layout for tablets (N-83) postponed.
+- 2026-12-30: 1.1.0 is Adam's list (ACTION_PLAN R10) and the rehearsal of a **server hosted at home** in QEMU; 1.1.1 changes over to it, about mid January 2027. Until then Open-Meteo stays, no letter to them. This replaces "straight from the sources, no server of our own".
+- 2026-12-30, 21:35: nothing is started before he writes again on Saturday, 2027-01-02.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
@@ -88,6 +60,10 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 Everything open is in **ACTION_PLAN.md**, ordered by priority, each with an ID; the closed milestones are in `docs/archive/ACTION_PLAN_R0-R7.md`. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-29/30 — ads, the server, the list for 1.1.0
+- 22 pictures for Google Ads and a thumbnail (`docs/tools/google-ads/`; finished files in `evidence/google-ads-1.0.0/` and `evidence/youtube/` on Adam's computer). The website's picture of the days still says "Normal values"; new pictures only when Adam wants them.
+- A review by another AI called Viscount's daylight three minutes too long. The app is right: the village lies at 51.95° N, not 52.33°; altitude is not used, on purpose (D4). Look up the premise before the formula.
+- Prices and licences were recommended before they were looked up (memory for the computer): look first.
 ### 2026-12-28, night — 1.0.0 built (R9.1, R9.2)
 - Measure before planning: the answers were tiny and the airport service was the slow one; a second identical request is never answered sooner. SWOB has no reading of 06:00 UTC for most staffed airports (midnight at Regina): my first check counted hours and missed it, the Coder saw it. `CanadianHours.fillGaps` asks the airport service for it when all is drawn; the Orchestrator wrote those lines himself to save usage.
 ### 2026-12-28, evening — film, websites, document sweep

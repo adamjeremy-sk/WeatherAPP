@@ -1,0 +1,2 @@
+# A page with copy buttons for the Google Play texts
+`python3 make.py` reads the nine `docs/store/listing-*.md` (path in the script: `/home/claude/weatherapp`) and writes `index.html`: for each language one button for the full description, and smaller ones for what's new, the short description and the title. It stops if a text is longer than Google allows. Made for 1.0.0 on 2026-12-28; change the version in the title. Published as a private artifact, so that Adam can use it on his phone.

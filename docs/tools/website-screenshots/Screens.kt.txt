@@ -185,9 +185,8 @@ abstract class Screens(folder: String, private val size: Pair<Int, Int>? = null)
             controller.get().charts = repository
             controller.setup()
             val words = controller.get().findViewById<TextView>(R.id.tvChartTroubles)
-            val loading = controller.get().getString(R.string.chart_loading, "").trim()
             settle(20)
-            stage.await("the charts") { loading !in words.text }
+            settle(80)
             settle(20)
             println("SHOT ${view.second}: troubles '${words.text}'")
             save(controller.get().window.decorView, "$prefix${view.second}")
