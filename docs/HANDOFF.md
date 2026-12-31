@@ -9,13 +9,13 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 | Repo | `main` on GitHub is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. |
 | Tests | Adam's run on his computer 2026-12-28 23:22: passed. The whole suite runs in one process; `testForks` (12 on his computer, 2 here) was begun and not finished: two lines in `app/build.gradle.kts`, `maxParallelForks` from a Gradle property. |
 | In work | Nothing. R9 is done but for its review. |
-| Next action | Review of R9 with Adam, then R8: version 1.1.0 off Open-Meteo's service, by a home server once Adam has his network gear. Adam's list of 2026-12-30: N-90, N-92 to N-97. The website's picture of the days still says "Normal values"; new pictures only when Adam wants them. The film file stays out of git. |
-| Awaiting Adam | Google Play's approval of 1.0.0. Open: Open-Meteo's terms until 1.1.0, F-Droid. |
+| Next action | Review of R9 with Adam, then 1.1.0 (Adam's list: N-90 to N-97; the home server only rehearsed), then 1.1.1 on that server, about mid January 2027. The website's picture of the days still says "Normal values"; new pictures only when Adam wants them. The film file stays out of git. |
+| Awaiting Adam | Google Play's approval of 1.0.0. Open: F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
 | Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
 
-**Open decisions**: none that block. Older: Open-Meteo's terms; F-Droid eligibility vs play-app-update-ktx.
+**Open decisions**: none that block. Older: F-Droid eligibility vs play-app-update-ktx.
 
 ## 2. Decisions  *(standing decisions in one line; append new dated ones at the end)*
 **Standing (older ones summarized; full text in the archive)**
@@ -78,7 +78,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 23:22 to 23:23: tested, passed; his yes to merge 1.0.0 into `main`, to the website going live and to the update of his own site.
 - 23:38: **ALL English is Canadian English (en-CA) from now on** (AGENTS rule 26). The English store description redone; the old texts are swept with N-91.
 - 2026-12-29, 00:15: his order for a portrait version of the film (`docs/tools/film-portrait/`, for YouTube and Google Ads); scripts and the app's pictures of a film are always kept, so that the next one is quick.
-- 2026-12-30, 20:34: **a server hosted at home** instead of asking the sources directly, as soon as he has his network gear (ACTION_PLAN R8).
+- 2026-12-30, 20:34 and 21:32: **a server hosted at home** instead of asking the sources directly; rehearsed in QEMU during 1.1.0, in use from 1.1.1. Open-Meteo stays until then, no letter.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.

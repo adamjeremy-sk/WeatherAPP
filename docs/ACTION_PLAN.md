@@ -20,7 +20,7 @@ Next release. It ends the beta and still uses Open-Meteo. Not in it: turning the
 | R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28 23:22; with Google Play |
 
 ## Version 1.1.0: Adam's list of 2026-12-30 (nothing built)
-Adam, 21:09: all of this is for 1.1.0, the next release, together with R8 (the server) and N-91. Proposed order: N-92; the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96); the change to the server last, so that the rest does not wait for the hardware.
+Adam, 21:09 and 21:32: all of this and N-91 are 1.1.0, the next release. Order: N-92; the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96). The server is only prepared here (R8): tried in a QEMU machine until its recipe is complete. The app changes over to it in 1.1.1.
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
@@ -49,8 +49,9 @@ Adam, 21:09: all of this is for 1.1.0, the next release, together with R8 (the s
 | later | **N-86** The name of CMA-GFS takes two lines in the list of models | IDEA | | ☐ |
 | later | **N-87** With large letters a day's record mark is left out where its number needs the place; the day's words still have it | IDEA | | ☐ |
 
-## R8 — Version 1.1.0 (planned as 0.12.0): off Open-Meteo's service
-**Adam, 2026-12-30 20:34: a server hosted at home, as soon as he has his network gear.** This replaces "directly from the sources" and "no server of our own" below: the server is to run Open-Meteo's open-source code (commercial self-hosting allowed, the data is CC BY 4.0). R8.1 stays useful; R8.3 is to be written for the server. To settle there: the ensemble model (GEFS) is not in Open-Meteo's public data; its city search data is for non-commercial use only; whether past model runs are available (the forecast check chart); the privacy policy and Google's Data safety form (the server receives places); uptime; the server apart from any machine where agents work, and no signing keys on that computer. A letter to Open-Meteo about the time until then was proposed; not known to be sent.
+## R8 — The server: prepared with 1.1.0, in use from 1.1.1 (off Open-Meteo's service)
+**Adam, 2026-12-30 21:32:** 1.1.1 comes when his server gear is set up, about the middle of January 2027. Open-Meteo stays as it is until then, and no letter goes to them. The rehearsal in QEMU needs a processor model with AVX2 (with KVM, `-cpu host`).
+**Adam, 2026-12-30 20:34: a server hosted at home, as soon as he has his network gear.** This replaces "directly from the sources" and "no server of our own" below: the server is to run Open-Meteo's open-source code (commercial self-hosting allowed, the data is CC BY 4.0). R8.1 stays useful; R8.3 is to be written for the server. To settle there: the ensemble model (GEFS) is not in Open-Meteo's public data; its city search data is for non-commercial use only; whether past model runs are available (the forecast check chart); the privacy policy and Google's Data safety form (the server receives places); uptime; the server apart from any machine where agents work, and no signing keys on that computer.
 
 Before that (Adam, 2026-12-27 16:47):
 "0.11.0 will build around open-meteo, and 0.12.0 will build around dropping open-meteo and going directly to the sources." No server of our own. 0.11.0 is out since 2026-12-28; nothing is built before R8.3 has his yes.
@@ -58,12 +59,12 @@ Before that (Adam, 2026-12-27 16:47):
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | R8.1 | **N-80** Research: which service gives what, for where, under which terms; tried live | DOCS | Every piece of the app has a source or a decision | ▶ three rounds: `docs/sources/national-services-2026-12-27/README.md`, with the open questions |
-| R8.3 | Plan of 1.1.0 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
+| R8.3 | Recipe of the server, rehearsed; then the plan of 1.1.1 with its gates | DOCS | Adam's yes | ☐ after R8.1 |
 
 For the 30-year averages NASA POWER was tried on 2026-12-28 with the check of R7.9 F1 (Regina, 1981 to 2010, moved to the station): 0.9° off on average and 2.11° at most; the archive in use 0.6° and 1.57°. The limit is 2.0° in each value, so it fails as it is. `swob-realtime` of Environment Canada gives the hours of today for Canada (R9.2).
 
 ## Open with Adam (none blocks)
-- Open-Meteo's terms for an app that is sold: its free service is for non-commercial use. R8 would end the question.
+- Open-Meteo's terms for an app that is sold: its free service is for non-commercial use. Left as it is until 1.1.1, no letter (Adam, 2026-12-30).
 - F-Droid: `play-app-update-ktx` stands in the way.
 - Ideas without a gate: twilight around noon in the polar night (N-29), extensions (`docs/extensions.md`), and what the public roadmap names: meteor showers, aurora, warnings for Australia.
 
