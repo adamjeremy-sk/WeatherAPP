@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only for test builds: a name that tells them from the app from Google Play. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:label="WeatherAPP Test"
+        tools:replace="android:label" />
+</manifest>

@@ -1,6 +1,7 @@
 // Tests the charts screen while answers come (R9.2, parts C, D and E): the bar and its place, what stays where it is, and the model's values in sight and in words.
 package com.weatherapp.libre.charts.screen
 
+import android.os.SystemClock
 import android.view.View
 import android.widget.ProgressBar
 import com.weatherapp.libre.R
@@ -125,10 +126,10 @@ class LoadingScreenTest {
     fun theModelsValuesAreNamedEverywhere() {
         services.takes = { if ("aviationweather" in it) 60_000 else 100 }
         val screen = open(berlin)
-        screen.pass(3500)
-        screen.settle()
-        screen.pass(300)
-        screen.settle()
+        screen.await("the model's hours") {
+            screen.pass(50)
+            screen.words().firstOrNull() == "Past hours by the model (GEM)"
+        }
         assertEquals("Past hours by the model (GEM)", screen.words().first())
         assertTrue("${screen.words()}", "Actual" !in screen.words())
         screen.chart().pick(ZonedDateTime.of(2026, 12, 26, 15, 0, 0, 0, berlin.zone).toInstant())
@@ -136,9 +137,7 @@ class LoadingScreenTest {
         val hour = screen.words()
         assertTrue("$hour", hour[1].startsWith("By the model: ") && hour.none { "than forecast" in it || it == "As forecast" })
         screen.tap(R.id.btnViewDays)
-        screen.settle()
-        screen.pass(300)
-        screen.settle()
+        screen.await("the model's days") { "Past days by the model (GEM)" in screen.words() }
         assertTrue("${screen.words()}", "Past days by the model (GEM)" in screen.words() && "Actual" !in screen.words())
         screen.activity.findViewById<DaysChartView>(R.id.chartDays).run {
             pick(LocalDate.of(2026, 12, 26))
@@ -153,19 +152,25 @@ class LoadingScreenTest {
     fun whatFailedKeepsItsBackupAndCanBeTriedAgain() {
         services.takes = { if ("aviationweather" in it) 60_000 else 100 }
         val screen = open(berlin)
-        screen.pass(41_000)
+        // First what answers at once, then the long wait: on a busy computer the time would otherwise run ahead of the work
+        val start = SystemClock.uptimeMillis()
+        screen.await("the quick answers") {
+            screen.pass(50)
+            screen.bar().state?.words == "2 of 5"
+        }
+        screen.pass(41_000 - (SystemClock.uptimeMillis() - start))
         screen.settle()
         assertEquals("2 of 5", screen.bar().state?.words)
         assertEquals(View.GONE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
         screen.pass(2000)
-        screen.settle()
-        screen.pass(300)
+        // The button comes with the next drawing, up to a quarter of a second after the bar has gone
+        screen.await("the other try") { screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility == View.VISIBLE }
         assertNull(screen.bar().state)
-        assertEquals(View.VISIBLE, screen.activity.findViewById<View>(R.id.btnChartTryAgain).visibility)
         assertEquals("Could not be loaded: Past hours", screen.text(R.id.tvChartTroubles))
         assertEquals("Past hours by the model (GEM)", screen.words().first())
         services.takes = { 100 }
         screen.tap(R.id.btnChartTryAgain)
+        screen.await("the measured hours") { screen.words().first() == "Actual" }
         screen.awaitAll()
         assertEquals("Actual", screen.words().first())
     }

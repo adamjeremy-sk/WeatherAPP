@@ -75,6 +75,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // A test build sits on the phone beside the app from Google Play, with a name and data of its own.
+            applicationIdSuffix = ".debug"
+        }
         release {
             isMinifyEnabled = true
             isShrinkResources = true
