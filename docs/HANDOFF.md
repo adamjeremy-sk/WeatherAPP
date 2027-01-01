@@ -4,16 +4,17 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 ## 1. Current State  *(overwrite every update)*
 | Field | Value |
 |---|---|
-| Updated | 2026-12-30 21:45, for a clean session on Saturday, 2027-01-02. HEAD of `main` is the commit that brought this text, or later. |
+| Updated | 2026-12-31, after the move to Claude Code; for a clean session on Saturday, 2027-01-02. HEAD of `main` is the commit that brought this text, or later. |
 | App version | **1.0.0 (VC35)** on `main`, live on Google Play since 2026-12-28 (30 minutes after he sent it); website and privacy policy live. The beta is over. App code unchanged since then. |
-| Repo | `main` on GitHub (`adamjeremy-sk/WeatherAPP`, **public**: nothing private in it) is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. The folder on his computer was last on `wip/r9`: `git switch main && git pull`. |
+| Repo | `main` on GitHub (`adamjeremy-sk/WeatherAPP`, **public**: nothing private in it) is the truth. Every `wip/` branch, `wip/r9` included, `release/0.11.0`, `privacy-draft` and `website` are outdated: Adam may delete them. The folder on his computer is on `main`, at the same commit as GitHub on 2026-12-31. |
 | Tests | Adam's run on his computer 2026-12-28 23:22: passed. CI on `main` runs with every push. Several processes at once: N-98. |
 | In work | Nothing. No gate is open, no prompt is out. |
+| Folder move (2026-12-31) | Adam has moved the repo folder; the documents are updated. What is left of the move stands in `private/MOVE_NOTES.md`. |
 | Next action | State readback, then wait for Adam. Then: the short review of R9; the plan of R10 (1.1.0), first gate N-92 (the list of themes jumps to the top). N-93, N-96 and N-97 need a plan with his yes first. Beside it the rehearsal of the server: `docs/sources/home-server-2026-12-30/README.md`. |
-| Awaiting Adam | A chat about network gear on 2026-12-31. For the server: hardware, network and open questions stand in `orchestration/PRIVATE_NOTES.md` (Project only). GEFS: keep or drop. F-Droid. |
+| Awaiting Adam | A chat about network gear on 2026-12-31. For the server: hardware, network and open questions stand in `private/PRIVATE_NOTES.md` (not in git). GEFS: keep or drop. F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
-| Workspace | 2 cores, 8 GB: one build at a time through `/home/claude/gw` or `gwclean` (which ends old Kotlin daemons first), `--max-workers=1`; the first full build takes about 13 minutes, later full suites 5 to 9. Gate copies by `git clone` into `/home/claude/copies/`; changes back by `git diff --binary` and `git apply --3way --index`. Never copy `.gradle/`. After each push look at CI (`gh run list`): its time zone data is newer than the workspace's, so no test with a fixed winter time uses America/Edmonton. The workspace is lost with the chat, so push unfinished work to a `wip/` branch before a chat ends. |
-| Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. Astronomy: `docs/sources/r2-reference/oracle/`. |
+| Workspace | A virtual machine on Adam's computer: 12 cores, 19 GB (2026-12-31). No JDK or Android SDK on it yet, so nothing can be built there until they are installed. Access and hand-over: AI_ONBOARDING sections 1 and 6. Gate copies by `git clone`; never copy `.gradle/`. CI's time zone data can be newer than the machine's, so no test with a fixed winter time uses America/Edmonton. |
+| Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. (Seen from the cloud workspace, not tried from the virtual machine.) Astronomy: `docs/sources/r2-reference/oracle/`. |
 
 **Open decisions**: none that block. Older: F-Droid eligibility vs play-app-update-ktx.
 
@@ -51,6 +52,8 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - Layout for tablets (N-83) postponed.
 - 2026-12-30: 1.1.0 is Adam's list (ACTION_PLAN R10) and the rehearsal of a **server hosted at home** in QEMU; 1.1.1 changes over to it, about mid January 2027. Until then Open-Meteo stays, no letter to them. This replaces "straight from the sources, no server of our own".
 - 2026-12-30, 21:35: nothing is started before he writes again on Saturday, 2027-01-02.
+- 2026-12-31: the Orchestrator runs in Claude Code, in a virtual machine on Adam's computer. Adam makes every commit and push; he gets patches and one command through the outbox. This replaces "commits and pushes each passed gate at once" and the pushes to `wip/` branches above.
+- 2026-12-31: the seven benchmark and baseline-audit files of 2026-11-03 in the claude.ai Project are not needed and were left out on purpose.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
 **Claude subagents (Opus 5.5 for all of R1).** Strong: they wrote correct code and thorough tests from contracts; every red run failed for the stated reason; they found defects the prompt had missed (two ways for the alert sync to hang, WebView data in backups, a false sentence in the privacy policy) and reported their own slips. Watch: their shell's default folder changes between commands, so every command needs an explicit `cd` (two read-only commands ran in the wrong copy); "Prompt doubts" are worth reading in full but are not always right (one claimed that a partial sync wipes cached alerts; `reconcile` keeps them). Read the diff and the tests, not only the report.
@@ -60,11 +63,11 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 Everything open is in **ACTION_PLAN.md**, ordered by priority, each with an ID; the closed milestones are in `docs/archive/ACTION_PLAN_R0-R7.md`. Parked, not scheduled: docs/extensions.md (theme and forecast-provider manifests, schema v1); F-Droid eligibility vs play-app-update-ktx.
 
 ## 4. Session Log  *(newest first, keep 3)*
+### 2026-12-31 — the move to Claude Code
+- Only documents and one comment changed: the old paths, the cloud workspace, who commits, and the version in AI_ONBOARDING. No app code was touched and nothing was built. The old gate prompts in `docs/milestones/` and the scripts in `docs/tools/` keep the paths of their day.
 ### 2026-12-29/30 — ads, the server, the list for 1.1.0
 - 22 pictures for Google Ads and a thumbnail (`docs/tools/google-ads/`; finished files in `evidence/google-ads-1.0.0/` and `evidence/youtube/` on Adam's computer). The website's picture of the days still says "Normal values"; new pictures only when Adam wants them.
 - A review by another AI called Viscount's daylight three minutes too long. The app is right: the village lies at 51.95° N, not 52.33°; altitude is not used, on purpose (D4). Look up the premise before the formula.
 - Prices and licences were recommended before they were looked up (memory for the computer): look first.
 ### 2026-12-28, night — 1.0.0 built (R9.1, R9.2)
 - Measure before planning: the answers were tiny and the airport service was the slow one; a second identical request is never answered sooner. SWOB has no reading of 06:00 UTC for most staffed airports (midnight at Regina): my first check counted hours and missed it, the Coder saw it. `CanadianHours.fillGaps` asks the airport service for it when all is drawn; the Orchestrator wrote those lines himself to save usage.
-### 2026-12-28, evening — film, websites, document sweep
-- README rewritten; the plan cut from 61 KB to what is open; names, paths and numbers in ARCHITECTURE and AI_ONBOARDING looked up in the code. The manual still described a search bar and empty tabs that the app does not have: after a gate that changes a screen, read the manual with the app beside it.

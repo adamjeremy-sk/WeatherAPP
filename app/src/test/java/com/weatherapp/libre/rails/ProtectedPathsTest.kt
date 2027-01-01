@@ -1,6 +1,6 @@
 // Tests that protected astronomy source files match the SHA-256 manifest.
-// Manifest regeneration command:
-// cd ~/AndroidStudioProjects/WeatherAPP && { find app/src/main/java/com/weatherapp/libre/lunar app/src/main/java/com/weatherapp/libre/solar -type f; find app/src theme-engine/src -type d -name golden -exec find {} -type f ';'; } | LC_ALL=C sort | xargs sha256sum > config/protected.sha256
+// Manifest regeneration command, run from the root of the repo:
+// { find app/src/main/java/com/weatherapp/libre/lunar app/src/main/java/com/weatherapp/libre/solar -type f; find app/src theme-engine/src -type d -name golden -exec find {} -type f ';'; } | LC_ALL=C sort | xargs sha256sum > config/protected.sha256
 package com.weatherapp.libre.rails
 
 import org.junit.Assert.fail
