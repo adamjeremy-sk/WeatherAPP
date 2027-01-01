@@ -5,7 +5,7 @@ Maintained by the Orchestrator. What is open, in order of priority; an item is s
 - **Milestones** (`R8`) hold gates (`R8.1`). Each gate follows AI_ONBOARDING §2: Step 0 audit, steps, evidence files, "Prompt doubts", fix loops inside the gate, then one commit and push. Each milestone ends with a review before the next starts.
 - **Kind**: `CODE` (a Coder subagent edits code), `DOCS` (the Orchestrator edits documents), `DECISION` (Adam decides first), `CHECK` (Adam checks on a device), `TEST`, `IDEA`.
 - **Risk**: `LOW`; `ORD` ordinary; `HIGH` = HIGH-STAKES (adds a cold second review, AI_ONBOARDING §1); `UNLOCK` = edits a PROTECTED path, so the prompt carries an UNLOCK line.
-- **Finding ids** `N-…` are numbered on; the next free one is **N-99**.
+- **Finding ids** `N-…` are numbered on; the next free one is **N-100**.
 - **Done when** = the evidence that closes the gate. A defect gate shows a red run first, then the fix, then a green run. The test count never falls.
 - Status: ☐ open · ▶ in progress · ☑ done.
 
@@ -20,11 +20,12 @@ Released on 2026-12-28; its review is not held yet. It ended the beta and still 
 | R9.4 | Phone test, then the release | CHECK | Adam | ☑ 2026-12-28; live on Google Play |
 
 ## R10 — Version 1.1.0: Adam's list of 2026-12-30 (nothing built)
-Adam, 21:09 and 21:32: all of this and N-91 are 1.1.0, the next release. Order: N-92; the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96). The server is only prepared here (R8): tried in a QEMU machine until its recipe is complete. The app changes over to it in 1.1.1.
+Adam, 21:09 and 21:32: all of this and N-91 are 1.1.0, the next release. Order: N-92; N-99 (added on 2027-01-01, its place proposed); the globe (N-90, N-94); the themes and the Orrery (N-93); N-95; the notices (N-97, N-96). The server is only prepared here (R8): tried in a QEMU machine until its recipe is complete. The app changes over to it in 1.1.1.
 
 | ID | Task | Kind / Risk | Done when | Status |
 |---|---|---|---|---|
 | next | **N-92** Choosing a theme must not send the user back to the top of the list. Seen in the code: the card closes the screen and `showThemeSettingsScreen` opens a new one (`ThemeManager.kt`) | CODE / LOW | Choose the last theme: the list stays where it was, with and without a night-mode rebuild | ☐ |
+| next | **N-99** (Adam, 2027-01-01) Charts, Month: the left and right arrows move when the name of the month changes; they need a fixed place of their own. Seen in the code: in `chart_month.xml` they stand in a `ChipGroup` right after `tvMonthName`, so they follow its width and drop below it when it is long. Proposed: the arrows fixed at the right edge of the column, the name takes the room that is left and wraps there | CODE / LOW | Red, then green: both arrows keep the same place through all 12 months, in the longest language and at large text; phone test | ☐ |
 | later | **N-93** A daily random theme, with the **Orrery** (name: Adam, 2026-12-30 21:02; what was agreed stands below this table) | CODE / ORD, large (new preference keys: plan first, AGENTS rule 10) | Plan with Adam's yes, then tests and phone test | ☐ agreed, not planned |
 | later | **N-90** Turn the globe with a finger, north stays up; a flick gives a satisfying spin; perhaps the Sun and Moon pull away from the Earth the faster it spins. The Sun's colours stay tied to the place (`SkyPathPainter`, `SunPicture` use the view). Was postponed on 2026-12-28 | CODE / ORD | Phone test for stutter; the page still scrolls | ☐ |
 | later | **N-94** Two-finger zoom on the globe (none today). Open: how far the map's detail allows | CODE / ORD | Phone test | ☐ question |
