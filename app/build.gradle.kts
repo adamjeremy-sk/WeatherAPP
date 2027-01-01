@@ -196,7 +196,9 @@ tasks.matching { it.name == "preBuild" }.configureEach {
 }
 
 tasks.withType<Test>().configureEach {
-    maxHeapSize = "1g" // All tests run in one JVM, and screens that older tests leave open fill Gradle's default of 512 MB.
+    maxHeapSize = "1g" // For each process: screens that older tests leave open fill Gradle's default of 512 MB.
+    // How many test processes run at once: testForks in the computer's own ~/.gradle/gradle.properties. Without it, one.
+    maxParallelForks = providers.gradleProperty("testForks").map { it.toInt() }.getOrElse(1)
     inputs.files(
         rootProject.file("config/protected.sha256"),
         rootProject.file("app/proguard-rules.pro"),

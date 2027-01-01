@@ -13,7 +13,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 | Next action | State readback, then wait for Adam. Then: the short review of R9; the plan of R10 (1.1.0), first gate N-92 (the list of themes jumps to the top). N-93, N-96 and N-97 need a plan with his yes first. Beside it the rehearsal of the server: `docs/sources/home-server-2026-12-30/README.md`. |
 | Awaiting Adam | A chat about network gear on 2026-12-31. For the server: hardware, network and open questions stand in `private/PRIVATE_NOTES.md` (not in git). GEFS: keep or drop. F-Droid. |
 | Never on `main` without Adam's yes | Manual, changelog, privacy policy, roadmap, website: a push of `website/` or `app/src/main/assets/pages/` publishes the live website. |
-| Workspace | A virtual machine on Adam's computer: 12 cores, 19 GB (2026-12-31). No JDK or Android SDK on it yet, so nothing can be built there until they are installed. Access and hand-over: AI_ONBOARDING sections 1 and 6. Gate copies by `git clone`; never copy `.gradle/`. CI's time zone data can be newer than the machine's, so no test with a fixed winter time uses America/Edmonton. |
+| Workspace | A virtual machine on Adam's computer: 12 cores, 19 GB (2026-12-31). JDK 25, the Android SDK (`~/Android/Sdk`, platform 37.0, build-tools 36.0.0) and the emulator are installed; `export ANDROID_HOME=~/Android/Sdk` first. The first full `:app:assembleDebug` took 2 minutes. The emulator phone is `weather` (Android 17, x86_64): `emulator -avd weather -no-window -no-audio -no-snapshot -gpu swiftshader_indirect`; the debug build has two launcher icons, so start `com.weatherapp.libre/.MainActivity` by name. 12 workers and `testForks=12` stand in `~/.gradle/gradle.properties`; no test run with them yet (N-98). Access and hand-over: AI_ONBOARDING sections 1 and 6. Gate copies by `git clone`; never copy `.gradle/`. CI's time zone data can be newer than the machine's, so no test with a fixed winter time uses America/Edmonton. |
 | Live checks | ECCC: as R1.6. MeteoGate: `docs/tools/meteogate-live-check/`. NWS: `docs/sources/nws-2026-12-24/README.md` (needs a User-Agent). Open-Meteo refuses the workspace's address at times (429): use Adam's computer. (Seen from the cloud workspace, not tried from the virtual machine.) Astronomy: `docs/sources/r2-reference/oracle/`. |
 
 **Open decisions**: none that block. Older: F-Droid eligibility vs play-app-update-ktx.
@@ -53,6 +53,7 @@ Maintained by the Orchestrator per AI_ONBOARDING.md §6. A new instance reads th
 - 2026-12-30: 1.1.0 is Adam's list (ACTION_PLAN R10) and the rehearsal of a **server hosted at home** in QEMU; 1.1.1 changes over to it, about mid January 2027. Until then Open-Meteo stays, no letter to them. This replaces "straight from the sources, no server of our own".
 - 2026-12-30, 21:35: nothing is started before he writes again on Saturday, 2027-01-02.
 - 2026-12-31: the Orchestrator runs in Claude Code, in a virtual machine on Adam's computer. Adam makes every commit and push; he gets patches and one command through the outbox. This replaces "commits and pushes each passed gate at once" and the pushes to `wip/` branches above.
+- 2026-12-31: builds and tests on the virtual machine use 12 cores; N-98 is in the build file, and problems are dealt with at the next test run. Installing test builds on Adam's phone over Wi-Fi comes last, after everything else is set up.
 - 2026-12-31: the seven benchmark and baseline-audit files of 2026-11-03 in the claude.ai Project are not needed and were left out on purpose.
 
 ## 2b. Coder Profile  *(edit as evidence accumulates)*
@@ -64,7 +65,7 @@ Everything open is in **ACTION_PLAN.md**, ordered by priority, each with an ID; 
 
 ## 4. Session Log  *(newest first, keep 3)*
 ### 2026-12-31 — the move to Claude Code
-- Only documents and one comment changed: the old paths, the cloud workspace, who commits, and the version in AI_ONBOARDING. No app code was touched and nothing was built. The old gate prompts in `docs/milestones/` and the scripts in `docs/tools/` keep the paths of their day.
+- Only documents and one comment changed: the old paths, the cloud workspace, who commits, and the version in AI_ONBOARDING. No app code was touched. The old gate prompts in `docs/milestones/` and the scripts in `docs/tools/` keep the paths of their day.
 ### 2026-12-29/30 — ads, the server, the list for 1.1.0
 - 22 pictures for Google Ads and a thumbnail (`docs/tools/google-ads/`; finished files in `evidence/google-ads-1.0.0/` and `evidence/youtube/` on Adam's computer). The website's picture of the days still says "Normal values"; new pictures only when Adam wants them.
 - A review by another AI called Viscount's daylight three minutes too long. The app is right: the village lies at 51.95° N, not 52.33°; altitude is not used, on purpose (D4). Look up the premise before the formula.
