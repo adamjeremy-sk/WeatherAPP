@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# phone start | stop | status: the Android emulator "weather", drawing on the shared graphics card (see ~/GPU.md).
+# OpenGL runs on the card. Vulkan inside Android runs in software: the emulator cannot use the card for it here.
+set -u
+export ANDROID_HOME=$HOME/Android/Sdk XDG_RUNTIME_DIR=/run/user/$(id -u)
+log=$HOME/.cache/phone; mkdir -p "$log"; adb=$ANDROID_HOME/platform-tools/adb; avd=${PHONE_AVD:-weather}
+up() { pgrep -f "qemu-system-x86_64-headless -avd $avd" >/dev/null; }
+case ${1-} in
+start)
+  if ! up; then
+    if [ -e /dev/dri/renderD128 ]; then
+      if ! [ -S "$XDG_RUNTIME_DIR/phone-desktop" ] || ! pgrep -f 'socket=phone-desktop' >/dev/null; then
+        setsid weston --backend=headless --renderer=gl --width=1920 --height=1080 --xwayland --socket=phone-desktop --idle-time=0 >"$log/weston.log" 2>&1 </dev/null &
+        for _ in $(seq 20); do grep -q 'listening on display' "$log/weston.log" 2>/dev/null && break; sleep .3; done
+      fi
+      DISPLAY=$(grep -o 'listening on display :[0-9]*' "$log/weston.log" | grep -o ':[0-9]*'); export DISPLAY
+      VK_DRIVER_FILES=$(ls /usr/share/vulkan/icd.d/lvp_icd*.json | head -n 1); export VK_DRIVER_FILES
+      gpu=host
+    else echo "No graphics card here: drawing in software."; gpu=swiftshader_indirect; fi
+    setsid "$ANDROID_HOME/emulator/emulator" -avd "$avd" -no-window -no-audio -no-boot-anim -no-snapshot -gpu $gpu >"$log/emulator.log" 2>&1 </dev/null &
+    sleep 4
+  fi
+  for _ in $(seq 45); do
+    up || { echo "The emulator ended: see $log/emulator.log"; exit 1; }
+    [ "$(timeout 5 "$adb" shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && { echo "The phone is ready."; exit 0; }
+    sleep 2
+  done
+  echo "The phone does not answer: see $log/emulator.log"; exit 1 ;;
+stop)
+  if up; then "$adb" emu kill >/dev/null 2>&1; for _ in $(seq 25); do up || break; sleep 1; done; fi
+  pkill -f 'socket=phone-desktop'; up && { echo "It is still running."; exit 1; }; echo "The phone is off." ;;
+status) if up; then echo "on"; else echo "off"; fi ;;
+*) sed -n '2,3s/^# //p' "$0"; exit 2 ;;
+esac
